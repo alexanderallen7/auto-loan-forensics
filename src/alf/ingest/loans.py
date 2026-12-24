@@ -333,6 +333,27 @@ def _facts(f: File, order: np.ndarray) -> dict:
     return out
 
 
+def same_numbers(launch: list[File], first: File) -> int:
+    """Nissan 2025-B numbers its loans one way on the launch day and another way in every month after it. The
+    loans of such a launch file get their monthly numbers by their facts. Returns how many files that took."""
+    done = 0
+    keys = np.unique(first.batch.columns["key"])
+    for f in launch:
+        c = f.batch.columns
+        if "amount" not in c or "amount" not in first.batch.columns or np.isin(keys, c["key"], assume_unique=False).mean() > 0.01:
+            continue
+        month = first.batch.columns
+        rows, loans = renumbered(fingerprint(c), _cents(c["end_balance"]), month, np.arange(first.batch.rows), np.zeros(f.batch.rows, bool))
+        if len(rows) > MOST * min(first.batch.rows, f.batch.rows):
+            c["key"] = c["key"].copy()
+            c["key"][loans] = month["key"][rows]
+            a, b = np.setdiff1d(np.arange(f.batch.rows), loans), np.setdiff1d(np.arange(first.batch.rows), rows)
+            if len(a) == len(b):                                # the few with a fact that was corrected, in order of amount
+                c["key"][a[np.argsort(c["amount"][a], kind="stable")]] = month["key"][b[np.argsort(month["amount"][b], kind="stable")]]
+            done += 1
+    return done
+
+
 def choose_pool(launch: list[File], first: File, second: File | None = None) -> tuple[np.ndarray, File | None]:
     """The deal's loans, and the launch file that shows all of them at the cutoff.
 
@@ -465,6 +486,7 @@ def line_up(deal: str, sale: dt.date, files: list[File], cutoff: dt.date | None 
     """Every loan of the deal by month, as filed, from all of its files. Returns the history, the facts
     about each loan, a row for each file, and notes."""
     launch, monthly = sort_out(files, sale, cutoff, stated)
+    other_numbers = same_numbers(launch, monthly[0])
     pool, whole = choose_pool(launch, monthly[0], monthly[1] if len(monthly) > 1 else None)
     known = known_at_sale(pool, [f for f in launch if f.filed <= sale]) or known_at_sale(pool, [f for f in monthly[:1] if f.filed <= sale])
     for f in launch:
@@ -509,6 +531,7 @@ def line_up(deal: str, sale: dt.date, files: list[File], cutoff: dt.date | None 
         moved = both & (np.abs(h.values["begin_balance"][:, 1:].astype(np.int64) - h.values["end_balance"][:, :-1]) > 100)
         notes["balance_jumps"] = float(moved.sum() / max(1, both.sum()))
     first = monthly[0]
+    notes["launch_files_renumbered"] = other_numbers
     notes.update(version=VERSION, deal=deal, sale=sale.isoformat(), cutoff=cutoff and cutoff.isoformat(), first_period=first.period, months=h.months[-1],
                  months_filed=h.months, missing_months=sorted(set(range(1, h.months[-1] + 1)) - set(h.months)), loans=n, launch_used=bool(whole), known_at_sale=float(listed.mean()), known_filed=known and known.filed.isoformat(),
                  opening_balance=int(opening.sum(dtype=np.int64)), never_reported=int((~seen).sum()),

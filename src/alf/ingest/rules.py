@@ -19,7 +19,7 @@ from . import loans as L
 from .loans import FLOWS, History
 
 LOANS, MONTHS, POOL = config.LAKE / "loans", config.LAKE / "loan_months", config.LAKE / "pool_months"
-RULES = 9                                          # raised when a rule changes, so stored deals are worked out again
+RULES = 10                                         # raised when a rule changes, so stored deals are worked out again
 POOL_SUMS = ("chargeoff", "recovery", "end_balance", "interest", "principal", "repo_proceeds", "repurchase", "adjustment", "other")
 LEAST_CHARGEOFF = 10_000                           # $100: a smaller write-off is a leftover at payoff, not a default
 
@@ -27,6 +27,8 @@ LEAST_CHARGEOFF = 10_000                           # $100: a smaller write-off i
 ADJUSTMENT_IS_PRINCIPAL = ("world-omni", "world-omni-select", "hyundai", "mercedes-benz", "capital-one")
 ADJUSTMENT_IS_LOSS = ("volkswagen",)
 ADJUSTMENT_REPEATS = ("bmw",)                      # the part of the principal that was paid early, shown a second time
+PRINCIPAL_IS_THE_DROP = ("bmw",)                   # files principal a few dollars off, and 0.4% of the pool too much in month 1
+PAID_BEFORE_CUTOFF = 0.001                         # the share of a pool that has to be missing in month 1 before it means that
 # Lenders whose recovery column leaves out what repossessed cars sold for, which has a column of its own.
 PROCEEDS_APART = ("americredit", "gm-financial")
 # Carvana's files up to December 2021 count each sale twice in the recovery column.
@@ -170,6 +172,48 @@ def never_left(h: History, opening: np.ndarray) -> dict:
         balance = np.where(seen[:, t], end[:, t], balance)
     for k, got in cols.items():
         v[k][rows] = got.astype(v[k].dtype)
+    return notes
+
+
+def balances_agree(h: History, opening: np.ndarray, rate: np.ndarray, lender: str = "") -> dict:
+    """What an open loan's balance fell by is what was paid on it. In place, `opening` too.
+
+    1. Hyundai 2023-B and 2025-C show each loan from the first of a month and were cut off days into it. What
+       left the balance in those days, with no payment shown, went to Hyundai, so the loans open that much lower.
+       The pools then match the ones in the first reports.
+    2. World Omni 2024-A and GM Financial 2026-1 filed their first month on a smaller pool. The balance of a loan
+       it leaves out kept falling, which counts as principal, and interest at the loan's own rate goes with it.
+    3. BMW's principal is a few dollars off what the balance fell by, and 0.4% of the pool too high in the first
+       month. Its reports count what the balance fell by.
+    """
+    v, here = h.values, h.present
+    before = carried(h, opening).astype(np.int64)
+    gap = np.where(here, before - np.maximum(v["end_balance"], 0), 0)
+    for k in ("principal", "chargeoff", "repurchase", "adjustment"):
+        gap -= v[k]
+    other_exit = (v["zero_code"] & (absee.BIT[2] | absee.BIT[3] | absee.BIT[4] | absee.BIT[5])) > 0
+    all_gone = (v["end_balance"] <= 0) & (2 * np.maximum(v["principal"].astype(np.int64), 0) < before)
+    written = np.cumsum(np.maximum(v["chargeoff"], 0), axis=1, dtype=np.int64) > 0
+    kept = here & ~written & (v["repurchase"] == 0) & ~other_exit
+    plain = kept & ~all_gone
+    notes = {"paid_before_cutoff": 0, "paid_before_cutoff_cents": 0}
+    early = plain[:, 0] & (gap[:, 0] > 100)
+    if gap[early, 0].sum() > PAID_BEFORE_CUTOFF * max(1, opening.sum(dtype=np.int64)):
+        notes = {"paid_before_cutoff": int(early.sum()), "paid_before_cutoff_cents": int(gap[early, 0].sum())}
+        opening[early] -= gap[early, 0]
+        gap[early, 0] = 0
+    first = here.argmax(axis=1)
+    rows = np.flatnonzero(here.any(axis=1) & (first > 0))
+    rows = rows[kept[rows, first[rows]] & (gap[rows, first[rows]] > 0)]        # paid off before it was listed counts too
+    at = first[rows]
+    owed = np.round(opening[rows] * rate[rows] / 12 * at).astype(np.int64)
+    v["principal"][rows, at] += gap[rows, at].astype(np.int32)
+    v["interest"][rows, at] += owed.astype(np.int32)
+    notes |= {"listed_late": len(rows), "paid_while_not_listed_cents": int(gap[rows, at].sum()), "interest_while_not_listed_cents": int(owed.sum())}
+    gap[rows, at] = 0
+    if lender in PRINCIPAL_IS_THE_DROP:
+        notes["principal_matched_to_balance_cents"] = int(gap[plain].sum())
+        v["principal"][plain] += gap[plain].astype(np.int32)
     return notes
 
 
@@ -373,8 +417,7 @@ def work_out(h: History, facts: dict | pa.Table, notes: dict) -> tuple[pa.Table,
     facts = facts if isinstance(facts, pa.Table) else pa.table(facts)
     lender = notes["deal"].rsplit("-20", 1)[0]
     opening = facts["opening_balance"].to_numpy().astype(np.int64)
-    out = dict(notes, rules=RULES, brought_in=brought_in(h, opening), opening_balance=int(opening.sum(dtype=np.int64)))
-    facts = facts.set_column(facts.column_names.index("opening_balance"), "opening_balance", pa.array(opening))
+    out = dict(notes, rules=RULES, brought_in=brought_in(h, opening))
     if "launch_balance" not in facts.column_names:              # stored when the launch file was also the whole pool
         known, launch = notes["launch_used"] and public(notes), facts.num_rows
         out["known_at_sale"] = float(known)
@@ -384,6 +427,10 @@ def work_out(h: History, facts: dict | pa.Table, notes: dict) -> tuple[pa.Table,
         facts = facts.append_column("launch_days_late", pa.array(facts["days_late_0"].to_numpy(), mask=np.full(launch, not known)))
     out.update(alike(h, opening, lender, notes.get("first_period", 0)))
     out.update(never_left(h, opening))
+    rate = np.nan_to_num(facts["rate"].to_numpy(zero_copy_only=False).astype(float)) / 1e6
+    out.update(balances_agree(h, opening, rate / (100 if _middle(facts["rate"]) > 0.6e6 else 1), lender))
+    out["opening_balance"] = int(opening.sum(dtype=np.int64))
+    facts = facts.set_column(facts.column_names.index("opening_balance"), "opening_balance", pa.array(opening))
     end = endings(h, opening, facts["last_due"].to_numpy())    # dated by the file's own first charge-off
     out.update(settle(h, opening))
     out.update(cash(h, opening, end, lender))

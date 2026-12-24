@@ -204,7 +204,38 @@ def test_a_first_month_filed_on_the_smaller_of_two_pools():
     small, large = (made_file(many(0, n), SALE - dt.timedelta(days=8), f"l{n}") for n in (80, 100))
     loans, _, _, notes = assemble("made-up-2024-1", SALE, [small, large, monthly(1, many(1, 80)), monthly(2, many(2, 100)), monthly(3, many(3, 100))])
     assert loans.num_rows == 100 and notes["added_later"] == 0 and notes["launch_used"]
-    assert by_name(loans)["A90"]["opening_balance"] == 590_000 and by_name(loans)["A90"]["last_balance"] == 560_000
+    left_out = by_name(loans)["A90"]
+    assert left_out["opening_balance"] == 590_000 and left_out["last_balance"] == 560_000
+    # The month it was left out of counts: what its balance fell by, and interest at its own 18%.
+    assert left_out["total_principal"] == 30_000 and left_out["total_interest"] == 10_000 + round(590_000 * 0.18 / 12) and notes["listed_late"] == 20
+
+
+def test_what_was_paid_before_the_cutoff_is_not_the_deals():
+    """Hyundai 2023-B shows loans from the first of the month and was cut off on the fifth."""
+    silent = lambda i: row(f"S{i}", 1, 10_000, 9_600, actualPrincipalCollectedAmount="0.00", actualInterestCollectedAmount="0.00")
+    files = [monthly(1, [*filler(1), *(silent(i) for i in range(10))]), monthly(2, [*filler(2), *(row(f"S{i}", 2, 9_600, 9_500) for i in range(10))])]
+    loans, _, _, notes = assemble("made-up-2024-1", SALE, files)
+    s = by_name(loans)["S3"]
+    assert (s["opening_balance"], s["total_principal"], s["last_balance"]) == (960_000, 10_000, 950_000)
+    assert notes["paid_before_cutoff"] == 10 and notes["paid_before_cutoff_cents"] == 400_000 and notes["unexplained_either_way"] == 0
+    few = [monthly(1, [*filler(1, 4000), silent(0)]), monthly(2, filler(2, 4000))]
+    assert assemble("made-up-2024-1", SALE, few)[3]["paid_before_cutoff"] == 0          # a slip in one loan changes nothing
+
+
+def test_bmws_principal_is_what_the_balance_fell_by():
+    off = lambda m, by: row("B", m, 10_000 - 100 * m, 9_900 - 100 * m, actualPrincipalCollectedAmount=f"{100 + by:.2f}")
+    files = [monthly(1, [*filler(1), off(1, 140)]), monthly(2, [*filler(2), off(2, -5)])]
+    assert by_name(assemble("bmw-2024-1", SALE, files)[0])["B"]["total_principal"] == 20_000
+    assert by_name(assemble("made-up-2024-1", SALE, files)[0])["B"]["total_principal"] == 33_500
+
+
+def test_a_launch_file_with_other_numbers_is_matched_by_its_facts():
+    """Nissan 2025-B numbered its loans anew after the launch."""
+    many = lambda name, m: [varied(f"{name}{i}", m, 6000 - 100 * m, 5900 - 100 * m, i) for i in range(60)]
+    launch = made_file(many("L", 0), SALE - dt.timedelta(days=8), "l")
+    loans, _, _, notes = assemble("made-up-2024-1", SALE, [launch, monthly(1, many("M", 1)), monthly(2, many("M", 2))])
+    assert loans.num_rows == 60 and notes["known_at_sale"] == 1.0 and notes["launch_used"] and notes["launch_files_renumbered"] == 1
+    assert by_name(loans)["L7"]["launch_balance"] == 590_000
 
 
 def test_a_file_with_new_numbers_is_read_again_with_its_facts():
