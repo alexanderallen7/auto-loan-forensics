@@ -52,7 +52,7 @@
     <tr>
       <td><a class="keep" href="deals.html?deal={{ d.deal }}">{{ d.name }}</a>{% if not d.reconciles %} (left out of results){% endif %}</td><td class="keep" data-v="{{ d.sold }}">{{ d.sold }}</td>
       {% for c, key in [('loans', 'loans'), ('pool', 'pool'), ('rate', 'rate'), ('score', 'score'), ('published_life', 'published_life'), ('net_loss_share', 'net_loss_share'), ('age', 'months')] %}
-      <td class="num" data-v="{{ d[c] if d[c] is not none else '' }}">{% if has(q + key) %}{{ r(q + key) }}{% endif %}</td>
+      <td class="num" data-v="{{ d[c] if d[c] is not none else '' }}">{% if has(q + key) %}{{ now(q + key) }}{% endif %}</td>
       {% endfor %}
     </tr>
     {% endfor %}

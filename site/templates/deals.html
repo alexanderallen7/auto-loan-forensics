@@ -5,7 +5,7 @@
 <div class="shell opening">
   <h1>Look up a deal</h1>
   {% call in_short() %}
-  <p>Pick any of the {{ r('data.deals') }} deals to see what it lost month by month, next to what could have been forecast on the day it was sold. {{ r('data.deals_open') }} of them are still running.</p>
+  <p>Pick any of the {{ r('data.deals') }} deals to see what it lost month by month, next to what could have been forecast on the day it was sold. {{ now('data.deals_open') }} of them are still running.</p>
   {% endcall %}
   <div class="fields">
     <div><label for="d-lender">Lender</label><select id="d-lender"></select></div>
@@ -26,7 +26,7 @@
   <div class="pair">
     <figure>
       <p class="figure-title">Where the loans went</p>
-      <p class="figure-sub">Every loan in the deal, as shares of the number at the start.</p>
+      <p class="figure-sub">Every loan in the deal, as shares of the number at the start.<span id="d-behind"></span></p>
       <ul class="legend" id="l-went"></ul>
       <div class="chart" id="c-went"></div>
       <p class="source">Source: loan files (Exhibit 102) on SEC EDGAR. A group of fewer than {{ r('rule.min_group') }} loans is counted with the next better one.</p>

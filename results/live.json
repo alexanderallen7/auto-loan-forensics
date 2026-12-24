@@ -1,0 +1,32 @@
+{
+ "live.checked": {
+  "note": "day the SEC's index was last checked for new filings",
+  "source": "update.publish",
+  "text": "December 24, 2026",
+  "value": "2026-12-24"
+ },
+ "live.data.deals_open": {
+  "note": "deals still reporting",
+  "source": "update.publish",
+  "text": "247",
+  "value": 247
+ },
+ "live.filings": {
+  "note": "filings read since the study was last run in full",
+  "source": "update.publish",
+  "text": "0",
+  "value": 0
+ },
+ "live.followed": {
+  "note": "deals still reporting that have a forecast. A deal whose files give no credit scores has none",
+  "source": "update.publish",
+  "text": "243",
+  "value": 243
+ },
+ "live.scored": {
+  "note": "stored forecasts that have come due",
+  "source": "update.publish",
+  "text": "0",
+  "value": 0
+ }
+}

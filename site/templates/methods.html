@@ -83,6 +83,12 @@
     <p>I wrote down the questions, definitions, limits and pass marks before computing any result. The <a href="{{ repo('docs/plan.md') }}">plan</a> has been changed {{ r('plan.changes') }} times since, mostly because a file did not work the way its description says. Each change is listed with its reason. {{ r('plan.changes_trial') }} of them came after a trial run on part of the data{% if v('plan.changes_full') %} and {{ r('plan.changes_full') }} after I had seen the full results, and those say which numbers they touch{% endif %}. The two case studies are different: I picked them after I knew how they turned out.</p>
   </div>
 
+  <h2>What changes every week</h2>
+  <div class="prose">
+    <p>The returns, the models and the lender totals come from the full study and stay as they are until I run it again. Once a week, a job reads what the {{ now('data.deals_open') }} open deals have filed since and moves on each deal's losses, balance and late loans, its forecast, and the score of the earlier forecasts. A filing that can't be right, such as one where the balance grew, is left out, and the <a href="{{ repo('live/filings.csv') }}">log</a> gives the reason.</p>
+    <p>That job can't hold the whole loan history. It works from each deal's balance by credit score and lateness, in groups of at least {{ r('rule.min_group') }} loans. I made the same day's forecasts both ways for {{ r('open.files.deals') }} deals, and they differed by {{ r('open.files.typical') }} on average and {{ r('open.files.worst') }} at most.</p>
+  </div>
+
   <h2>What this can't tell you</h2>
   <div class="prose"><ul>
     <li>What a lender earned. The files leave out the discount lenders take when they buy a loan from a dealer, what they pay to borrow, and most fees.</li>

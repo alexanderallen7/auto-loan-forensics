@@ -5,7 +5,7 @@
 <div class="shell opening">
   <h1>Open deals</h1>
   {% call in_short() %}
-  <p>Every deal still running has a forecast here with the date I made it, and a stored forecast is never changed. On past dates since 2024, the same method missed the next year's losses by {{ r('open.month12.miss') }} of the money lent on average, against {{ r('open.month12.benchmark') }} for the usual shortcut.</p>
+  <p>{{ r('live.followed') }} of the {{ now('data.deals_open') }} deals still running have a forecast here with the date I made it, and a stored forecast is never changed. On past dates since 2024, the same method missed the next year's losses by {{ r('open.month12.miss') }} of the money lent on average, against {{ r('open.month12.benchmark') }} for the usual shortcut.</p>
   {% endcall %}
 
   <h2>What each deal is expected to lose</h2>
@@ -19,23 +19,38 @@
     <ul class="legend" id="l-open"></ul>
     <div class="chart" id="c-open"></div>
     <details class="numbers" id="t-open"></details>
-    <p class="source">Source: SEC EDGAR loan files, monthly reports and prospectuses. Forecasts made {{ open_now.made|in_words }} from filings public that day. Shares are of the balance at cutoff.</p>
+    <p class="source">Source: SEC EDGAR loan files, monthly reports and prospectuses. The newest forecasts were made {{ open_now.made|in_words }}, and each one uses only filings public on its day. Shares are of the balance at cutoff. A deal whose files give no credit scores has no forecast.</p>
   </figure>
 
   {% if live %}
   <h2>How the stored forecasts are doing</h2>
   <div class="prose">
-    {% if live.scored %}
-    <p>{{ r('live.scored') }} forecasts have come due since {{ live.since }}. Mine have missed by {{ r('live.miss') }} on average and the shortcut by {{ r('live.benchmark') }}. This is a running record and not a test: the deals overlap, and a few months say little.</p>
+    <p>A weekly job checks the SEC for new filings, most recently on {{ r('live.checked') }}. A deal that has filed another month gets a new forecast. The earlier ones stay in the <a href="{{ repo('live/forecasts.csv') }}">record</a>, where every change shows its date.</p>
+    {% if live.by_months %}
+    <p>{{ r('live.scored') }} forecasts have come due since I made the first ones on {{ live.since|in_words }}. The deals overlap and share the same months, so read the table as a running record.</p>
     {% else %}
-    <p>No forecast has come due yet. The first ones look three months ahead, and each is scored when that month's report is filed. The record is kept in the <a href="{{ repo('live/forecasts.csv') }}">repository</a>, where every change shows its date.</p>
+    <p>No forecast has come due yet. The first can be scored when the reports for {{ live.first_due }} are in.</p>
     {% endif %}
   </div>
+  {% if live.by_months %}
+  <div class="table-wrap"><table>
+    <thead><tr><th>Months ahead</th><th class="num">Forecasts that came due</th><th class="num">Average miss</th><th class="num">The shortcut's miss</th></tr></thead>
+    <tbody>
+    {% for m in live.by_months %}
+    <tr><td><span class="example">{{ m }}</span></td>{% for c in ['scored', 'miss', 'benchmark'] %}<td class="num">{{ r('live.month' ~ m ~ '.' ~ c) }}</td>{% endfor %}</tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  <p class="source">Points are percentage points of the money lent. The shortcut is explained below.</p>
+  {% endif %}
+  {% if live.new_deals %}
+  <div class="prose"><p>Sold lately and not followed here yet: {{ live.new_deals|join(', ') }}. New deals join when I run the whole study again.</p></div>
+  {% endif %}
   {% endif %}
 
   <h2>How the method did on past dates</h2>
   <div class="prose">
-    <p>To check it, I went back to the first day of each quarter from January 2024, used only what was public that day, and compared the forecasts with what followed. The usual shortcut is a development factor: take the losses so far and grow them by as much as other deals grew from the same age.</p>
+    <p>To check it, I went back to the first of January and the first of July in each year from 2024, used only what was public that day, and compared the forecasts with what followed. The usual shortcut is a development factor: take the losses so far and grow them by as much as other deals grew from the same age.</p>
   </div>
   <div class="table-wrap"><table>
     <thead><tr><th>Forecast of losses</th><th class="num">Forecasts</th><th class="num">Deals</th><th class="num">Average miss</th><th class="num">The shortcut's miss</th><th class="num">Difference</th><th class="num">95% interval</th><th class="num">Forecast less actual</th></tr></thead>

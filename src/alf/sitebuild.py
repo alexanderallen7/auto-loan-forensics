@@ -2,7 +2,7 @@
 
 Rules enforced on every built page:
   - a number in prose must sit in a span produced by r('key'), and the span's text must equal the
-    registered text for that key;
+    registered text for that key. now('key') does the same with the weekly job's value, when it has a later one;
   - any other number in visible text must be structural (a year, a form's name, a deal's name) or sit
     inside an element with class "example" (made up, or a definition) or "cited" (someone else's, linked);
   - no em or en dashes, no claim to beat a market, and none of the words the plan rules out about lenders;
@@ -202,7 +202,7 @@ def in_words(day: str | dt.date) -> str:
 
 def environment(res: Results, src: Path) -> Environment:
     env = Environment(loader=FileSystemLoader(str(src / "templates")), undefined=StrictUndefined, autoescape=True, trim_blocks=True, lstrip_blocks=True, keep_trailing_newline=True)
-    env.globals.update(r=lambda key: number_span(res, key), of=lambda key, total: count_span(res, key, total), has=lambda key: key in res.entries, v=lambda key: res.value(key), t=lambda key: str(res.text(key)), holds=holds, slug=slug, site=SITE,
+    env.globals.update(r=lambda key: number_span(res, key), of=lambda key, total: count_span(res, key, total), now=lambda key: number_span(res, res.newest(key)), has=lambda key: key in res.entries, v=lambda key: res.value(key), t=lambda key: str(res.text(key)), holds=holds, slug=slug, site=SITE,
                        repo=lambda path: f"{SITE['repo']}/blob/main/{path}")
     env.filters["in_words"] = in_words
     return env

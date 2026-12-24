@@ -17,8 +17,9 @@ Every other key is a study number and changes only when the study is rerun.
 - [excel](#excel): the Excel model. 125 numbers.
 - [foresight](#foresight): forecasts of a deal's losses made on the day it was sold. 604 numbers.
 - [lender](#lender): every lender program. 387 numbers.
+- [live](#live): the weekly update. 5 numbers.
 - [model](#model): models of which loans would be charged off. 1,187 numbers.
-- [open](#open): forecasts for deals that are still running. 39 numbers.
+- [open](#open): forecasts for deals that are still running. 42 numbers.
 - [plan](#plan): changes to the analysis plan. 4 numbers.
 - [powerbi](#powerbi): the Power BI report. 1,273 numbers.
 - [pricing](#pricing): returns after losses. 2,239 numbers.
@@ -1322,6 +1323,19 @@ Every lender program.
 | world-omni-select | 7 | 1.25% | 4 | 214,716 | 115% | $136.1 million | 2.40% | 0.3% | 4 | $5.9 billion | 9.4% | 668 | 26% | 76 | 13% |
 
 
+## live
+
+The weekly update.
+
+| Key | Shown as | Exact value | Produced by | Note |
+|---|---|---|---|---|
+| `live.checked` | December 24, 2026 | 2026-12-24 | `update.publish` | day the SEC's index was last checked for new filings |
+| `live.data.deals_open` | 247 | 247 | `update.publish` | deals still reporting |
+| `live.filings` | 0 | 0 | `update.publish` | filings read since the study was last run in full |
+| `live.followed` | 243 | 243 | `update.publish` | deals still reporting that have a forecast. A deal whose files give no credit scores has none |
+| `live.scored` | 0 | 0 | `update.publish` | stored forecasts that have come due |
+
+
 ## model
 
 Models of which loans would be charged off.
@@ -2064,39 +2078,48 @@ Forecasts for deals that are still running.
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
+| `open.end.actual` | 2.94% | 0.0293781 | `ahead.run` | average actual net loss |
+| `open.end.benchmark` | 0.36 points | 0.00363961 | `ahead.run` | the development factor's average miss |
+| `open.end.bias` | -0.20 points | -0.00197679 | `ahead.run` | average forecast less actual |
+| `open.end.bias_size` | 0.20 points | 0.00197679 | `ahead.run` | the same without its sign |
+| `open.end.deals` | 117 | 117 | `ahead.run` | deals among them |
 | `open.end.forecasts` | 356 | 356 | `ahead.run` | forecasts scored at the end |
+| `open.end.gap` | -0.13 points | -0.00126115 | `ahead.run` | average miss less the benchmark's, with a 95% interval |
+| `open.end.gap_high` | -0.03 points | -0.000275114 | `ahead.run` | average miss less the benchmark's, with a 95% interval |
+| `open.end.gap_low` | -0.28 points | -0.00276366 | `ahead.run` | average miss less the benchmark's, with a 95% interval |
 | `open.end.miss` | 0.24 points | 0.00237846 | `ahead.run` | average miss at the end, points of the pool |
+| `open.files.deals` | 243 | 243 | `live.against` | open deals forecast twice: from the weekly job's small files, and from every loan file |
+| `open.files.typical` | 0.006 points | 5.84015e-05 | `live.against` | average difference |
+| `open.files.worst` | 0.12 points | 0.00117642 | `live.against` | largest difference between the two, at any number of months ahead |
+| `open.month12.actual` | 4.11% | 0.0411305 | `ahead.run` | average actual net loss |
+| `open.month12.benchmark` | 0.46 points | 0.00458371 | `ahead.run` | the development factor's average miss |
+| `open.month12.bias` | -0.27 points | -0.00266559 | `ahead.run` | average forecast less actual |
+| `open.month12.bias_size` | 0.27 points | 0.00266559 | `ahead.run` | the same without its sign |
+| `open.month12.deals` | 271 | 271 | `ahead.run` | deals among them |
 | `open.month12.forecasts` | 798 | 798 | `ahead.run` | forecasts scored 12 months later |
+| `open.month12.gap` | -0.11 points | -0.00112108 | `ahead.run` | average miss less the benchmark's, with a 95% interval |
+| `open.month12.gap_high` | -0.003 points | -3.3692e-05 | `ahead.run` | average miss less the benchmark's, with a 95% interval |
+| `open.month12.gap_low` | -0.25 points | -0.0025316 | `ahead.run` | average miss less the benchmark's, with a 95% interval |
 | `open.month12.miss` | 0.35 points | 0.00346263 | `ahead.run` | average miss 12 months later, points of the pool |
+| `open.month24.actual` | 4.18% | 0.0417637 | `ahead.run` | average actual net loss |
+| `open.month24.benchmark` | 0.72 points | 0.00715964 | `ahead.run` | the development factor's average miss |
+| `open.month24.bias` | -0.57 points | -0.0057215 | `ahead.run` | average forecast less actual |
+| `open.month24.bias_size` | 0.57 points | 0.0057215 | `ahead.run` | the same without its sign |
+| `open.month24.deals` | 234 | 234 | `ahead.run` | deals among them |
 | `open.month24.forecasts` | 605 | 605 | `ahead.run` | forecasts scored 24 months later |
+| `open.month24.gap` | -0.10 points | -0.000986678 | `ahead.run` | average miss less the benchmark's, with a 95% interval |
+| `open.month24.gap_high` | +0.03 points | 0.000331875 | `ahead.run` | average miss less the benchmark's, with a 95% interval |
+| `open.month24.gap_low` | -0.24 points | -0.00242936 | `ahead.run` | average miss less the benchmark's, with a 95% interval |
 | `open.month24.miss` | 0.62 points | 0.00617296 | `ahead.run` | average miss 24 months later, points of the pool |
+| `open.settings.deal` | 0.75 | 0.75 | `ahead.run` | weight on the deal's own ratio |
+| `open.settings.lender` | 1.00 | 1 | `ahead.run` | weight on the lender's ratio to the table |
+| `open.settings.window` | 48 | 48 | `ahead.run` | months of start dates the loss table looks back over |
 | `open.spread.end.high` | 1.83 | 1.83332 | `ahead.run` | 90th percentile |
 | `open.spread.end.low` | 0.02 | 0.0165707 | `ahead.run` | losses that came over losses forecast, 10th percentile |
 | `open.spread.month12.high` | 1.79 | 1.78972 | `ahead.run` | 90th percentile |
 | `open.spread.month12.low` | 0.35 | 0.345687 | `ahead.run` | losses that came over losses forecast, 10th percentile |
 | `open.spread.month24.high` | 2.09 | 2.09217 | `ahead.run` | 90th percentile |
 | `open.spread.month24.low` | 0.11 | 0.112736 | `ahead.run` | losses that came over losses forecast, 10th percentile |
-
-### open
-
-- `.actual`: average actual net loss, from `ahead.run`
-- `.benchmark`: the development factor's average miss, from `ahead.run`
-- `.bias`: average forecast less actual, from `ahead.run`
-- `.bias_size`: the same without its sign, from `ahead.run`
-- `.deal`: weight on the deal's own ratio, from `ahead.run`
-- `.deals`: deals among them, from `ahead.run`
-- `.gap`: average miss less the benchmark's, with a 95% interval, from `ahead.run`
-- `.gap_high`: average miss less the benchmark's, with a 95% interval, from `ahead.run`
-- `.gap_low`: average miss less the benchmark's, with a 95% interval, from `ahead.run`
-- `.lender`: weight on the lender's ratio to the table, from `ahead.run`
-- `.window`: months of start dates the loss table looks back over, from `ahead.run`
-
-| `open.` | `.actual` | `.benchmark` | `.bias` | `.bias_size` | `.deal` | `.deals` | `.gap` | `.gap_high` | `.gap_low` | `.lender` | `.window` |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| end | 2.94% | 0.36 points | -0.20 points | 0.20 points |  | 117 | -0.13 points | -0.03 points | -0.28 points |  |  |
-| month12 | 4.11% | 0.46 points | -0.27 points | 0.27 points |  | 271 | -0.11 points | -0.003 points | -0.25 points |  |  |
-| month24 | 4.18% | 0.72 points | -0.57 points | 0.57 points |  | 234 | -0.10 points | +0.03 points | -0.24 points |  |  |
-| settings |  |  |  |  | 0.75 |  |  |  |  | 1.00 | 48 |
 
 
 ## plan

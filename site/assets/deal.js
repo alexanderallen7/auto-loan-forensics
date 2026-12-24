@@ -12,10 +12,10 @@
     if (d.ahead) items.push({ name: "My forecast from here", color: C.blue, kind: "line", dash: "7 4", width: 2 });
     A.legend(el, items);
   }
-  /* The forecast of an open deal, from its last report on: middle, low and high at the months it was made for. */
+  /* The forecast of an open deal, from the month it was made on: middle, low and high at the months it was made for. */
   function ahead(d) {
     if (!d.ahead) return null;
-    const a = d.ahead, last = d.months.age[d.months.age.length - 1], far = Math.max(12, 60 - last), stops = [0, 3, 6, 12, 18, 24, 36].filter((m) => m === 0 || (m <= far && a[`at_${m}`] != null)), scale = (m, side) => {
+    const a = d.ahead, last = a.age, far = Math.max(12, 60 - last), stops = [0, 3, 6, 12, 18, 24, 36].filter((m) => m === 0 || (m <= far && a[`at_${m}`] != null)), scale = (m, side) => {
       const at = m === 0 ? a.net : a[`at_${m}`], edge = m <= 12 ? 12 : m <= 24 ? 24 : 60, whole = a[`at_${edge}`] - a.net;
       return whole > 0 ? a.net + (at - a.net) * ((a[`${side}_${edge}`] - a.net) / whole) : at;
     };
@@ -30,15 +30,15 @@
     return A.losses(el, series, { label: `Net loss by month for ${d.name}`, months, height: opts.height, band: next ? next.map((p) => [p[0], p[2], p[3]]) : null, tip: (m) => {
       const i = report.get(m), rows = forecasts(d).filter((s) => s.points[m]).map((s) => `${s.name}: ${fmt.pct(s.points[m][1], 2)}`), f = next && next.find((p) => p[0] === m);
       if (opts.upto && m > opts.upto) return `<b>Month ${m}</b><br>${rows.join("<br>")}`;
-      return `<b>Month ${m}${i != null ? `, ${fmt.month(d.months.month[i])}` : ""}</b>${at.has(m) ? `<br>Lost so far: ${fmt.pct(at.get(m), 2)}` : ""}${f && m > real[real.length - 1][0] ? `<br>My forecast: ${fmt.pct(f[1], 2)} (${fmt.pct(f[2], 2)} to ${fmt.pct(f[3], 2)})` : ""}${rows.length ? `<br>${rows.join("<br>")}` : ""}`;
+      return `<b>Month ${m}${i != null ? `, ${fmt.month(d.months.month[i])}` : ""}</b>${at.has(m) ? `<br>Lost so far: ${fmt.pct(at.get(m), 2)}` : ""}${f && m > next[0][0] ? `<br>My forecast: ${fmt.pct(f[1], 2)} (${fmt.pct(f[2], 2)} to ${fmt.pct(f[3], 2)})` : ""}${rows.length ? `<br>${rows.join("<br>")}` : ""}`;
     } });
   }
   function wentChart(el, d) {
     const ages = [0, ...d.months.age], rows = ages.map((age, i) => ({ age, ...Object.fromEntries(WENT.map(([k]) => [k, d.hundred[k][i]])) })).filter((r) => r.paying != null);
     const f = A.frame(el, { height: 290, margin: { top: 12, right: 12, bottom: 46, left: 46 }, label: `Share of loans paying, late, charged off and paid off, by month, for ${d.name}` });
-    const x = d3.scaleLinear().domain([0, d3.max(ages)]).range([0, f.w]), y = d3.scaleLinear().domain([0, 1]).range([f.h, 0]);
+    const end = d3.max(rows, (r) => r.age), x = d3.scaleLinear().domain([0, end]).range([0, f.w]), y = d3.scaleLinear().domain([0, 1]).range([f.h, 0]);
     A.axisLeft(f, y, { format: d3.format(".0%"), values: [0, 0.25, 0.5, 0.75, 1] });
-    A.axisBottom(f, x, { title: "Months since cutoff", values: d3.range(0, d3.max(ages) + 1, 12) });
+    A.axisBottom(f, x, { title: "Months since cutoff", values: d3.range(0, end + 1, 12) });
     const stack = d3.stack().keys(WENT.map(([k]) => k))(rows), area = d3.area().x((p) => x(p.data.age)).y0((p) => y(p[0])).y1((p) => y(p[1]));
     f.g.selectAll("path.layer").data(stack).join("path").attr("class", "layer").attr("d", area).attr("fill", (s) => WENT.find(([k]) => k === s.key)[2]).attr("stroke", C.paper).attr("stroke-width", 1.5);
     const rule = f.g.append("line").attr("y1", 0).attr("y2", f.h).attr("stroke", C.ink).style("display", "none");
@@ -54,7 +54,7 @@
   }
   const COLUMNS = (d) => [{ name: "Month", value: (i) => d.months.age[i] }, { name: "Ends", text: true, value: (i) => fmt.month(d.months.month[i]) }, { name: "Charged off", value: (i) => (d.months.charged_off[i] == null ? "" : `$${fmt.int(d.months.charged_off[i])}`) },
     { name: "Recovered", value: (i) => (d.months.recovered[i] == null ? "" : `$${fmt.int(d.months.recovered[i])}`) }, { name: "Net loss so far", value: (i) => fmt.pct(d.months.net[i], 2) }, { name: "Pool left", value: (i) => fmt.pct(d.months.left[i]) },
-    ...(d.curves && d.curves.a ? [{ name: "Published", value: (i) => fmt.pct(d.curves.a[d.months.age[i]], 2) }] : []), { name: "Report", text: true, value: (i) => `<a href="${A.EDGAR(d.cik, d.months.accession[i])}">filed ${d.months.filed[i]}</a>` }];
+    ...(d.curves && d.curves.a ? [{ name: "Published", value: (i) => (d.curves.a[d.months.age[i]] == null ? "" : fmt.pct(d.curves.a[d.months.age[i]], 2)) }] : []), { name: "Report", text: true, value: (i) => `<a href="${A.EDGAR(d.cik, d.months.accession[i])}">filed ${d.months.filed[i]}</a>` }];
   const monthly = (el, d) => A.numbers(el, COLUMNS(d), d3.range(d.months.age.length));
 
   window.ALF_DEAL = { LINES, WENT, actual, forecasts, legend, lossChart, wentChart, lateChart, monthly };

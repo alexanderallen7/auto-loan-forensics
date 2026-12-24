@@ -18,6 +18,8 @@
     A.responsive("#c-deal", () => D.lossChart("#c-deal", d));
     D.monthly("#t-deal", d);
     A.legend("#l-went", D.WENT.map(([, name, color]) => ({ name, color })));
+    const counted = d.hundred.paying.length - 1;                                  // months whose loans were counted, one by one, in the full study
+    $("#d-behind").textContent = counted < d.months.age.length ? ` Counted through month ${d.months.age[counted - 1]}, when the whole loan history was last read.` : "";
     A.responsive("#c-went", () => D.wentChart("#c-went", d));
     A.responsive("#c-late", () => D.lateChart("#c-late", d));
     $("#d-rates").hidden = !d.bands;

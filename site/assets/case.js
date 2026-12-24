@@ -8,7 +8,7 @@
     return out;
   }
   A.json(`data/deals/${deal}.json`).then((d) => {
-    const slider = $("#r-month"), play = $("#r-play"), now = $("#r-now"), cells = $("#r-cells"), n = d.months.age.length, real = D.actual(d);
+    const slider = $("#r-month"), play = $("#r-play"), now = $("#r-now"), cells = $("#r-cells"), n = Math.min(d.months.age.length, d.hundred.paying.length - 1), real = D.actual(d);      // the squares stop at the last full study
     slider.max = n;
     cells.innerHTML = "<span></span>".repeat(100);
     const spots = [...cells.children];

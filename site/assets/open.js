@@ -29,7 +29,7 @@
         A.hover(g, (r) => `<b>${r.name}</b>, month ${r.age}<br>Lost so far: ${fmt.pct(r.net, 2)}, with ${fmt.pct(r.left, 0)} of the pool left<br>In 12 months: ${fmt.pct(r.in_12, 2)}<br>At the end: ${fmt.pct(r.end, 2)} (${fmt.pct(r.low, 2)} to ${fmt.pct(r.high, 2)})${r.published != null ? `<br>Published assumption: ${fmt.pct(r.published, 2)}` : ""}`);
       });
       A.numbers("#t-open", [{ name: "Deal", text: true, value: (r) => `<a href="deals.html?deal=${r.deal}">${r.name}</a>` }, { name: "Months since cutoff", value: (r) => r.age }, { name: "Pool left", value: (r) => fmt.pct(r.left, 0) }, { name: "Lost so far", value: (r) => fmt.pct(r.net, 2) },
-        { name: "In 12 months", value: (r) => fmt.pct(r.in_12, 2) }, { name: "At the end", value: (r) => fmt.pct(r.end, 2) }, { name: "Range", value: (r) => `${fmt.pct(r.low, 2)} to ${fmt.pct(r.high, 2)}` }, { name: "Published", value: (r) => (r.published == null ? "" : fmt.pct(r.published, 2)) }], some);
+        { name: "In 12 months", value: (r) => fmt.pct(r.in_12, 2) }, { name: "At the end", value: (r) => fmt.pct(r.end, 2) }, { name: "Range", value: (r) => `${fmt.pct(r.low, 2)} to ${fmt.pct(r.high, 2)}` }, { name: "Published", value: (r) => (r.published == null ? "" : fmt.pct(r.published, 2)) }, { name: "Forecast made", text: true, value: (r) => fmt.date(r.made) }], some);
       history.replaceState(null, "", `${location.pathname}?${new URLSearchParams({ lender: lender.value, ...(group.value === "all" ? {} : { group: group.value }) })}`);
     }
     [lender, group].forEach((el) => el.addEventListener("change", draw));
