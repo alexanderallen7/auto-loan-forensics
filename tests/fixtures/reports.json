@@ -1087,7 +1087,7 @@
   "expected": {
    "period_start": "2018-02-01",
    "period_end": "2018-02-28",
-   "pool_original": 1261980248.0,
+   "pool_original": 1346226236.0,
    "loans_original": 46634.0,
    "pool_start": 1265466913.0,
    "pool_end": 1228458757.0,
@@ -1127,7 +1127,7 @@
   "expected": {
    "period_start": "2026-10-01",
    "period_end": "2026-10-31",
-   "pool_original": 1305721035.0,
+   "pool_original": 1334985029.0,
    "loans_original": 33709.0,
    "pool_start": 1067104850.0,
    "pool_end": 1032158403.0,

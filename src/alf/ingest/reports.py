@@ -270,7 +270,7 @@ def late(first: str, second: str, third: str, fourth: str | None, pick: int, **w
 GM = Reader(
     period=(ends(r"Monthly Period Beginning", r"Monthly Period Ending"),),
     fields={
-        "pool_original": At(r"^Total\b", -1, after=r"Purchases \| Units"),
+        "pool_original": At(r"^Total\b", 1, after=r"Purchases \| Units"),
         "loans_original": (At(r"Original Number of Receivables", 0), At(r"^Total\b", 0, after=r"Purchases \| Units")),
         "pool_start": At(r"Beginning of period Aggregate Principal Balance"),
         "pool_end": At(r"End of period Aggregate Principal Balance"),
