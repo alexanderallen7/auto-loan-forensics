@@ -155,6 +155,17 @@ def lenders(res: Results, deals: pd.DataFrame) -> list[dict]:
     return sorted(out, key=lambda r: -r["pool"])
 
 
+def latest(add, row: dict) -> None:
+    """The numbers about a deal that move with every report. `add` takes a key, a value, its text and a note."""
+    add("months", row["age"], fmt_int(row["age"]), "months from the cutoff to the last report")
+    if row["net_loss"] is not None:
+        add("net_loss", row["net_loss"], fmt_big(row["net_loss"]), "net loss so far, from the deal's own report")
+        add("net_loss_share", row["net_loss_share"], fmt_pct(row["net_loss_share"], 2), "net loss so far, share of the balance at cutoff")
+    for key, note in (("pool_left", "balance left at the last report, share of the start"), ("late_60", "balance 60 or more days late at the last report, share of the balance still open")):
+        if row[key] is not None:
+            add(key, float(row[key]), fmt_pct(row[key], 1), note)
+
+
 def each_deal(res: Results, deals: pd.DataFrame) -> list[dict]:
     out = []
     for r in deals.sort_values(["sold", "deal"]).to_dict("records"):
@@ -166,13 +177,9 @@ def each_deal(res: Results, deals: pd.DataFrame) -> list[dict]:
         row["name"], row["last"] = deal_name(r["deal"], r["lender"], r["lender_name"]), month_in_words(int(r["last_period"]))
         row["late_60"] = float(late.late_60.iloc[-1]) if late.loans.iloc[-1] >= config.MIN_GROUP else None
         add("loans", int(r["loans"]), fmt_int(r["loans"]), "loans at cutoff"), add("pool", float(r["pool"]), fmt_big(r["pool"]), "balance at cutoff")
-        add("months", int(r["age"]), fmt_int(r["age"]), "months from the cutoff to the last report")
-        if row["net_loss"] is not None:
-            add("net_loss", row["net_loss"], fmt_big(row["net_loss"]), "net loss so far, from the deal's own report")
-            add("net_loss_share", row["net_loss_share"], fmt_pct(row["net_loss_share"], 2), "net loss so far, share of the balance at cutoff")
+        latest(add, row)
         for key, note in (("score", "average credit score"), ("rate", "average interest rate"), ("published_life", "the lender's published loss assumption for the life of the deal"),
-                          ("published_to_call", "the published assumption through the expected early payoff of the bonds"), ("pool_left", "balance left at the last report, share of the start"),
-                          ("late_60", "balance 60 or more days late at the last report, share of the balance still open")):
+                          ("published_to_call", "the published assumption through the expected early payoff of the bonds")):
             if row[key] is not None:
                 add(key, float(row[key]), fmt_int(row[key]) if key == "score" else fmt_pct(row[key], 2 if key.startswith("published") else 1), note)
         out.append(row)

@@ -16,6 +16,7 @@ because lenders code every loan that way when a deal is called.
 from __future__ import annotations
 
 import duckdb
+import numpy as np
 import pyarrow.parquet as pq
 
 from . import config
@@ -32,6 +33,11 @@ STRETCHES = (3, 6, 12, 18, 24, 36, 60)             # where each stretch of month
 LATE = "(case when days_late < 1 then 0 when days_late < 30 then 1 when days_late < 60 then 2 when days_late < 90 then 3 else 4 end)"
 FIFTHS = 5
 LATE_NAMES = ["on time", "1 to 29 days late", "30 to 59 days late", "60 to 89 days late", "90 or more days late"]
+
+
+def lateness(days_late: np.ndarray) -> np.ndarray:
+    """LATE for an array of days."""
+    return np.searchsorted((1, 30, 60, 90), days_late, side="right")
 
 
 def _path(folder, deal: str) -> str:

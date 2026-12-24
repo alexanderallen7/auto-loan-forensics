@@ -4,6 +4,8 @@ A group is stored as the position of its band, counted from zero. Minus one mean
 """
 from __future__ import annotations
 
+import numpy as np
+
 from . import config
 
 NOT_STATED = -1
@@ -46,6 +48,12 @@ LTV_NAMES = ["under 80%", "80% to 99%", "100% to 119%", "120% to 139%", "140% an
 NAMES = {"rate_band": RATE_NAMES, "score_band": SCORE_NAMES, "ltv_band": LTV_NAMES, "used": ["new", "used"],
          "subsidized": ["not subsidized", "subsidized"]}
 MISSING = {"rate_band": "no rate", "score_band": "no score", "ltv_band": "no vehicle value", "used": "not stated", "subsidized": "not stated"}
+
+
+def score_band(score: np.ndarray) -> np.ndarray:
+    """SQL["score_band"] for an array of scores."""
+    known = (score >= SCORE_RANGE[0]) & (score <= SCORE_RANGE[1])
+    return np.where(known, np.searchsorted(config.SCORE_EDGES, score, side="right") - 1, NOT_STATED)
 
 
 def name(what: str, position: int) -> str:

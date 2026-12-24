@@ -53,6 +53,7 @@ class Table:
     loss: np.ndarray                                # group x band x bucket x stage x stretch, share of the balance written off
     back: np.ndarray                                # the same for recoveries on those loans
     late_back: np.ndarray                           # group x stage x stretch: recoveries on loans written off already, over a year's charge-offs
+    held: np.ndarray                                # shaped like `loss`: the balances behind each rate, dollars
 
 
 def stage_of(age) -> np.ndarray:
@@ -174,7 +175,7 @@ def fit(h: History, period: int, window: int) -> Table:
     base, got = total(np.repeat(s.written[:, None], PARTS, axis=1)), total(h.late_back)
     with np.errstate(invalid="ignore", divide="ignore"):
         late_back = np.where(base > 0, got / base, 0.0)
-    return Table(rates[0], rates[1], late_back)
+    return Table(rates[0], rates[1], late_back, held)
 
 
 def covered(h: History, period: int) -> int:
@@ -212,33 +213,46 @@ def on(h: History, day: dt.date) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def paths(h: History, day: dt.date, window: int, now: pd.DataFrame) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """For each deal in `now`: the table's losses ahead, and the lender's and the deal's ratio to the table.
-    The lender's ratio covers the start months of the last two years whose next 12 months were public."""
-    period = last_public(day)
-    t = fit(h, period, window)
-    deal, month = now.deal.to_numpy(), now.month.to_numpy()
-    ahead = expected(t, state(h, deal, month))
-    begin = h.first_period[h.start_deal] + h.start_month - 1
-    lately = (begin + YEAR <= period) & (begin + YEAR > period - 2 * YEAR)
-    ds, ms = h.start_deal[lately], h.start_month[lately]
-    hoped = at(expected(t, state(h, ds, ms)), YEAR)
+def lately(h: History, period: int, deal: np.ndarray, month: np.ndarray) -> np.ndarray:
+    """Which start months the lender's ratio covers: their next 12 months were public, and ended within the last two years."""
+    begin = h.first_period[deal] + month - 1
+    return (begin + YEAR <= period) & (begin + YEAR > period - 2 * YEAR)
+
+
+def year_before(month: np.ndarray) -> np.ndarray:
+    """The start month a deal's own ratio runs from: about a year back, or the cutoff when the deal is younger."""
+    return np.maximum(month - YEAR, 0) // cubes.EVERY * cubes.EVERY
+
+
+def ratios(h: History, now: pd.DataFrame, ds: np.ndarray, ms: np.ndarray, hoped: np.ndarray, before: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """How each deal's lender, and the deal itself, have done against the table. `hoped` is what the table expected
+    of the start months (ds, ms) over 12 months, and `before` what it expected of each deal since `year_before`."""
     age = age_at(h, ds, ms)
     actual = np.array([(b - a) if (a := reported(h.book[h.names[d]], x, h.pool[d])) is not None and (b := reported(h.book[h.names[d]], x + YEAR, h.pool[d])) is not None else np.nan
                        if h.names[d] in h.book else np.nan for d, x in zip(ds, age)])
     good = np.isfinite(actual)
+    deal = now.deal.to_numpy()
     by_lender = {}
     for who in set(h.lender[deal]):
         some = good & (h.lender[ds] == who)
         by_lender[who] = ratio(actual[some], hoped[some])
     lender = np.array([by_lender[w] for w in h.lender[deal]])
-    # The deal against the table over the last year, or since the cutoff when it is younger.
-    then = np.maximum(month - YEAR, 0) // cubes.EVERY * cubes.EVERY
-    age_then = age_at(h, deal, then)
-    before = at(expected(t, state(h, deal, then)), now.age.to_numpy() - age_then)
+    age_then = age_at(h, deal, year_before(now.month.to_numpy()))
     own = np.array([h.book[n].at(a) - (h.book[n].at(b) if b > 0 else 0.0) if b == 0 or h.book[n].at(b) is not None else np.nan for n, a, b in zip(now.name, now.age, age_then)]) * h.pool[deal]
     itself = np.array([ratio(np.array([a]), np.array([e])) if np.isfinite(a) else 1.0 for a, e in zip(own, before)])
-    return ahead, lender, itself
+    return lender, itself
+
+
+def paths(h: History, day: dt.date, window: int, now: pd.DataFrame) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """For each deal in `now`: the table's losses ahead, and the lender's and the deal's ratio to the table."""
+    period = last_public(day)
+    t = fit(h, period, window)
+    deal, month = now.deal.to_numpy(), now.month.to_numpy()
+    some, then = lately(h, period, h.start_deal, h.start_month), year_before(month)
+    ds, ms = h.start_deal[some], h.start_month[some]
+    hoped = at(expected(t, state(h, ds, ms)), YEAR)
+    before = at(expected(t, state(h, deal, then)), now.age.to_numpy() - age_at(h, deal, then))
+    return expected(t, state(h, deal, month)), *ratios(h, now, ds, ms, hoped, before)
 
 
 def combine(now: pd.DataFrame, pool: np.ndarray, ahead: np.ndarray, lender: np.ndarray, itself: np.ndarray, w: float, v: float) -> np.ndarray:
@@ -265,6 +279,7 @@ PICK_DAYS = tuple(dt.date(y, m, 1) for y in range(2019, 2023) for m in (1, 7) if
 TEST_FROM = dt.date(2024, 1, 1)
 END = int(ENDS[-1])                                 # far enough ahead that a deal has ended
 LOOK = {12: "12 months later", 24: "24 months later", END: "at the end"}
+SOON = (3, 6)                                       # nearer dates, for the running score of stored forecasts
 YOUNGEST = 3                                        # a deal needs this many months of results
 
 
@@ -358,10 +373,8 @@ def run(res: Results, deals: pd.DataFrame, draws: int = config.FORECAST_DRAWS) -
     return out, h, chosen
 
 
-def forecast(h: History, day: dt.date, chosen: dict, ranges: dict) -> pd.DataFrame:
-    """A forecast for every deal still reporting on a day, as a share of the pool at cutoff."""
-    now = on(h, day)
-    ahead_, lender, itself = paths(h, day, chosen["window"], now)
+def laid_out(h: History, day: dt.date, now: pd.DataFrame, ahead_: np.ndarray, lender: np.ndarray, itself: np.ndarray, chosen: dict, ranges: dict) -> pd.DataFrame:
+    """One row per deal: the forecast at each number of months ahead, its range, and the benchmark, as shares of the pool."""
     path = combine(now, h.pool[now.deal], ahead_, lender, itself, chosen["lender"], chosen["deal"])
     out = pd.DataFrame({"made": day, "deal": now.name, "lender": h.lender[now.deal], "age": now.age, "month": now.month, "net": now.net, "lender_ratio": lender, "deal_ratio": itself})
     for months in ENDS[1:]:
@@ -369,5 +382,12 @@ def forecast(h: History, day: dt.date, chosen: dict, ranges: dict) -> pd.DataFra
     for months in LOOK:
         low, high = ranges[str(months)]
         out[f"low_{months}"], out[f"high_{months}"] = now.net + (out[f"at_{months}"] - now.net) * low, now.net + (out[f"at_{months}"] - now.net) * high
+    for months in (*SOON, *LOOK):
         out[f"benchmark_{months}"] = developed(h, day, now, months)
     return out
+
+
+def forecast(h: History, day: dt.date, chosen: dict, ranges: dict) -> pd.DataFrame:
+    """A forecast for every deal still reporting on a day, as a share of the pool at cutoff."""
+    now = on(h, day)
+    return laid_out(h, day, now, *paths(h, day, chosen["window"], now), chosen, ranges)
