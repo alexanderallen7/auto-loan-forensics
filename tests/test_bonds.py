@@ -78,3 +78,19 @@ def test_labels_are_read_the_same_way_however_they_are_written():
     # A list marked e. and f. holds no classes E and F, and a lone letter needs the word class or its own cell.
     rows = ["e. Servicing fee | 1,250,000.00", "B other amounts | 2,000,000.00", "Class B | 3,000,000.00", "C | 4,000,000.00"]
     assert B.in_rows(rows) == {"B": 3_000_000.0, "C": 4_000_000.0}
+
+
+@pytest.mark.parametrize("rows", [
+    ["{94} Specified Reserve Balance | 3,300,000.00", "{95} Beginning of period Reserve Account balance | 3,300,000.00", "Deposit to the Reserve Account | 1,900,000.00", "Class N Reserve Account Balance | 990,000.00"],
+    ["Reserve Account | 3,300,000.00 | 3,300,000.00 | 3,300,000.00"],
+    ["Required Reserve Amount | 3,300,000.00"],
+    ["VI. RESERVE ACCOUNT", "Beginning Period Amount | 3,300,000.00", "Ending Period Amount | 3,300,000.00"],
+    ["As required under Regulation RR the fair value is $16,000,000 and the reserve account " + "x" * 400 + " (77) Beginning of Period Reserve Account Balance (77) 3,300,000.00 (80) Ending Reserve Account Balance (80) 3,300,000.00"],
+], ids=["printed often", "one line", "called required", "under a heading", "all in one line"])
+def test_the_reserve_account_is_the_amount_its_lines_agree_on(rows):
+    assert B.reserve(rows, 330e6) == 3_300_000.0
+    assert B.reserve(rows, 30e6) is None                                       # more than 5% of the pool is something else
+
+
+def test_an_amount_seen_once_is_not_taken_for_the_reserve():
+    assert B.reserve(["Reserve Account Deposit | 3,300,000.00"], 330e6) is None

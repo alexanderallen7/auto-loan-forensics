@@ -1,4 +1,5 @@
-"""Each deal's bond classes: the original balance and interest rate, from the deal's first monthly report.
+"""Each deal's bond classes, from the deal's first monthly report: the original balances, the interest rates,
+and the cash held in reserve behind them.
 
 In the first month a class still owes what it was sold for, so its starting balance is the original one. The
 lenders lay their reports out differently, and the balances are looked for in the ways listed in READINGS. A
@@ -12,6 +13,8 @@ deal counts only if
     prints, give or take the rounding of what is printed.
 
 A floating-rate class then takes the rate of the fixed class sold beside it.
+
+The reserve account's balance is the amount its lines agree on, if that is 0.05% to 5% of the pool.
 """
 from __future__ import annotations
 
@@ -39,6 +42,10 @@ ORIGINAL = re.compile(rf"original\s+class\s+{CLASS}\s+note balance\s*(?:\(\d+\))
 WITH_RATE = re.compile(rf"class\s+{CLASS}\s+[\d,]+\.\d\d\s+[\d,.]+\s+(\d{{1,2}}\.\d+)\s*%\s+\d", re.I)
 NOTHING_PAID = re.compile(rf"^total paid to\s+{CLASS}\s+holders\s*\|\s*0\.00$", re.I)
 SMALLEST = 1_000_000                                   # no class is smaller
+LONG_LINE = 400
+RESERVE = re.compile(r"\breserve (?:account|acct|fund|amount|balance)|\bcash reserve", re.I)
+IN_RESERVE = re.compile(r"(?:beginning of period|ending) reserve account balance\s*\(\d+\)\s*([\d,]+\.\d\d)", re.I)
+RESERVE_ROWS = 9                                       # Hyundai names the account in a heading and not in the rows under it
 
 
 def name(label: str) -> str:
@@ -262,6 +269,32 @@ def balances(rows: list[str], pool: float) -> tuple[dict[str, float], str]:
     return {}, why
 
 
+# ------------------------------------------------------------------------------------ the reserve account
+def reserve(rows: list[str], pool: float) -> float | None:
+    """The cash in the reserve account after the first payment. Reports print it as the required, starting and
+    ending balance, so the amount printed most often is it. An amount printed once has to be called required."""
+    seen, called, inside = {}, set(), 0
+
+    def add(amount: str, words: str) -> None:
+        value = float(amount.replace(",", ""))
+        if 0.0005 * pool <= value <= 0.05 * pool:
+            seen[value] = seen.get(value, 0) + 1
+            if re.search(r"specified|required|initial|original", words, re.I):
+                called.add(value)
+
+    for line in rows:
+        if len(line) > LONG_LINE:                          # a page whose text comes as one line (Carvana from 2023 on)
+            for m in IN_RESERVE.finditer(line):
+                add(m.group(1), "")
+            continue
+        inside = RESERVE_ROWS if re.fullmatch(r"[IVX]+\.\s*(?:\|\s*)?reserve account", line.strip(), re.I) else inside - 1
+        if (inside > 0 or RESERVE.search(line)) and not re.search(r"class n reserve", line, re.I):
+            for amount in re.findall(r"\d{1,3}(?:,\d{3})+(?:\.\d+)?", line):
+                add(amount, line)
+    best = max(seen, key=lambda v: (seen[v], v in called), default=None)
+    return best if best is not None and (seen[best] > 1 or best in called) else None
+
+
 # ------------------------------------------------------------------------------------------------ a deal
 def early_reports(deal: str) -> list[pd.DataFrame]:
     """The first month's reports, the newest filing first, and then the second month's."""
@@ -301,8 +334,8 @@ def one(deal: str, pool: float) -> tuple[list[dict], str]:
         if wrong := unearned("\n".join(rows), balance, {c: r for c, r in rate.items() if full.get(c) == r}):
             why = f"no interest printed that fits {', '.join(f'{c} at {rate[c]:.3%}' for c in wrong)}"
             continue
-        first = report.iloc[0]
-        return [{"deal": deal, "class": c, "rank": i + 1, "original": balance[c], "rate": full[c], "floating": full[c] != rate.get(c), "accession": first.accession, "cik": int(first.cik), "period": first.period} for i, c in enumerate(classes)], ""
+        first, held = report.iloc[0], reserve(rows, pool)
+        return [{"deal": deal, "class": c, "rank": i + 1, "original": balance[c], "rate": full[c], "floating": full[c] != rate.get(c), "reserve": held, "accession": first.accession, "cik": int(first.cik), "period": first.period} for i, c in enumerate(classes)], ""
     return [], why
 
 
