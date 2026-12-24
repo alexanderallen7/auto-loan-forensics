@@ -156,7 +156,7 @@ def run(deals: pd.DataFrame, say=print, threads: int = 0, days: list[dt.date] | 
     for day in days or refits():
         done = OUT / f"scores_{day}.parquet"
         end = half_year_after(day)
-        tests = deals[(deals.sold >= day) & (deals.sold < end) & deals.launch_used & (deals.age >= min(config.HORIZONS))]
+        tests = deals[(deals.sold >= day) & (deals.sold < end) & deals.public_at_sale & (deals.age >= min(config.HORIZONS))]
         if done.exists() or tests.empty:
             continue
         began = time.time()

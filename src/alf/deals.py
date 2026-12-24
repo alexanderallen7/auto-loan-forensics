@@ -43,6 +43,16 @@ def balances_as_of(notes: dict, cutoff: dt.date, stated: float | None) -> dt.dat
     return day if abs((day - cutoff).days) <= 45 and day < month_end(notes["first_period"]) else cutoff
 
 
+def public_at_sale(notes: dict, sold: dt.date) -> bool:
+    """Whether the file that describes the loans was public when the deal was sold, and shows the pool the
+    deal opened with. Only then can a model be tested on it."""
+    launch = notes["launch_file"]
+    if not launch or dt.date.fromisoformat(launch["filed"]) > sold:
+        return False
+    opened = notes["first_file"]["opened"]
+    return min(abs(launch["closed"] / opened - 1), abs(launch["opened"] / opened - 1)) < 0.001
+
+
 def months_between(start: dt.date, end: dt.date) -> float:
     return (end - start).days / MONTH_DAYS
 
@@ -98,6 +108,7 @@ def _row(deal: str, prospectus: dict, check: dict, filings: list[dict], last_fil
             "keeps": prospectus.get("keeps"), "published_life": prospectus.get("life"), "published_to_call": prospectus.get("to_call"),
             "published_timing": prospectus.get("timing"), "prospectus": prospectus.get("link"),
             "unexplained_share": notes["unexplained_either_way"], "launch_used": notes["launch_used"],
+            "public_at_sale": public_at_sale(notes, L.sale_date(filings)),
             "reconciles": bool(check.get("passes")), "files": sum(1 for r in filings if r["form"] in ix.LOAN_FORMS)}
 
 

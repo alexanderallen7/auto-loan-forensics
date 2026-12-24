@@ -24,6 +24,7 @@ TABLES = {"cash_rate_score": ("rate_band", "score_band", "subsidized"),
           "cash_rate_ltv": ("rate_band", "used", "ltv_band", "subsidized"),
           "late": ("score_band", "bucket")}
 LATE = "(case when days_late < 1 then 0 when days_late < 30 then 1 when days_late < 60 then 2 when days_late < 90 then 3 else 4 end)"
+FIFTHS = 5
 LATE_NAMES = ["on time", "1 to 29 days late", "30 to 59 days late", "60 to 89 days late", "90 or more days late"]
 
 
@@ -31,11 +32,12 @@ def _path(folder, deal: str) -> str:
     return "read_parquet('" + str(folder / f"{deal}.parquet").replace("\\", "/") + "')"
 
 
-def build(deal: str, threads: int = 2, memory: str = "900MB") -> dict[str, int]:
+def _start(deal: str, threads: int, memory: str, extra: str = "", join: str = "", only: str = "true") -> duckdb.DuckDBPyConnection:
+    """Two tables every query below works from: `l`, one row per loan with its bands, and `m`, its months."""
     last = R.notes_of(deal)["months"]
     con = duckdb.connect(config={"threads": threads, "memory_limit": memory})
     con.sql(f"""create temp table l as select loan, opening_balance, days_late_0, ending, end_month, last_month,
-                {', '.join(f'{sql}::tinyint {name}' for name, sql in SQL.items())} from {_path(R.LOANS, deal)}""")
+                {', '.join(f'{sql}::tinyint {name}' for name, sql in SQL.items())}{extra} from {_path(R.LOANS, deal)} {join} where {only}""")
     # In the last month a loan taken back is put back at the balance that was paid for it.
     con.sql(f"""create temp table m as
         select m.loan, m.month, m.interest::bigint interest, m.principal::bigint principal, m.recovery::bigint recovery, m.chargeoff::bigint chargeoff,
@@ -45,6 +47,46 @@ def build(deal: str, threads: int = 2, memory: str = "900MB") -> dict[str, int]:
                m.days_late, l.* exclude (loan)
         from (select m.*, (l.ending = {R.REMOVED} and l.end_month = {last} and m.month = {last} and m.repurchase > 0) back
               from {_path(R.MONTHS, deal)} m join l using (loan)) m join l using (loan)""")
+    return con
+
+
+def _cash(keys: tuple[str, ...]) -> str:
+    by = ", ".join(keys)
+    return f"""
+        select 0::smallint as "month", {by}, count(*)::int loans, sum(opening_balance)::bigint balance,
+               sum(case when days_late_0 >= 60 then opening_balance else 0 end)::bigint late_balance, 0::bigint interest, 0::bigint principal,
+               0::bigint recovery, 0::bigint repurchase, 0::bigint chargeoff, 0::bigint adjustment, 0::int charged_off_loans
+        from l where opening_balance > 0 group by all
+        union all
+        select "month", {by}, sum((balance > 0)::int)::int, sum(balance)::bigint, sum(case when days_late >= 60 then balance else 0 end)::bigint,
+               sum(interest)::bigint, sum(principal)::bigint, sum(recovery)::bigint, sum(repurchase)::bigint, sum(chargeoff)::bigint, sum(adjustment)::bigint,
+               sum((ending = {R.CHARGED_OFF} and end_month = "month")::int)::int
+        from m group by all"""
+
+
+def _write(con: duckdb.DuckDBPyConnection, table: str, deal: str, query: str) -> int:
+    got = con.sql(f"select * from ({query}) order by all").arrow()
+    got = got.read_all() if hasattr(got, "read_all") else got
+    folder = OUT / table
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / f"{deal}.parquet"
+    pq.write_table(got, path.with_suffix(".part"), compression="zstd")
+    path.with_suffix(".part").replace(path)
+    return got.num_rows
+
+
+def by_risk(deal: str, risk: str, threads: int = 2, memory: str = "900MB") -> int:
+    """Cash by interest rate band and fifth of predicted risk within the band, for a deal the model never saw.
+    `risk` is the file with each loan's prediction. A loan that was in an earlier deal is left out."""
+    fifth = f", ntile({FIFTHS}) over (partition by {SQL['rate_band']} order by risk_boosted, loan)::tinyint - 1 fifth"
+    con = _start(deal, threads, memory, fifth, f"filed join read_parquet('{str(risk).replace(chr(92), '/')}') predicted using (loan)", "fresh and opening_balance > 0")
+    rows = _write(con, "cash_rate_fifth", deal, _cash(("rate_band", "fifth", "subsidized")))
+    con.close()
+    return rows
+
+
+def build(deal: str, threads: int = 2, memory: str = "900MB") -> dict[str, int]:
+    con = _start(deal, threads, memory)
     sizes = {}
     for table, keys in TABLES.items():
         if table == "late":
@@ -56,24 +98,7 @@ def build(deal: str, threads: int = 2, memory: str = "900MB") -> dict[str, int]:
                 select "month", {by}, (case when balance > 0 then {LATE} else -1 end)::tinyint, sum((balance > 0)::int)::int, sum(balance)::bigint,
                        sum(chargeoff)::bigint, sum(recovery)::bigint from m group by 1, 2, 3"""
         else:
-            by = ", ".join(keys)
-            query = f"""
-                select 0::smallint as "month", {by}, count(*)::int loans, sum(opening_balance)::bigint balance,
-                       sum(case when days_late_0 >= 60 then opening_balance else 0 end)::bigint late_balance, 0::bigint interest, 0::bigint principal,
-                       0::bigint recovery, 0::bigint repurchase, 0::bigint chargeoff, 0::bigint adjustment, 0::int charged_off_loans
-                from l where opening_balance > 0 group by all
-                union all
-                select "month", {by}, sum((balance > 0)::int)::int, sum(balance)::bigint, sum(case when days_late >= 60 then balance else 0 end)::bigint,
-                       sum(interest)::bigint, sum(principal)::bigint, sum(recovery)::bigint, sum(repurchase)::bigint, sum(chargeoff)::bigint, sum(adjustment)::bigint,
-                       sum((ending = {R.CHARGED_OFF} and end_month = "month")::int)::int
-                from m group by all"""
-        got = con.sql(f"select * from ({query}) order by all").arrow()
-        got = got.read_all() if hasattr(got, "read_all") else got
-        folder = OUT / table
-        folder.mkdir(parents=True, exist_ok=True)
-        path = folder / f"{deal}.parquet"
-        pq.write_table(got, path.with_suffix(".part"), compression="zstd")
-        path.with_suffix(".part").replace(path)
-        sizes[table] = got.num_rows
+            query = _cash(keys)
+        sizes[table] = _write(con, table, deal, query)
     con.close()
     return sizes
