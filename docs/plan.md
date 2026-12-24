@@ -1,0 +1,305 @@
+# Analysis plan
+
+Written on December 24, 2026, before any analysis code and before any filing was loaded. Every
+question, definition, threshold, date and decision rule below was fixed first. Anything changed
+later goes in the amendment log at the end, and a change made after seeing a result is marked that
+way.
+
+## 1. What the project asks
+
+Lenders bundle car loans into deals and sell bonds backed by them. Since late 2016 the SEC has
+required the lender to file every loan in a registered deal, every month. This project follows
+those loans and asks three questions.
+
+1. **Did the interest rate cover the losses?** For loans whose rate was not subsidized, what yearly
+   return was left after losses, and at what rate does charging more stop paying for the extra
+   losses?
+2. **Which loans go bad?** Using only what was known when the deal was sold, how well can a model
+   rank and price the risk of a charge-off, and what does the lender's own rate add?
+3. **Did the lender see it coming?** Many lenders publish the share of the pool they expect to
+   lose. How close were they, and does a model do better than simple corrections of that number?
+
+**What the data covers.** These are loans that lenders chose to sell in registered deals. Many
+subprime deals are sold privately and never file loan data. Nothing here describes all car loans.
+
+## 2. What had already been seen
+
+These results were known before the plan was written. None of them can be called a discovery of this
+project's tests.
+
+- The outcomes of Exeter 2022-1 (net losses of 24.56% of the pool by October 2026) and Santander
+  Drive 2022-1 (10.12% at its final report, against a published assumption of 18.00%).
+- A first look at pricing in Exeter 2022-1: loans at 26% and up lost slightly more than they earned.
+- The latest loss figures for Drive 2021-1, CarMax Select 2024-A, World Omni Select 2023-A, World
+  Omni 2022-A, Volkswagen 2021-1, Ford 2022-A and Nissan 2022-A.
+- Published assumptions for Santander Drive 2022-1, Bridgecrest 2024-1, CarMax 2022-1, GM Financial
+  2022-1 and World Omni 2022-A, and the fact that Drive used 27% for five deals in a row.
+- Cardo AI's finding that actual losses ran at a median of 0.56 of the published assumption around
+  month 24.
+- Headline readings in the description of LoanTape's benchmark files, seen while checking their
+  license: 30-day delinquency of 6.35% across all loans in September 2026, 1.67% for prime and
+  17.70% for subprime, and a cumulative net loss of 10.83% at month 36 for subprime loans made in
+  the second quarter of 2022.
+
+**The two case studies were picked after their outcomes were known.** Exeter 2022-1 and Santander
+Drive 2022-1 are illustrations of a loss above and a loss below what might be expected. They are not
+a sample, and the site says so.
+
+## 3. Sources and their terms
+
+Terms are read before a source is used, and this table is updated on the day they are read.
+
+| Source | What comes from it | Terms | Read |
+|---|---|---|---|
+| SEC EDGAR | Loan files (Form ABS-EE, Exhibit 102), servicer comments (Exhibit 103), monthly deal reports (Form 10-D, Exhibit 99), prospectuses (Form 424B), the quarterly form index | To be read and recorded here before the first download. The project declares a contact in its request header and stays under 8 requests a second in total, below the SEC's published limit of 10. | Pending |
+| U.S. Treasury, daily par yield curve | The 2-year yield on each deal's cutoff date | A work of the U.S. government. Treasury's page for these files posts no restriction on reuse. | Dec 24, 2026 |
+| LoanTape, auto-abs-benchmarks | Monthly 30-day and 60-day delinquency rates, used only to cross-check this project's own rates | CC BY 4.0, stated in the repository's README. Credited on the methods page. | Dec 24, 2026 |
+
+**Not used.** Rating agency websites (DBRS Morningstar, S&P, Moody's, Fitch, KBRA) are not read, and
+no rating agency number appears anywhere in the project.
+
+## 4. Which deals are in
+
+The list is built from the SEC's quarterly form index, from the fourth quarter of 2016 to the day of
+the download, by keeping every ABS-EE and ABS-EE/A filing and removing the second listing of the same
+accession number.
+
+**In:** deals backed by a fixed pool of retail car and light truck loans.
+
+**Out:** leases, motorcycles, commercial mortgages and other asset types, dealer inventory loans, and
+deals that keep buying new loans after they close. Each trust left out is counted by reason.
+
+**A deal enters the results only if it reconciles to its own reports** (section 6). A deal that does
+not is named on the methods page with the reason.
+
+**Groups of lenders.** A deal's group comes from the balance-weighted average credit score of its
+pool at cutoff, among loans with a score: below 620 is subprime, 620 to 679 is near-prime, 680 and up
+is prime. The group is known on the day of the sale.
+
+## 5. Definitions
+
+**Time**
+
+- **Cutoff date.** The date in the prospectus from which collections belong to the trust. It is time
+  zero. Loans are often months old by then and had already survived that long, so no loan is counted
+  as at risk before it.
+- **Sale date.** The filing date of the final prospectus. "Known at the sale" means filed on or
+  before that date.
+- **Deal month.** Calendar months from the cutoff date to the end of a reporting period. The first
+  period can cover more than one month and is given its true length.
+- **Public date.** The date a filing was accepted by the SEC. A result counts as public on that date
+  and not on the date the month ended.
+
+**Loans**
+
+- **The pool.** The loans in the final pool. When a launch-day filing holds a larger preliminary
+  pool, the loan count in the first monthly report decides which file is the deal.
+- **Charge-off.** The first month in which the loan file shows a positive charged-off principal
+  amount, or a zero-balance code for a charge-off. Later charge-off amounts on the same loan are
+  added to its loss.
+- **Payoff.** The loan's balance reached zero without a charge-off: paid early or paid on schedule.
+- **Left the pool another way.** Repurchased, replaced or transferred, by the zero-balance code.
+- **Still open.** The last file shows a balance and the deal has ended or the data stops.
+- **A loan that drops out of the file** is classified by its last record. Without a charge-off, a
+  zero balance or a code, a loan whose last record was under 60 days late and whose next payment
+  could have cleared it is a payoff. Any other is "unexplained," is counted, and is treated as still
+  open at its last record.
+- **Net loss.** Charged-off principal less recoveries, in dollars, from the cutoff date on.
+- **60 days late.** The days-past-due field is 60 or more on a loan that has not been charged off.
+- **Subsidized.** The "subvented" field marks a rate subsidy. The codes are read from the SEC's
+  technical specification before any outcome is computed, and the exact rule is added here as an
+  amendment marked "before results." The main pricing result uses loans with no subsidy of any kind.
+
+**Bands.** Rate: two-point bands from under 4% to 28% and up. Credit score: under 500, 500 to 539,
+540 to 579, 580 to 619, 620 to 659, 660 to 699, 700 to 739, 740 to 779, 780 and up, and no score.
+Loan-to-value (amount financed over the vehicle value in the file): under 80%, 80 to 99, 100 to 119,
+120 to 139, 140 and up. Loans with no score are their own group and are never filled in.
+
+## 6. Checks against each deal's own reports
+
+Each monthly report is matched by the label of a line and never by its number, because the numbers
+move from month to month.
+
+| Check | Passes when |
+|---|---|
+| Loans in the pool | Within 0.1% of the count in the first monthly report or the final prospectus |
+| Charge-offs | Loan-file total through the last shared month within the larger of 1% of the report's total and 0.05% of the pool |
+| Net loss | Loan-file total through the last shared month within the larger of 5% of the report's total and 0.10% of the pool |
+
+The net loss check is looser because the loan file shows recoveries before costs and the monthly
+report shows them after. Where a report never states one of the three, the deal is checked on the
+others, and the methods page says which.
+
+**Delinquency** is compared with LoanTape's monthly rates for the same score groups. A gap of more
+than half a percentage point in any year is looked into and written up. It does not remove a deal.
+
+**Units.** Every lender's rates, percentages and dates are checked for scale before use. A rate
+filed as 21.3 is not the same as 0.213, and the parser refuses a file whose median rate falls
+outside 0.1% to 35%.
+
+## 7. Question 1: did the rate cover the losses?
+
+**Sample.** Unsubsidized loans in deals that reconcile and are old enough to judge: at least 36
+months of reports since cutoff, or ended.
+
+**The return.** For each group of loans, the balance at cutoff is money out. Each month's interest,
+principal and recoveries are money in, dated at the end of the reporting period. The yearly return is
+12 times the monthly internal rate of return, which is the same convention as a loan's APR. A loan
+that pays exactly as agreed earns its own rate.
+
+- **Recoveries** are scaled, deal by deal, to the after-cost total in the deal's own reports. The
+  unscaled version is reported beside it.
+- **After the servicing fee.** The same return with the servicing fee in the file taken out of each
+  month's cash.
+- **What is left at the end.** Loans still open at the last report are valued at their balance if
+  they are under 60 days late, and at the group's own recovery rate if they are 60 days late or
+  more. Two checks bracket this: every open balance at full value, and open balances marked down by
+  the group's loss per dollar of balance that left the pool over its last six months.
+- **The yardstick** is the 2-year Treasury par yield on each deal's cutoff date, weighted by balance
+  and converted to the same monthly convention. Two years is close to the average life of these
+  pools.
+
+**The cuts.** Interest rate, credit score, lender, year sold, new or used, and loan-to-value. No
+group with fewer than 30 loans is shown.
+
+**Where higher rates stop paying.** Two points are reported for each year of sale, using rate bands
+with at least 1,000 loans.
+
+- **The peak:** the rate band with the highest return after losses. Above it, a higher rate brought a
+  lower return.
+- **The break-even:** the lowest rate band from which every higher band returned less than the
+  Treasury yield, if there is one.
+
+**Did it move?** The peak and the break-even for deals sold in 2018 are compared with those for deals
+sold in 2023. Intervals come from 1,000 redraws of whole deals. The answer is "yes" only if the 95%
+interval of the difference leaves out zero. The comparison is repeated on lenders that sold deals in
+both years, because the mix of lenders changes.
+
+**What the return leaves out.** Lenders buy many subprime loans from dealers for less than their
+face amount. The files do not show that discount, so the lender earned more than the loan's rate
+says. This is written next to every return.
+
+## 8. Question 2: which loans go bad?
+
+**Target.** A charge-off within 24 months and within 36 months of the deal's cutoff date.
+
+**Inputs.** Only fields in the loan file that was public at the sale, plus facts about the deal
+itself: credit score and whether it is missing, interest rate, amount, original and remaining term,
+months since the loan was made, balance left, payment-to-income, loan-to-value, vehicle value, new or
+used, vehicle age, co-borrower, income and employment verification, state, days late at cutoff,
+subsidy, and the lender. No economic data goes in. Every input carries the date it became public, and
+the code refuses one dated after the sale.
+
+**Four models, one framework.** Time is cut into three-month periods from the cutoff date. In each
+period an open loan can be charged off, pay off, or stay open. Each model estimates the chance of the
+first two, and the chance of a charge-off by month 24 or 36 is built up from both. A loan in a deal
+that is called leaves the count at that point and is not treated as a good loan.
+
+1. Credit score alone, in the bands above, with missing as its own group.
+2. The lender's rate alone, in the bands above.
+3. A logistic scorecard on binned inputs, with each bin's direction checked, that a bank could
+   explain line by line.
+4. Gradient boosting on the same inputs.
+
+**Train on the past, test on the future.** Models are refit every January 1 and July 1, from January
+1, 2020 to July 1, 2024. A refit uses only loan-periods whose filing was public before that date. It
+is tested on deals sold in the six months that follow. Test deals for the 24-month target are those
+sold from January 2020 with 24 months of reports, and for the 36-month target those with 36.
+
+- Each training deal contributes the same number of loans, up to 10,000, drawn with a fixed seed.
+- The gradient boosting settings are chosen once, from a small grid, by training on results public
+  before July 1, 2019 and checking on results filed in the second half of 2019. They are then frozen.
+- A loan that already appeared in an earlier deal is left out of the test set.
+
+**Scoring.** The main score is the AUC inside each deal, averaged over deals, because a pooled AUC
+mostly rewards telling a prime lender from a subprime one. Pooled AUC, log loss, Brier score and
+calibration by tenth of predicted risk are reported beside it. Every interval comes from 1,000
+redraws of whole deals.
+
+**Decision rule.** Gradient boosting is called better than the scorecard only if the 95% interval of
+the difference leaves out zero, in its favor, for both the within-deal AUC and the log loss, at both
+24 and 36 months.
+
+**In dollars.** Within each deal and rate band, test loans are sorted by the gradient boosting
+model's 36-month risk into fifths. The safest and riskiest fifths are compared on net loss, on
+interest less net loss, per $10,000 of balance at cutoff, and on yearly return.
+
+**What the rate knows.** The two full models are refit without the interest rate. The loss in score
+is what the rate adds. Then the rate is predicted from every other field within each lender, and
+loans are sorted by how far the actual rate sits above or below that prediction. If the ones above go
+bad more often, the lender priced something the file does not show.
+
+## 9. Question 3: did the lender see it coming?
+
+**What is forecast.** Each deal's cumulative net loss as a percentage of the pool at cutoff, at month
+24, at month 36, and at the deal's last report if it has ended. The actual figure is the one in the
+deal's own monthly report.
+
+**Four forecasts, each as of the sale date.**
+
+- **(a) The lender's published number**, turned into a monthly curve. The lender's own timing is used
+  where the prospectus gives one. Where it gives only a lifetime number, the timing is the average of
+  the timing curves published, by that date, for deals in the same credit group.
+- **(b) That number, corrected.** Curve (a) is multiplied by the ratio of actual to published losses
+  on the same lender's last four deals with at least 12 months of public results, each compared at
+  its latest public age. With no such deal, (b) equals (a).
+- **(c) The lender's own recent record.** The average actual loss at the same age on the same lender's
+  last four deals to reach it by the sale date. If fewer than two had, deals with at least 12 months
+  of results are used, each carried to that age with the timing curve from (a).
+- **(d) The model** from question 2, added up over the pool. Expected loss is the chance of a
+  charge-off in each period, times the loan's scheduled balance then, times one less the lender's
+  recovery rate. The balance adjustment and the recovery rate come from results public at the refit
+  date.
+
+**Which deals count.** Deals sold from January 2020 that reconcile, publish a number and have reached
+the age in question. All four forecasts are scored on the same deals. Deals whose lender publishes no
+number are scored on (c) and (d) only, in a separate table.
+
+**The rule, fixed in advance.** The error is the average absolute miss, in percentage points of the
+pool. The model adds something at an age only if its average error is lower than both (b)'s and (c)'s
+and the 95% interval of each difference leaves out zero. The overall answer is yes only if that holds
+at both month 24 and month 36. Beating (a) alone does not count, because the published numbers are
+known to run high.
+
+**The intervals** come from a paired bootstrap by lender and quarter: lenders are redrawn, quarters of
+sale are redrawn, and a deal's weight is the product of the two draws, 2,000 times. A version that
+redraws lender-quarter cells is reported as a check.
+
+**Updating with early results.** At months 6 and 12 each forecast is updated: actual losses so far,
+plus the forecast for the months left times a factor between 1 and the deal's own ratio of actual to
+forecast losses. The weight on the deal's ratio is picked from 0, 0.25, 0.5, 0.75 and 1 by the
+smallest error on deals already public. The table shows the average error at sale, month 6 and month
+12.
+
+**Known trouble.** Stimulus payments in 2020 and 2021 and the jump in used-car prices cut losses well
+below anything in the training data, and the years after went the other way. Errors are reported by
+year of sale, and nothing is removed for being unusual.
+
+**Open deals.** For every deal still reporting, the project stores a forecast with the date it was
+made. It is built from small state files (balances by credit score band and days late, losses so far)
+and a table of how much of each such balance was later lost, estimated from filings public at that
+date. A stored forecast is never changed. As results arrive, a running score compares it with what
+happened. That score is a record and not a test.
+
+## 10. Reporting rules
+
+- Every number on the site and in the README, the Excel file and the Power BI report comes from a
+  registry that the code writes to RESULTS.md. The build fails when one does not match.
+- **Too good to be true.** A within-deal AUC above 0.80, or a model error less than half of the best
+  benchmark's, is treated as a bug until it has been traced. The first check is for information from
+  after the sale.
+- A null result is reported as plainly as a positive one.
+- No loan-level row is published, and no group smaller than 30 loans is shown.
+- No claim is made about race, ethnicity or any protected group. The files do not have them.
+- A published loss assumption is an accounting input, required by the risk retention rules. It is not
+  a promise. The wording is "losses ran above the lender's published assumption."
+- Associations only. Nothing here shows what caused a loan to go bad.
+- Prior work is credited on the methods page, and nothing is called new without a fresh search.
+
+## Amendment log
+
+Changes to anything above, in order. "Before results" means the change was made before the number it
+affects had been computed.
+
+| # | Date | Change | When | Why |
+|---|---|---|---|---|

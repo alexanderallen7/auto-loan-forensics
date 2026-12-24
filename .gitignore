@@ -1,0 +1,38 @@
+# environments
+.venv/
+.venv-dbt/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# secrets and machine settings
+.env
+.databrickscfg
+.databricks/
+*.host
+
+# raw filings and loan-level data never go in the repository
+/data/
+/private/
+*.parquet
+!tests/fixtures/**/*.parquet
+!site/data/**/*.parquet
+
+# build output
+_site/
+/dbt/target/
+/dbt/logs/
+/dbt/dbt_packages/
+/dbt/.user.yml
+*.duckdb
+*.duckdb.wal
+*.log
+screenshots/
+node_modules/
+
+# Power BI local files
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+~$*
