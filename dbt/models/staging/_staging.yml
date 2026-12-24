@@ -1,0 +1,51 @@
+version: 2
+
+models:
+  - name: stg_deals
+    description: One row per deal. Adds the year of sale, its age, and whether its returns can be judged.
+    columns:
+      - name: deal
+        description: The deal's short name, such as exeter-2022-1.
+        data_tests: [unique, not_null]
+      - name: lender
+        data_tests: [not_null]
+      - name: pool_cents
+        description: The balance at cutoff printed in the deal's reports.
+        data_tests: [not_null]
+      - name: age
+        description: Months from the cutoff to the last loan file.
+      - name: judged
+        description: True when the loan files match the deal's reports and the deal has 36 months of reports or has ended.
+      - name: first_stretch_e4
+        description: Months from the day the opening balances show to the first month end, in ten-thousandths. Many first reports cover a month and a half or two.
+      - name: recovery_scale_e6
+        description: Recoveries in the deal's reports over recoveries in its loan files, in millionths. Some lenders file recoveries before costs.
+  - name: stg_loans
+    description: One row per loan with its bands. Loan numbers count the loans in a deal's files and are not the lender's numbers.
+    columns:
+      - name: deal
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('stg_deals'), field: deal}
+      - name: rate_band
+        description: Position of the loan's interest rate among the bands, or -1 when the file gives none.
+      - name: score_band
+        description: Position of the borrower's credit score among the bands, or -1 when the file gives none.
+      - name: ending
+        data_tests:
+          - accepted_values:
+              arguments: {values: ['open', 'charged off', 'paid off', 'taken back', 'not explained']}
+  - name: stg_deal_reports
+    description: One row per deal and month from the deal's own report.
+  - name: stg_deal_files
+    description: One row per deal and month added up from the loan files. Month 0 is the cutoff.
+  - name: stg_forecasts
+    description: One row per deal with what its lender published about losses.
+    columns:
+      - name: deal
+        data_tests: [unique, not_null]
+  - name: stg_forecast_curves
+    description: The published losses by months since the cutoff.
+  - name: stg_group_months
+    description: Loan-by-month records added up by deal, month, rate band, score band and subsidy.

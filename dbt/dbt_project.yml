@@ -1,0 +1,35 @@
+name: auto_loans
+version: "1.0.0"
+config-version: 2
+profile: auto_loans
+require-dbt-version: [">=1.12.0", "<1.13.0"]
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+target-path: "target"
+clean-targets: ["target"]
+
+flags:
+  send_anonymous_usage_stats: false
+
+vars:
+  raw_schema: auto_loans_raw
+  # Lower edge of each band. Rates are in millionths, so 40000 is 4%. The same as in src/alf/config.py, and a test checks it.
+  rate_floors: [0, 40000, 60000, 80000, 100000, 120000, 140000, 160000, 180000, 200000, 220000, 240000, 260000, 280000]
+  score_floors: [0, 500, 540, 580, 620, 660, 700, 740, 780]
+  score_low: 250        # anything outside these two is not a consumer credit score
+  score_high: 900
+  subprime_below: 620   # a pool's average credit score, weighted by balance
+  prime_from: 680
+  judge_months: 36      # months of reports a deal needs before its returns are judged, unless it has ended
+  smallest_group: 30    # no group with fewer loans than this leaves the intermediate layer
+
+models:
+  auto_loans:
+    staging:
+      +materialized: view
+    intermediate:
+      +materialized: table
+    marts:
+      +materialized: table

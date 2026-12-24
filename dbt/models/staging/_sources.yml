@@ -1,0 +1,30 @@
+version: 2
+
+sources:
+  - name: raw
+    description: >
+      Tables written by `python -m alf warehouse` from the SEC loan files and monthly reports. Money is in whole cents,
+      and rates and shares are in millionths, so sums are exact.
+    database: "{{ target.database }}"
+    schema: "{{ var('raw_schema') }}"
+    config:
+      meta:
+        external_location: "{{ env_var('ALF_WAREHOUSE', '../data/warehouse') }}/{name}.parquet"
+    tables:
+      - name: deals
+        description: One row per deal, with who sold it, when, its size and the settings read from its reports.
+      - name: loans
+        description: One row per loan, with its terms at the start and what became of it. Loan numbers are positions in the deal's files and not the lender's own numbers.
+        config:
+          meta:
+            external_location: "{{ env_var('ALF_WAREHOUSE', '../data/warehouse') }}/loans/*.parquet"
+      - name: deal_months
+        description: One row per deal and month, as printed in the deal's own report (Form 10-D).
+      - name: file_months
+        description: The same months added up from the loan files (Exhibit 102). Month 0 is the cutoff.
+      - name: forecasts
+        description: What each lender published about losses before the sale (Form 424B).
+      - name: forecast_curves
+        description: The published losses by month since the cutoff, as a running share of the pool in ten-millionths.
+      - name: group_months
+        description: The loan-by-month table added up by deal, month, rate band, score band and subsidy. The table behind it has hundreds of millions of rows and stays on the laptop.

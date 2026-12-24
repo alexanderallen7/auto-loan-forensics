@@ -162,6 +162,12 @@ def bonds(args) -> None:
     jobs.say(f"bonds: {got.deal.nunique()} deals' classes read. Not read: {missing or 'none'}")
 
 
+def warehouse(args) -> None:
+    """The raw tables the dbt project starts from."""
+    from . import warehouse as W
+    W.run(table())
+
+
 def excel(args) -> None:
     """The Excel model. On Windows with Excel, Excel then adds the PivotTable and every deal is compared with Python."""
     from . import excel as X
@@ -192,7 +198,7 @@ def results(args) -> None:
 
 
 STEPS = {"deals": deals, "cubes": cubes, "pricing": pricing, "models": models, "evidence": evidence, "foresight": foresight, "ahead": ahead, "sitedata": sitedata,
-         "bonds": bonds, "excel": excel, "results": results, "site": site}
+         "bonds": bonds, "excel": excel, "warehouse": warehouse, "results": results, "site": site}
 
 
 def everything(args) -> None:

@@ -1,0 +1,128 @@
+version: 2
+
+models:
+  - name: dim_lender
+    description: One row per lender program.
+    columns:
+      - name: lender
+        data_tests: [unique, not_null]
+      - name: main_credit_group
+        description: The kind of pool that holds most of the lender's money, by average credit score.
+        data_tests:
+          - accepted_values:
+              arguments: {values: ['Subprime', 'Near-prime', 'Prime', 'No scores']}
+  - name: dim_deal
+    description: One row per deal, with its pool at the cutoff and where it stands now.
+    columns:
+      - name: deal
+        data_tests: [unique, not_null]
+      - name: lender
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_lender'), field: lender}
+      - name: pool
+        description: Balance at cutoff in dollars, from the deal's reports. Losses are shares of this.
+      - name: published_loss
+        description: The loss over the life of the deal that the lender published before the sale, as a share of the pool. Blank when it published none.
+      - name: net_loss_share
+        description: Net loss reported so far as a share of the pool.
+      - name: planned_net_loss
+        description: What the published curve says should have been lost by the same age, in dollars.
+  - name: dim_date
+    description: Every day from the first year a deal was sold to the last year with a report.
+    columns:
+      - name: day
+        data_tests: [unique, not_null]
+  - name: dim_rate_band
+    description: Bands of a loan's interest rate. "Other rates" holds groups that were too small to show.
+    columns:
+      - name: rate_band
+        data_tests: [unique, not_null]
+  - name: dim_score_band
+    description: Bands of the borrower's credit score. "Other scores" holds groups that were too small to show.
+    columns:
+      - name: score_band
+        data_tests: [unique, not_null]
+  - name: fct_deal_month
+    description: One row per deal and month, in dollars.
+    columns:
+      - name: deal
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_deal'), field: deal}
+      - name: month_end
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_date'), field: day}
+      - name: loan_balance
+        description: Balance in the loan files at the end of the month. The base for the share that is late.
+      - name: late_60_balance
+        description: Balance on loans 60 or more days late.
+      - name: recovered
+        description: Charge-offs less net loss, so it holds whatever the report took off its loss total.
+      - name: planned_net_loss_to_date
+        description: The loss the lender published for this age, in dollars. Blank when it published none.
+  - name: fct_loan_group
+    description: Loans by deal, interest rate band and credit score band. Every loan is in one row, and every row holds at least 30.
+    columns:
+      - name: loans
+        data_tests:
+          - not_null
+          - at_least:
+              arguments: {smallest: "{{ var('smallest_group') }}"}
+      - name: rate_band
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_rate_band'), field: rate_band}
+      - name: score_band
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_score_band'), field: score_band}
+      - name: year_of_interest
+        description: A year of interest at the loans' own rates, in dollars. Over the opening balance it gives the average rate.
+  - name: fct_group_cash
+    description: >
+      Cash on loans whose rate was not subsidized, in deals old enough to judge, by lender, year sold, rate band, score
+      band and months since the cutoff. The yearly return after losses is worked out from it.
+    columns:
+      - name: money_out
+        description: Balance at cutoff, in the row for month 0.
+      - name: paid
+        description: Interest, principal and what lenders paid to take loans back.
+      - name: recovered
+        description: Money that came back on charged-off loans, scaled to the after-cost total in the deals' own reports.
+      - name: open_on_time
+        description: Balance left at the last report on loans less than 60 days late. It counts in full.
+      - name: open_late
+        description: Balance left at the last report on loans 60 or more days late. It counts at the group's own recovery rate.
+
+exposures:
+  - name: power_bi_report
+    label: Power BI report
+    type: dashboard
+    maturity: high
+    description: Four pages in powerbi/, fed by copies of the final tables.
+    depends_on:
+      - ref('dim_lender')
+      - ref('dim_deal')
+      - ref('dim_date')
+      - ref('dim_rate_band')
+      - ref('dim_score_band')
+      - ref('fct_deal_month')
+      - ref('fct_loan_group')
+      - ref('fct_group_cash')
+    owner:
+      name: Alex Allen
+  - name: databricks_dashboard
+    label: Databricks dashboard
+    type: dashboard
+    maturity: medium
+    description: One page over the same tables, deployed with the job in databricks.yml.
+    depends_on:
+      - ref('dim_deal')
+      - ref('fct_deal_month')
+      - ref('fct_loan_group')
+    owner:
+      name: Alex Allen

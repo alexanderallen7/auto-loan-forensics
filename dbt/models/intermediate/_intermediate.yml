@@ -1,0 +1,25 @@
+version: 2
+
+models:
+  - name: int_deal_loans
+    description: Each deal's loans added up, with the totals behind its weighted averages.
+    columns:
+      - name: deal
+        data_tests: [unique, not_null]
+  - name: int_deal_months
+    description: Each deal's months, with its report beside its loan files and the published loss for the same age.
+    columns:
+      - name: deal
+        data_tests: [not_null]
+      - name: net_loss_cents
+        description: The change in the reported running total, so a deal's months always add up to what it reported.
+  - name: int_deal_groups
+    description: Each deal's loans by rate band and score band.
+  - name: int_deal_group_bands
+    description: The band each of those groups is shown under. Groups with fewer than 30 loans go together.
+  - name: int_cohort_flows
+    description: Cash on unsubsidized loans by lender, year of sale, rate band, score band and months since the cutoff, in ten-thousandths of a cent.
+  - name: int_cohort_groups
+    description: Loans each of those groups started with.
+  - name: int_cohort_bands
+    description: The band each of those groups is shown under.
