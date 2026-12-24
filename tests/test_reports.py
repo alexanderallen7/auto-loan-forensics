@@ -70,3 +70,15 @@ def test_an_empty_line_of_defaults_means_none_yet():
 def test_a_date_with_a_typing_slip_still_reads():
     assert [d.isoformat() for d in R.dates("Collection Period Ending Date: | 06/30/20222")] == ["2022-06-30"]
     assert [d.isoformat() for d in R.dates("1 1/30/2026 and 2/1/22")] == ["2026-11-30", "2022-02-01"]
+
+
+@pytest.mark.parametrize("lines, start, rate", [
+    (["    {57} Base Servicing Fee | {57} | 1,424,146"], 759_544_286, 0.0225),                                                                  # AmeriCredit
+    (["1A | Servicing Fee | 3.50% | $1,577,852.58 | $0.00 | -2.8%", "Supplemental Servicing Fees | $40,806.21"], 540_978_025.94, 0.035),      # Bridgecrest
+    (["1 | Serv. Strip Amount to Pay Servicing Fee (Excess Distributed to Class XS Notes) | 1.00% | 236,062.31 | 0.00 | -3.5%"], 283_274_774.29, 0.01),   # Carvana
+    (["Servicing Fee", "Calculated Fee | Carryover Shortfall | Change from prior period | Total", "2,852,142.57 | 0.00 | 0.00 | 2,852,142.57"], 1_140_857_028.8, 0.03),   # Santander
+    (["Servicing Fee (1) | (549,692.37)"], 527_704_673.48, 0.0125),                                                                           # World Omni Select
+    (["Backup Servicing Fees | {45} | $3,500.00", "Unpaid Servicing Fee | 1,315,791.42"], 526_316_569.91, None),
+    (["Servicing Fee | 1,010,000.00"], 500_000_000, None)])                                                                                   # not a round rate
+def test_the_servicing_fee_is_found_by_its_size(lines, start, rate):
+    assert R.fee_rate("\n".join(lines), start) == rate and R.fee_rate("\n".join(lines), None) is None

@@ -17,7 +17,7 @@ import re
 from dataclasses import dataclass, field
 
 FIELDS = ("pool_original", "loans_original", "pool_start", "pool_end", "loans_end", "charged_off", "other_loss",
-          "recovered", "net_loss", "cum_net_loss", "cum_net_loss_share", "late_31", "late_61", "late_91", "late_121")
+          "recovered", "recovery_costs", "net_loss", "cum_net_loss", "cum_net_loss_share", "late_31", "late_61", "late_91", "late_121")
 
 # ----------------------------------------------------------------------------------------------- numbers
 NUMBER = re.compile(r"\(?\s*-?\s*\$?\s*\(?\s*-?\s*[\d,]*\.?\d+\s*\)?\s*[%$]?\s*\)?")
@@ -334,6 +334,7 @@ BRIDGECREST = Reader(
         "charged_off": At(r"Charged-off Losses ?\(system current period\)", -1),
         "recovered": Sum((At(r"Gross Liquidation Proceeds occurring in the current Collection Period[^|]*", -1),
                           At(r"Less (Net )?Liquidation Expenses incurred in the current Collection Period", -1))),
+        "recovery_costs": At(r"Less (Net )?Liquidation Expenses incurred in the current Collection Period", -1, sign=-1),
         "net_loss": (At(r"Net Losses in Period[^|]*", -1),
                      At(r"\bNet Charged-Off Receivables losses occurring in current Collection Period[^|]*", -1)),
         "cum_net_loss": (At(r"Aggregate Realized Losses[^|]*", -1),
@@ -595,6 +596,32 @@ READERS = {
     "nissan": NISSAN, "toyota": TOYOTA, "usaa": USAA, "volkswagen": VOLKSWAGEN, "porsche": VOLKSWAGEN,
     "world-omni": WORLD_OMNI, "world-omni-select": WORLD_OMNI,
 }
+
+
+FEE_LINE = re.compile(r"\bservic(ing|er) fee\b", re.I)
+NOT_THE_FEE = re.compile(r"back-?up|supplemental|unpaid|shortfall|prior", re.I)
+FEE_STEP, FEE_RANGE = 0.0005, (0.004, 0.06)
+
+
+def fee_rate(text: str, pool_start: float | None) -> float | None:
+    """The yearly servicing fee a report charges. It is found by its size: an amount on a line about the fee
+    that is a round yearly rate, to the nearest 0.05%, of the balance the month opened with."""
+    if not pool_start:
+        return None
+    lines = text.split("\n")
+    for i, line in enumerate(lines):
+        # Santander prints the fee two lines under its heading.
+        wanted = line if not NOT_THE_FEE.search(line) else ""
+        if line.strip().lower() == "servicing fee":
+            wanted = " | ".join(lines[i + 1:i + 4])
+        if not (FEE_LINE.search(line) or "Serv. Strip Amount to Pay" in line):
+            continue
+        for number in re.findall(r"[\d,]*\d(?:\.\d+)?", wanted):
+            rate = float(number.replace(",", "") or 0) * 12 / pool_start
+            near = round(rate / FEE_STEP) * FEE_STEP
+            if FEE_RANGE[0] <= rate <= FEE_RANGE[1] and abs(rate - near) < 0.00003:
+                return round(near, 4)
+    return None
 
 
 def read(lender: str, text: str) -> dict:

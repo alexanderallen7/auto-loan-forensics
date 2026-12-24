@@ -3,6 +3,7 @@ against them (docs/plan.md, section 6)."""
 from __future__ import annotations
 
 import datetime as dt
+from collections import Counter
 from dataclasses import dataclass
 
 import pyarrow as pa
@@ -16,12 +17,15 @@ DEAL_MONTHS = config.LAKE / "deal_months"
 SCHEMA = pa.schema([("deal", pa.string()), ("period", pa.int32()), ("period_start", pa.date32()), ("period_end", pa.date32()),
                     ("accession", pa.string()), ("form", pa.string()), ("filed", pa.date32()), ("accepted", pa.timestamp("ms")),
                     ("cik", pa.int64()), ("times_filed", pa.int16()),
-                    *[(name, pa.float64()) for name in reports.FIELDS], ("cum_basis", pa.string())])
+                    *[(name, pa.float64()) for name in reports.FIELDS], ("servicing_fee", pa.float64()), ("cum_basis", pa.string())])
 
 
 # The loan files of these lenders leave out what repossessed cars sold for, so their net loss cannot be
 # worked out from the files. Their recoveries come from the monthly reports.
 NO_SALE_PROCEEDS = {"mercedes-benz"}
+# Carvana's loan files show recoveries before the cost of collecting them, which its reports print on a line
+# of their own. Bridgecrest's reports print the cost too, but its loan files are already net of it.
+RECOVERIES_BEFORE_COSTS = {"carvana"}
 
 
 def period_of(day: dt.date) -> int:
@@ -73,8 +77,16 @@ def parse(deal: str, documents_table: pa.Table) -> tuple[list[dict], list[str]]:
         period = period_of(end)
         row = {"deal": deal, "period": period, "times_filed": by_period.get(period, {}).get("times_filed", 0) + 1,
                **{k: first[k] for k in ("accession", "form", "filed", "accepted", "cik")}, **best}
+        row["servicing_fee"] = next((f for d in docs if (f := reports.fee_rate(d["text"], best["pool_start"])) is not None), None)
         by_period[period] = row
     return [by_period[k] for k in sorted(by_period)], unread
+
+
+def usual(rows: list[dict], name: str) -> float | None:
+    """The value most of a deal's reports give for something that never changes. Drive 2018-1 printed another
+    deal's loan count for a year."""
+    seen = Counter(r[name] for r in rows if r[name])
+    return seen.most_common(1)[0][0] if seen else None
 
 
 def _own_net(row: dict) -> float | None:
@@ -149,8 +161,8 @@ def reconcile(deal: str, loans_in_prospectus: int | None = None) -> dict:
     files, notes = _loan_totals(deal)
     rows = {r["period"]: r for r in pq.read_table(DEAL_MONTHS / f"{deal}.parquet").to_pylist()}
     shared = sorted(set(files) & set(rows))
-    pool = next((r["pool_original"] for r in rows.values() if r["pool_original"]), None) or notes["opening_balance"] / 100
-    count = next((r["loans_original"] for r in rows.values() if r["loans_original"]), None) or loans_in_prospectus
+    pool = usual(list(rows.values()), "pool_original") or notes["opening_balance"] / 100
+    count = usual(list(rows.values()), "loans_original") or loans_in_prospectus
     out = {"deal": deal, "pool": pool, "loans": notes["loans"], "months_shared": len(shared),
            "months_loans": len(files), "months_reports": len(rows), "last_shared": shared[-1] if shared else None}
     checks = [Check("loans", notes["loans"], count, None if count is None else 0.001 * count)]
@@ -181,6 +193,9 @@ def reconcile(deal: str, loans_in_prospectus: int | None = None) -> dict:
         if monthly and None not in monthly and len(monthly) == printed[-1] - min(rows) + 1:
             out["other_adjustments"] = round(told - sum(monthly), 2)
             told = sum(monthly)
+        costs = sum(rows[p].get("recovery_costs") or 0 for p in rows if printed and p <= printed[-1]) if lender_of(deal) in RECOVERIES_BEFORE_COSTS else 0.0
+        out["recovery_costs"] = round(costs, 2)
+        told = None if told is None else told - costs
         limit = None if told is None or lender_of(deal) in NO_SALE_PROCEEDS else max(0.05 * abs(told), 0.001 * pool)
         checks.append(Check("net loss", net, told, limit))
         out["month_gaps"] = sum(abs(files[p]["chargeoff"] / 100 - rows[p]["charged_off"]) > 1 for p in shared if rows[p]["charged_off"] is not None)

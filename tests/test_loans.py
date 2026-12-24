@@ -390,3 +390,15 @@ def test_a_balance_adjusted_away_with_no_code_was_bought_back():
     got, notes = last_two("X", row("X", 1, 9000, 8900), row("X", 2, 8900, 0, actualPrincipalCollectedAmount="0", otherPrincipalAdjustmentAmount="8900.00", zeroBalanceCode=None))
     assert (got["ending"], got["total_repurchase"], got["total_adjustment"]) == (R.REMOVED, 890_000, 0)
     assert abs(notes["unexplained_either_way"]) < 1e-9
+
+
+def test_carvana_counted_each_sale_twice_until_the_end_of_2021():
+    """Months 1 and 2 are November and December 2021, and month 3 is January 2022."""
+    n, t = 1, 3
+    values = {k: np.zeros((n, t), np.int32) for k in L.KEPT}
+    values["recovery"][0], values["repo_proceeds"][0] = [8000_00, 0, 5000_00], [4000_00, 0, 5000_00]
+    values["repo_proceeds"][0, 1] = 1000_00                              # December: the sale is only in its own column
+    values["recovery"][0, 1] = 2100_00
+    h = L.History(np.array([1]), [1, 2, 3], np.ones((n, t), bool), values)
+    R.alike(h, np.array([9000_00]), "carvana", 2021 * 12 + 10)
+    assert h.values["recovery"][0].tolist() == [4000_00, 1100_00, 5000_00]

@@ -19,7 +19,7 @@ from . import loans as L
 from .loans import FLOWS, History
 
 LOANS, MONTHS, POOL = config.LAKE / "loans", config.LAKE / "loan_months", config.LAKE / "pool_months"
-RULES = 3                                          # raised when a rule changes, so stored deals are worked out again
+RULES = 4                                          # raised when a rule changes, so stored deals are worked out again
 POOL_SUMS = ("chargeoff", "recovery", "end_balance", "interest", "principal", "repo_proceeds", "repurchase", "adjustment", "other")
 LEAST_CHARGEOFF = 10_000                           # $100: a smaller write-off is a leftover at payoff, not a default
 
@@ -28,6 +28,8 @@ ADJUSTMENT_IS_PRINCIPAL = ("world-omni", "world-omni-select", "hyundai", "merced
 ADJUSTMENT_IS_LOSS = ("volkswagen",)
 # Lenders whose recovery column leaves out what repossessed cars sold for, which has a column of its own.
 PROCEEDS_APART = ("americredit", "gm-financial")
+# Carvana's files up to December 2021 count each sale twice in the recovery column.
+SALE_COUNTED_TWICE = {"carvana": 2022 * 12}
 
 # How a loan ended.
 OPEN, CHARGED_OFF, PAID_OFF, REMOVED, UNEXPLAINED = 0, 1, 2, 3, 4
@@ -46,7 +48,7 @@ def carried(h: History, opening: np.ndarray) -> np.ndarray:
     return out
 
 
-def alike(h: History, opening: np.ndarray, lender: str = "") -> dict:
+def alike(h: History, opening: np.ndarray, lender: str = "", first_period: int = 0) -> dict:
     """Make the money columns mean the same thing for every lender, in place.
 
     1. Capital One files recoveries as negative numbers.
@@ -56,6 +58,7 @@ def alike(h: History, opening: np.ndarray, lender: str = "") -> dict:
     3. AmeriCredit and GM Financial keep sale proceeds apart from other recoveries, so the two columns are
        added up. Santander and others put the proceeds in both, and file the cost of taking a car back as
        negative proceeds only. That cost comes off recoveries, unless the recovery column shows it too.
+       Carvana's files up to December 2021 hold each sale twice in the recovery column, so one comes off.
     4. The adjustment column holds payments that were reversed or refunded. They come off principal. On a
        loan already charged off the column means something else, and settle() deals with it.
     5. California Republic shows a recovery a second time as principal.
@@ -79,7 +82,11 @@ def alike(h: History, opening: np.ndarray, lender: str = "") -> dict:
         off[...] = gross
         notes["chargeoffs_filed_net"] = True
     else:
+        twice = max(0, min(rec.shape[1], SALE_COUNTED_TWICE.get(lender, 0) - first_period))
+        notes["sales_counted_twice_cents"] = int(sale[:, :twice].sum(dtype=np.int64))
+        rec[:, :twice] -= sale[:, :twice]
         apart = sale != 0 if lender in PROCEEDS_APART else (sale < 0) & (rec != sale)
+        apart[:, :twice] = False
         rec[apart] += sale[apart]
         notes["proceeds_added_to_recoveries_cents"] = int(sale[apart].sum(dtype=np.int64))
     written = np.zeros(here.shape, np.int64)
@@ -274,7 +281,7 @@ def work_out(h: History, facts: dict | pa.Table, notes: dict) -> tuple[pa.Table,
     lender = notes["deal"].rsplit("-20", 1)[0]
     opening = facts["opening_balance"].to_numpy().astype(np.int64)
     out = dict(notes, rules=RULES)
-    out.update(alike(h, opening, lender))
+    out.update(alike(h, opening, lender, notes.get("first_period", 0)))
     end = endings(h, opening, facts["last_due"].to_numpy())    # dated by the file's own first charge-off
     out.update(settle(h, opening))
     out.update(cash(h, opening, end, lender))

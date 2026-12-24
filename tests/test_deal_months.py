@@ -134,3 +134,20 @@ def test_returned_loans_may_be_counted_either_way(stored):
 
 def test_a_filing_counts_from_the_day_it_was_accepted():
     assert D.period_of(dt.date(2024, 3, 31)) == MARCH
+
+
+def test_what_most_reports_say_beats_the_first_one():
+    rows = [{"loans_original": n} for n in (89894.0, None, 65216.0, 65216.0)]
+    assert D.usual(rows, "loans_original") == 65216.0 and D.usual([{"loans_original": None}], "loans_original") is None
+
+
+def test_costs_the_reports_print_are_added_back_before_comparing(stored, monkeypatch):
+    """The loan files show recoveries before costs, and the reports show them after."""
+    told = reports([900_000, 700_000], [650_000, 520_000])                 # 300,000 and 200,000 came back, less 50,000 and 20,000
+    for row, cost in zip(told, (50_000.0, 20_000.0)):
+        row["recovery_costs"] = cost
+    after_costs = stored(files([900_000, 700_000], [300_000, 200_000]), told)
+    assert (after_costs["net_loss_ours"], after_costs["net_loss_theirs"]) == (1_100_000, 1_170_000)
+    monkeypatch.setattr(D, "RECOVERIES_BEFORE_COSTS", {"deal"})
+    got = D.reconcile("deal-2024-1")
+    assert got["passes"] and got["net_loss_ours"] == got["net_loss_theirs"] == 1_100_000 and got["recovery_costs"] == 70_000
