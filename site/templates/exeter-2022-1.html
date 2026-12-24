@@ -1,0 +1,23 @@
+{% extends "case.html" %}
+{% from "_parts.html" import onward %}
+{% block description %}Exeter Automobile Receivables Trust 2022-1, replayed month by month: {{ t('deal.exeter-2022-1.loans') }} subprime car loans sold in February 2022 that have lost {{ t('deal.exeter-2022-1.net_loss_share') }} of the money lent.{% endblock %}
+{% block headline %}{{ holds(0.235 <= v(k + 'net_loss_share') < 0.265, 'Exeter 2022-1 lost a quarter of the money') }}Exeter <span class="keep">2022-1</span>: a quarter of the money lost{% endblock %}
+{% block short %}
+<p>Exeter sold {{ r(k + 'loans') }} subprime car loans in February 2022. By {{ r('case.exeter.last_month') }} they had lost {{ r(k + 'net_loss_share') }} of the {{ r(k + 'pool') }} owed at the start, and the deal was still running.</p>
+{% endblock %}
+{% block opening %}
+<p>The loans charged {{ r(k + 'rate') }} a year on average, and the average credit score was {{ r(k + 'score') }}. Exeter kept a slice of every class of bonds, and the rules ask only lenders that keep the bottom slice to publish a loss assumption. So there is no published number to compare with, and the lines on the chart are what an outsider could have worked out that day.</p>
+{% endblock %}
+{% block story %}
+<h2>What happened</h2>
+<div class="prose">
+  <p>Very little went wrong at first: {{ r('case.exeter.month3') }} was gone after three months, because a loan has to miss several payments before it is charged off. Then losses came quickly: {{ r('case.exeter.month12') }} by month 12, {{ r('case.exeter.month24') }} by month 24 and {{ r('case.exeter.month36') }} by month 36.</p>
+  <p>Of every 100 loans, {{ r('case.exeter.charged_off') }} had been charged off by the last report and {{ r('case.exeter.gone') }} had paid off. When a car was repossessed and sold, the sale and later payments returned {{ r('case.exeter.recovery_rate') }} of each dollar written off.</p>
+</div>
+{% endblock %}
+{% block rates %}
+{{ holds(v('case.exeter.return') > v('case.exeter.treasury') and v('case.exeter.top_return') < v('case.exeter.treasury'), 'the pool did better than a Treasury note and the highest rates did not') }}
+<p>For the pool as a whole, yes. It returned {{ r('case.exeter.return') }} a year after losses, against {{ r('case.exeter.treasury') }} on a 2-year Treasury note, and the best band was {{ r('case.exeter.best_band') }}, which returned {{ r('case.exeter.best_return') }}.</p>
+<p>The highest rates did not cover theirs. Loans at {{ r('case.exeter.top_band') }} returned {{ r('case.exeter.top_return') }}{% if v('case.exeter.top_return') < 0 %}: they lost more than they paid in interest{% endif %}.</p>
+{% endblock %}
+{% block links %}{{ onward([('santander-2022-1.html', 'The other case: Santander Drive 2022-1'), ('deals.html?deal=exeter-2022-1', 'Every number for this deal'), ('lender-exeter.html', 'All Exeter deals')]) }}{% endblock %}

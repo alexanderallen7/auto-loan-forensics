@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% from "_parts.html" import in_short, d3, details, onward %}
+{% block description %}Four ways to forecast a car loan deal's losses on the day it is sold, scored against what happened: the lender's published number, that number corrected, the lender's recent deals, and a loan-by-loan model.{% endblock %}
+{% set pub = 'foresight.actual_over_published.' %}
+{% block main %}
+<div class="shell opening">
+  <h1>Did the lender see it coming?</h1>
+  {{ holds(v(pub + 'end.above') < 0.4 * v(pub + 'end.deals') and v(pub + 'end.median') < 1, 'losses mostly came in lower than the published assumption') }}
+  {% call in_short() %}
+  <p>Mostly the losses came in lower than the lender's published assumption: in {{ r(pub + 'end.above') }} of {{ r(pub + 'end.deals') }} finished deals they ran above it, and the middle deal lost {{ r(pub + 'end.median_words') }} of it. {% if v('foresight.model_adds') %}A model built from the loans beat both simple corrections of that number.{% else %}A model built from the loans did not beat both of the simple corrections, so by the rule set in advance it adds nothing proven.{% endif %}</p>
+  {% endcall %}
+
+  <h2>Four forecasts, one test</h2>
+  <div class="prose">
+    <p>Each forecast is made for the day a deal was sold, using only what was public by then. The score is how far it missed the deal's net loss, in points of the money lent.</p>
+    <dl>
+      <dt>The lender's published number</dt><dd>What the prospectus says the pool is expected to lose, spread over the months with the lender's own timing where it gives one.</dd>
+      <dt>That number, corrected</dt><dd>The same number, scaled by how far off the lender's last {{ r('rule.recent_deals') }} deals had been so far.</dd>
+      <dt>The lender's recent deals</dt><dd>The average loss at the same age on its last {{ r('rule.recent_deals') }} deals to get there. No prospectus needed.</dd>
+      <dt>The loan model</dt><dd>The <a href="model.html">charge-off model</a>, added up over every loan in the pool.</dd>
+    </dl>
+  </div>
+  <div class="trio">
+    {% for t, title in [('24', 'After 24 months'), ('36', 'After 36 months'), ('end', 'At the end')] %}
+    <figure>
+      <p class="figure-title">{{ title }}</p>
+      <p class="figure-sub">Average miss over {{ r('foresight.' + t + '.deals') }} deals</p>
+      <div class="chart" id="c-miss-{{ t }}"></div>
+    </figure>
+    {% endfor %}
+  </div>
+  <p class="source">Source: prospectuses, monthly reports and loan files on SEC EDGAR. Points are percentage points of the money lent. Lines are 95% intervals from redrawing whole lenders and quarters. Only deals where all four forecasts could be made are scored.</p>
+
+  <h2>Does the model add anything?</h2>
+  <div class="prose">
+    <p>The rule was fixed before any result: the model adds something only if its average miss is smaller than both the corrected number's and the recent deals', by more than chance would explain. Beating the raw published number doesn't count, because anyone who had noticed the pattern could do that.</p>
+    <p><strong>{% if v('foresight.model_adds') %}It passed the test.{% else %}It did not pass.{% endif %}</strong> At 24 months the model missed by {{ r('foresight.24.d.error') }}, the corrected number by {{ r('foresight.24.b.error') }} and the recent deals by {{ r('foresight.24.c.error') }}.</p>
+  </div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Model's average miss, less the miss of</th>{% for t in ['24 months', '36 months', 'the end'] %}<th class="num">At {{ t }}</th><th class="num">95% interval</th>{% endfor %}</tr></thead>
+    <tbody>
+    {% for q, text in [('b', 'the corrected number'), ('c', "the lender's recent deals"), ('a', 'the raw published number')] %}
+    <tr><td>{{ text }}</td>{% for t in ['24', '36', 'end'] %}<td class="num">{{ r('foresight.' + t + '.d_less_' + q + '.gap') }}</td><td class="num">{{ r('foresight.' + t + '.d_less_' + q + '.two_way_low') }} to {{ r('foresight.' + t + '.d_less_' + q + '.two_way_high') }}</td>{% endfor %}</tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  <p class="source">Points of the money lent. A minus sign means the model missed by less.</p>
+
+  <h2>Which way they missed, year by year</h2>
+  <figure>
+    <p class="figure-title">Forecast less actual loss after 24 months, by the year the deal was sold</p>
+    <p class="figure-sub">Above zero, the forecast was too high. Stimulus payments and rising used-car prices held losses down in 2020 and 2021, and no forecast made before them could have known.</p>
+    <ul class="legend" id="l-years"></ul>
+    <div class="chart" id="c-years"></div>
+    <details class="numbers" id="t-years"></details>
+    <p class="source">Source: as above.</p>
+  </figure>
+
+  <h2>Actual losses against the published number, lender by lender</h2>
+  <figure>
+    <p class="figure-title">Loss at the end of the deal, as a share of the published assumption at that age</p>
+    <p class="figure-sub">Each bar is the lender's middle deal. At <span class="example">100%</span>, losses matched the published number.</p>
+    <div class="chart" id="c-lenders"></div>
+    <details class="numbers" id="t-lenders"></details>
+    <p class="source">Source: prospectuses and monthly reports on SEC EDGAR. A published loss assumption is an accounting input, not a promise. Lenders that keep a slice of every bond class don't publish one.</p>
+  </figure>
+
+  {{ holds(v('foresight.updates.36.d.month12') < 0.5 * v('foresight.updates.36.d.month0'), "a year of results takes away most of the model's miss") }}
+  <h2>A year of results fixes most of it</h2>
+  <div class="prose"><p>The same four forecasts can be updated once the deal's first reports are in. For deals scored at 36 months, the model's average miss falls from {{ r('foresight.updates.36.d.month0') }} on the day of the sale to {{ r('foresight.updates.36.d.month6') }} with six months of reports and {{ r('foresight.updates.36.d.month12') }} with twelve.</p></div>
+  <figure>
+    <p class="figure-title">Average miss at month 36, by how much of the deal's own record was used</p>
+    <ul class="legend" id="l-updates"></ul>
+    <div class="chart" id="c-updates"></div>
+    <details class="numbers" id="t-updates"></details>
+    <p class="source">Source: as above, {{ r('foresight.36.deals') }} deals.</p>
+  </figure>
+  {{ onward([('open.html', 'My forecasts for open deals'), ('deals.html', 'Look up a deal'), ('methods.html', 'Methods')]) }}
+</div>
+{% endblock %}
+{% block scripts %}{{ d3(version) }}<script src="assets/forecasts.js?v={{ version }}"></script>{% endblock %}

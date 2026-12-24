@@ -1,0 +1,38 @@
+/* The deal lookup. */
+(function () {
+  const A = window.ALF, D = window.ALF_DEAL, { fmt, $ } = A;
+  const KEEPS = { "bottom slice": "The lender kept the bottom slice of the deal, so it had to publish a loss assumption.", "slice of every class": "The lender kept a slice of every class of bonds, so it did not have to publish a loss assumption.", "none stated": "" };
+
+  function show(d, lenderName) {
+    $("#d-name").textContent = d.name;
+    document.title = `${d.name} | Auto Loan Forensics`;
+    const facts = [`${d.trust}. Sold ${fmt.date(d.sold)} with ${fmt.int(d.loans)} loans and ${fmt.big(d.pool)} owed on them.`,
+      `The average rate was ${fmt.pct(d.rate)}${d.score ? ` and the average credit score ${fmt.int(d.score)}` : ""}${d.used_share != null ? `, with ${fmt.pct(d.used_share, 0)} of the balance on used cars` : ""}.`];
+    if (d.net_loss_share != null) facts.push(`${d.ended ? "It ended" : "It was still running"} after ${d.age} months with ${fmt.pct(d.net_loss_share, 2)} of the money lost${d.published ? `, against a published assumption of ${fmt.pct(d.published.life, 2)} for its life` : ""}.`);
+    const safe = (text) => text.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+    $("#d-about").innerHTML = safe(facts.join(" ")).replace(/\b20\d\d-\w+/g, (name) => `<span class="keep">${name}</span>`);      // a deal's number never breaks at its hyphen
+    const link = (href, text) => `<a href="${href}">${text}</a>`;
+    $("#d-status").innerHTML = `${KEEPS[d.keeps] || ""} ${d.reconciles ? "" : "This deal's loan files do not match its own reports closely enough, so it is left out of the results."} ${d.prospectus ? `${link(d.prospectus, "Read the prospectus")}, or see` : "See"} ${link(`lender-${d.lender}.html`, `all ${lenderName} deals`)}.`;
+    D.legend("#l-deal", d);
+    $("#d-source").innerHTML = `Source: monthly reports (Form 10-D) and prospectus (Form 424B) on SEC EDGAR. The forecasts use only what was public on the day the deal was sold.${d.published && d.published.sentence ? ` The lender's words: <span class="example">"${safe(d.published.sentence)}"</span>` : ""}`;
+    A.responsive("#c-deal", () => D.lossChart("#c-deal", d));
+    D.monthly("#t-deal", d);
+    A.legend("#l-went", D.WENT.map(([, name, color]) => ({ name, color })));
+    A.responsive("#c-went", () => D.wentChart("#c-went", d));
+    A.responsive("#c-late", () => D.lateChart("#c-late", d));
+    $("#d-rates").hidden = !d.bands;
+    if (d.bands) A.json("data/picker.json").then((menu) => { A.boxes("#d-boxes", d.bands); A.responsive("#c-bands", () => A.wedge("#c-bands", d.bands, menu.bands, { label: `Interest charged and return after losses in ${d.name}` })); });
+  }
+
+  A.json("data/deals.json").then((all) => {
+    const deals = A.table(all), lender = $("#d-lender"), pick = $("#d-deal"), asked = new URLSearchParams(location.search).get("deal"), start = deals.find((d) => d.deal === asked) || deals.find((d) => d.deal === "santander-drive-2022-1") || deals[0];
+    const names = Object.entries(all.lenders).sort((a, b) => d3.ascending(a[1], b[1]));
+    lender.innerHTML = names.map(([slug, name]) => `<option value="${slug}">${name}</option>`).join("");
+    const fill = (slug) => { pick.innerHTML = deals.filter((d) => d.lender === slug).reverse().map((d) => `<option value="${d.deal}">${d.name.slice(all.lenders[slug].length + 1)}, sold ${d.sold.slice(0, 7)}${d.ended ? "" : ", still running"}</option>`).join(""); };
+    const open = (deal, push) => A.json(`data/deals/${deal}.json`).then((d) => { show(d, all.lenders[d.lender]); if (push) history.replaceState(null, "", `?deal=${deal}`); }).catch((e) => A.failed("#c-deal", e));
+    lender.value = start.lender; fill(start.lender); pick.value = start.deal;
+    lender.addEventListener("change", () => { fill(lender.value); open(pick.value, true); });
+    pick.addEventListener("change", () => open(pick.value, true));
+    open(start.deal, false);
+  }).catch((e) => A.failed("#c-deal", e));
+})();

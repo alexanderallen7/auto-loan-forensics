@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title }} | {{ site.name }}</title>
+<meta name="description" content="{% block description %}The loans in every registered U.S. car loan deal since 2017, followed month by month: did the interest rate cover the losses, which loans went bad, and did the lender see it coming?{% endblock %}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{{ site.name }}">
+<meta property="og:title" content="{{ title }} | {{ site.name }}">
+<meta property="og:description" content="{{ self.description() }}">
+<meta property="og:url" content="{{ site.url }}{{ page }}">
+<meta property="og:image" content="{{ site.url }}assets/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{{ site.preview_alt }}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/site.css?v={{ version }}">
+<script>document.documentElement.className = "js"; window.ALF_BUILD = "{{ version }}";</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="masthead">
+  <div class="shell">
+    <a class="wordmark" href="index.html">{{ site.name }}</a>
+    <button class="menu-button" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+    <nav id="site-nav" aria-label="Pages">
+      <ul>
+        {% for first, second in nav %}
+        {% if second is string %}
+        <li><a href="{{ first }}"{% if first == page or (first == 'lenders.html' and page.startswith('lender-')) %} aria-current="page"{% endif %}>{{ second }}</a></li>
+        {% else %}
+        <li class="group{% if page in second|map(attribute=0)|list %} current{% endif %}">
+          <button type="button" aria-expanded="false">{{ first }}</button>
+          <ul>
+            {% for name, label in second %}
+            <li><a href="{{ name }}"{% if name == page %} aria-current="page"{% endif %}>{{ label }}</a></li>
+            {% endfor %}
+          </ul>
+        </li>
+        {% endif %}
+        {% endfor %}
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+{% block main %}{% endblock %}
+</main>
+<footer>
+  <div class="shell">
+    <p>Loan files, monthly reports and prospectuses are public filings from the <a href="https://www.sec.gov/edgar">SEC's EDGAR system</a>. Treasury yields are from the U.S. Treasury. These are loans that lenders chose to sell in registered deals, and many subprime deals are sold privately and never file, so nothing here describes all car loans.</p>
+    <p>Every number on this site is listed in <a href="{{ repo('RESULTS.md') }}">RESULTS.md</a> with the code that produced it. Built by {{ site.author }}. The code, the plan and the tests are in the <a href="{{ site.repo }}">GitHub repository</a>. Nothing here is investment or credit advice.</p>
+  </div>
+</footer>
+<div class="tip" id="tip" role="status" aria-live="polite"></div>
+<script src="assets/site.js?v={{ version }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

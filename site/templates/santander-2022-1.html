@@ -1,0 +1,24 @@
+{% extends "case.html" %}
+{% from "_parts.html" import onward %}
+{% block description %}Santander Drive Auto Receivables Trust 2022-1, replayed month by month: the lender published a loss assumption of {{ t('deal.santander-drive-2022-1.published_life') }} and the deal ended at {{ t('deal.santander-drive-2022-1.net_loss_share') }}.{% endblock %}
+{% block headline %}{{ holds(v(k + 'net_loss_share') < 0.75 * v(k + 'published_life'), 'Santander Drive 2022-1 ended well under the published number') }}Santander Drive <span class="keep">2022-1</span>: well under the published number{% endblock %}
+{% block short %}
+<p>Before the sale in February 2022, Santander published an assumption that {{ r(k + 'published_life') }} of the money would be lost over the life of the loans. The deal ended after {{ r(k + 'months') }} months with {{ r(k + 'net_loss_share') }} lost.</p>
+{% endblock %}
+{% block opening %}
+<p>The deal held {{ r(k + 'loans') }} loans with {{ r(k + 'pool') }} owed on them, an average rate of {{ r(k + 'rate') }} and an average credit score of {{ r(k + 'score') }}. Santander kept the bottom slice of the deal, so it had to publish the assumptions behind that slice's value: {{ r(k + 'published_life') }} for the life of the loans and {{ r(k + 'published_to_call') }} up to the point where it expected to buy back what was left.</p>
+<p>A published assumption is an accounting input, not a promise. A lender has reasons to be careful with it, and nothing here says the number was wrong when it was made.</p>
+{% endblock %}
+{% block story %}
+<h2>What happened</h2>
+<div class="prose">
+  {{ holds((v('case.santander.month12') / v('case.santander.published12') - 1) | abs < 0.15 and v('case.santander.month24') < 0.9 * v('case.santander.published24'), 'losses kept pace for a year and then fell behind') }}
+  <p>For about a year, losses kept pace with the published curve: {{ r('case.santander.month12') }} by month 12, when it called for {{ r('case.santander.published12') }}. Then they fell behind it. By month 24 the deal had lost {{ r('case.santander.month24') }}, and the curve called for {{ r('case.santander.published24') }}.</p>
+  {{ holds(v('case.santander.corrected') < v(k + 'net_loss_share') and v(k + 'net_loss_share') - v('case.santander.corrected') < v(k + 'published_life') - v(k + 'net_loss_share'), 'the corrected number was too low, and closer than the published one') }}
+  <p>Santander's earlier deals had been coming in under their published numbers too. Taking that into account, with only the results public on the day of the sale, gave {{ r('case.santander.corrected') }} for the life of the deal. That was too low, but closer than the published number.</p>
+</div>
+{% endblock %}
+{% block rates %}
+{{ holds(v('case.santander.return') > v('case.santander.treasury'), 'the rates covered the losses in Santander Drive 2022-1') }}<p>Yes. On loans whose rates were not subsidized, the pool returned {{ r('case.santander.return') }} a year after losses, against {{ r('case.santander.treasury') }} on a 2-year Treasury note. The best band was {{ r('case.santander.best_band') }}, which returned {{ r('case.santander.best_return') }}. Loans at {{ r('case.santander.top_band') }} returned {{ r('case.santander.top_return') }}.</p>
+{% endblock %}
+{% block links %}{{ onward([('exeter-2022-1.html', 'The other case: Exeter 2022-1'), ('deals.html?deal=santander-drive-2022-1', 'Every number for this deal'), ('lender-santander-drive.html', 'All Santander Drive deals')]) }}{% endblock %}

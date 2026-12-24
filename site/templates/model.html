@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% from "_parts.html" import in_short, d3, details, onward %}
+{% block description %}Four ways to tell which car loans will go bad, tested on deals sold after each model was built: the credit score, the lender's rate, a scorecard and gradient boosting.{% endblock %}
+{% set m = model.compare %}
+{% block main %}
+<div class="shell opening">
+  <h1>Which loans go bad?</h1>
+  {% call in_short() %}
+  <p>Given two loans from one deal, one that was charged off within 24 months and one that wasn't, the credit score picks the right one {{ r('model.24.score.auc_words') }} of the time, the lender's rate {{ r('model.24.rate.auc_words') }}, and a model using everything in the file {{ r('model.24.boosted.auc_words') }}. {% if v('model.boosting_better') %}Gradient boosting did better than a simple scorecard by more than chance would explain.{% else %}Gradient boosting was not clearly better than a simple scorecard a bank could defend.{% endif %}</p>
+  {% endcall %}
+
+  <h2>How well each one ranks loans</h2>
+  <div class="prose">
+    <p>Every model saw only deals that had been sold, and losses that had been reported, before the deals it was tested on. The test covers {{ r('model.24.loans') }} loans in {{ r('model.24.deals') }} deals sold from 2020 on.</p>
+  </div>
+  <div class="pair">
+    <figure>
+      <p class="figure-title">Charged off within 24 months</p>
+      <p class="figure-sub">How often the model picks the loan that went bad, out of two from one deal. A coin flip gets <span class="example">50%</span>.</p>
+      <div class="chart" id="c-auc24"></div>
+    </figure>
+    <figure>
+      <p class="figure-title">Charged off within 36 months</p>
+      <p class="figure-sub">The same test over a longer stretch, on {{ r('model.36.deals') }} deals.</p>
+      <div class="chart" id="c-auc36"></div>
+    </figure>
+  </div>
+  <p class="source">Source: SEC EDGAR loan files. This is the AUC within each deal, averaged over deals. Lines are 95% intervals from redrawing whole deals {{ r('rule.draws') }} times.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Model, 24 months</th><th class="num">AUC within deals</th><th class="num">Log loss</th><th class="num">Brier score</th><th class="num">Average forecast</th><th class="num">What happened</th></tr></thead>
+    <tbody>
+    {% for x in m['24'].models %}
+    <tr><td>{{ x.label }}</td>{% for c in ['auc', 'log_loss', 'brier', 'expected'] %}<td class="num">{{ r('model.24.' + x.model + '.' + c) }}</td>{% endfor %}<td class="num">{{ r('model.24.actual') }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  <p class="source">Log loss and Brier score measure how far the forecast chances were from what happened. Lower is better for both.</p>
+
+  <h2>Were the forecast chances right?</h2>
+  <figure>
+    <p class="figure-title">Loans in ten groups, from safest to riskiest by the model</p>
+    <p class="figure-sub">A dot on the dashed line means the forecast matched what happened. Below it, fewer loans went bad than the model expected.</p>
+    <ul class="legend" id="l-calibration"></ul>
+    <div class="chart" id="c-calibration"></div>
+    <details class="numbers" id="t-calibration"></details>
+    <p class="source">Source: SEC EDGAR loan files, test deals only. Many test deals were sold in 2020 and 2021, when stimulus payments and rising used-car prices held losses down. No model trained on earlier years could have known that.</p>
+  </figure>
+
+  <h2>What the ranking is worth in dollars</h2>
+  <div class="prose">
+    <p>A lender could have used the model inside each rate band, where every borrower pays about the same. Across all bands, the riskiest fifth lost {{ r('model.fifths.all_rates.fifth5.loss') }} of every $10,000 lent and the safest fifth {{ r('model.fifths.all_rates.fifth1.loss') }}.</p>
+  </div>
+  <figure>
+    <p class="figure-title">Net loss per $10,000 lent, safest and riskiest fifth within each rate band</p>
+    <ul class="legend" id="l-fifths"></ul>
+    <div class="chart" id="c-fifths"></div>
+    <details class="numbers" id="t-fifths"></details>
+    <p class="source">Source: SEC EDGAR loan files. Loans whose rates were not subsidized, in {{ r('model.fifths.deals') }} test deals old enough to judge.</p>
+  </figure>
+
+  {{ holds(v('model.rate_gap.ratio') > 1 and v('model.rate_gap.unexplained_gap_low') > 0, "the lender's rate carries something the file doesn't show") }}
+  <h2>What the rate knows that the file doesn't show</h2>
+  <div class="prose">
+    <p>Two borrowers can look the same in the file and still be charged different rates. Loans whose rate was highest for what the file shows were charged off {{ r('model.rate_gap.ratio') }} times as often as loans whose rate was lowest. After taking off what a model without the rate already expected, a gap of {{ r('model.rate_gap.unexplained_gap') }} is left, with a 95% interval from {{ r('model.rate_gap.unexplained_gap_low') }} to {{ r('model.rate_gap.unexplained_gap_high') }}.</p>
+    <p>So the lender's rate carries something about the borrower that isn't in the file. It could be income details, how the dealer wrote the loan, or a down payment. The files can't say which.</p>
+  </div>
+  <div class="pair">
+    <figure>
+      <p class="figure-title">Charged off within 36 months, by how the rate compares</p>
+      <p class="figure-sub">Loans in five groups, from the lowest rate for what the file shows to the highest.</p>
+      <ul class="legend" id="l-gap"></ul>
+      <div class="chart" id="c-gap"></div>
+      <p class="source">Source: SEC EDGAR loan files, {{ r('model.rate_gap.loans') }} test loans.</p>
+    </figure>
+    <figure>
+      <p class="figure-title">Which facts move the forecast most</p>
+      <p class="figure-sub">Share of how far the boosted model's forecast moves from loan to loan.</p>
+      <div class="chart" id="c-facts"></div>
+      <p class="source">Source: average absolute SHAP values on {{ r('model.explain.loans') }} test loans.</p>
+    </figure>
+  </div>
+
+  {% call details("How the test was set up") %}
+  <div class="prose">
+    <p>Time at risk starts at the deal's cutoff date, because a loan has often been open for months by then and has already survived them. In each three-month stretch a loan can be charged off, pay off early or carry on, and the model forecasts both kinds of exit, so an early payoff or a called deal isn't read as a good loan.</p>
+    <p>The scorecard puts each fact into bins with one weight per bin, and the pairs below were fixed before the test. The rule set in advance was that gradient boosting counts as better only if it wins on both AUC and log loss, at both 24 and 36 months, with 95% intervals clear of zero. {% if v('model.boosting_better') %}It passed.{% else %}It did not pass.{% endif %}</p>
+  </div>
+  <div class="table-wrap"><table class="facts" style="min-width:min(100%,38rem)">
+    <thead><tr><th>Difference in AUC, 24 months</th><th class="num">Difference</th><th class="num">95% interval</th></tr></thead>
+    <tbody>
+    {% for a, b, text in [('boosted', 'scorecard', 'Gradient boosting less the scorecard'), ('rate', 'score', 'Rate alone less credit score alone'), ('scorecard', 'rate', 'Scorecard less rate alone'), ('boosted', 'rate', 'Gradient boosting less rate alone'), ('boosted', 'boosted_no_rate', 'Gradient boosting less the same without the rate')] %}
+    <tr><th>{{ text }}</th><td class="num">{{ r('model.24.' + a + '_vs_' + b + '.auc') }}</td><td class="num">{{ r('model.24.' + a + '_vs_' + b + '.auc_low') }} to {{ r('model.24.' + a + '_vs_' + b + '.auc_high') }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  <div class="table-wrap"><table class="facts" style="min-width:min(100%,30rem)">
+    <thead><tr><th>Models fitted on</th><th class="num">Deals behind them</th><th class="num">Charge-offs learned from</th></tr></thead>
+    <tbody>{% for x in model.refits %}<tr><th>{{ x.day }}</th><td class="num">{{ r('model.refit.' + x.day + '.deals') }}</td><td class="num">{{ r('model.refit.' + x.day + '.charge_offs') }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% endcall %}
+  {{ onward([('forecasts.html', 'Four loss forecasts'), ('open.html', 'Open deals'), ('methods.html', 'Methods')]) }}
+</div>
+{% endblock %}
+{% block scripts %}{{ d3(version) }}<script src="assets/model.js?v={{ version }}"></script>{% endblock %}

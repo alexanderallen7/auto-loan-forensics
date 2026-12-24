@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% from "_parts.html" import in_short, onward %}
+{% block description %}One page on how car loans are sold as bonds, what the monthly files show, and the words this site uses.{% endblock %}
+{% block main %}
+<div class="shell opening">
+  <h1>{{ title }}</h1>
+  {% call in_short() %}
+  <p>Lenders sell pools of car loans to investors, and since late 2016 they have had to file every loan in a registered deal with the SEC each month. This page explains the words you need to read the rest of the site.</p>
+  {% endcall %}
+  <div class="prose" style="margin-top:1.8rem">{{ primer }}</div>
+  {{ onward([('index.html', 'The findings'), ('exeter-2022-1.html', 'Watch one deal play out'), ('methods.html', 'Methods')]) }}
+</div>
+{% endblock %}

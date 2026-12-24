@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% from "_parts.html" import in_short, onward %}
+{% block description %}The Excel deal model, the Power BI report and the tables behind the charts, free to use.{% endblock %}
+{% block main %}
+<div class="shell opening">
+  <h1>Downloads</h1>
+  {% call in_short() %}
+  <p>The Excel model, the Power BI report and the tables behind the charts are here to take. Every table is a sum over at least {{ r('rule.min_group') }} loans, so no single loan can be seen.</p>
+  {% endcall %}
+  {% if excel %}
+  <h2>Excel deal model</h2>
+  <div class="prose"><p>One deal on one sheet: change the loss, prepayment and rate assumptions and watch what the pool and the bonds return. Every cell is a formula you can follow.</p>
+  <p><a href="{{ excel }}" download>Download the workbook</a></p></div>
+  {% endif %}
+  {% if report %}
+  <h2>Power BI report</h2>
+  <div class="prose"><p>Four pages: the portfolio, a lender scorecard, one deal against its plan, and pricing.</p>
+  <p><a href="{{ report }}">Open the report as a PDF</a></p></div>
+  {% endif %}
+  <h2>Tables</h2>
+  <div class="table-wrap stack"><table>
+    <thead><tr><th>File</th><th>One row for each</th><th>Columns</th></tr></thead>
+    <tbody>
+    {% for f in files %}
+    <tr><td><a href="data/csv/{{ f.name }}" download><span class="example">{{ f.name }}</span></a></td><td>{{ f.each }}</td><td class="example">{{ f.columns|join(', ') }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  <p class="source">Comma-separated text with a header row. Shares and rates are decimals, so <span class="example">0.12 is 12%</span>, and money is in dollars. The numbers come from public SEC filings. If you use the tables, please link to this site.</p>
+  {{ onward([('methods.html', 'Methods'), ('rates.html', 'Did the rate cover it?'), ('deals.html', 'Look up a deal')]) }}
+</div>
+{% endblock %}

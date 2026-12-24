@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% from "_parts.html" import in_short, details, onward %}
+{% block description %}What was counted, how it was checked against the lenders' own reports, what was left out, and whose earlier work this builds on.{% endblock %}
+{% block main %}
+<div class="shell opening">
+  <h1>Methods</h1>
+  {% call in_short() %}
+  <p>I read the loan files lenders send to the SEC every month, added up every loan, and checked the totals against each lender's own reports. This page says what was counted, what was left out, what I changed along the way and what the results can't tell you.</p>
+  {% endcall %}
+
+  <h2>What is in the data</h2>
+  <div class="prose">
+    <p>Every registered U.S. car loan deal that has filed loan-by-loan data: {{ r('data.deals_found') }} deals from {{ r('data.lenders') }} lender programs, sold from {{ r('data.first_sale') }} to {{ r('data.last_sale') }}. They hold {{ r('data.loans_words') }} loans and {{ r('data.loan_months_words') }} monthly records of what each loan did. The newest filing here was made on {{ r('data.last_filing') }}.</p>
+    <p>Other companies file the same kind of data, and I left them out: {{ r('data.left.leases') }} lease deals, {{ r('data.left.motorcycles') }} motorcycle deals, {{ r('data.left.set_up') }} companies that only set up trusts, and {{ r('data.left.other_assets') }} with other kinds of loans, mostly commercial mortgages.</p>
+    <p>These are loans lenders chose to sell in registered deals. Many subprime deals are sold privately and never file, credit unions rarely file, and lenders keep a lot of loans themselves. So nothing here describes all car loans.</p>
+  </div>
+
+  <h2>Checked against the lenders' own reports</h2>
+  <div class="prose">
+    <p>Each deal's trust also files a short monthly report. I read {{ r('data.reports') }} of them and compared three totals with what the loan files add up to: the number of loans, the charge-offs and the net loss. A deal counts only if all three match within limits I set beforehand. {{ r('data.deals_reconciled') }} of {{ r('data.deals') }} deals pass.</p>
+    <p>For the middle deal, charge-offs in the two sources differ by {{ r('crosscheck.charge_offs.middle_gap') }}. Over every deal that could be checked, the loan files show {{ r('crosscheck.charge_offs.ours') }} of charge-offs and the reports {{ r('crosscheck.charge_offs.theirs') }}.</p>
+    <p>As an outside check, I compared the share of loans running late with rates LoanTape publishes from the same SEC files. Over {{ r('crosscheck.months') }} months, the share 60 or more days late differs by {{ r('crosscheck.all.late_60.average_gap') }} on average.</p>
+  </div>
+  {% if left_out %}
+  {% call details("Deals left out, and why") %}
+  <div class="table-wrap"><table>
+    <thead><tr><th>Deal</th><th>Check it failed</th><th class="num">Loan files</th><th class="num">Monthly reports</th></tr></thead>
+    <tbody>
+    {% for d in left_out %}{% for f in d.failed %}
+    <tr><td><a href="deals.html?deal={{ d.deal }}">{{ d.name }}</a></td><td>{{ f.check }}</td><td class="num">{{ r(f.key + '.ours') }}</td><td class="num">{{ r(f.key + '.theirs') }}</td></tr>
+    {% endfor %}{% if not d.failed %}
+    <tr><td><a href="deals.html?deal={{ d.deal }}">{{ d.name }}</a></td><td>Its reports give nothing to compare with</td><td></td><td></td></tr>
+    {% endif %}{% endfor %}
+    </tbody>
+  </table></div>
+  {% endcall %}
+  {% endif %}
+
+  <h2>How the main numbers are made</h2>
+  <div class="prose"><dl>
+    <dt>Return after losses</dt>
+    <dd>The balance on the cutoff date is money out. Every month's interest, principal and recoveries are money back. The return is the yearly rate that makes the two equal, put on the same basis as a loan's own rate.</dd>
+    <dt>Which loans count toward it</dt>
+    <dd>Loans whose rate was not subsidized by a carmaker, in deals with at least {{ r('rule.judge_months') }} months of reports or that have ended. A subsidized rate is set to sell a car, so it isn't a price for the risk.</dd>
+    <dt>Loans still open</dt>
+    <dd>They count at their balance, or at the group's own recovery rate once they are 60 or more days late. The rates page shows how much that choice moves the answer.</dd>
+    <dt>The safe choice</dt>
+    <dd>The 2-year Treasury yield on each deal's cutoff date, weighted by what was lent.</dd>
+    <dt>Charge-off</dt>
+    <dd>A loan with <span class="example">$100</span> or more written off, in the first month that happens. Lenders write off a few dollars on many loans that pay off, and those are not defaults.</dd>
+    <dt>Net loss</dt>
+    <dd>Charge-offs less what came back later. On the deal pages it is the running total the deal's own monthly report prints.</dd>
+    <dt>Subprime, near-prime, prime</dt>
+    <dd>By the average credit score of the deal's borrowers, weighted by balance: below {{ r('rule.subprime_below') }}, from there to {{ r('rule.prime_from') }}, and above.</dd>
+    <dt>95% intervals</dt>
+    <dd>Loans in one deal share a lender and a moment in time, so they are not separate pieces of evidence. I redraw whole deals at random {{ r('rule.draws') }} times and report the middle <span class="example">95%</span> of the answers. For the loss forecasts, lenders and quarters of sale are redrawn too.</dd>
+  </dl></div>
+
+  <h2>What had to be fixed in the files</h2>
+  <div class="prose">
+    <p>Lenders fill in the same form in different ways. Before anything was added up, each lender's columns were put on one meaning, and every rule was chosen by comparing a file with the lender's report for the same month. A few examples:</p>
+    <ul>
+      <li>Capital One files recoveries as negative numbers. Ally and Fifth Third file charge-offs with later recoveries already taken off.</li>
+      <li>AmeriCredit and GM Financial keep what a repossessed car sold for in a separate column. Carvana's older files count it twice.</li>
+      <li>CarMax repeats a written-off amount in a later month. Santander books the same money twice when a loan comes back to life.</li>
+      <li>Exeter hides part of each loan number, so two loans can end up with the same one. I told them apart by amount, dates, term, car value and score.</li>
+      <li>In some Exeter deals, every loan opens at zero and its balance arrives as an adjustment a month later.</li>
+      <li>A credit score of zero means the lender gave none. Those loans are their own group and are never filled in.</li>
+    </ul>
+    <p>The <a href="{{ repo('docs/data_notes.md') }}">data notes</a> list every rule with the filings that settled it.</p>
+  </div>
+
+  <h2>How the models were kept honest</h2>
+  <div class="prose">
+    <p>A model that peeks at the future looks brilliant and is worthless. Every input comes from a file that was public by the day the deal was sold, and loans added to a deal later are not scored. Every loss a model learned from had been reported before the deals it was tested on. Anything that looked too good was treated as a bug until I had traced it.</p>
+    <p>The <a href="{{ repo('docs/model_validation.md') }}">validation report</a> goes through the models the way a bank's reviewers would, with an independent check in R, limits on use and what to watch.</p>
+  </div>
+
+  <h2>The plan came first</h2>
+  <div class="prose">
+    <p>I wrote down the questions, definitions, limits and pass marks before computing any result. The <a href="{{ repo('docs/plan.md') }}">plan</a> has been changed {{ r('plan.changes') }} times since, mostly because a file did not work the way its description says. Each change is listed with its reason, and {{ r('plan.changes_after') }} of them came after a trial run on part of the data. The two case studies are different: I picked them after I knew how they turned out.</p>
+  </div>
+
+  <h2>What this can't tell you</h2>
+  <div class="prose"><ul>
+    <li>What a lender earned. The files leave out the discount lenders take when they buy a loan from a dealer, what they pay to borrow, and most fees.</li>
+    <li>What caused a loan to go bad. These are patterns, and the files say nothing about lost jobs or car trouble.</li>
+    <li>Anything about race, ethnicity or any other protected group. The files don't have it, and I make no claims about it.</li>
+    <li>Whether a published loss assumption was wrong when it was made. It is an accounting input that lenders have reasons to set carefully.</li>
+    <li>What happens next. Losses in the deals sold in 2020 and 2021 were held down by stimulus payments and high used-car prices, and the next few years could differ again.</li>
+  </ul></div>
+
+  <h2>Earlier work</h2>
+  <div class="prose">
+    <p>Others have used this data and asked some of these questions, and the main pattern on this site is not new.</p>
+    <ul>
+      <li><a class="cited" href="https://link.springer.com/article/10.1023/B:REAL.0000044023.02636.e6">Heitfield and Sabarwal (2004)</a> studied subprime auto loan pools and found that the loans with the highest rates did not seem to earn the highest returns, because so many defaulted. This site asks the same question loan by loan, twenty years later.</li>
+      <li><a href="https://cardoai.com/article/auto-abs-losses-are-catching-up-with-what-sponsors-told-you-to-expect/">Cardo AI (October 2026)</a> compared losses about two years in with the curves lenders publish, on <span class="cited">157</span> deals, and got a middle ratio of <span class="cited">0.56</span>. My <a href="forecasts.html">forecasts page</a> starts from the same comparison and tests whether correcting for each lender's record does better.</li>
+      <li><a href="https://files.consumerfinance.gov/f/documents/cfpb_subprime-auto_data-point_2021-09.pdf">Clarkberg, Gardner and Low at the Consumer Financial Protection Bureau (2021)</a> found that differences in default alone don't explain why some kinds of subprime auto lender charge more than others.</li>
+      <li><a href="https://web.stanford.edu/~leinav/pubs/ECMA2012.pdf">Einav, Jenkins and Levin (2012)</a> modeled how down payments and loan terms at a subprime auto dealer affect who borrows and who defaults.</li>
+      <li><a href="https://arxiv.org/abs/2211.09176">Lautier, Pozdnyakov and Yan (2022)</a> used three deals' SEC loan files to show that a borrower who keeps paying ends up about as safe as a much better credit.</li>
+      <li><a href="https://www.msci.com/research-and-insights/paper/auto-abs-loan-level-data-improved-risk-analysis">Yang, Zhang and Zhang at MSCI (2022)</a> found that loan-level data from these files made default forecasts more accurate.</li>
+      <li><a href="https://loantapedata.com/auto-abs-performance/">LoanTape</a> publishes monthly delinquency and loss benchmarks from the same files.</li>
+    </ul>
+  </div>
+
+  <h2>Sources and terms</h2>
+  <div class="prose"><ul>
+    <li><a href="https://www.sec.gov/edgar">SEC EDGAR</a>: loan files (Exhibit 102), monthly reports (Form 10-D) and prospectuses (Form 424B). Public information, read well under the SEC's speed limit with a contact address on every request.</li>
+    <li><a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve">U.S. Treasury</a>: daily 2-year yields.</li>
+    <li><a href="https://loantapedata.com">LoanTape</a> delinquency benchmarks, CC BY 4.0, used only for the check above.</li>
+    <li>No rating agency's data is used anywhere.</li>
+  </ul></div>
+  {{ onward([('primer.html', 'Primer'), ('downloads.html', 'Downloads'), ('index.html', 'The findings')]) }}
+</div>
+{% endblock %}

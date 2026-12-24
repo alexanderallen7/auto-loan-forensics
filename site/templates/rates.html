@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% from "_parts.html" import in_short, boxes, d3, details, onward %}
+{% block description %}Pick a lender, year and credit score and see what car loans charged, what they lost and what was left, from every registered U.S. car loan deal old enough to judge.{% endblock %}
+{% block main %}
+<div class="shell opening">
+  <h1>Did the rate cover it?</h1>
+  {{ holds(v('pricing.all.return') > v('pricing.all.treasury') and v('pricing.all.top_band_return') < v('pricing.all.best_band_return'), 'the rate covered the losses on average, and the return peaks and falls') }}
+  {% call in_short() %}
+  <p>On average, yes: these loans charged {{ r('pricing.all.charged') }} a year and returned {{ r('pricing.all.return') }} after losses, when a 2-year Treasury note paid {{ r('pricing.all.treasury') }}. The return peaks at rates of {{ r('pricing.all.best_band') }} and falls from there.</p>
+  {% endcall %}
+
+  <h2>Pick a group of loans</h2>
+  <div class="fields">
+    <div><label for="p-lender">Lender</label><select id="p-lender"></select></div>
+    <div><label for="p-year">Deal sold in</label><select id="p-year"></select></div>
+    <div><label for="p-score">Credit score</label><select id="p-score"></select></div>
+  </div>
+  {{ boxes(r('pricing.all.charged'), r('pricing.all.cost'), r('pricing.all.return'), r('pricing.all.treasury'), id='p-boxes') }}
+  <p class="fed-note" id="p-note" aria-live="polite">All lenders, all years, all credit scores.</p>
+  <figure>
+    <p class="figure-title">Charged and kept, by interest rate</p>
+    <p class="figure-sub">The red gap is what unpaid loans took out of the rate. The dashed line is the safe choice.</p>
+    <div class="chart" id="c-picked"></div>
+    <details class="numbers" id="t-picked"></details>
+    <p class="source">Source: loan files (Exhibit 102) and monthly reports (Form 10-D) from SEC EDGAR; U.S. Treasury yields. Loans whose rates were not subsidized, in deals with at least {{ r('rule.judge_months') }} months of reports or that have ended. A group needs {{ r('rule.shown_from') }} loans to be drawn.</p>
+  </figure>
+
+  <h2>Where a higher rate stopped paying</h2>
+  <div class="prose">
+    <p>For deals sold in {{ r('rule.compared_first') }}, the best return came at rates of {{ r('pricing.year_points.2018.peak') }}. For deals sold in {{ r('rule.compared_last') }}, it came at {{ r('pricing.year_points.2023.peak') }}. {% if v('pricing.moved.peak.answer') %}The difference is larger than chance would explain{% else %}That difference could be chance{% endif %}: the 95% interval runs from {{ r('pricing.moved.peak.low') }} to {{ r('pricing.moved.peak.high') }} of interest rate.</p>
+    <p>{% if v('pricing.year_points.2023.break_even') < 0.3 %}In the later deals, every rate band from {{ r('pricing.year_points.2023.break_even') }} up returned less than a Treasury note.{% else %}Even the highest rates in the later deals returned more than a Treasury note.{% endif %}</p>
+  </div>
+  <div class="pair">
+    <figure>
+      <p class="figure-title">Return after losses, by the year the deal was sold</p>
+      <p class="figure-sub">Highlighted: {{ r('rule.compared_first') }} and {{ r('rule.compared_last') }}. Gray: the other years.</p>
+      <div class="chart" id="c-years"></div>
+      <details class="numbers" id="t-years"></details>
+    </figure>
+    <figure>
+      <p class="figure-title">The best rate band in each year</p>
+      <p class="figure-sub">The dot is the band with the highest return, the line its 95% interval, and the red mark the rate where returns fell below a Treasury note.</p>
+      <div class="chart" id="c-peaks"></div>
+      <details class="numbers" id="t-peaks"></details>
+    </figure>
+  </div>
+  <p class="source">Source: SEC EDGAR loan files and U.S. Treasury yields. Bands with at least {{ r('rule.band_loans') }} loans. Intervals come from redrawing whole deals {{ r('rule.draws') }} times.</p>
+
+  <h2>Did a better score help at the same rate?</h2>
+  <div class="prose">
+    <p>{% if v('pricing.same_rate.low') > 0 %}Yes. At the same rate, loans to borrowers with scores of {{ r('rule.good_score') }} and up returned {{ r('pricing.same_rate.size') }} a year more than loans to borrowers with scores under {{ r('rule.subprime_below') }}{% elif v('pricing.same_rate.high') < 0 %}No. At the same rate, loans to borrowers with scores of {{ r('rule.good_score') }} and up returned {{ r('pricing.same_rate.size') }} a year less than loans to borrowers with scores under {{ r('rule.subprime_below') }}{% else %}Not that anyone could tell. At the same rate, loans to borrowers with scores of {{ r('rule.good_score') }} and up returned {{ r('pricing.same_rate.size') }} a year {{ 'more' if v('pricing.same_rate.gap') > 0 else 'less' }} than loans to borrowers with scores under {{ r('rule.subprime_below') }}, and chance could explain a gap that size{% endif %}. That is the average over the {{ r('pricing.same_rate.bands') }} rate bands with enough loans of both kinds, with a 95% interval from {{ r('pricing.same_rate.low') }} to {{ r('pricing.same_rate.high') }}.</p>
+    {% if v('pricing.same_rate.gap') <= 0 %}<p>One reading is that the lender had already used the score. A borrower with a good score who is charged a high rate probably has something else in the application that worried the lender. The files can't confirm it.</p>{% endif %}
+  </div>
+  <figure>
+    <p class="figure-title">Yearly return after losses, by credit score and interest rate</p>
+    <p class="figure-sub">Percent a year. Blue beat the Treasury note, red fell short of it, and gray is within half a point.</p>
+    <p class="note narrow">Swipe the chart sideways for higher rates.</p>
+    <div class="scroll-x"><div class="chart" id="c-heat"></div></div>
+    <p class="source">Source: SEC EDGAR loan files. Each cell has at least {{ r('rule.band_loans') }} loans. "No score" means the file gives none.</p>
+  </figure>
+
+  <h2>Lender by lender</h2>
+  <figure>
+    <p class="figure-title">From what was charged to what was kept</p>
+    <ul class="legend" id="l-lenders"></ul>
+    <div class="chart" id="c-lenders"></div>
+    <details class="numbers" id="t-lenders"></details>
+    <p class="source">Source: SEC EDGAR loan files, U.S. Treasury yields. Loans whose rates were not subsidized. For most carmakers' lenders that is a small part of what they lend. Select a lender to open its page.</p>
+  </figure>
+
+  <h2>New or used, and how much was borrowed</h2>
+  <div class="pair">
+    <figure><p class="figure-title">New and used cars</p><div class="chart" id="c-used"></div></figure>
+    <figure><p class="figure-title">Loan amount against the car's value</p><div class="chart" id="c-ltv"></div></figure>
+  </div>
+  <p class="source">Source: SEC EDGAR loan files. Same reading as the chart above: red is what was charged, blue is what was kept. Lenders value cars in different ways, so the second chart compares groups only roughly.</p>
+
+  <h2>What this return leaves out</h2>
+  <div class="prose">
+    <p>Lenders buy many subprime loans from dealers for less than their face amount. The files don't show that discount, so the lender earned more than the loan's rate says. The servicing fee comes out too: after it, the {{ r('pricing.all.return') }} becomes {{ r('pricing.all.after_fee') }}. What a lender pays to borrow the money isn't counted.</p>
+  </div>
+  {% call details("How the return is worked out") %}
+  <div class="prose">
+    <p>For each group of loans, the balance on the deal's cutoff date is money out. Each month's interest, principal and recoveries are money back. The yearly return is the rate that makes the two worth the same, on the same yearly basis as a loan's own rate, so a loan that pays exactly as agreed earns its rate.</p>
+    <p>Recoveries are scaled to the after-cost total in each deal's own reports. Loans still open at the last report count at their balance, or at the group's recovery rate if they are 60 days late or more. If every open loan paid in full, the overall return would be {{ r('pricing.all.all_open_paid') }}, and if open loans were marked down for recent losses it would be {{ r('pricing.all.open_marked_down') }}.</p>
+  </div>
+  {% endcall %}
+  {{ onward([('lenders.html', 'Lenders'), ('model.html', 'Which loans go bad?'), ('methods.html', 'Methods')]) }}
+</div>
+{% endblock %}
+{% block scripts %}{{ d3(version) }}<script src="assets/rates.js?v={{ version }}"></script>{% endblock %}

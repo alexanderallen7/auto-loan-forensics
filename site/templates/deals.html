@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% from "_parts.html" import in_short, boxes, d3, onward %}
+{% block description %}Look up any registered U.S. car loan deal since 2017 and see its losses month by month against what the lender published and three other forecasts.{% endblock %}
+{% block main %}
+<div class="shell opening">
+  <h1>Look up a deal</h1>
+  {% call in_short() %}
+  <p>Pick any of the {{ r('data.deals') }} deals to see what it lost month by month, next to what could have been forecast on the day it was sold. {{ r('data.deals_open') }} of them are still running.</p>
+  {% endcall %}
+  <div class="fields">
+    <div><label for="d-lender">Lender</label><select id="d-lender"></select></div>
+    <div><label for="d-deal">Deal</label><select id="d-deal"></select></div>
+  </div>
+
+  <h2 id="d-name">Loading the deal</h2>
+  <div class="prose"><p id="d-about"></p><p class="note" id="d-status"></p></div>
+
+  <figure>
+    <p class="figure-title" id="d-title">Net loss by month, against the forecasts</p>
+    <ul class="legend" id="l-deal"></ul>
+    <div class="chart" id="c-deal"></div>
+    <details class="numbers" id="t-deal"></details>
+    <p class="source" id="d-source">Source: monthly reports (Form 10-D) and prospectus (Form 424B) on SEC EDGAR. The forecasts use only what was public on the day the deal was sold.</p>
+  </figure>
+
+  <div class="pair">
+    <figure>
+      <p class="figure-title">Where the loans went</p>
+      <p class="figure-sub">Every loan in the deal, as shares of the number at the start.</p>
+      <ul class="legend" id="l-went"></ul>
+      <div class="chart" id="c-went"></div>
+      <p class="source">Source: loan files (Exhibit 102) on SEC EDGAR.</p>
+    </figure>
+    <figure>
+      <p class="figure-title">Balance 60 or more days late</p>
+      <p class="figure-sub">Share of the balance still open at each month end.</p>
+      <div class="chart" id="c-late"></div>
+      <p class="source">Source: loan files (Exhibit 102) on SEC EDGAR.</p>
+    </figure>
+  </div>
+
+  <section id="d-rates" hidden>
+    <h2>Did the rates cover it in this deal?</h2>
+    {{ boxes(id='d-boxes') }}
+    <figure>
+      <p class="figure-title">Charged and kept, by interest rate</p>
+      <p class="figure-sub">Loans whose rates were not subsidized. One deal is one draw, so read small gaps lightly.</p>
+      <div class="chart" id="c-bands"></div>
+      <p class="source">Source: SEC EDGAR loan files and reports, U.S. Treasury yields. A group needs {{ r('rule.shown_from') }} loans to be drawn.</p>
+    </figure>
+  </section>
+  {{ onward([('exeter-2022-1.html', 'Case study: Exeter 2022-1'), ('santander-2022-1.html', 'Case study: Santander Drive 2022-1'), ('forecasts.html', 'How the forecasts did')]) }}
+</div>
+{% endblock %}
+{% block scripts %}{{ d3(version) }}<script src="assets/deal.js?v={{ version }}"></script><script src="assets/deals.js?v={{ version }}"></script>{% endblock %}

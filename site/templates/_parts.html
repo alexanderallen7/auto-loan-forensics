@@ -1,0 +1,32 @@
+{# Pieces every page uses. #}
+{% macro in_short() %}
+<div class="in-short"><p class="in-short-label">In short</p>{{ caller() }}</div>
+{% endmacro %}
+
+{% macro details(summary, id=None) %}
+<details class="more"{% if id %} id="{{ id }}"{% endif %}><summary>{{ summary }}</summary>
+<div class="more-body">
+{{ caller() }}
+</div>
+</details>
+{% endmacro %}
+
+{# The four boxes at the top of a loan contract, turned round to show the lender's side. Each argument is a
+   registered number, or nothing when the page's script fills the boxes in. #}
+{% macro boxes(charged='', cost='', kept='', treasury='', id=None) %}
+<dl class="fed"{% if id %} id="{{ id }}" aria-live="polite"{% endif %}>
+  <div class="strong"><dt>Rate charged</dt><dd class="why">The average interest rate on the loans, a year.</dd><dd class="figure" data-box="charged">{{ charged }}</dd></div>
+  <div class="strong"><dt>Lost to unpaid loans</dt><dd class="why">What losses took out of that rate, a year.</dd><dd class="figure" data-box="cost">{{ cost }}</dd></div>
+  <div><dt>Kept after losses</dt><dd class="why">The yearly return on the money lent.</dd><dd class="figure" data-box="kept">{{ kept }}</dd></div>
+  <div><dt>The safe choice</dt><dd class="why">What a 2-year U.S. Treasury note paid at the time.</dd><dd class="figure" data-box="treasury">{{ treasury }}</dd></div>
+</dl>
+{% endmacro %}
+
+{% macro d3(version) %}
+<script src="assets/vendor/d3.v7.9.0.min.js"></script>
+<script src="assets/charts.js?v={{ version }}"></script>
+{% endmacro %}
+
+{% macro onward(links) %}
+<nav class="onward" aria-label="Where to go next">{% for href, text in links %}<a href="{{ href }}">{{ text }}</a>{% endfor %}</nav>
+{% endmacro %}

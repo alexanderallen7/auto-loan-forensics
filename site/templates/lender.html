@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% from "_parts.html" import in_short, boxes, d3, onward %}
+{% set k = 'lender.' + lender.lender + '.' %}
+{% block description %}{{ lender.name }}: {{ t(k + 'deals') }} registered car loan deals, what the loans charged, what they lost, and each deal's losses against the lender's published assumption.{% endblock %}
+{% block main %}
+<div class="shell opening" data-lender="{{ lender.lender }}">
+  <h1>{{ lender.name }}</h1>
+  {% call in_short() %}
+  <p>{{ r(k + 'deals') }} deal{{ '' if lender.deals == 1 else 's' }} with {{ r(k + 'loans') }} loans, sold {% if lender.first == lender.last %}in {{ lender.first }}{% else %}from {{ lender.first }} to {{ lender.last }}{% endif %}, at an average rate of {{ r(k + 'rate') }}{% if has(k + 'score') %} and an average credit score of {{ r(k + 'score') }}{% endif %}.
+  {% if has(priced + '.return') %}</p><p>On loans whose rate was not subsidized, it charged {{ r(priced + '.charged') }} a year and kept {{ r(priced + '.return') }} after losses.{% elif has(k + 'net_loss_share') %}</p><p>Deals old enough to judge have lost {{ r(k + 'net_loss_share') }} of the money lent.{% else %}</p><p>None of its deals is old enough to judge yet, which takes {{ r('rule.judge_months') }} months of reports.{% endif %}</p>
+  {% endcall %}
+  {% if has(priced + '.return') %}
+  {{ boxes(r(priced + '.charged'), r(priced + '.cost'), r(priced + '.return'), r(priced + '.treasury')) }}
+  <p class="fed-note">{{ r(priced + '.loans') }} loans with rates that were not subsidized, {{ r(priced + '.balance') }} at cutoff, in {{ r(priced + '.deals') }} deal{{ '' if v(priced + '.deals') == 1 else 's' }} old enough to judge.{% if has(priced + '.return_low') and v(priced + '.deals') > 1 %} The 95% interval on what was kept runs from {{ r(priced + '.return_low') }} to {{ r(priced + '.return_high') }}.{% endif %}</p>
+  {% endif %}
+
+  <h2>Losses, deal by deal</h2>
+  <figure>
+    <p class="figure-title">Net loss by month since cutoff, one line for each deal</p>
+    <p class="figure-sub" id="s-lines">Darker lines are newer deals. Point at a line for its name, or select it to open the deal.</p>
+    <div class="chart" id="c-lines"></div>
+    <p class="source">Source: the deals' monthly reports (Form 10-D) on SEC EDGAR.</p>
+  </figure>
+
+  {% if published %}
+  <h2>Against its own published assumption</h2>
+  <figure>
+    <p class="figure-title">What the lender published before the sale, and what has been lost so far</p>
+    <ul class="legend" id="l-published"></ul>
+    <div class="chart" id="c-published"></div>
+    <p class="source">Source: prospectuses (Form 424B) and monthly reports (Form 10-D) on SEC EDGAR. A published loss assumption is an accounting input that values the slice of the deal the lender keeps. It is not a promise. Deals still running will lose more.</p>
+  </figure>
+  {% endif %}
+
+  {% if has_rates %}
+  <h2>Did its rates cover it?</h2>
+  <figure>
+    <p class="figure-title">Charged and kept, by interest rate</p>
+    <p class="figure-sub">Loans whose rates were not subsidized. The red gap is what unpaid loans took out of the rate.</p>
+    <div class="chart" id="c-rates"></div>
+    <details class="numbers" id="t-rates"></details>
+    <p class="source">Source: SEC EDGAR loan files and reports, U.S. Treasury yields. A group needs {{ r('rule.shown_from') }} loans to be drawn. <a href="rates.html?lender={{ lender.lender }}">Split it by year and credit score</a></p>
+  </figure>
+  {% endif %}
+
+  <h2>Every deal</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th data-sort="text"><button type="button">Deal</button></th><th data-sort="text"><button type="button">Sold</button></th><th class="num" data-sort="number"><button type="button">Loans</button></th><th class="num" data-sort="number"><button type="button">Balance at cutoff</button></th><th class="num" data-sort="number"><button type="button">Average rate</button></th><th class="num" data-sort="number"><button type="button">Average score</button></th><th class="num" data-sort="number"><button type="button">Published loss</button></th><th class="num" data-sort="number"><button type="button">Net loss so far</button></th><th class="num" data-sort="number"><button type="button">Months</button></th></tr></thead>
+    <tbody>
+    {% for d in deals %}
+    {% set q = 'deal.' + d.deal + '.' %}
+    <tr>
+      <td><a class="keep" href="deals.html?deal={{ d.deal }}">{{ d.name }}</a>{% if not d.reconciles %} (left out of results){% endif %}</td><td class="keep" data-v="{{ d.sold }}">{{ d.sold }}</td>
+      {% for c, key in [('loans', 'loans'), ('pool', 'pool'), ('rate', 'rate'), ('score', 'score'), ('published_life', 'published_life'), ('net_loss_share', 'net_loss_share'), ('age', 'months')] %}
+      <td class="num" data-v="{{ d[c] if d[c] is not none else '' }}">{% if has(q + key) %}{{ r(q + key) }}{% endif %}</td>
+      {% endfor %}
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  <p class="source">Source: SEC EDGAR loan files, monthly reports and prospectuses. Months count from the cutoff date to the last report.</p>
+  {{ onward([('lenders.html', 'All lenders'), ('rates.html', 'Did the rate cover it?'), ('deals.html', 'Look up a deal')]) }}
+</div>
+{% endblock %}
+{% block scripts %}{{ d3(version) }}<script src="assets/sort.js?v={{ version }}"></script><script src="assets/lender.js?v={{ version }}"></script>{% endblock %}

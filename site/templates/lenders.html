@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "_parts.html" import in_short, d3, onward %}
+{% block description %}{{ t('data.lenders') }} lender programs and the car loan deals each has registered with the SEC since 2017, with rates, credit scores and losses.{% endblock %}
+{% block main %}
+<div class="shell opening">
+  <h1>Lenders</h1>
+  {{ holds(lenders | selectattr('subsidized_share', 'gt', 0.5) | list | length > 1 and lenders | selectattr('score') | selectattr('score', 'lt', v('rule.subprime_below')) | list | length > 1, 'some lenders mostly subsidize rates and some lend mostly to subprime borrowers') }}
+  {% call in_short() %}
+  <p>{{ r('data.lenders') }} lender programs have registered {{ r('data.deals') }} car loan deals since 2017. They range from carmakers' own lenders, where most loans have a subsidized rate, to lenders whose average borrower has a credit score below {{ r('rule.subprime_below') }}.</p>
+  {% endcall %}
+  <div class="table-wrap"><table id="t-all">
+    <thead><tr><th data-sort="text"><button type="button">Lender</button></th><th class="num" data-sort="number"><button type="button">Deals</button></th><th class="num" data-sort="number"><button type="button">Loans</button></th><th class="num" data-sort="number"><button type="button">Balance at cutoff</button></th><th class="num" data-sort="number"><button type="button">Average rate</button></th><th class="num" data-sort="number"><button type="button">Average credit score</button></th><th class="num" data-sort="number"><button type="button">Used cars</button></th><th class="num" data-sort="number"><button type="button">Subsidized rate</button></th><th class="num" data-sort="number"><button type="button">Net loss so far</button></th></tr></thead>
+    <tbody>
+    {% for x in lenders %}
+    {% set k = 'lender.' + x.lender + '.' %}
+    <tr>
+      <td><a class="keep" href="lender-{{ x.lender }}.html">{{ x.name }}</a></td>
+      {% for c in ['deals', 'loans', 'pool', 'rate', 'score', 'used_share', 'subsidized_share', 'net_loss_share'] %}
+      <td class="num" data-v="{{ x[c] if x[c] is not none else '' }}">{% if has(k + c) %}{{ r(k + c) }}{% elif c == 'net_loss_share' %}<span class="note">too new</span>{% endif %}</td>
+      {% endfor %}
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  <p class="source">Source: SEC EDGAR loan files and monthly reports. Averages are weighted by balance. Net loss is on deals with at least {{ r('rule.judge_months') }} months of reports or that have ended, as a share of their balance at cutoff. Select a heading to sort.</p>
+  {{ onward([('rates.html', 'Did the rate cover it?'), ('deals.html', 'Look up a deal')]) }}
+</div>
+{% endblock %}
+{% block scripts %}<script src="assets/sort.js?v={{ version }}"></script>{% endblock %}

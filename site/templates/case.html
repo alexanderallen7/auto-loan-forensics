@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% from "_parts.html" import in_short, boxes, d3, onward %}
+{% set k = 'deal.' + deal + '.' %}
+{% block main %}
+<div class="shell opening" data-deal="{{ deal }}">
+  <h1>{% block headline %}{% endblock %}</h1>
+  {% call in_short() %}{% block short %}{% endblock %}{% endcall %}
+  <div class="prose" style="margin-top:1.4rem">{% block opening %}{% endblock %}</div>
+
+  <h2>Replay it month by month</h2>
+  <div class="replay">
+    <button class="act" type="button" id="r-play">Play</button>
+    <p class="now" id="r-now" aria-live="polite">The cutoff date<small>&nbsp;</small></p>
+    <input type="range" id="r-month" min="0" max="1" value="0" aria-label="Month of the deal">
+  </div>
+  <div class="hundred">
+    <div>
+      <p class="figure-title">If the deal were 100 loans</p>
+      <p class="figure-sub" id="r-cells-sub">Each square stands for one of every 100 loans.</p>
+      <div class="cells" id="r-cells" role="img" aria-label="100 squares colored by what happened to the loans"></div>
+      <ul class="legend" id="l-cells" style="margin-top:0.7rem"></ul>
+    </div>
+    <div>
+      <p class="figure-title">Net loss so far, against the forecasts</p>
+      <ul class="legend" id="l-case"></ul>
+      <div class="chart" id="c-case"></div>
+      <details class="numbers" id="t-case"></details>
+    </div>
+  </div>
+  <p class="source">Source: the deal's loan files (Exhibit 102), monthly reports (Form 10-D) and prospectus (Form 424B) on SEC EDGAR. Squares are rounded to whole loans. The forecasts use only what was public when the deal was sold.</p>
+
+  {% block story %}{% endblock %}
+
+  <h2>Did the rates cover it?</h2>
+  <div class="prose">{% block rates %}{% endblock %}</div>
+  {{ boxes(id='r-boxes') }}
+  <figure>
+    <p class="figure-title">Charged and kept, by interest rate</p>
+    <p class="figure-sub">The red gap is what unpaid loans took out of the rate.</p>
+    <div class="chart" id="c-bands"></div>
+    <details class="numbers" id="t-bands"></details>
+    <p class="source">Source: SEC EDGAR loan files and reports, U.S. Treasury yields. A group needs {{ r('rule.shown_from') }} loans to be drawn.</p>
+  </figure>
+
+  <h2>Why this deal</h2>
+  <div class="prose"><p>I picked the two case studies after I knew how they turned out: one lost more than its neighbors, and one lost far less than its lender had published. They show how a deal plays out. They are not evidence about other deals, and the results on the other pages use every deal.</p></div>
+  {% block links %}{% endblock %}
+</div>
+{% endblock %}
+{% block scripts %}{{ d3(version) }}<script src="assets/deal.js?v={{ version }}"></script><script src="assets/case.js?v={{ version }}"></script>{% endblock %}
