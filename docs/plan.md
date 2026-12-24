@@ -41,6 +41,14 @@ project's tests.
   17.70% for subprime, and a cumulative net loss of 10.83% at month 36 for subprime loans made in
   the second quarter of 2022.
 
+- Loss totals for 26 test deals, one from each lender, seen while the loader was being checked against
+  the lenders' reports: Exeter 2022-1, Santander Drive 2022-1, Bridgecrest 2024-1, CarMax 2022-1, GM
+  Financial 2022-1, Hyundai 2022-A, Drive 2021-1, AmeriCredit 2020-1, Carvana 2021-N1, CarMax Select
+  2024-A, World Omni Select 2021-A, World Omni 2022-A, Toyota 2020-A, Honda 2020-1, Nissan 2020-A, Ford
+  2020-A, Ally 2019-1, Capital One 2021-1, Mercedes-Benz 2020-1, Volkswagen 2020-1, BMW 2020-A, Fifth
+  Third 2019-1, USAA 2019-1, California Republic 2018-1, Exeter Select 2025-1 and Porsche 2026-1. No
+  definition or threshold was chosen by looking at them.
+
 **The two case studies were picked after their outcomes were known.** Exeter 2022-1 and Santander
 Drive 2022-1 are illustrations of a loss above and a loss below what might be expected. They are not
 a sample, and the site says so.
@@ -303,3 +311,13 @@ affects had been computed.
 
 | # | Date | Change | When | Why |
 |---|---|---|---|---|
+| 1 | Dec 24, 2026 | Section 5, subsidized. A loan counts as unsubsidized only when its one subsidy code is 0, "no subsidy." Code 1 (rate subsidy), 2 (cash rebate) and 98 (other), alone or together, count as subsidized. A loan with no code is "not stated." It is counted and left out of the main pricing result. | Before results | The rule was promised here once the SEC's technical specification had been read. A cash rebate changes what the rate means as much as a rate subsidy does. |
+| 2 | Dec 24, 2026 | Section 5, score. Scores outside 250 to 900 are treated as missing. | Before results | Several lenders write 0 for a loan with no score, and Ford and Ally file commercial scores on another scale. |
+| 3 | Dec 24, 2026 | Section 5, time. Month 1 is the first monthly file whose period ends after the cutoff date and falls mostly after it, whenever it was filed. Time zero for the cash is the date the opening balances show, which is the cutoff date for most deals and up to three weeks away from it for the rest. Deal age for losses still counts from the cutoff date. | Before results | Ford and Mercedes-Benz filed a deal's first month before the sale, Ally filed the cutoff state again after it, and Exeter's cutoff dates fall in the middle of a month while its files run by calendar month. |
+| 4 | Dec 24, 2026 | Section 5, charge-off. A charge-off is $100 or more written off in total, or the charge-off code on a loan that still owed $100 or more, dated by the first month either is true. It stays dated there if the loan later comes back. | Before results | Lenders write off a few dollars as a loan pays off. In the 26 test deals, 98.8% of write-offs under $25 carry the code for a payoff, and 99.2% of those of $1,000 or more carry the code for a charge-off. |
+| 5 | Dec 24, 2026 | Section 5, charge-off dollars. Each charge-off counts once. When a loan comes back with a balance, its charge-off is taken back in that month, and money first shown as a recovery and then booked again as payments counts once. | Before results | CarMax's files repeat the written-off amount in a later month. Santander's book the same money twice when a loan returns. The lenders' own reports count both once. |
+| 6 | Dec 24, 2026 | Section 5, left the pool. A loan the lender buys back counts as paid at its balance. A loan taken out in a deal's last month counts as still open, because a called deal takes every loan out that way. | Before results | The files show the balance leaving and not the price. The deals' documents set the price at the balance. |
+| 7 | Dec 24, 2026 | Section 6, units and columns. Before anything is added up, each deal's money columns are put on one meaning: recoveries filed as negatives are turned round (Capital One), losses filed after recoveries are split into the two (Ally, Fifth Third), repossession costs come off recoveries, and reversed payments come off principal. docs/data_notes.md lists each rule with the reports that settled it. | Before results | Lenders fill the same columns in different ways. Every rule was chosen by comparing a file with the lender's own report on the same months, and none by looking at a result. |
+| 8 | Dec 24, 2026 | Section 6, checks. The charge-off total may match the report before or after returned loans are taken off. Where a loan file leaves out what the lender got for repossessed cars (Mercedes-Benz), net loss is not checked and recoveries come from the reports. A final report that prints zeros for a called pool is completed with its own charge-offs and recoveries for the month. | Before results | Some reports put returned loans on a line of their own. Mercedes-Benz 2020-1 reports $9.4 million of recoveries, and its loan file holds $4.9 million. |
+| 9 | Dec 24, 2026 | Section 6, a new check. Each deal's balances have to add up: the opening balance less principal, losses and buybacks should equal the closing balance. The share of the pool left unexplained is recorded, and a deal above 0.5% is looked into. | Before results | The checks against the reports did not test principal, and an early version of the loader lost up to 5% of a pool's payments without failing them. |
+| 10 | Dec 24, 2026 | Section 5, new loan numbers. When a lender changes its loan numbers partway through a deal, loans are matched by facts that never change: amount, dates, term, vehicle value, model year and score. | Before results | BMW did this in December 2023. |
