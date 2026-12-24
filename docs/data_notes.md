@@ -15,7 +15,8 @@ The code is in `src/alf/ingest/loans.py` (reading), `src/alf/ingest/rules.py` (m
 | Form 10-D, Exhibit 99 | The lender's monthly report for the whole deal | Matched by the label on a line and never by its number, because the numbers move. |
 | Form 424B | The prospectus: cutoff date, size, published loss assumption | The sentence behind each number is stored with a link. |
 
-Nothing raw is kept. Each file's SHA-256 is recorded and its contents go straight into Parquet.
+Nothing raw is kept. Each file's SHA-256 is recorded and its contents go straight into Parquet. Loading
+every deal read about 85 GB, and the tables take 15 GB.
 
 The list of deals comes from the SEC's quarterly form indexes, from the fourth quarter of 2016 on. A
 filing is listed once for the trust and again for the company that set it up, so filings are counted by
@@ -37,6 +38,18 @@ accession number.
   the launch file gives, or not at all if no file gives one. Five Exeter and Exeter Select deals sold in
   2025 and 2026 are 0.1% to 0.2% short of the reported count for this reason. The loans still open at
   the end of the first month are exactly the ones the report counts, so those deals pass.
+- **A first month filed on the smaller of two pools.** World Omni 2024-A's January 2024 file lists 32,406
+  of the deal's 40,916 loans, and GM Financial 2026-1's first file does the same. Their launch files list
+  both pools. The second month's loans are the pool. For the 8,140 and 6,254 loans the first month left
+  out, what their balance fell by counts as principal ($8.2 million and $4.5 million) and the month's
+  interest is worked out from each loan's own rate ($1.5 million and $1.4 million).
+- **Launch files that are not the deal's pool.** Santander Drive 2022-3 filed only a larger preliminary
+  pool, 93,367 loans against 74,114. Exeter 2025-3's one launch file is the pool of 2025-2.
+- **What was public by the sale.** For 470 of the 501 deals, a file public by the sale date lists over 99.9% of the
+  final pool. For four it lists none of it: Ally 2017-1, Ford 2017-A, California Republic 2017-1 and
+  Exeter 2025-3. Those four are left out of the models' tests.
+- **A month without its loan file.** Hyundai 2026-B filed one on December 17, 2026 and corrected it the
+  same day. The corrected filing is the one read.
 - **Which files are months of the deal.** The cutoff date decides, and not the filing date. Ford 2020-A
   filed its first month before the sale. Mercedes-Benz 2020-1 did too, and then filed one file for two
   months. Ally 2019-1 filed the state at the cutoff again after the sale. Drive 2017-3 labels its launch
@@ -45,8 +58,11 @@ accession number.
 
 ## 3. Loan numbers
 
-- **BMW** changed its loan numbers in December 2023. Loans are matched by facts that never change:
-  amount, dates, term, car value, model year and score.
+- **BMW** changed its loan numbers late in 2023, in 2020-A, 2022-A and 2023-A. Loans are matched by facts
+  that never change: amount, month made, term, car value, model year and score. The maturity month is not
+  one of them, because an extension moves it. After the change 1, 11 and 1 loans are left without a match.
+- **Nissan** 2025-B numbers its loans one way in its launch files and another way every month after. No
+  number is shared, and all 52,533 loans have the same facts.
 - **Exeter** hides part of each number, and different loans can end up with the same one. In Exeter
   2024-1, 37 numbers each stand for two loans in the first three months. Month 4 brings 36 new numbers
   and month 5 another 265, for loans that were there before. They are told apart and matched by the
@@ -71,6 +87,8 @@ accession number.
 | BMW | The adjustment column repeats the part of the principal that was paid early | Dropped | BMW 2018-A's report for February 2018: 30,672,998 of scheduled principal and 13,271,381 paid early, against 44,019,000 in the file's principal column alone |
 | BMW | 386 loans of 2018-A go from a full balance to none with code 99 and no payment | Bought back at the balance | With the loans marked as bought back they come to 8.71 million. The reports show 8.89 million of purchase payments, interest included |
 | BMW, Ally | A charged-off loan's balance clears with more than the loss: the car's sale came off first, or in a later month | What is missing counts as paid | The losses already match the reports without it (BMW 2018-A to the dollar, Ally 2017-1 within $300) |
+| BMW | Principal runs a few dollars off the change in balance on most loans, and about 0.4% of the pool too high in month 1 | Principal is what the balance fell by | BMW 2024-A, June 2024: 143.0 million in the column, 134.9 million by balance, 134.9 million reported |
+| Hyundai 2023-B and 2025-C | Loans are shown from the first of the month, and the cutoff came days later. Balances fall by 6.9 and 17.4 million with no payment shown | Taken off the opening balance | The pools then match the first reports |
 | Mercedes-Benz | Sale proceeds are left out | Net loss is not checked, and recoveries come from the reports | Mercedes-Benz 2020-1: 9,367,411 reported, 4,859,546 in the file. Charge-offs match exactly |
 | Exeter, 14 deals sold from 2023 on | Every loan opens at zero and its balance arrives as a negative adjustment in month 1 | The adjustment is the opening balance | The balances add up to the reported pool within 0.25% |
 
@@ -95,9 +113,11 @@ deals' documents set.
 - Rates are decimals in most files and percents in BMW's.
 - Payment-to-income is a percent in files from BMW, California Republic, Capital One and Nissan.
 - The servicing fee is filed as 1.0 for 1% by BMW and California Republic, and as a monthly rate by
-  CarMax and CarMax Select. In two places the file disagrees with what the deal's reports charge, and
-  the reports are used: Carvana 2020-P1 (4.5% in the file, 1.0% charged) and World Omni Select (1.0%
-  and 1.25%).
+  CarMax and CarMax Select. For 37 deals the file disagrees with what the deal's reports charge, and the
+  reports are used: every CarMax Select deal (1.0% in the file, 2.25% charged), every World Omni Select
+  deal (1.0% and 1.25%), Carvana's deals up to 2022-P3 (0.6% to 4.5%, and 1.0% or 2.5%), three Exeter
+  Select deals (3.0% and 2.0%), five Santander Drive deals from 2021 and 2022 (4.0% and 3.0%) and four
+  Bridgecrest deals (3.5% or nothing, and 3.0%).
 - A credit score of 0 means there is none: 19.3% of the Drive loans checked, 10.6% of Santander Drive,
   7.5% of Exeter, 6.9% of Bridgecrest, 6.3% of Carvana and 5.0% of CarMax Select. For Ford, 13.9% of
   scores fall outside 250 to 900, which is a commercial scale. All of these are "no score."
@@ -108,9 +128,9 @@ deals' documents set.
 
 - **Santander Drive and Drive, loans bought back after they were charged off.** The printed running
   total of net losses takes off a line called "Other Adjustments" that the month's own net loss leaves
-  out. It is what Santander paid the trust for loans it had already charged off: in 1,606 of the 1,612
-  months that have a figure there, it equals, to the dollar, the principal paid on bought-back loans
-  less the bought-back loans that were still in the pool. The loan files mark those loans with the
+  out. It is what Santander paid the trust for loans it had already charged off: in all 1,651 months that
+  have a figure there, it equals, to the cent, the principal paid on bought-back loans less the
+  bought-back loans that were still in the pool. The loan files mark those loans with the
   buyback code after their charge-off and leave the price blank. In the four deals checked, the price
   runs 2% to 10% under what the loan file shows as still missing in most months, and up to 17% under in
   a few. The reports give no reason for the purchases. On deals sold before 2020 they come to 0.7% to 1.7% of the pool, and to under 0.1% since.
@@ -118,12 +138,26 @@ deals' documents set.
   came from the lender and not from the loan, and are shown with it as well.
 - **Exeter** prints recoveries after costs and the loan file shows them before, so its net loss in the
   loan file runs 1.4% to 2.3% lower. **Carvana** prints the costs on their own line.
+- **Ally** prints two balances. "Principal balance" is a discounted one in 2022-2, 2022-3 and 2023-1, and
+  "Aggregate Amount Financed" is the full one. The full one is used.
+- **Ford 2020-A's** first report covers April and May 2020 in two tables, so its closing balance comes from
+  May and its losses are added up.
+- **CarMax 2025-2** printed its first month's dates on its next two reports. A report that opens with the
+  balance another one closed with belongs to the month after it.
+- **Nissan 2018-C and 2019-A** have prospectuses for a larger pool cut a month before the one sold: 50,452
+  loans and $1.196 billion against 48,987 and $1.146 billion, and 60,489 and $1.466 billion against 58,285
+  and $1.394 billion. Their loans are compared with the first report.
+- **Late loans** match too. In September 2023 the loans 61 to 90 days late in Santander Drive 2022-1's file
+  come to $37,487,546.93, and its report prints the same figure. Fifth Third 2017-1's do in March 2019, at
+  $1,279,449.05. The files' total for 60 days and more runs about 6% above the reports' total for more than
+  60, because a loan exactly 60 days late counts in the first and not in the second.
 - **Ford 2024-A's** column headed "Cumulative Net Loss" holds single months.
 - **GM Financial** prints a net gain without a minus sign in some months.
 - **Misprints.** Drive 2018-1 gives another deal's loan count for a year. Carvana 2022-P2 gives the
   wrong count from its second month on. BMW 2018-A has a mistyped balance.
-- **Wrong attachments.** Ford 2017-C has one filing with 2017-B's report in it. Ford 2020-A's first
-  filing is a lease trust's report.
+- **Reports that could not be used.** Six of 19,076. Ford 2017-C and Honda 2023-2 each filed another deal's
+  report once, Ford 2020-A's first filing is a lease trust's report, and three filings hold no numbers
+  (Carvana 2021-P1, Drive 2021-1 and 2021-2). Every month still has a report, because each was filed again.
 - **Corrections.** USAA 2017-1 filed eight corrected reports in August 2019, and Ally 2019-2 corrected
   June and July 2020 in December 2020. The last version of a month counts, and the day it was filed is
   the day it counts as public.
