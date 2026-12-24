@@ -27,6 +27,7 @@ OUT = config.SITE_SRC / "data"
 SHOWN_FROM = 300                                 # loans a group needs before its return is drawn
 ALL = "all"
 SCORES = [*SCORE_NAMES, "no score"]
+WORST_FIRST = ("charged_off", "late_60", "late_30", "paying", "gone")          # where a loan can stand
 DEAL_COLUMNS = ("deal", "name", "lender", "sold", "credit_group", "loans", "pool", "score", "rate", "published_life", "net_loss_share", "age", "pool_left", "late_60", "ended", "reconciles")
 
 
@@ -62,6 +63,15 @@ def report_link(cik: int, accession: str) -> str:
 
 
 # --------------------------------------------------------------------------------------- one deal
+def folded(counts: pd.DataFrame) -> pd.DataFrame:
+    """Loans by where they stand, with nothing under 30 shown: a status that small is counted with the next better one."""
+    out = counts.copy()
+    for worse, better in (*zip(WORST_FIRST, WORST_FIRST[1:]), ("gone", "paying")):           # early on hardly any loan is gone
+        few = out[worse].where((out[worse] > 0) & (out[worse] < config.MIN_GROUP), 0)
+        out[worse], out[better] = out[worse] - few, out[better] + few
+    return out
+
+
 def hundred(deal: str) -> pd.DataFrame:
     """Where every loan of the deal stood at each month end, as shares of the loans at the start: paying,
     30 to 59 days late, 60 or more days late, charged off, and paid off or otherwise gone."""
@@ -73,6 +83,7 @@ def hundred(deal: str) -> pd.DataFrame:
     out = pd.DataFrame({"paying": late[0] + late[1], "late_30": late[2], "late_60": late[3] + late[4], "charged_off": off})
     # A loan can be written off and still have a balance for a month, so the open ones are counted first.
     out["gone"] = (start - out.sum(axis=1)).clip(lower=0)
+    out = folded(out)
     return out / out.sum(axis=1).to_numpy()[:, None]
 
 
@@ -234,8 +245,7 @@ def tables(facts: dict, choices: dict, forecasts: pd.DataFrame | None, at_sale: 
         save("forecasts_at_sale.csv", [{"deal": r.deal, "sold": r.sold, "age_months": r.age, "at": "end of the deal" if r.target == "end" else f"month {r.target}", "net_loss_share": r.actual, "published": r.a, "published_corrected": r.b,
                                         "lenders_recent_deals": r.c, "loan_model": r.d, "scored": bool(r.scored)} for r in at_sale.itertuples()])
     if forecasts is not None:
-        keep = {"deal": "deal", "made": "made", "age": "months_since_cutoff", "net": "net_loss_share", "in_12": "in_12_months", "end": "at_the_end", "low": "at_the_end_low", "high": "at_the_end_high", "benchmark": "development_factor_at_the_end"}
-        save("open_deals.csv", [{new: r.get(old) for old, new in keep.items()} for r in open_page(forecasts, facts["deals"])["rows"]])
+        save("open_deals.csv", open_table(forecasts, facts["deals"]))
 
 
 def _months(deals: list[dict]):
@@ -244,6 +254,13 @@ def _months(deals: list[dict]):
         for m in t.itertuples():
             yield {"deal": r["deal"], "month": f"{m.period // 12}-{m.period % 12 + 1:02d}", "filed": m.filed, "balance_left_usd": m.pool_end, "charged_off_usd": m.charged_off, "recovered_usd": m.recovered,
                    "net_loss_to_date_usd": m.cum_net_loss, "sec_accession": m.accession}
+
+
+def open_table(forecasts: pd.DataFrame, deals: list[dict]) -> list[dict]:
+    """The same forecasts as rows of a file, each with the day it was made."""
+    page = open_page(forecasts, deals)
+    keep = {"deal": "deal", "made": "made", "age": "months_since_cutoff", "net": "net_loss_share", "in_12": "in_12_months", "end": "at_the_end", "low": "at_the_end_low", "high": "at_the_end_high", "benchmark": "development_factor_at_the_end"}
+    return [{new: ({"made": page["made"]} | r)[old] for old, new in keep.items()} for r in page["rows"]]
 
 
 def open_page(forecasts: pd.DataFrame, deals: list[dict]) -> dict:
@@ -298,11 +315,20 @@ def disagreements(res: Results, folder: Path | None = None) -> list[str]:
 
 
 def small_groups(folder: Path | None = None) -> list[str]:
-    """Any count of loans between 1 and 29 in the files, which would break the 30-loan rule."""
+    """Any count of loans between 1 and 29 in the files, written out or as a share of a deal's loans, which
+    would break the 30-loan rule. The shares are rounded to four decimals, so they are given that much room."""
     bad = []
+
+    def shares(deal: dict, where: str) -> None:
+        for status, values in deal["hundred"].items():
+            counts = np.array([v for v in values if v is not None]) * deal["loans"]
+            if ((counts > 0) & (counts < config.MIN_GROUP - deal["loans"] * 5e-5)).any():
+                bad.append(f"{where}.hundred.{status}")
 
     def look(x, where: str) -> None:
         if isinstance(x, dict):
+            if "hundred" in x:
+                shares(x, where)
             for k, v in x.items():
                 if k == "loans":
                     values = np.array([n for n in _flat(v) if isinstance(n, (int, float))])

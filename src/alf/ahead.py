@@ -350,7 +350,7 @@ def run(res: Results, deals: pd.DataFrame, draws: int = config.FORECAST_DRAWS) -
         add(f"{key}.miss", got["miss"], fmt_points(got["miss"], 2), f"average miss {words}, points of the pool"), add(f"{key}.benchmark", got["benchmark"], fmt_points(got["benchmark"], 2), "the development factor's average miss")
         for part in ("gap", "gap_low", "gap_high"):
             add(f"{key}.{part}", got[part], fmt_signed(got[part]), "average miss less the benchmark's, with a 95% interval")
-        add(f"{key}.bias", got["bias"], fmt_signed(got["bias"]), "average forecast less actual"), add(f"{key}.actual", got["actual"], fmt_pct(got["actual"], 2), "average actual net loss")
+        add(f"{key}.bias", got["bias"], fmt_signed(got["bias"]), "average forecast less actual"), add(f"{key}.bias_size", abs(got["bias"]), fmt_points(abs(got["bias"]), 2), "the same without its sign"), add(f"{key}.actual", got["actual"], fmt_pct(got["actual"], 2), "average actual net loss")
         out["by_group"][str(months)] = {g: {"forecasts": len(p), "miss": float((p.forecast - p.actual).abs().mean()), "benchmark": float((p.benchmark - p.actual).abs().mean())} for g, p in some.groupby("group")}
     out["spread"] = {str(k): v for k, v in spread(pd.concat([early, late])).items()}
     for k, (low, high) in out["spread"].items():
