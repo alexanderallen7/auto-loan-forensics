@@ -56,10 +56,20 @@ UPDATE_MONTHS = (6, 12)
 SHRINK_GRID = (0.0, 0.25, 0.5, 0.75, 1.0)
 
 
+def _saved(name: str) -> str | None:
+    """A Windows user variable set with setx, which programs already open at the time do not see."""
+    try:
+        import winreg
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, "Environment") as key:
+            return str(winreg.QueryValueEx(key, name)[0])
+    except (ImportError, OSError):
+        return None
+
+
 def read_env(path: Path | None = None) -> dict[str, str]:
-    """Settings from .env, which is never committed. A variable already set in the shell wins."""
+    """Settings from the shell, then .env (never committed), then Windows user variables."""
     path = Path(path or ROOT / ".env")
-    found: dict[str, str] = {}
+    found = {k: v for k in ("SEC_CONTACT", "ALF_THREADS") if (v := _saved(k))}
     if path.exists():
         for line in path.read_text(encoding="utf-8").splitlines():
             line = line.strip()

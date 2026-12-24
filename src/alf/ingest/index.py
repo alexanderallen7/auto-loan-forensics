@@ -11,6 +11,7 @@ from collections import Counter
 from dataclasses import dataclass
 
 import pyarrow as pa
+import pyarrow.parquet as pq
 
 from .. import config
 
@@ -173,3 +174,27 @@ def sort_out(index: pa.Table) -> tuple[pa.Table, dict[int, Trust], Counter, list
     rows = index.take(pa.array(keep, pa.int64()))
     rows = rows.append_column("deal", pa.array([deals[c].deal for c in rows["cik"].to_pylist()], pa.string()))
     return rows, deals, Counter(left.values()), sorted(look)
+
+
+INDEX_DIR = config.LAKE / "index"
+
+
+def load(client, today: dt.date | None = None, workers: int = 4) -> pa.Table:
+    """Every quarter's index rows. A quarter that has ended is read from the SEC once."""
+    from concurrent.futures import ThreadPoolExecutor
+    today = today or dt.date.today()
+    INDEX_DIR.mkdir(parents=True, exist_ok=True)
+
+    def one(q: tuple[int, int]) -> pa.Table:
+        path = INDEX_DIR / f"{q[0]}q{q[1]}.parquet"
+        ended = dt.date(q[0] + (q[1] == 4), q[1] * 3 % 12 + 1, 1) + dt.timedelta(days=5)
+        if path.exists() and dt.date.fromtimestamp(path.stat().st_mtime) >= ended:
+            return pq.read_table(path)
+        table = parse(client.get(index_path(*q)).content.decode("latin-1"))
+        if table.num_rows == 0:
+            raise RuntimeError(f"no rows in the index for {q}")
+        pq.write_table(table, path)
+        return table
+
+    with ThreadPoolExecutor(workers) as pool:
+        return pa.concat_tables(pool.map(one, quarters(today)))

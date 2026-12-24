@@ -86,6 +86,7 @@ def test_every_request_names_a_contact(quiet):
 def test_no_contact_means_no_request(monkeypatch, tmp_path):
     monkeypatch.setattr(config, "ROOT", tmp_path)
     monkeypatch.delenv("SEC_CONTACT", raising=False)
+    monkeypatch.setattr(config, "_saved", lambda name: None)
     with pytest.raises(RuntimeError, match="SEC_CONTACT"):
         Client()
 
