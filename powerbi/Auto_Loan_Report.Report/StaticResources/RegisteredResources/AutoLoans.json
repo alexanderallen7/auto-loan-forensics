@@ -1,0 +1,214 @@
+{
+  "name": "AutoLoans.json",
+  "dataColors": [
+    "#1F5FD1",
+    "#D2391F",
+    "#E39A00",
+    "#16233F",
+    "#8A5BB8",
+    "#2F8F83",
+    "#7A879E",
+    "#A85B2A"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#16233F",
+  "tableAccent": "#1F5FD1",
+  "good": "#1F5FD1",
+  "neutral": "#A3AEC1",
+  "bad": "#D2391F",
+  "maximum": "#1F5FD1",
+  "center": "#FFFFFF",
+  "minimum": "#D2391F",
+  "textClasses": {
+    "label": {
+      "fontFace": "Segoe UI",
+      "fontSize": 9,
+      "color": "#4F5B74"
+    },
+    "title": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 11,
+      "color": "#16233F"
+    },
+    "callout": {
+      "fontFace": "Segoe UI",
+      "fontSize": 17,
+      "color": "#16233F"
+    },
+    "header": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 9,
+      "color": "#16233F"
+    }
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "title": [
+          {
+            "show": true,
+            "fontSize": 11,
+            "fontFamily": "Segoe UI Semibold",
+            "fontColor": {
+              "solid": {
+                "color": "#16233F"
+              }
+            },
+            "titleWrap": true
+          }
+        ],
+        "subTitle": [
+          {
+            "fontSize": 9,
+            "fontFamily": "Segoe UI",
+            "fontColor": {
+              "solid": {
+                "color": "#4F5B74"
+              }
+            },
+            "titleWrap": true
+          }
+        ],
+        "background": [
+          {
+            "show": true,
+            "color": {
+              "solid": {
+                "color": "#FFFFFF"
+              }
+            },
+            "transparency": 0
+          }
+        ],
+        "border": [
+          {
+            "show": true,
+            "color": {
+              "solid": {
+                "color": "#C7CFDC"
+              }
+            },
+            "width": 1,
+            "radius": 0
+          }
+        ],
+        "dropShadow": [
+          {
+            "show": false
+          }
+        ],
+        "padding": [
+          {
+            "left": 10,
+            "right": 10,
+            "top": 6,
+            "bottom": 6
+          }
+        ],
+        "visualHeader": [
+          {
+            "show": true
+          }
+        ],
+        "categoryAxis": [
+          {
+            "fontSize": 9,
+            "labelColor": {
+              "solid": {
+                "color": "#4F5B74"
+              }
+            },
+            "titleFontSize": 9,
+            "titleColor": {
+              "solid": {
+                "color": "#4F5B74"
+              }
+            },
+            "gridlineShow": false
+          }
+        ],
+        "valueAxis": [
+          {
+            "fontSize": 9,
+            "labelColor": {
+              "solid": {
+                "color": "#4F5B74"
+              }
+            },
+            "titleFontSize": 9,
+            "titleColor": {
+              "solid": {
+                "color": "#4F5B74"
+              }
+            },
+            "gridlineColor": {
+              "solid": {
+                "color": "#E4E8EF"
+              }
+            },
+            "gridlineStyle": "solid",
+            "gridlineThickness": 1
+          }
+        ],
+        "legend": [
+          {
+            "fontSize": 9,
+            "labelColor": {
+              "solid": {
+                "color": "#16233F"
+              }
+            }
+          }
+        ],
+        "lineStyles": [
+          {
+            "strokeWidth": 2,
+            "lineChartType": "linear"
+          }
+        ],
+        "spacing": [
+          {
+            "customizeSpacing": true,
+            "spaceBelowSubTitle": 6,
+            "spaceAbovePlotArea": 4,
+            "spaceAboveSubtitle": 1
+          }
+        ]
+      }
+    },
+    "lineChart": {
+      "*": {
+        "lineStyles": [
+          {
+            "strokeWidth": 2,
+            "lineChartType": "linear"
+          }
+        ]
+      }
+    },
+    "page": {
+      "*": {
+        "background": [
+          {
+            "color": {
+              "solid": {
+                "color": "#FFFFFF"
+              }
+            },
+            "transparency": 0
+          }
+        ],
+        "outspace": [
+          {
+            "color": {
+              "solid": {
+                "color": "#F2F5F9"
+              }
+            },
+            "transparency": 0
+          }
+        ]
+      }
+    }
+  }
+}

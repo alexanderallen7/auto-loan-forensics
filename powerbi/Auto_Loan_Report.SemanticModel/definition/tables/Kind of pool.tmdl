@@ -1,0 +1,42 @@
+/// Pools grouped by the average credit score of their borrowers.
+table 'Kind of pool'
+	lineageTag: eeb3e1f5-55fe-5040-80db-6b1afe9552e4
+
+	/// Subprime under 620, near-prime 620 to 679, prime 680 and up.
+	column 'Kind of pool'
+		dataType: string
+		isKey
+		lineageTag: b70080f7-4928-5b27-9381-8df6db986b3f
+		summarizeBy: none
+		sourceColumn: credit_group
+		sortByColumn: Order
+
+		annotation SummarizationSetBy = User
+
+	column Order
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 66b6474d-ce9f-5f8b-8203-d67336b8ad11
+		summarizeBy: none
+		sourceColumn: sort_order
+
+		annotation SummarizationSetBy = User
+
+	column 'What it means'
+		dataType: string
+		lineageTag: dbeb1be5-4758-5587-8715-f8c845f4fdd8
+		summarizeBy: none
+		sourceColumn: what_it_means
+
+		annotation SummarizationSetBy = User
+
+	partition 'Kind of pool' = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document ( File.Contents ( Folder & "dim_credit_group.parquet" ) )
+				in
+				    Source
+
+	annotation PBI_ResultType = Table

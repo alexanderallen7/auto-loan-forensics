@@ -1,0 +1,64 @@
+/// Bands of the borrower's credit score when the loan was made. "Other scores" holds groups that were too small to show.
+table 'Score band'
+	lineageTag: f62f56ed-efe4-58a3-82be-25a3904929f1
+
+	column 'Score band key'
+		dataType: int64
+		isHidden
+		isKey
+		formatString: #,0
+		lineageTag: f575ad1e-47eb-55ad-9e27-8bd53761657e
+		summarizeBy: none
+		sourceColumn: score_band
+
+		annotation SummarizationSetBy = User
+
+	/// The credit score the lender filed for the loan.
+	column 'Credit score'
+		dataType: string
+		lineageTag: 0804ca71-ce9a-5623-8c94-1af6fb554e44
+		summarizeBy: none
+		sourceColumn: score_band_name
+		sortByColumn: Order
+
+		annotation SummarizationSetBy = User
+
+	column Order
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: a2b0866d-b9c9-5561-8c40-4a068627755b
+		summarizeBy: none
+		sourceColumn: sort_order
+
+		annotation SummarizationSetBy = User
+
+	column 'Score from'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: ed045904-6895-5437-8f3f-6e5541481a97
+		summarizeBy: none
+		sourceColumn: score_from
+
+		annotation SummarizationSetBy = User
+
+	column 'Score below'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 24a3afc9-717a-5ab2-9a95-af2ca11ae9e9
+		summarizeBy: none
+		sourceColumn: score_below
+
+		annotation SummarizationSetBy = User
+
+	partition 'Score band' = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document ( File.Contents ( Folder & "dim_score_band.parquet" ) )
+				in
+				    Source
+
+	annotation PBI_ResultType = Table

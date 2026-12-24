@@ -1,0 +1,217 @@
+/// One row per deal and month, in dollars, from the deal's own reports and loan files.
+table 'Deal months'
+	lineageTag: 1ede0cc2-6abb-5663-8756-ada8f84898bb
+
+	column 'Deal key'
+		dataType: string
+		isHidden
+		lineageTag: 406ca1eb-da8d-5cfa-a88c-1bcf9e10908a
+		summarizeBy: none
+		sourceColumn: deal
+
+		annotation SummarizationSetBy = User
+
+	column 'Lender key'
+		dataType: string
+		isHidden
+		lineageTag: ce0704a9-95f0-52c8-b951-4a9f63c89d87
+		summarizeBy: none
+		sourceColumn: lender
+
+		annotation SummarizationSetBy = User
+
+	column 'Kind of pool key'
+		dataType: string
+		isHidden
+		lineageTag: cf1ecc3b-3025-5a2e-bec5-a1e75a0c722e
+		summarizeBy: none
+		sourceColumn: credit_group
+
+		annotation SummarizationSetBy = User
+
+	column 'Year sold key'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: ffc21af7-a668-5b08-81f1-be946eb54897
+		summarizeBy: none
+		sourceColumn: year_sold
+
+		annotation SummarizationSetBy = User
+
+	column 'Month end'
+		dataType: dateTime
+		isHidden
+		formatString: Short Date
+		lineageTag: cd93fc86-3f28-5e90-af67-9ac5ac78f459
+		summarizeBy: none
+		sourceColumn: month_end
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// How many months after the cutoff date the month ended.
+	column 'Months since the cutoff'
+		dataType: int64
+		formatString: #,0
+		lineageTag: 1a7ca267-c328-50f9-9471-49a9c3e42305
+		summarizeBy: none
+		sourceColumn: months_since_cutoff
+
+		annotation SummarizationSetBy = User
+
+	/// The balance at cutoff, in the deal's first month and zero after it, so that it adds up over deals.
+	column 'Pool sold in month'
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		lineageTag: c9698046-ede2-5857-b997-a5d41edb628b
+		summarizeBy: none
+		sourceColumn: pool_sold
+
+		annotation SummarizationSetBy = User
+
+	column 'Open loans'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 869b9906-ca62-5b33-a3fd-af985a689f18
+		summarizeBy: none
+		sourceColumn: open_loans
+
+		annotation SummarizationSetBy = User
+
+	column 'Pool balance'
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		lineageTag: 8de74ca8-4a50-5f5c-a1b1-0fab74f82428
+		summarizeBy: none
+		sourceColumn: pool_balance
+
+		annotation SummarizationSetBy = User
+
+	column 'Loan balance'
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		lineageTag: 89587491-470a-5241-bcce-2983be2838e8
+		summarizeBy: none
+		sourceColumn: loan_balance
+
+		annotation SummarizationSetBy = User
+
+	/// Balance on loans 60 or more days late.
+	column 'Late balance'
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		lineageTag: 5a6689ce-3db0-50c4-b324-515b4569847e
+		summarizeBy: none
+		sourceColumn: late_60_balance
+
+		annotation SummarizationSetBy = User
+
+	column Interest
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		lineageTag: ec43bcce-9867-50da-b7d1-bc0b2b10db23
+		summarizeBy: none
+		sourceColumn: interest
+
+		annotation SummarizationSetBy = User
+
+	column Principal
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		lineageTag: 7c9e60f1-c7e6-51a5-960b-23835ae3303e
+		summarizeBy: none
+		sourceColumn: principal
+
+		annotation SummarizationSetBy = User
+
+	column 'Charged off'
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		lineageTag: 0bbc6c09-17ed-55dc-a90c-6d5b28d7b620
+		summarizeBy: none
+		sourceColumn: charged_off
+
+		annotation SummarizationSetBy = User
+
+	column Recovered
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		lineageTag: 29efdb36-101d-5494-85a5-4e29361ee4b5
+		summarizeBy: none
+		sourceColumn: recovered
+
+		annotation SummarizationSetBy = User
+
+	column 'Net loss in month'
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		lineageTag: 145ff95a-6b4e-504d-9e56-effd13559d43
+		summarizeBy: none
+		sourceColumn: net_loss
+
+		annotation SummarizationSetBy = User
+
+	column 'Net loss to date'
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		lineageTag: 07fecd84-ae58-5cc4-b036-8ad8622a5b60
+		summarizeBy: none
+		sourceColumn: net_loss_to_date
+
+		annotation SummarizationSetBy = User
+
+	/// The loss the lender published for this age, in dollars. Blank when it published none.
+	column 'Planned net loss to date'
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		lineageTag: 82421d1e-ed17-5d4c-bae4-5db80c8accec
+		summarizeBy: none
+		sourceColumn: planned_net_loss_to_date
+
+		annotation SummarizationSetBy = User
+
+	column 'Planned net loss in month'
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		lineageTag: 2ad591a0-1e48-5403-bb5c-c9c436d0ae6d
+		summarizeBy: none
+		sourceColumn: planned_net_loss
+
+		annotation SummarizationSetBy = User
+
+	column 'Report filed on'
+		dataType: dateTime
+		isHidden
+		formatString: Short Date
+		lineageTag: 71f10039-e1d8-5d04-a5e6-6121db5905e5
+		summarizeBy: none
+		sourceColumn: report_filed
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition 'Deal months' = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document ( File.Contents ( Folder & "fct_deal_month.parquet" ) )
+				in
+				    Source
+
+	annotation PBI_ResultType = Table

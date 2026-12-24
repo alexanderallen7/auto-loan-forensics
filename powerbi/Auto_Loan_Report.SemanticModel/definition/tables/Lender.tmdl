@@ -1,0 +1,73 @@
+/// One row per lender program that sold a deal.
+table Lender
+	lineageTag: 74e58489-1814-5665-87e3-fd534bef6a99
+
+	column 'Lender key'
+		dataType: string
+		isHidden
+		isKey
+		lineageTag: 1c1e3d7e-0036-5c85-aebe-15c97b9b03b0
+		summarizeBy: none
+		sourceColumn: lender
+
+		annotation SummarizationSetBy = User
+
+	/// The lender program, as the report shows it.
+	column Lender
+		dataType: string
+		lineageTag: 8e8626d7-ca00-59ba-8a67-bf84ec89085e
+		summarizeBy: none
+		sourceColumn: lender_name
+
+		annotation SummarizationSetBy = User
+
+	/// The kind of pool that holds most of this lender's money.
+	column 'Main kind of pool'
+		dataType: string
+		lineageTag: c8fe1c58-7180-5224-b975-d0bd652a1878
+		summarizeBy: none
+		sourceColumn: main_credit_group
+
+		annotation SummarizationSetBy = User
+
+	column 'Deals sold'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: f633ebd2-c87e-5b4a-af12-5a8d5c203878
+		summarizeBy: none
+		sourceColumn: deals
+
+		annotation SummarizationSetBy = User
+
+	column 'First sale'
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: fad66ae7-37fd-5ab4-8e59-1df43d4a6d5f
+		summarizeBy: none
+		sourceColumn: first_sale
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Last sale'
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: b1bb077a-882b-5500-83a8-e7342f5e2142
+		summarizeBy: none
+		sourceColumn: last_sale
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition Lender = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document ( File.Contents ( Folder & "dim_lender.parquet" ) )
+				in
+				    Source
+
+	annotation PBI_ResultType = Table

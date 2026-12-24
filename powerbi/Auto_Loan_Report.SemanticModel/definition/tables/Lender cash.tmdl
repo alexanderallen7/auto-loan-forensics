@@ -1,0 +1,156 @@
+/// The same cash by lender, kind of pool, year sold and months since the cutoff, without the bands, so returns by lender and year are exact.
+table 'Lender cash'
+	lineageTag: c6248e8a-48a3-5c40-807f-02c161340afe
+
+	column 'Lender key'
+		dataType: string
+		isHidden
+		lineageTag: e911f748-ccdd-56f2-b188-b9955e25c703
+		summarizeBy: none
+		sourceColumn: lender
+
+		annotation SummarizationSetBy = User
+
+	column 'Kind of pool key'
+		dataType: string
+		isHidden
+		lineageTag: 96599ffa-c93e-5dd5-b5a0-46b3af2ae94f
+		summarizeBy: none
+		sourceColumn: credit_group
+
+		annotation SummarizationSetBy = User
+
+	column 'Year sold key'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: b1f530cc-31d3-5428-a0df-34897fe71b3c
+		summarizeBy: none
+		sourceColumn: year_sold
+
+		annotation SummarizationSetBy = User
+
+	column 'Months since the cutoff'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 6604dc48-7442-5add-8afb-814991fbce24
+		summarizeBy: none
+		sourceColumn: months_since_cutoff
+
+		annotation SummarizationSetBy = User
+
+	/// Loans at the cutoff, in the row for month 0.
+	column Loans
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: a8fe4c89-58b4-55da-a7db-3b3cc9af1dcd
+		summarizeBy: none
+		sourceColumn: loans
+
+		annotation SummarizationSetBy = User
+
+	/// Balance at the cutoff, in the row for month 0.
+	column 'Money out'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 1b614618-d49e-57e5-ba2c-41372c971392
+		summarizeBy: none
+		sourceColumn: money_out
+
+		annotation SummarizationSetBy = User
+
+	column 'Year of interest'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: d94baf0c-de1b-5a2c-a001-8a904c94d4b1
+		summarizeBy: none
+		sourceColumn: year_of_interest
+
+		annotation SummarizationSetBy = User
+
+	column 'Year of Treasury interest'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: ec485b8a-4b6c-5c6d-a8f0-6df5cb2a97b6
+		summarizeBy: none
+		sourceColumn: year_of_treasury
+
+		annotation SummarizationSetBy = User
+
+	column 'Charged-off loans'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 667adbfb-a479-5163-970b-3c4232f7cc4c
+		summarizeBy: none
+		sourceColumn: charged_off_loans
+
+		annotation SummarizationSetBy = User
+
+	/// Interest, principal and what lenders paid to take loans back.
+	column Paid
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 0c0fb68b-a487-5df7-8e11-bd487cc46ff4
+		summarizeBy: none
+		sourceColumn: paid
+
+		annotation SummarizationSetBy = User
+
+	column Recovered
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: eefc21e4-7648-596a-bd69-eb1c5f147c1a
+		summarizeBy: none
+		sourceColumn: recovered
+
+		annotation SummarizationSetBy = User
+
+	column 'Charged off'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 6d2a586b-0280-5ae7-b2c2-c1bec3752478
+		summarizeBy: none
+		sourceColumn: charged_off
+
+		annotation SummarizationSetBy = User
+
+	/// Balance left at the last report on loans less than 60 days late.
+	column 'Open on time'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 1ff274c2-673d-50ec-bc7a-6d6fea4e1d21
+		summarizeBy: none
+		sourceColumn: open_on_time
+
+		annotation SummarizationSetBy = User
+
+	/// Balance left at the last report on loans 60 or more days late.
+	column 'Open late'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 87c30b00-a501-515d-9847-12a33ae61cb2
+		summarizeBy: none
+		sourceColumn: open_late
+
+		annotation SummarizationSetBy = User
+
+	partition 'Lender cash' = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document ( File.Contents ( Folder & "fct_lender_cash.parquet" ) )
+				in
+				    Source
+
+	annotation PBI_ResultType = Table

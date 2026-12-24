@@ -1,0 +1,176 @@
+/// Cash on loans whose rate was not subsidized, in deals old enough to judge, by lender, kind of pool, year sold, rate band, score band and months since the cutoff. The yearly return is worked out from it.
+table 'Group cash'
+	lineageTag: 256a2b8a-08d0-5966-863c-f05d29deaa0d
+
+	column 'Lender key'
+		dataType: string
+		isHidden
+		lineageTag: 967c4a0b-8b74-584a-b9c7-3e7836e8322f
+		summarizeBy: none
+		sourceColumn: lender
+
+		annotation SummarizationSetBy = User
+
+	column 'Kind of pool key'
+		dataType: string
+		isHidden
+		lineageTag: 39011edb-617e-515e-8f28-4a75e6185396
+		summarizeBy: none
+		sourceColumn: credit_group
+
+		annotation SummarizationSetBy = User
+
+	column 'Year sold key'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 0357d19b-6e8e-5a9d-a8ec-6b0aeb05642f
+		summarizeBy: none
+		sourceColumn: year_sold
+
+		annotation SummarizationSetBy = User
+
+	column 'Rate band key'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 0ca00f5d-1c70-5bc7-9edc-c9b6a4fa783d
+		summarizeBy: none
+		sourceColumn: rate_band
+
+		annotation SummarizationSetBy = User
+
+	column 'Score band key'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: e65dc8ac-7b97-557c-b6a0-0a31b4f77c53
+		summarizeBy: none
+		sourceColumn: score_band
+
+		annotation SummarizationSetBy = User
+
+	column 'Months since the cutoff'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: ad1f5225-26f3-52d3-9d59-a080fc298901
+		summarizeBy: none
+		sourceColumn: months_since_cutoff
+
+		annotation SummarizationSetBy = User
+
+	/// Loans at the cutoff, in the row for month 0.
+	column Loans
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: c30a9570-8259-5891-b884-018afa88367f
+		summarizeBy: none
+		sourceColumn: loans
+
+		annotation SummarizationSetBy = User
+
+	/// Balance at the cutoff, in the row for month 0.
+	column 'Money out'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 5aff9908-713e-59f7-aa39-5e6e11601432
+		summarizeBy: none
+		sourceColumn: money_out
+
+		annotation SummarizationSetBy = User
+
+	column 'Year of interest'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: be2956ab-d5d9-5349-941f-321ed5d8e649
+		summarizeBy: none
+		sourceColumn: year_of_interest
+
+		annotation SummarizationSetBy = User
+
+	column 'Year of Treasury interest'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: dbbfcad7-c6ea-5ff7-830d-d8ed6b8c9045
+		summarizeBy: none
+		sourceColumn: year_of_treasury
+
+		annotation SummarizationSetBy = User
+
+	column 'Charged-off loans'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: bde97f50-f0d6-599a-b8fe-255893d98e7c
+		summarizeBy: none
+		sourceColumn: charged_off_loans
+
+		annotation SummarizationSetBy = User
+
+	/// Interest, principal and what lenders paid to take loans back.
+	column Paid
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 946e92ae-9d09-5e72-9967-22be54fd7f1d
+		summarizeBy: none
+		sourceColumn: paid
+
+		annotation SummarizationSetBy = User
+
+	column Recovered
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 880bb3eb-64f8-57e1-83a1-a945031da827
+		summarizeBy: none
+		sourceColumn: recovered
+
+		annotation SummarizationSetBy = User
+
+	column 'Charged off'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 8c4b38e4-f195-5a16-8c2c-c80d9d463108
+		summarizeBy: none
+		sourceColumn: charged_off
+
+		annotation SummarizationSetBy = User
+
+	/// Balance left at the last report on loans less than 60 days late.
+	column 'Open on time'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 0b66d60f-ddb7-5b00-9909-6371e8ff555b
+		summarizeBy: none
+		sourceColumn: open_on_time
+
+		annotation SummarizationSetBy = User
+
+	/// Balance left at the last report on loans 60 or more days late.
+	column 'Open late'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 82eeabb5-3bc9-58fa-9498-3a8339fe3741
+		summarizeBy: none
+		sourceColumn: open_late
+
+		annotation SummarizationSetBy = User
+
+	partition 'Group cash' = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document ( File.Contents ( Folder & "fct_group_cash.parquet" ) )
+				in
+				    Source
+
+	annotation PBI_ResultType = Table

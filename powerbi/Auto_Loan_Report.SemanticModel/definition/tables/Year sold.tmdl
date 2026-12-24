@@ -1,0 +1,34 @@
+/// The year a deal was sold to investors.
+table 'Year sold'
+	lineageTag: f911ab27-7531-5067-b040-5b55f1868097
+
+	/// The year of the final prospectus.
+	column 'Year sold'
+		dataType: int64
+		isKey
+		formatString: 0
+		lineageTag: fdf12f4c-3ad1-5f1d-9dab-fefadf81749d
+		summarizeBy: none
+		sourceColumn: year_sold
+
+		annotation SummarizationSetBy = User
+
+	column 'Deals sold'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 2a5b19c0-dda7-560a-b1ff-d4f9b6a97783
+		summarizeBy: none
+		sourceColumn: deals
+
+		annotation SummarizationSetBy = User
+
+	partition 'Year sold' = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document ( File.Contents ( Folder & "dim_year_sold.parquet" ) )
+				in
+				    Source
+
+	annotation PBI_ResultType = Table

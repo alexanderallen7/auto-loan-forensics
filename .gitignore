@@ -19,6 +19,7 @@ __pycache__/
 *.parquet
 !tests/fixtures/**/*.parquet
 !site/data/**/*.parquet
+!/powerbi/data/*.parquet
 
 # build output
 _site/

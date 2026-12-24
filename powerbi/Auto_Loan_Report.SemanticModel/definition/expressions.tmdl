@@ -1,0 +1,7 @@
+/// The folder that holds the report's data files, with a backslash at the end. Change it to where you saved the repository.
+expression Folder = "C:\auto-loan-forensics\powerbi\data\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 998fa40c-0a46-5f73-b22c-336c9298b676
+
+	annotation PBI_ResultType = Text
+
+	annotation PBI_NavigationStepName = Navigation

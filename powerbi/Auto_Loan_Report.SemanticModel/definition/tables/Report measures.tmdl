@@ -1,0 +1,443 @@
+/// Every calculation in the report. The table itself is empty.
+table 'Report measures'
+	lineageTag: f9343c1e-e8df-57da-a22f-492222714a15
+
+	/// How many deals are in view.
+	measure Deals = DISTINCTCOUNT ( 'Deal months'[Deal key] )
+		formatString: #,0
+		displayFolder: 1 Size
+		lineageTag: e954bef6-15ac-5498-83ed-027bf36f0be3
+
+	/// Loans in the deals in view, counted when each deal was sold.
+	measure 'Loans sold' = SUM ( 'Loan groups'[Loans] )
+		formatString: #,0
+		displayFolder: 1 Size
+		lineageTag: 887ffd02-2f75-51b0-805f-f5a2792e4b0b
+
+	/// The balance of the loans on each deal's cutoff date, added up.
+	measure 'Pool sold' = SUM ( 'Deal months'[Pool sold in month] )
+		formatString: $#,0,,,.0"B"
+		displayFolder: 1 Size
+		lineageTag: 2334afc8-4435-5b03-ab9c-c6f980298be5
+
+	/// The average interest rate on the loans when the deals were sold, weighted by balance.
+	measure 'Average rate' = DIVIDE ( SUM ( 'Loan groups'[Year of interest] ), SUM ( 'Loan groups'[Opening balance] ) )
+		formatString: 0.0%
+		displayFolder: 1 Size
+		lineageTag: fb1efa89-5b32-54fa-bd38-b00bdad31dd1
+
+	/// Charge-offs less recoveries in the months in view, from the deals' own reports.
+	measure 'Net loss in month' = SUM ( 'Deal months'[Net loss in month] )
+		formatString: $#,0
+		displayFolder: 2 Losses
+		lineageTag: cdd98753-b7a0-552d-bdb4-ca0e3ba31d53
+
+	/// Charge-offs less recoveries from each deal's cutoff date to the last day in view.
+	measure 'Net loss so far' =
+			VAR LastDay = MAX ( 'Date'[Day] )
+			RETURN
+			    CALCULATE ( [Net loss in month], REMOVEFILTERS ( 'Date' ), 'Date'[Day] <= LastDay )
+		formatString: $#,0
+		displayFolder: 2 Losses
+		lineageTag: 039dad6c-ec69-516e-8635-0c4ca23ceaf0
+
+	/// Net loss so far as a share of the pools sold by then.
+	measure 'Net loss rate' =
+			VAR LastDay = MAX ( 'Date'[Day] )
+			RETURN
+			    DIVIDE (
+			        [Net loss so far],
+			        CALCULATE ( [Pool sold], REMOVEFILTERS ( 'Date' ), 'Date'[Day] <= LastDay )
+			    )
+		formatString: 0.0%
+		displayFolder: 2 Losses
+		lineageTag: 696d037f-0439-5ef8-86df-12b27dd79b41
+
+	/// What the lenders' published curves say should have been lost by the last day in view. Only deals whose lender published one.
+	measure 'Planned net loss so far' =
+			VAR LastDay = MAX ( 'Date'[Day] )
+			RETURN
+			    CALCULATE ( SUM ( 'Deal months'[Planned net loss in month] ), REMOVEFILTERS ( 'Date' ), 'Date'[Day] <= LastDay )
+		formatString: $#,0
+		displayFolder: 2 Losses
+		lineageTag: c1375349-1f55-55be-8bcf-d0f0ff334cee
+
+	/// Net loss so far divided by what the lender had published for the same age. 100% means losses are running as published. Only deals whose lender published a number.
+	measure 'Loss against plan' =
+			DIVIDE (
+			    CALCULATE ( [Net loss so far], Deal[Publishes a loss] = "Yes" ),
+			    [Planned net loss so far]
+			)
+		formatString: 0.0%
+		displayFolder: 2 Losses
+		lineageTag: 3f833164-4e1d-56b5-8fad-12d33fb644bb
+
+	/// Net loss up to this many months after the cutoff, as a share of the pools sold. It stops at the age the youngest open deal in view has reached, so every point covers the same deals.
+	measure 'Net loss by age' =
+			VAR Age = MAX ( 'Deal months'[Months since the cutoff] )
+			VAR DealsInView =
+			    CALCULATETABLE (
+			        SUMMARIZE ( 'Deal months', Deal[Deal key], Deal[Status], Deal[Months so far], Deal[Pool] ),
+			        REMOVEFILTERS ( 'Deal months'[Months since the cutoff] )
+			    )
+			VAR Youngest =
+			    MINX ( FILTER ( DealsInView, Deal[Status] = "Still reporting" ), Deal[Months so far] )
+			VAR Loss =
+			    CALCULATE ( [Net loss in month], 'Deal months'[Months since the cutoff] <= Age )
+			RETURN
+			    IF ( ISBLANK ( Youngest ) || Age <= Youngest, DIVIDE ( Loss, SUMX ( DealsInView, Deal[Pool] ) ) )
+		formatString: 0.0%
+		displayFolder: 2 Losses
+		lineageTag: 7133a8f1-91fa-5916-8415-8cbb6824ccb2
+
+	/// The loss the lender published for this many months after the cutoff, as a share of the pool. Blank when a deal in view has no published number.
+	measure 'Published loss by age' =
+			VAR Age = MAX ( 'Deal months'[Months since the cutoff] )
+			VAR DealsInView =
+			    CALCULATETABLE (
+			        SUMMARIZE ( 'Deal months', Deal[Deal key], Deal[Status], Deal[Months so far], Deal[Pool] ),
+			        REMOVEFILTERS ( 'Deal months'[Months since the cutoff] )
+			    )
+			VAR Youngest =
+			    MINX ( FILTER ( DealsInView, Deal[Status] = "Still reporting" ), Deal[Months so far] )
+			VAR Without =
+			    CALCULATE ( [Deals], Deal[Publishes a loss] = "No", REMOVEFILTERS ( 'Deal months'[Months since the cutoff] ) )
+			VAR Planned =
+			    CALCULATE ( SUM ( 'Deal months'[Planned net loss in month] ), 'Deal months'[Months since the cutoff] <= Age )
+			RETURN
+			    IF (
+			        ISBLANK ( Without ) && ( ISBLANK ( Youngest ) || Age <= Youngest ),
+			        DIVIDE ( Planned, SUMX ( DealsInView, Deal[Pool] ) )
+			    )
+		formatString: 0.0%
+		displayFolder: 2 Losses
+		lineageTag: f757ba5f-935d-51dd-9d5d-2a42477ed2ed
+
+	/// Balances written off in the months in view, before recoveries.
+	measure 'Charge-offs' = SUM ( 'Deal months'[Charged off] )
+		formatString: $#,0
+		displayFolder: 2 Losses
+		lineageTag: bc13cf6d-288f-5f49-a217-3724cee454e7
+
+	/// Money that came back on charged-off loans in the months in view.
+	measure Recoveries = SUM ( 'Deal months'[Recovered] )
+		formatString: $#,0
+		displayFolder: 2 Losses
+		lineageTag: d6f90b93-f415-5e3c-b6ad-3387d5d61996
+
+	/// Recoveries divided by charge-offs.
+	measure 'Recovery rate' = DIVIDE ( [Recoveries], [Charge-offs] )
+		formatString: 0.0%
+		displayFolder: 2 Losses
+		lineageTag: 0e22d8d0-a68e-5dd2-b5c9-818f42d7ba06
+
+	/// Net loss over the 12 months to the last month in view that most deals have reported.
+	measure 'Net loss in 12 months' =
+			VAR Latest =
+			    CALCULATE (
+			        MAX ( 'Deal months'[Month end] ),
+			        'Date'[Most deals reported] = "Yes",
+			        REMOVEFILTERS ( Lender ), REMOVEFILTERS ( Deal ),
+			        REMOVEFILTERS ( 'Kind of pool' ), REMOVEFILTERS ( 'Year sold' )
+			    )
+			RETURN
+			    CALCULATE ( [Net loss in month], REMOVEFILTERS ( 'Date' ), 'Date'[Day] > EOMONTH ( Latest, -12 ) && 'Date'[Day] <= Latest )
+		formatString: $#,0
+		displayFolder: 3 Against a year earlier
+		lineageTag: 125c4b69-806a-5822-88ee-e47ea9a4d4f4
+
+	/// Net loss over the 12 months before those.
+	measure 'Net loss in the 12 months before' =
+			VAR Latest =
+			    CALCULATE (
+			        MAX ( 'Deal months'[Month end] ),
+			        'Date'[Most deals reported] = "Yes",
+			        REMOVEFILTERS ( Lender ), REMOVEFILTERS ( Deal ),
+			        REMOVEFILTERS ( 'Kind of pool' ), REMOVEFILTERS ( 'Year sold' )
+			    )
+			RETURN
+			    CALCULATE ( [Net loss in month], REMOVEFILTERS ( 'Date' ), 'Date'[Day] > EOMONTH ( Latest, -24 ) && 'Date'[Day] <= EOMONTH ( Latest, -12 ) )
+		formatString: $#,0
+		displayFolder: 3 Against a year earlier
+		lineageTag: 053e2ceb-c117-5825-9aea-63025567d9ae
+
+	/// Net loss in the last 12 months against the 12 months before.
+	measure 'Change in net loss' = DIVIDE ( [Net loss in 12 months] - [Net loss in the 12 months before], [Net loss in the 12 months before] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 3 Against a year earlier
+		lineageTag: 822de64f-cf1d-5e7b-8849-d3b13575e8aa
+
+	/// Balance on loans 60 or more days late, as a share of all balances, in the last month in view that most deals have reported. Lenders with no open deal that month are blank.
+	measure '60+ days late' =
+			VAR Latest =
+			    CALCULATE (
+			        MAX ( 'Deal months'[Month end] ),
+			        'Date'[Most deals reported] = "Yes",
+			        REMOVEFILTERS ( Lender ), REMOVEFILTERS ( Deal ),
+			        REMOVEFILTERS ( 'Kind of pool' ), REMOVEFILTERS ( 'Year sold' )
+			    )
+			RETURN
+			    CALCULATE (
+			        DIVIDE ( SUM ( 'Deal months'[Late balance] ), SUM ( 'Deal months'[Loan balance] ) ),
+			        REMOVEFILTERS ( 'Date' ), 'Date'[Day] = Latest
+			    )
+		formatString: 0.00%
+		displayFolder: 4 Late loans
+		lineageTag: 00997052-9718-5ab4-aad6-aec7e05a9e2b
+
+	/// The same share twelve months before.
+	measure '60+ days late a year earlier' =
+			VAR Latest =
+			    CALCULATE (
+			        MAX ( 'Deal months'[Month end] ),
+			        'Date'[Most deals reported] = "Yes",
+			        REMOVEFILTERS ( Lender ), REMOVEFILTERS ( Deal ),
+			        REMOVEFILTERS ( 'Kind of pool' ), REMOVEFILTERS ( 'Year sold' )
+			    )
+			RETURN
+			    CALCULATE (
+			        DIVIDE ( SUM ( 'Deal months'[Late balance] ), SUM ( 'Deal months'[Loan balance] ) ),
+			        REMOVEFILTERS ( 'Date' ), 'Date'[Day] = EOMONTH ( Latest, -12 )
+			    )
+		formatString: 0.00%
+		displayFolder: 4 Late loans
+		lineageTag: 686efbbb-cb44-5924-9d14-d25fff9ab003
+
+	/// The change over a year, in percentage points.
+	measure 'Change in 60+ days late' =
+			VAR LateNow = [60+ days late]
+			VAR LateThen = [60+ days late a year earlier]
+			RETURN
+			    IF ( NOT ISBLANK ( LateNow ) && NOT ISBLANK ( LateThen ), ( LateNow - LateThen ) * 100 )
+		formatString: +0.00;-0.00;0.00
+		displayFolder: 4 Late loans
+		lineageTag: 8cc4f601-a2d7-54f1-b252-1e5165b899b8
+
+	/// The average rate on loans the lender did not subsidize, in deals old enough to judge, weighted by balance.
+	measure 'Interest rate charged' =
+			IF (
+			    ISCROSSFILTERED ( 'Rate band' ) || ISCROSSFILTERED ( 'Score band' ),
+			    DIVIDE ( SUM ( 'Group cash'[Year of interest] ), SUM ( 'Group cash'[Money out] ) ),
+			    DIVIDE ( SUM ( 'Lender cash'[Year of interest] ), SUM ( 'Lender cash'[Money out] ) )
+			)
+		formatString: 0.0%
+		displayFolder: 5 Return after losses
+		lineageTag: 689f6bfa-2b5c-5045-8000-8e15c6131784
+
+	/// The yearly return that makes the cash that came back worth the balance at cutoff. Loans the lender did not subsidize, in deals 36 months old or ended. Blank under 300 loans, under 1,000 for a rate or score band, and for a single deal.
+	measure 'Return after losses' =
+			IF (
+			    NOT ISFILTERED ( Deal ),
+			    IF ( ISCROSSFILTERED ( 'Rate band' ) || ISCROSSFILTERED ( 'Score band' ), [Return by band], [Return by lender and year] )
+			)
+		formatString: 0.0%
+		displayFolder: 5 Return after losses
+		lineageTag: 091c82be-0407-5198-9126-888b75835580
+
+	/// Return after losses from the cash by rate band and score band. Used when a band is in view.
+	measure 'Return by band' =
+			VAR Enough = SUM ( 'Group cash'[Loans] ) >= 1000
+			VAR CameBack =
+			    MIN ( 1, MAX ( 0, DIVIDE ( SUM ( 'Group cash'[Recovered] ), SUM ( 'Group cash'[Charged off] ), 0 ) ) )
+			VAR Flows =
+			    ADDCOLUMNS (
+			        VALUES ( 'Group cash'[Months since the cutoff] ),
+			        "@Day", DATE ( 2000, 1, 1 ) + 30 * 'Group cash'[Months since the cutoff],
+			        "@Cash",
+			            CALCULATE (
+			                SUM ( 'Group cash'[Paid] ) + SUM ( 'Group cash'[Recovered] ) + SUM ( 'Group cash'[Open on time] )
+			                    + CameBack * SUM ( 'Group cash'[Open late] ) - SUM ( 'Group cash'[Money out] )
+			            )
+			    )
+			VAR Yearly = IF ( Enough, XIRR ( Flows, [@Cash], [@Day], 0.1, BLANK () ) )
+			RETURN
+			    IF ( NOT ISBLANK ( Yearly ), 12 * ( POWER ( 1 + Yearly, 30 / 365 ) - 1 ) )
+		formatString: 0.0%
+		isHidden
+		displayFolder: 5 Return after losses
+		lineageTag: 5094b70f-fc54-50c4-affc-beff9c9a3221
+
+	/// Return after losses from the cash by lender and year. Used when no band is in view.
+	measure 'Return by lender and year' =
+			VAR Enough = SUM ( 'Lender cash'[Loans] ) >= 300
+			VAR CameBack =
+			    MIN ( 1, MAX ( 0, DIVIDE ( SUM ( 'Lender cash'[Recovered] ), SUM ( 'Lender cash'[Charged off] ), 0 ) ) )
+			VAR Flows =
+			    ADDCOLUMNS (
+			        VALUES ( 'Lender cash'[Months since the cutoff] ),
+			        "@Day", DATE ( 2000, 1, 1 ) + 30 * 'Lender cash'[Months since the cutoff],
+			        "@Cash",
+			            CALCULATE (
+			                SUM ( 'Lender cash'[Paid] ) + SUM ( 'Lender cash'[Recovered] ) + SUM ( 'Lender cash'[Open on time] )
+			                    + CameBack * SUM ( 'Lender cash'[Open late] ) - SUM ( 'Lender cash'[Money out] )
+			            )
+			    )
+			VAR Yearly = IF ( Enough, XIRR ( Flows, [@Cash], [@Day], 0.1, BLANK () ) )
+			RETURN
+			    IF ( NOT ISBLANK ( Yearly ), 12 * ( POWER ( 1 + Yearly, 30 / 365 ) - 1 ) )
+		formatString: 0.0%
+		isHidden
+		displayFolder: 5 Return after losses
+		lineageTag: bacf8aa8-b840-5ea9-94b9-c7c11a602867
+
+	/// The interest rate charged less the return after losses, in points a year.
+	measure 'Lost to charge-offs' =
+			VAR Earned = [Return after losses]
+			RETURN
+			    IF ( NOT ISBLANK ( Earned ), [Interest rate charged] - Earned )
+		formatString: 0.0%
+		displayFolder: 5 Return after losses
+		lineageTag: ddd008f5-1347-5bef-b0ba-18c8933033d5
+
+	/// The 2-year Treasury yield on each deal's cutoff date, weighted by balance.
+	measure 'Treasury yield' =
+			IF (
+			    ISCROSSFILTERED ( 'Rate band' ) || ISCROSSFILTERED ( 'Score band' ),
+			    DIVIDE ( SUM ( 'Group cash'[Year of Treasury interest] ), SUM ( 'Group cash'[Money out] ) ),
+			    DIVIDE ( SUM ( 'Lender cash'[Year of Treasury interest] ), SUM ( 'Lender cash'[Money out] ) )
+			)
+		formatString: 0.0%
+		displayFolder: 5 Return after losses
+		lineageTag: 638bb12d-ebe0-5bb9-b4cd-9b374a82e711
+
+	/// Return after losses less the 2-year Treasury yield.
+	measure 'Return over Treasuries' =
+			VAR Earned = [Return after losses]
+			RETURN
+			    IF ( NOT ISBLANK ( Earned ), ROUND ( Earned - [Treasury yield], 3 ) + 0 )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 5 Return after losses
+		lineageTag: ea7edb81-982d-59fc-866a-81ced4222f95
+
+	/// The loans behind the return after losses.
+	measure 'Loans judged' =
+			IF (
+			    ISCROSSFILTERED ( 'Rate band' ) || ISCROSSFILTERED ( 'Score band' ),
+			    SUM ( 'Group cash'[Loans] ),
+			    SUM ( 'Lender cash'[Loans] )
+			)
+		formatString: #,0
+		displayFolder: 5 Return after losses
+		lineageTag: 6380a4b2-fea0-5224-b49d-674bde4eb4c8
+
+	/// Of the loans behind the return, the share that was charged off.
+	measure 'Share charged off' =
+			IF (
+			    ISCROSSFILTERED ( 'Rate band' ) || ISCROSSFILTERED ( 'Score band' ),
+			    DIVIDE ( SUM ( 'Group cash'[Charged-off loans] ), SUM ( 'Group cash'[Loans] ) ),
+			    DIVIDE ( SUM ( 'Lender cash'[Charged-off loans] ), SUM ( 'Lender cash'[Loans] ) )
+			)
+		formatString: 0.0%
+		displayFolder: 5 Return after losses
+		lineageTag: 417a9b78-296c-562e-84d3-ee621c8e5019
+
+	/// The balance at the cutoff date.
+	measure 'Deal pool' = IF ( HASONEVALUE ( Deal[Deal key] ), MAX ( Deal[Pool] ) )
+		formatString: $#,0,,.0"M"
+		displayFolder: 6 One deal
+		lineageTag: 8920bcf7-7bea-5396-bcda-586b34724012
+
+	/// The average interest rate in the pool, weighted by balance.
+	measure 'Deal average rate' = IF ( HASONEVALUE ( Deal[Deal key] ), MAX ( Deal[Average rate of the deal] ) )
+		formatString: 0.0%
+		displayFolder: 6 One deal
+		lineageTag: 031b1b48-fcf6-5a5f-b5ab-681cee85eedd
+
+	/// The average credit score in the pool, weighted by balance.
+	measure 'Deal average score' = IF ( HASONEVALUE ( Deal[Deal key] ), MAX ( Deal[Average score of the deal] ) )
+		formatString: 0
+		displayFolder: 6 One deal
+		lineageTag: 1900690c-7776-5720-a2b2-deef39d8f38c
+
+	/// The loss over the deal's whole life that the lender published before the sale.
+	measure 'Published loss over the deal''s life' = IF ( HASONEVALUE ( Deal[Deal key] ), MAX ( Deal[Published loss of the deal] ) )
+		formatString: 0.0%
+		displayFolder: 6 One deal
+		lineageTag: c7ac1f3b-e812-5e35-845a-2c5627ca22ac
+
+	/// What the lender's published curve says should have been lost by the deal's latest month.
+	measure 'Published loss by now' = IF ( HASONEVALUE ( Deal[Deal key] ), DIVIDE ( MAX ( Deal[Planned net loss of the deal] ), MAX ( Deal[Pool] ) ) )
+		formatString: 0.0%
+		displayFolder: 6 One deal
+		lineageTag: 75d2601e-0d9a-5028-b47a-e401dac8c3cd
+
+	/// A sentence about the deal in view.
+	measure 'Deal in one line' =
+			IF (
+			    HASONEVALUE ( Deal[Deal key] ),
+			    SELECTEDVALUE ( Deal[Deal] ) & " was sold on " & FORMAT ( MAX ( Deal[Sold on] ), "mmmm d, yyyy" ) & " with "
+			        & FORMAT ( MAX ( Deal[Loans in the deal] ), "#,0" ) & " loans. After " & MAX ( Deal[Months so far] ) & " months it has lost "
+			        & FORMAT ( MAX ( Deal[Net loss rate of the deal] ), "0.0%" ) & " of the pool"
+			        & IF (
+			            ISBLANK ( [Published loss by now] ),
+			            ". Its lender published no loss assumption.",
+			            ". The lender's published curve was at " & FORMAT ( [Published loss by now], "0.0%" ) & " by that month."
+			        ),
+			    "Pick one deal in the filter pane, or right-click a deal on the Lenders page and choose Drill through."
+			)
+		displayFolder: 6 One deal
+		lineageTag: 538877ac-d52c-516f-93e8-5bdcd04fc675
+
+	/// Balance on loans 60 or more days late, as a share of all balances, this many months after the cutoff.
+	measure '60+ days late by age' = DIVIDE ( SUM ( 'Deal months'[Late balance] ), SUM ( 'Deal months'[Loan balance] ) )
+		formatString: 0.00%
+		displayFolder: 4 Late loans
+		lineageTag: 7ba3c478-b21b-5537-a4d0-e8ac55d96b2a
+
+	/// A sentence about the deals in view.
+	measure 'Overview in one line' =
+			VAR Latest =
+			    CALCULATE (
+			        MAX ( 'Deal months'[Month end] ),
+			        'Date'[Most deals reported] = "Yes",
+			        REMOVEFILTERS ( Lender ), REMOVEFILTERS ( Deal ),
+			        REMOVEFILTERS ( 'Kind of pool' ), REMOVEFILTERS ( 'Year sold' )
+			    )
+			VAR LateNow = [60+ days late]
+			VAR LateThen = [60+ days late a year earlier]
+			RETURN
+			    "Lenders sold " & FORMAT ( [Pool sold], "$#,0,,," ) & " billion of car loans in these " & FORMAT ( [Deals], "#,0" ) & " deals, and "
+			        & FORMAT ( [Net loss rate], "0.0%" ) & " of it has been lost so far. "
+			        & IF (
+			            NOT ISBLANK ( LateNow ),
+			            "In " & FORMAT ( Latest, "mmmm yyyy" ) & ", " & FORMAT ( LateNow, "0.00%" ) & " of what was still owed was 60 or more days late"
+			                & IF ( NOT ISBLANK ( LateThen ), ", against " & FORMAT ( LateThen, "0.00%" ) & " a year earlier" ) & "."
+			        )
+		displayFolder: 1 Size
+		lineageTag: c7d33f70-f5a8-51c8-965e-afe5475ddf63
+
+	/// A sentence about the loans in view.
+	measure 'Pricing in one line' =
+			IF (
+			    ISBLANK ( [Return after losses] ),
+			    "Too few loans in view for a return. Clear a filter.",
+			    "Borrowers were charged " & FORMAT ( [Interest rate charged], "0.0%" ) & " a year and losses took " & FORMAT ( [Lost to charge-offs] * 100, "0.0" )
+			        & " points of it. That left " & FORMAT ( [Return after losses], "0.0%" ) & " a year before servicing costs, against "
+			        & FORMAT ( [Treasury yield], "0.0%" ) & " on 2-year Treasury notes."
+			)
+		displayFolder: 5 Return after losses
+		lineageTag: 309a20b3-fa16-5870-a048-25a47e1b4843
+
+	/// The last month in the reports.
+	measure 'Data through' = "Reports are in through " & FORMAT ( CALCULATE ( MAX ( 'Deal months'[Month end] ), ALL ( 'Deal months' ), ALL ( 'Date' ), 'Date'[Most deals reported] = "Yes" ), "mmmm yyyy" )
+		displayFolder: 1 Size
+		lineageTag: 60f048c9-cbfb-51cb-950b-70da37a3d394
+
+	column Nothing
+		dataType: string
+		isHidden
+		lineageTag: 2e1f5729-f218-5bb5-a625-92239f153a3e
+		summarizeBy: none
+		sourceColumn: Nothing
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Report measures' = m
+		mode: import
+		source =
+				let
+				    Source = #table ( type table [ Nothing = text ], {} )
+				in
+				    Source
+
+	annotation PBI_ResultType = Table

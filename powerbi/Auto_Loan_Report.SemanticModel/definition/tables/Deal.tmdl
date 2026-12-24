@@ -1,0 +1,262 @@
+/// One row per deal, with its pool at the cutoff date and where it stands now.
+table Deal
+	lineageTag: a1d59b8e-bfbf-5650-8486-57103e4acde3
+
+	column 'Deal key'
+		dataType: string
+		isHidden
+		isKey
+		lineageTag: 67afc64f-251f-5618-99b2-2c1199e40c20
+		summarizeBy: none
+		sourceColumn: deal
+
+		annotation SummarizationSetBy = User
+
+	/// The deal's name, such as Exeter 2022-1.
+	column Deal
+		dataType: string
+		lineageTag: 37af00c9-3a2d-58de-b761-4bdb4f43d4b1
+		summarizeBy: none
+		sourceColumn: deal_name
+
+		annotation SummarizationSetBy = User
+
+	/// The lender, repeated here because the Deal table is not joined to the Lender table.
+	column 'Lender of the deal'
+		dataType: string
+		lineageTag: 27e06f3c-cee5-5f1a-8918-b598f98b060c
+		summarizeBy: none
+		sourceColumn: lender_name
+
+		annotation SummarizationSetBy = User
+
+	column 'Kind of pool of the deal'
+		dataType: string
+		isHidden
+		lineageTag: 91769e5d-9b48-5873-8e98-4cccf9bfcd44
+		summarizeBy: none
+		sourceColumn: credit_group
+
+		annotation SummarizationSetBy = User
+
+	/// The date of the final prospectus.
+	column 'Sold on'
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 1c9e2817-d761-59de-a64e-90f2827394b0
+		summarizeBy: none
+		sourceColumn: sold
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Year the deal was sold'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 71e0c192-df75-5112-840c-25c410cd4dd3
+		summarizeBy: none
+		sourceColumn: year_sold
+
+		annotation SummarizationSetBy = User
+
+	/// The day the pool was counted. Losses and months count from here.
+	column 'Cutoff date'
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 57a6bcf9-7ced-51f1-a966-124a77ab8237
+		summarizeBy: none
+		sourceColumn: cutoff
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Still reporting, or ended.
+	column Status
+		dataType: string
+		lineageTag: f3e77771-7f20-5894-b7b9-77d9e8ddaf68
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = User
+
+	/// Yes with 36 months of reports, or once the deal has ended.
+	column 'Old enough to judge'
+		dataType: string
+		lineageTag: 99ebf04a-40e9-5b41-95c8-74892723c393
+		summarizeBy: none
+		sourceColumn: old_enough_to_judge
+
+		annotation SummarizationSetBy = User
+
+	/// Yes when the loan files agree with the lender's own monthly reports.
+	column 'Matches its reports'
+		dataType: string
+		lineageTag: 5237cd82-8482-519e-a493-d3a211cdcf71
+		summarizeBy: none
+		sourceColumn: matches_its_reports
+
+		annotation SummarizationSetBy = User
+
+	column 'Months so far'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: ad5ad6cf-19de-58e8-826d-1eac94357ad1
+		summarizeBy: none
+		sourceColumn: months_since_cutoff
+
+		annotation SummarizationSetBy = User
+
+	column 'Loans in the deal'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 1c117804-8bc5-57fa-b1ce-565ba0748836
+		summarizeBy: none
+		sourceColumn: loans
+
+		annotation SummarizationSetBy = User
+
+	/// Balance at the cutoff in dollars, from the deal's reports.
+	column Pool
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		lineageTag: e58117f7-83a4-5ebe-924a-f3872ba7b989
+		summarizeBy: none
+		sourceColumn: pool
+
+		annotation SummarizationSetBy = User
+
+	column 'Opening balance'
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		lineageTag: 47f36d84-e610-59a8-b76a-f8eafa50cb3f
+		summarizeBy: none
+		sourceColumn: opening_balance
+
+		annotation SummarizationSetBy = User
+
+	column 'Average rate of the deal'
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		lineageTag: d17c76a6-0836-583b-a586-5f09a55fc80a
+		summarizeBy: none
+		sourceColumn: average_rate
+
+		annotation SummarizationSetBy = User
+
+	column 'Average score of the deal'
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		lineageTag: 1011a7e4-eb61-511d-a709-e8f982a88ba3
+		summarizeBy: none
+		sourceColumn: average_score
+
+		annotation SummarizationSetBy = User
+
+	column 'Average term of the deal'
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		lineageTag: 6b20ccc3-2fd9-541c-ad81-307cd6439c34
+		summarizeBy: none
+		sourceColumn: average_term
+
+		annotation SummarizationSetBy = User
+
+	column 'Used share of the deal'
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		lineageTag: 005352a3-02c3-5967-ba47-85294193ab7b
+		summarizeBy: none
+		sourceColumn: used_share
+
+		annotation SummarizationSetBy = User
+
+	column 'Subsidized share of the deal'
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		lineageTag: d8cb120d-34fa-59a6-bf54-5b9f95726bac
+		summarizeBy: none
+		sourceColumn: subsidized_share
+
+		annotation SummarizationSetBy = User
+
+	/// The loss over the deal's life that the lender published before the sale, as a share of the pool.
+	column 'Published loss of the deal'
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		lineageTag: caa203d6-93ab-5dab-98e6-889eee3008b1
+		summarizeBy: none
+		sourceColumn: published_loss
+
+		annotation SummarizationSetBy = User
+
+	/// Yes when the lender published a loss assumption before the sale.
+	column 'Publishes a loss'
+		dataType: string
+		lineageTag: 28a35710-2f02-5d3e-801e-4f77aaff7aa3
+		summarizeBy: none
+		sourceColumn: has_published_loss
+
+		annotation SummarizationSetBy = User
+
+	column 'Net loss of the deal'
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		lineageTag: 58d18c24-7b95-511c-b9f7-8ebb62b379f7
+		summarizeBy: none
+		sourceColumn: net_loss
+
+		annotation SummarizationSetBy = User
+
+	column 'Net loss rate of the deal'
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		lineageTag: ff8f65d8-7faa-5980-97de-1197744add56
+		summarizeBy: none
+		sourceColumn: net_loss_share
+
+		annotation SummarizationSetBy = User
+
+	column 'Planned net loss of the deal'
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		lineageTag: 51c1aea3-0434-5ca9-b9d5-b49cefa4a104
+		summarizeBy: none
+		sourceColumn: planned_net_loss
+
+		annotation SummarizationSetBy = User
+
+	/// Link to the prospectus on SEC EDGAR.
+	column Prospectus
+		dataType: string
+		dataCategory: WebUrl
+		lineageTag: 07138e79-89dc-5276-8d31-96faaf58ff51
+		summarizeBy: none
+		sourceColumn: prospectus
+
+		annotation SummarizationSetBy = User
+
+	partition Deal = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document ( File.Contents ( Folder & "dim_deal.parquet" ) )
+				in
+				    Source
+
+	annotation PBI_ResultType = Table

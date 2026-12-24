@@ -1,0 +1,141 @@
+/// Loans by deal, interest rate band and credit score band. Every loan is in one row, and every row holds at least 30.
+table 'Loan groups'
+	lineageTag: b6f67c96-315a-5d66-af96-0ee9464ea788
+
+	column 'Deal key'
+		dataType: string
+		isHidden
+		lineageTag: 4c493648-581d-5135-aefa-1dd6a82ad2d6
+		summarizeBy: none
+		sourceColumn: deal
+
+		annotation SummarizationSetBy = User
+
+	column 'Lender key'
+		dataType: string
+		isHidden
+		lineageTag: e74d081b-a7aa-57b0-b905-e7db16ee35c5
+		summarizeBy: none
+		sourceColumn: lender
+
+		annotation SummarizationSetBy = User
+
+	column 'Kind of pool key'
+		dataType: string
+		isHidden
+		lineageTag: 5a607eb1-ebfe-5709-8c3e-8c746758f7f1
+		summarizeBy: none
+		sourceColumn: credit_group
+
+		annotation SummarizationSetBy = User
+
+	column 'Year sold key'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: c5174c6a-69fd-5c9a-90af-5e0371c7f8dd
+		summarizeBy: none
+		sourceColumn: year_sold
+
+		annotation SummarizationSetBy = User
+
+	column 'Rate band key'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 7810a97c-ff5c-5851-afa7-17f4129740ed
+		summarizeBy: none
+		sourceColumn: rate_band
+
+		annotation SummarizationSetBy = User
+
+	column 'Score band key'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: bf904ca3-cfd0-54a9-a02e-1c7652018135
+		summarizeBy: none
+		sourceColumn: score_band
+
+		annotation SummarizationSetBy = User
+
+	column Loans
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 72cafd54-c413-556b-a731-1b44800354e6
+		summarizeBy: none
+		sourceColumn: loans
+
+		annotation SummarizationSetBy = User
+
+	column 'Opening balance'
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		lineageTag: 52ee6074-fc8f-5ca0-9a2b-1c6a60f7e489
+		summarizeBy: none
+		sourceColumn: opening_balance
+
+		annotation SummarizationSetBy = User
+
+	/// A year of interest at the loans' own rates.
+	column 'Year of interest'
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		lineageTag: 277f127a-f632-50b0-89fa-62ac0958548e
+		summarizeBy: none
+		sourceColumn: year_of_interest
+
+		annotation SummarizationSetBy = User
+
+	column 'Charged-off loans'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 05442e86-6007-5f85-9cee-61308d5dd168
+		summarizeBy: none
+		sourceColumn: charged_off_loans
+
+		annotation SummarizationSetBy = User
+
+	column 'Charged off'
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		lineageTag: 26854966-44f0-5715-b85f-d5a0e533b228
+		summarizeBy: none
+		sourceColumn: charged_off
+
+		annotation SummarizationSetBy = User
+
+	column Recovered
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		lineageTag: 779c233a-c1ee-58f2-80df-f55a42be5d81
+		summarizeBy: none
+		sourceColumn: recovered
+
+		annotation SummarizationSetBy = User
+
+	column Interest
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		lineageTag: dd1d0283-a729-5a50-b12a-1d6868a6d710
+		summarizeBy: none
+		sourceColumn: interest
+
+		annotation SummarizationSetBy = User
+
+	partition 'Loan groups' = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document ( File.Contents ( Folder & "fct_loan_group.parquet" ) )
+				in
+				    Source
+
+	annotation PBI_ResultType = Table

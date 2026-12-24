@@ -1,0 +1,111 @@
+/// Every day from the first year a deal was sold to the last year with a report. Marked as the date table.
+table Date
+	lineageTag: 1608f9c7-77cb-548a-a22f-885c4a8cf533
+	dataCategory: Time
+
+	column Day
+		dataType: dateTime
+		isKey
+		formatString: Short Date
+		lineageTag: b039776a-f922-595a-8515-443e58b5afbe
+		summarizeBy: none
+		sourceColumn: day
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// The last day of the month.
+	column 'Month end'
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: 672fc9bf-ee7d-56c4-886b-170ae4d2e860
+		summarizeBy: none
+		sourceColumn: month_end
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Yes when at least 95% of the deals open that month have filed their report. The newest month is No until the late filers are in.
+	column 'Most deals reported'
+		dataType: string
+		lineageTag: 0b46aba6-b733-5909-af7c-2c446a9fdb4a
+		summarizeBy: none
+		sourceColumn: most_deals_reported
+
+		annotation SummarizationSetBy = User
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 400e802f-e015-59b1-a5ab-2ea852f56874
+		summarizeBy: none
+		sourceColumn: year
+
+		annotation SummarizationSetBy = User
+
+	column 'Quarter of the year'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: a0b28efa-52ea-5df5-a2bf-dc5c98a2cb23
+		summarizeBy: none
+		sourceColumn: quarter
+
+		annotation SummarizationSetBy = User
+
+	column 'Month of the year'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 47001f1a-cf89-5fa2-82ef-2213fabf556c
+		summarizeBy: none
+		sourceColumn: month
+
+		annotation SummarizationSetBy = User
+
+	column 'Month number'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 4367c68f-9e1d-5911-86da-67e958a68491
+		summarizeBy: none
+		sourceColumn: period
+
+		annotation SummarizationSetBy = User
+
+	column Quarter = "Q" & 'Date'[Quarter of the year] & " " & 'Date'[Year]
+		lineageTag: 240435ad-6fcb-521d-a7c8-4ba460bf6eff
+		summarizeBy: none
+		isDataTypeInferred
+		sortByColumn: 'Quarter number'
+
+		annotation SummarizationSetBy = User
+
+	column 'Quarter number' = 'Date'[Year] * 4 + 'Date'[Quarter of the year]
+		isHidden
+		formatString: #,0
+		lineageTag: 3937169d-c7b2-5cea-b052-30065380c204
+		summarizeBy: none
+		isDataTypeInferred
+
+		annotation SummarizationSetBy = User
+
+	column Month = FORMAT('Date'[Day], "MMM yyyy")
+		lineageTag: dc954907-9bc2-553a-b137-2c8c174bdac8
+		summarizeBy: none
+		isDataTypeInferred
+		sortByColumn: 'Month number'
+
+		annotation SummarizationSetBy = User
+
+	partition Date = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document ( File.Contents ( Folder & "dim_date.parquet" ) )
+				in
+				    Source
+
+	annotation PBI_ResultType = Table

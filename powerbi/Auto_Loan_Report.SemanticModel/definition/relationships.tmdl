@@ -1,0 +1,75 @@
+relationship 36a3c144-b7b8-5ea4-8777-38d63623ddbb
+	fromColumn: 'Deal months'.'Deal key'
+	toColumn: Deal.'Deal key'
+
+relationship 14b9333f-c271-5343-8b9f-5af65b315da1
+	fromColumn: 'Deal months'.'Lender key'
+	toColumn: Lender.'Lender key'
+
+relationship 16103dd5-65c6-5f08-b0ce-c0b73eb04e6d
+	fromColumn: 'Deal months'.'Kind of pool key'
+	toColumn: 'Kind of pool'.'Kind of pool'
+
+relationship 6836b960-1ba3-57d6-a54f-ab10ad291cd7
+	fromColumn: 'Deal months'.'Year sold key'
+	toColumn: 'Year sold'.'Year sold'
+
+relationship ec57ae6b-0756-5d41-a231-a503369ced07
+	fromColumn: 'Deal months'.'Month end'
+	toColumn: Date.Day
+
+relationship 9fce0d9c-47cb-52f7-8aab-9844b247b8fa
+	fromColumn: 'Loan groups'.'Deal key'
+	toColumn: Deal.'Deal key'
+
+relationship 4362a6a4-9c34-5d7f-9404-6f39ca92fabe
+	fromColumn: 'Loan groups'.'Lender key'
+	toColumn: Lender.'Lender key'
+
+relationship 62bb7c68-8477-5ba1-a23a-8a2a896efd8f
+	fromColumn: 'Loan groups'.'Kind of pool key'
+	toColumn: 'Kind of pool'.'Kind of pool'
+
+relationship 0a087748-0f07-5652-a8b8-115c99ac1234
+	fromColumn: 'Loan groups'.'Year sold key'
+	toColumn: 'Year sold'.'Year sold'
+
+relationship 693466c8-73ad-5ecd-a55d-b86926472f5b
+	fromColumn: 'Loan groups'.'Rate band key'
+	toColumn: 'Rate band'.'Rate band key'
+
+relationship e5288c6b-6350-55ec-b545-32c9a4a8643c
+	fromColumn: 'Loan groups'.'Score band key'
+	toColumn: 'Score band'.'Score band key'
+
+relationship 47db2f49-9ad3-52d5-8a9b-5ea36db2ecdb
+	fromColumn: 'Group cash'.'Lender key'
+	toColumn: Lender.'Lender key'
+
+relationship 8b50c35c-bf5f-54aa-8d80-226b24293a18
+	fromColumn: 'Group cash'.'Kind of pool key'
+	toColumn: 'Kind of pool'.'Kind of pool'
+
+relationship 800b6cc8-e6f5-51e2-960b-9d0093e516ce
+	fromColumn: 'Group cash'.'Year sold key'
+	toColumn: 'Year sold'.'Year sold'
+
+relationship fdc8ee26-8fce-5be9-b24c-c2c4a6f6b662
+	fromColumn: 'Lender cash'.'Lender key'
+	toColumn: Lender.'Lender key'
+
+relationship 10ab7e54-7d16-5ddc-bea2-f6706d5d8bc9
+	fromColumn: 'Lender cash'.'Kind of pool key'
+	toColumn: 'Kind of pool'.'Kind of pool'
+
+relationship 8330ab49-5bf5-5d7c-928b-cde92ab66ed5
+	fromColumn: 'Lender cash'.'Year sold key'
+	toColumn: 'Year sold'.'Year sold'
+
+relationship 4ac88ba1-3741-55b5-ac49-e67e811e4826
+	fromColumn: 'Group cash'.'Rate band key'
+	toColumn: 'Rate band'.'Rate band key'
+
+relationship 91223b41-a82a-5745-8106-8828fc1ea81f
+	fromColumn: 'Group cash'.'Score band key'
+	toColumn: 'Score band'.'Score band key'

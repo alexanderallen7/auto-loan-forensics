@@ -1,0 +1,64 @@
+/// Bands of a loan's interest rate. "Other rates" holds groups that were too small to show.
+table 'Rate band'
+	lineageTag: 3f14c648-78a6-5fed-bf49-640da157bafc
+
+	column 'Rate band key'
+		dataType: int64
+		isHidden
+		isKey
+		formatString: #,0
+		lineageTag: 706edc36-8481-5041-99ea-00c89e2b7bb2
+		summarizeBy: none
+		sourceColumn: rate_band
+
+		annotation SummarizationSetBy = User
+
+	/// The yearly interest rate on the loan contract.
+	column 'Interest rate'
+		dataType: string
+		lineageTag: b6cddec8-b8b2-5872-b8f9-6580b7bf8188
+		summarizeBy: none
+		sourceColumn: rate_band_name
+		sortByColumn: Order
+
+		annotation SummarizationSetBy = User
+
+	column Order
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 43dd325f-9dfc-50db-b17a-644874c0ade2
+		summarizeBy: none
+		sourceColumn: sort_order
+
+		annotation SummarizationSetBy = User
+
+	column 'Rate from'
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		lineageTag: 0968b17a-e824-5fc6-a67f-4957ff7b8f69
+		summarizeBy: none
+		sourceColumn: rate_from
+
+		annotation SummarizationSetBy = User
+
+	column 'Rate below'
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		lineageTag: 53cb5d06-1349-5067-89ef-35466a3a24e8
+		summarizeBy: none
+		sourceColumn: rate_below
+
+		annotation SummarizationSetBy = User
+
+	partition 'Rate band' = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document ( File.Contents ( Folder & "dim_rate_band.parquet" ) )
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
