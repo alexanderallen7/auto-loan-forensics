@@ -269,6 +269,23 @@ def points_by_year(deals: pd.DataFrame, cube: pd.DataFrame, draws: int, fee: boo
     return out
 
 
+def same_rate(sample: pd.DataFrame, cube: pd.DataFrame, weights: np.ndarray) -> dict | None:
+    """What a better score was worth at the same rate: the return on loans with good scores less the return
+    on loans with low ones, in each rate band that has 1,000 of both, averaged over those bands."""
+    B, edges = len(RATE_NAMES), np.asarray(config.SCORE_EDGES)
+    rate, score = positions(cube, "rate_band", RATE_NAMES), cube.score_band.to_numpy().astype(int)
+    floor, ceiling = edges[score], np.append(edges[1:], 10_000)[score]
+    side = np.where(score < 0, -1, np.where(floor >= config.GOOD_SCORE, 1, np.where(ceiling <= config.SUBPRIME_BELOW, 0, -1)))
+    cash = follow(sample, cube, np.where((rate >= 0) & (side >= 0), side * B + rate, -1), list(range(2 * B)))
+    counts = cash.loans.sum(0).reshape(2, B)
+    usable = (counts >= config.MIN_BAND_LOANS).all(0)
+    if not usable.any():
+        return None
+    gap = lambda returned: np.nanmean((returned[..., B:] - returned[..., :B])[..., usable], axis=-1)
+    low, high = interval(gap(after_losses(cash, weights)))
+    return {"gap": float(gap(after_losses(cash))), "low": float(low), "high": float(high), "bands": int(usable.sum()), "loans": int(counts[:, usable].sum())}
+
+
 def moved(points: dict, first: int, last: int) -> dict:
     """How far the peak and the break-even moved between two years, in rate, with the 95% interval."""
     a, b, out = points[first], points[last], {}
@@ -333,14 +350,20 @@ def run(res: Results, deals: pd.DataFrame, draws: int = config.RETURN_DRAWS) -> 
         cash = follow(sample, scores, np.where((rate >= 0) & (row >= 0), row * B + rate, -1), [f"{a}|{b}" for a in rows for b in RATE_NAMES])
         count, got = cash.loans.sum(0).reshape(len(rows), B), after_losses(cash).reshape(len(rows), B)
         loss = ((cash.lost - cash.came_back).sum(0) / np.where(cash.out.sum(0) > 0, cash.out.sum(0), np.nan)).reshape(len(rows), B)
-        shown = count >= config.MIN_BAND_LOANS
-        out[what] = {"rows": rows, "columns": RATE_NAMES, "loans": count.astype(int).tolist(), "return": [[round(float(x), 5) if s and x == x else None for x, s in zip(a, b)] for a, b in zip(got, shown)],
-                     "loss": [[round(float(x), 5) if s and x == x else None for x, s in zip(a, b)] for a, b in zip(loss, shown)]}
+        enough = count >= config.MIN_BAND_LOANS
+        out[what] = {"rows": rows, "columns": RATE_NAMES, "loans": count.astype(int).tolist(), "return": [[round(float(x), 5) if s and x == x else None for x, s in zip(a, b)] for a, b in zip(got, enough)],
+                     "loss": [[round(float(x), 5) if s and x == x else None for x, s in zip(a, b)] for a, b in zip(loss, enough)]}
         for i, a in enumerate(rows):
             for j, b in enumerate(RATE_NAMES):
-                if shown[i, j] and got[i, j] == got[i, j]:
+                if enough[i, j] and got[i, j] == got[i, j]:
                     add(f"{what}.{slug(a)}.{slug(b)}.return", float(got[i, j]), fmt_pct(got[i, j]), "yearly return after losses")
                     add(f"{what}.{slug(a)}.{slug(b)}.loss", float(loss[i, j]), fmt_pct(loss[i, j]), "net loss, share of balance at cutoff")
+    if (same := same_rate(sample, scores, every)) is not None:
+        note = f"return on scores of {config.GOOD_SCORE} and up less scores under {config.SUBPRIME_BELOW} at the same rate, averaged over rate bands, points a year"
+        for key, value in (("gap", same["gap"]), ("low", same["low"]), ("high", same["high"]), ("size", abs(same["gap"]))):
+            add(f"same_rate.{key}", value, fmt_points(value), note if key == "gap" else {"size": "its size without the sign", "low": "lower end of the 95% interval", "high": "upper end of the 95% interval"}[key])
+        add("same_rate.bands", same["bands"], fmt_int(same["bands"]), "rate bands with 1,000 loans on both sides"), add("same_rate.loans", same["loans"], fmt_int(same["loans"]), "loans compared")
+        out["same_rate"] = same
     # Where higher rates stop paying, by year of sale.
     out["by_year"], out["moved"] = {}, {}
     both = [y for y in config.COMPARED_YEARS if y in years]

@@ -27,6 +27,7 @@ LTV_EDGES = (0.0, 0.80, 1.00, 1.20, 1.40)
 # Groups of lenders, from the pool's balance-weighted average score at cutoff.
 SUBPRIME_BELOW = 620
 PRIME_FROM = 680
+GOOD_SCORE = 660                                   # for comparing scores at the same rate: this and up, against under SUBPRIME_BELOW
 
 # Checks against each deal's own reports (section 6): (share of the report's total, share of the pool).
 TOL_COUNT = 0.001
