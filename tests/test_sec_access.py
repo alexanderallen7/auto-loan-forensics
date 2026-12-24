@@ -37,6 +37,19 @@ def test_requests_are_spaced_out_even_across_two_limiters(tmp_path):
         assert times[first + 8] - times[first] >= 1.0 - 1e-6            # never a ninth inside a second
 
 
+def test_refusals_that_come_together_cause_one_pause(tmp_path):
+    clock = Clock()
+    limiters = [Limiter(tmp_path / "slots.db", per_second=8, clock=clock.time, sleep=clock.sleep) for _ in range(4)]
+    limiters[0].wait()
+    start = clock.now
+    for limiter in limiters:
+        limiter.pause(60)
+    limiters[1].wait()
+    assert clock.now - start == pytest.approx(60)
+    limiters[2].wait()
+    assert clock.now - start < 61
+
+
 def test_the_configured_rate_is_below_eight():
     assert config.SEC_REQUESTS_PER_SECOND < 8
 
@@ -44,6 +57,7 @@ def test_the_configured_rate_is_below_eight():
 class Reply:
     def __init__(self, status, content=b"", headers=None):
         self.status_code, self.content, self.headers = status, content, headers or {}
+        self.url, self.text = "https://www.sec.gov/x", content.decode("latin-1")
 
 
 class Server:
@@ -89,6 +103,17 @@ def test_no_contact_means_no_request(monkeypatch, tmp_path):
     monkeypatch.setattr(config, "_saved", lambda name: None)
     with pytest.raises(RuntimeError, match="SEC_CONTACT"):
         Client()
+
+
+def test_a_refusal_is_noted_and_everyone_waits(tmp_path, monkeypatch):
+    monkeypatch.setattr(config, "DATA", tmp_path)
+    clock = Clock()
+    monkeypatch.setattr("alf.sec.client.time.sleep", lambda s: None)
+    server = Server({"a.txt": b"ok"}, trouble=[429])
+    limiter = Limiter(tmp_path / "slots.db", per_second=8, clock=clock.time, sleep=clock.sleep)
+    before = clock.now
+    assert client(server, limiter).get("edgar/a.txt").content == b"ok"
+    assert clock.now - before >= 60 and " 429 " in (tmp_path / "logs" / "sec_refusals.log").read_text(encoding="utf-8")
 
 
 def test_a_502_is_tried_again_and_a_404_is_not(quiet):

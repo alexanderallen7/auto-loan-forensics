@@ -15,8 +15,8 @@ SITE_SRC = ROOT / "site"
 SITE_OUT = ROOT / "_site"
 FIGURES = ROOT / "docs" / "figures"
 
-# SEC access. The published limit is 10 requests a second, and this project stays under 8 in total.
-SEC_REQUESTS_PER_SECOND = 7.0
+# SEC access. The published limit is 10 requests a second, and this project stays at half of it in total.
+SEC_REQUESTS_PER_SECOND = 5.0
 FIRST_INDEX = (2016, 4)
 
 # Bands (docs/plan.md, section 5). Lower edges, the last band is open.

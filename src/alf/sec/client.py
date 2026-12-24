@@ -6,6 +6,7 @@ together.
 """
 from __future__ import annotations
 
+import re
 import sqlite3
 import threading
 import time
@@ -33,9 +34,17 @@ class Limiter:
     def _open(self) -> sqlite3.Connection:
         return sqlite3.connect(self.path, timeout=120, isolation_level=None)
 
-    def book(self, hold: float = 0.0) -> float:
-        """Reserve the next slot and return its time. `hold` pushes every later slot back, for when
-        the server asks for a pause."""
+    def pause(self, seconds: float) -> None:
+        """Nobody asks for anything until this many seconds from now. Refusals come in groups, so a
+        second one does not add to the first."""
+        db = self._open()
+        try:
+            db.execute("UPDATE slot SET next_at = max(next_at, ?)", (self.clock() + seconds,))
+        finally:
+            db.close()
+
+    def book(self) -> float:
+        """Reserve the next slot and return its time."""
         db = self._open()
         try:
             db.execute("BEGIN IMMEDIATE")
@@ -43,7 +52,7 @@ class Limiter:
             at = max(self.clock(), booked)
             if booked - self.clock() > 3600:      # a clock change, not a queue
                 at = self.clock()
-            db.execute("UPDATE slot SET next_at = ?", (at + self.gap + hold,))
+            db.execute("UPDATE slot SET next_at = ?", (at + self.gap,))
             db.execute("COMMIT")
         finally:
             db.close()
@@ -53,6 +62,15 @@ class Limiter:
         delay = self.book() - self.clock()
         if delay > 0:
             self.sleep(delay)
+
+
+def _note(r) -> None:
+    """Keep what the server said when it refused, so the cause can be looked up."""
+    path = config.DATA / "logs" / "sec_refusals.log"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    said = " ".join(re.sub(r"<[^>]+>", " ", r.text[:3000]).split())[:300]
+    with path.open("a", encoding="utf-8") as f:
+        f.write(f"{time.strftime('%Y-%m-%d %H:%M:%S')} {r.status_code} {r.url} {said}\n")
 
 
 class NotFound(Exception):
@@ -121,8 +139,9 @@ class Client:
             if r.status_code == 404:
                 raise NotFound(url)
             problem = RuntimeError(f"{r.status_code} for {url}")
-            if r.status_code in (403, 429):       # told to slow down: everyone pauses
-                self.limiter.book(hold=30.0 * (attempt + 1))
+            if r.status_code in (403, 429):       # told to slow down: everyone pauses, longer each time
+                self.limiter.pause(60.0 * (attempt + 1))
+                _note(r)
             elif r.status_code not in RETRY_STATUS:
                 break
             time.sleep(min(60, 2 ** attempt))
