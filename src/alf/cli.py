@@ -47,7 +47,27 @@ def check(args) -> None:
     jobs.check(args.workers, args.deals)
 
 
-STEPS = {"rules": tidy, "forecasts": forecasts, "check": check, "loans": loans, "index": index, "outside": outside, "reports": documents, "prospectuses": documents}
+def study(args) -> None:
+    from . import build
+    build.STEPS[args.step](args)
+
+
+def everything(args) -> None:
+    """Every step in order. Downloads already done are skipped."""
+    from . import build
+    for name in ("index", "outside", "prospectuses", "reports", "forecasts", "loans", "rules", "check"):
+        args.step = name
+        try:
+            STEPS[name](args)
+        except SystemExit as stop:                              # some filings could not be read; the check names the deals
+            if stop.code not in (0, 1, None):
+                raise
+    build.everything(args)
+
+
+STEPS = {"all": everything, "index": index, "outside": outside, "prospectuses": documents, "reports": documents, "forecasts": forecasts,
+         "loans": loans, "rules": tidy, "check": check,
+         **dict.fromkeys(("deals", "cubes", "pricing", "models", "evidence", "foresight", "ahead", "results"), study)}
 
 
 def main(argv: list[str] | None = None) -> None:

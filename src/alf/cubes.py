@@ -1,11 +1,13 @@
 """Monthly cash and balances by group of loans, one file per deal.
 
 The loan-by-month tables are far too big to go through for every question, so each deal is added up once
-into three small tables:
+into four small tables:
 
   cash_rate_score   by interest rate band, credit score band and subsidy
   cash_rate_ltv     by interest rate band, new or used, loan-to-value band and subsidy
   late              by credit score band and how late the loan is
+  ahead             by the band and lateness a loan had every third month: what was written off and recovered
+                    on those loans afterwards, by how many months later. Bucket -1 is loans written off already
 
 Month 0 is the cutoff. A loan the lender takes back in a deal's last month is counted as still open then,
 because lenders code every loan that way when a deal is called.
@@ -23,6 +25,8 @@ OUT = config.LAKE / "cubes"
 TABLES = {"cash_rate_score": ("rate_band", "score_band", "subsidized"),
           "cash_rate_ltv": ("rate_band", "used", "ltv_band", "subsidized"),
           "late": ("score_band", "bucket")}
+EVERY = 3                                          # months between the starting points of `ahead`
+STRETCHES = (3, 6, 12, 18, 24, 36, 60)             # where each stretch of months ahead ends
 LATE = "(case when days_late < 1 then 0 when days_late < 30 then 1 when days_late < 60 then 2 when days_late < 90 then 3 else 4 end)"
 FIFTHS = 5
 LATE_NAMES = ["on time", "1 to 29 days late", "30 to 59 days late", "60 to 89 days late", "90 or more days late"]
@@ -85,9 +89,21 @@ def by_risk(deal: str, risk: str, threads: int = 2, memory: str = "900MB") -> in
     return rows
 
 
+def _ahead() -> str:
+    stretch = "case " + " ".join(f"when later - start <= {end} then {i}" for i, end in enumerate(STRETCHES)) + f" else {len(STRETCHES)} end"
+    return f"""
+        with flows as (select loan, "month" as later, chargeoff, recovery from m where chargeoff <> 0 or recovery <> 0),
+             starts as (select loan, 0 as start, score_band, {LATE.replace('days_late', 'days_late_0')} as bucket from l where opening_balance > 0
+                        union all select loan, "month", score_band, {LATE} from m where balance > 0 and "month" % {EVERY} = 0),
+             every_start as (select distinct start from starts)
+        select start::smallint as start, coalesce(s.score_band, -2)::tinyint score_band, coalesce(s.bucket, -1)::tinyint bucket, ({stretch})::tinyint stretch,
+               sum(chargeoff)::bigint chargeoff, sum(recovery)::bigint recovery
+        from flows f join every_start e on f.later > e.start left join starts s using (loan, start) group by all"""
+
+
 def build(deal: str, threads: int = 2, memory: str = "900MB") -> dict[str, int]:
     con = _start(deal, threads, memory)
-    sizes = {}
+    sizes = {"ahead": _write(con, "ahead", deal, _ahead())}
     for table, keys in TABLES.items():
         if table == "late":
             by = "score_band"
