@@ -6,6 +6,13 @@ models:
     columns:
       - name: deal
         data_tests: [unique, not_null]
+  - name: int_deals
+    description: Each deal with its averages and its kind of pool (subprime, near-prime or prime).
+    columns:
+      - name: deal
+        data_tests: [unique, not_null]
+      - name: credit_group
+        description: By the average credit score of the deal's borrowers, weighted by what they owed at the cutoff.
   - name: int_deal_months
     description: Each deal's months, with its report beside its loan files and the published loss for the same age.
     columns:
@@ -18,7 +25,7 @@ models:
   - name: int_deal_group_bands
     description: The band each of those groups is shown under. Groups with fewer than 30 loans go together.
   - name: int_cohort_flows
-    description: Cash on unsubsidized loans by lender, year of sale, rate band, score band and months since the cutoff, in ten-thousandths of a cent.
+    description: Cash on unsubsidized loans by lender, kind of pool, year sold, rate band, score band and months since the cutoff, in ten-thousandths of a cent.
   - name: int_cohort_groups
     description: Loans each of those groups started with.
   - name: int_cohort_bands

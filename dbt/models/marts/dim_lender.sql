@@ -4,8 +4,8 @@ with groups as (
     select
         lender,
         credit_group,
-        row_number() over (partition by lender order by sum(pool) desc, credit_group) as place
-    from {{ ref('dim_deal') }}
+        row_number() over (partition by lender order by sum(pool_cents) desc, credit_group) as place
+    from {{ ref('int_deals') }}
     group by lender, credit_group
 
 )
@@ -17,6 +17,6 @@ select
     count(*) as deals,
     min(d.sold) as first_sale,
     max(d.sold) as last_sale
-from {{ ref('dim_deal') }} as d
+from {{ ref('int_deals') }} as d
 inner join groups as g on d.lender = g.lender and g.place = 1
 group by d.lender, d.lender_name, g.credit_group

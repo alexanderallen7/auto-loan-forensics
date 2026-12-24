@@ -4,6 +4,7 @@ with flows as (
 
     select
         d.lender,
+        d.credit_group,
         d.sale_year,
         g.rate_band,
         g.score_band,
@@ -20,17 +21,17 @@ with flows as (
         case when g.month = d.months then g.balance_cents - g.late_60_cents else 0 end as open_on_time,
         case when g.month = d.months then g.late_60_cents else 0 end as open_late
     from {{ ref('stg_group_months') }} as g
-    inner join {{ ref('stg_deals') }} as d on g.deal = d.deal
+    inner join {{ ref('int_deals') }} as d on g.deal = d.deal
     where d.judged and g.subsidized = 0
 
 ),
 
 split as (
 
-    select lender, sale_year, rate_band, score_band, {{ whole_div('age_e4', 10000) }} as age, 10000 - age_e4 % 10000 as part, loans, money_out, promised, treasury_total, charged_off_loans, paid, recovered, charged_off, open_on_time, open_late
+    select lender, credit_group, sale_year, rate_band, score_band, {{ whole_div('age_e4', 10000) }} as age, 10000 - age_e4 % 10000 as part, loans, money_out, promised, treasury_total, charged_off_loans, paid, recovered, charged_off, open_on_time, open_late
     from flows
     union all
-    select lender, sale_year, rate_band, score_band, {{ whole_div('age_e4', 10000) }} + 1, age_e4 % 10000, 0, 0, 0, 0, 0, paid, recovered, charged_off, open_on_time, open_late
+    select lender, credit_group, sale_year, rate_band, score_band, {{ whole_div('age_e4', 10000) }} + 1, age_e4 % 10000, 0, 0, 0, 0, 0, paid, recovered, charged_off, open_on_time, open_late
     from flows
     where age_e4 % 10000 > 0
 
@@ -39,6 +40,7 @@ split as (
 -- The flows here are in ten-thousandths of a cent, so that the split is exact.
 select
     lender,
+    credit_group,
     sale_year,
     rate_band,
     score_band,
@@ -54,4 +56,4 @@ select
     {{ total('open_on_time * part') }} as open_on_time_e4,
     {{ total('open_late * part') }} as open_late_e4
 from split
-group by lender, sale_year, rate_band, score_band, age
+group by lender, credit_group, sale_year, rate_band, score_band, age
