@@ -90,6 +90,14 @@ def test_an_amended_month_replaces_the_first_version():
     assert {r["accession"]: r["role"] for r in listing} == {"m1": "month", "m2": "replaced", "m2a": "month"}
 
 
+def test_a_filing_made_without_its_loans_is_skipped_only_when_it_was_corrected():
+    """Hyundai 2026-B filed a month without its loan file and corrected it the same day."""
+    filed = lambda form, day: {"form": form, "filed": dt.date(2026, 12, day)}
+    empty = filed("ABS-EE", 17)
+    assert L.corrected_soon(empty, [empty, filed("ABS-EE/A", 17)]) and L.corrected_soon(empty, [empty, filed("ABS-EE/A", 31)])
+    assert not L.corrected_soon(empty, [empty, filed("ABS-EE", 18)]) and not L.corrected_soon(empty, [empty, filed("ABS-EE/A", 16)])
+
+
 def test_a_file_split_in_two_is_read_as_one():
     whole = filler(1)
     halves = [made_file(whole[:20], dt.date(2024, 2, 15), "m1", "a.xml"), made_file(whole[20:], dt.date(2024, 2, 15), "m1", "b.xml")]

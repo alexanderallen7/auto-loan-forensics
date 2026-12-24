@@ -146,6 +146,19 @@ def test_loans_gone_before_the_first_file_do_not_fail_a_deal(stored):
     assert not stored(ours, told, loans=49_000)["passes"]                                  # 2% short is not a few early payoffs
 
 
+def test_a_prospectus_for_a_larger_pool_is_not_the_deals_loan_count(stored):
+    """Nissan 2018-C's prospectus describes a pool cut a month before the one that was sold."""
+    told, ours = reports([600_000, 400_000], [500_000, 250_000]), files([600_000, 400_000], [100_000, 150_000])
+    for i, n in enumerate((49_600, 49_000)):
+        told[i] |= {"loans_original": None, "loans_end": float(n)}
+        ours[i]["open_loans"] = n
+    stored(ours, told, loans=50_000)
+    assert D.reconcile("deal-2024-1", 51_500, 104e6)["passes"] and not D.reconcile("deal-2024-1", 51_500, 100e6)["passes"]
+    ours[0]["open_loans"] = 49_000
+    stored(ours, told, loans=50_000)
+    assert not D.reconcile("deal-2024-1", 51_500, 104e6)["passes"]
+
+
 def test_returned_loans_may_be_counted_either_way(stored):
     """Santander reports a charge-off and takes it back on another line. CarMax nets the two."""
     took_back = files([5_000_000, 3_000_000], [0, 0], written=[5_000_000, 3_400_000])

@@ -117,6 +117,11 @@ class NoLoanFile(RuntimeError):
     """A filing that was made without its loan file."""
 
 
+def corrected_soon(row: dict, filings: list[dict]) -> bool:
+    """Whether an amendment followed a filing within two weeks."""
+    return any(x["form"].endswith("/A") and 0 <= (x["filed"] - row["filed"]).days <= AMENDED for x in filings)
+
+
 def other_filers(client: Client, row: dict) -> list[int]:
     """The other companies a filing was made for, read from its index page."""
     page = client.get(ix.zip_path(row["cik"], row["accession"]).replace(".zip", "-index.htm")).text
@@ -608,7 +613,7 @@ def load_deal(deal: str, filings: list[dict], client: Client | None = None, thre
         try:
             return fetch(client, r, r["accession"] in with_facts)
         except NoLoanFile:                                        # the lender left it out, and filed again a few days later
-            if not any(x["form"].endswith("/A") and 0 <= (x["filed"] - r["filed"]).days <= AMENDED for x in todo):
+            if not corrected_soon(r, todo):
                 raise
             empty.append(r["accession"])
             return []
