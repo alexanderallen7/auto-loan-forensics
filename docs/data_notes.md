@@ -178,3 +178,51 @@ give no number.
 
 Every lender's sentence and timing table was checked by eye on at least one deal, 49 sentences and 14
 tables in all.
+
+## 8. What lenders leave out
+
+The rules ask for the same fields from everyone, and most are filled in. These are the gaps that matter
+here, as shares of each lender's loans over all of its deals.
+
+| Field | Where it is missing |
+|---|---|
+| Credit score | Carvana 27.6%, Ford 15.5%, Drive 15.2%, Santander Drive 12.8%, CarMax Select 7.6%, Bridgecrest 5.7%, Exeter 4.2%, under 2.2% for the rest. Four Carvana deals sold in 2026 have no scores at all. |
+| Payment against income | Ford 17.7%, Volkswagen 8.3%, Ally 5.9%, USAA 4.6%, under 2% for the rest |
+| Value of the car | World Omni 0.2%, nobody else |
+
+**Subsidized rates.** A carmaker's finance arm often lowers the rate to sell a car, so that rate says little
+about risk. The share of loans without a subsidy is 7% at BMW, 8% at Nissan, 11% at Ford, 14% at
+Volkswagen, 15% at Hyundai, 23% at GM Financial, 27% at Toyota and Honda, 36% at Mercedes-Benz, 49% at
+World Omni, 61% at AmeriCredit and 63% at Ally. It is all or nearly all of them at the lenders that
+are not tied to a carmaker. The returns use loans without a subsidy only.
+
+**Loan against car value.** The middle loan is for 149% of the car's value at Bridgecrest, 126% at Exeter
+Select and 115% at Exeter, against 83% at BMW and 91% at Capital One. The amounts include taxes, fees and
+add-ons, and the values come from different guides.
+
+## 9. The newest month
+
+Lenders file a month's numbers from about the 10th of the next month to the end of it. On December 23, 2026
+every open deal but one had reported October, and about seven in ten had reported November. World Omni,
+Exeter, AmeriCredit and GM Financial file late in the month. So the share of loans that are late is taken from the
+latest month that at least 95% of open deals have reported.
+
+- **GM Financial and AmeriCredit** put up the loan file a week or more before the report. On December 23
+  their loan files for November were public and the reports were not. A net loss is always the report's, so
+  it stops at October for those 20 deals.
+- **Honda 2023-1** filed a last report in September 2026 with a pool of zero and no loan file. Its last
+  loans are read from the month before.
+- **World Omni 2022-C** last reported September 2026, with 9.3% of its pool left. A deal counts as ended
+  when nothing has been filed for 75 days or its report shows a pool of zero.
+
+## 10. LoanTape's delinquency rates
+
+LoanTape (https://loantapedata.com, CC BY 4.0) publishes monthly delinquency rates from the same filings for
+20 groups of lenders. They are used to check this project's rates and for nothing else.
+
+This project counts a deal from its first month after the sale. Counted like that, its balances come to
+92% of LoanTape's and its rates run a little higher: by 0.10 points on average for loans 60 or more days
+late, and by up to 0.63 points for subprime loans 30 or more days late in 2017. LoanTape's totals fit a
+count that also takes in the file each lender puts up at the sale. Hardly anyone in those files is late,
+so they pull the rates down, most of all in 2017 when most deals were new. With those files counted in, the balances come to 99% of
+LoanTape's and the average gap is 0.02 points at 60 days and 0.07 at 30.
