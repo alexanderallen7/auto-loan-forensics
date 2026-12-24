@@ -19,6 +19,7 @@ from . import config, jobs
 from .results import Results
 
 DATA = config.ROOT / "results" / "data"
+AT_SALE, OPEN = config.LAKE / "foresight.parquet", config.LAKE / "open.parquet"      # one row per deal: forecasts at the sale, and today's
 
 
 def _plain(x):
@@ -119,16 +120,38 @@ def foresight(args) -> None:
     res = Results.load()
     out, rows, book = F.run(res, table())
     res.save(), keep("foresight", out)
-    rows.to_parquet(config.LAKE / "foresight.parquet")
+    rows.to_parquet(AT_SALE)
     jobs.say(f"foresight: {len(rows)} deal forecasts, the model {'adds' if out['model_adds'] else 'does not add'} something under the plan's rule")
 
 
 def ahead(args) -> None:
     from . import ahead as A
     res = Results.load()
-    out, _, _ = A.run(res, table())
+    out, h, chosen = A.run(res, table())
     res.save(), keep("ahead", out)
+    A.forecast(h, dt.date.today(), chosen, out["spread"]).to_parquet(OPEN)
     jobs.say(f"open deals: settings {out['settings']}")
+
+
+def sitedata(args) -> None:
+    """How much data there is, each lender and deal in numbers, the checks, and every file the site draws from."""
+    from . import cases, crosscheck, foresight as F, overview, sitedata as S
+    from .risk import study
+    res, deals = Results.load(), table()
+    checks = pq.read_table(jobs.CHECKS).to_pylist()
+    facts = overview.run(res, deals)
+    keep("left_out", overview.left_out(res, deals, checks))
+    crosscheck.run(res, deals, checks)
+    book = F.load(deals)
+    cases.run(res, deals, book)
+    res.save()
+    S.run(res, deals, facts, pd.read_parquet(OPEN), pd.read_parquet(AT_SALE), jobs.say)
+    jobs.say(f"site data: {len(res.entries):,} numbers registered in all")
+
+
+def site(args) -> None:
+    from . import sitebuild
+    sitebuild.build(log=jobs.say)
 
 
 def results(args) -> None:
@@ -137,7 +160,8 @@ def results(args) -> None:
     jobs.say(f"results: wrote {path.name}")
 
 
-STEPS = {"deals": deals, "cubes": cubes, "pricing": pricing, "models": models, "evidence": evidence, "foresight": foresight, "ahead": ahead, "results": results}
+STEPS = {"deals": deals, "cubes": cubes, "pricing": pricing, "models": models, "evidence": evidence, "foresight": foresight, "ahead": ahead, "sitedata": sitedata,
+         "results": results, "site": site}
 
 
 def everything(args) -> None:

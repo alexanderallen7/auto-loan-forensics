@@ -1,0 +1,204 @@
+"""How much data there is, and the plain facts of every lender and deal.
+
+These go into the registry one by one, so a page, the Excel file and the Power BI report can all cite
+"Exeter 2022-1 has lost 24.56%" from the same place.
+"""
+from __future__ import annotations
+
+import datetime as dt
+import re
+
+import numpy as np
+import pandas as pd
+import pyarrow.parquet as pq
+
+from . import config, cubes
+from .ingest import deal_months as D
+from .ingest import index as ix
+from .ingest import loans as L
+from .ingest import rules as R
+from .results import Results, fmt_big, fmt_int, fmt_num, fmt_pct
+
+LATE_60 = 3                                      # the first bucket of cubes.LATE that is 60 days late or more
+WEIGHTED = {"score": (lambda v: fmt_int(v), "average credit score, weighted by balance"), "rate": (fmt_pct, "average interest rate"),
+            "ltv": (lambda v: fmt_pct(v, 0), "average loan-to-value"), "term": (lambda v: fmt_int(v), "average length of the loans, months"),
+            "used_share": (lambda v: fmt_pct(v, 0), "share of the balance on used cars"), "subsidized_share": (lambda v: fmt_pct(v, 0), "share of the balance with a subsidized rate"),
+            "no_score_share": (fmt_pct, "share of the balance with no credit score")}
+
+
+def deal_name(deal: str, lender: str, lender_name: str) -> str:
+    """"exeter-select-2025-1" is shown as "Exeter Select 2025-1"."""
+    return f"{lender_name} {deal[len(lender) + 1:].upper()}"
+
+
+def in_words(day: dt.date) -> str:
+    return f"{day:%B} {day.day}, {day.year}"
+
+
+def month_in_words(period: int) -> str:
+    return f"{dt.date(period // 12, period % 12 + 1, 1):%B %Y}"
+
+
+def late_share(deal: str) -> pd.DataFrame:
+    """The balance 60 or more days late at each month end, as a share of the balance still open."""
+    t = pq.read_table(cubes.OUT / "late" / f"{deal}.parquet", columns=["month", "bucket", "loans", "balance"]).to_pandas()
+    t = t[t.bucket >= 0]
+    whole = t.groupby("month")[["loans", "balance"]].sum()
+    behind = t[t.bucket >= LATE_60].groupby("month").balance.sum()
+    whole["late_60"] = behind.reindex(whole.index).fillna(0) / whole.balance
+    return whole
+
+
+RULES = {"judge_months": (config.JUDGE_MONTHS, "months of reports a deal needs before its returns are judged, unless it has ended"), "min_group": (config.MIN_GROUP, "smallest group of loans shown anywhere"),
+         "band_loans": (config.MIN_BAND_LOANS, "loans a rate band needs to count in the study's results"), "shown_from": (300, "loans a group needs before its return is drawn on the site"),
+         "draws": (config.RETURN_DRAWS, "redraws behind an interval"), "subprime_below": (config.SUBPRIME_BELOW, "average credit score below which a pool is called subprime"), "prime_from": (config.PRIME_FROM, "average credit score from which a pool is called prime"), "good_score": (config.GOOD_SCORE, "credit score from which a loan counts as a good score when scores are compared at the same rate"), "forecast_draws": (config.FORECAST_DRAWS, "redraws behind an interval on forecast errors"),
+         "recent_deals": (config.RECENT_DEALS, "the lender's earlier deals behind forecasts (b) and (c)"), "record_months": (config.MIN_RATIO_MONTHS, "months of public results an earlier deal needs")}
+
+
+def rules(res: Results) -> None:
+    """The thresholds fixed in docs/plan.md, so a page can cite them like any other number."""
+    for key, (value, note) in RULES.items():
+        res.add(f"rule.{key}", value, fmt_int(value), "docs/plan.md", note)
+    for key, year in zip(("compared_first", "compared_last"), config.COMPARED_YEARS):
+        res.add(f"rule.{key}", year, str(year), "docs/plan.md", "year of sale compared")
+
+
+def not_deals(res: Results) -> None:
+    """Companies that filed loan data and are not car loan deals, by why they are left out."""
+    _, deals, left, _ = ix.sort_out(ix.stored())
+    slugs = {"leases": "leases", "motorcycles": "motorcycles", "companies that set up trusts": "set_up", "other assets, mostly commercial mortgages": "other_assets"}
+    for reason, n in left.items():
+        res.add(f"data.left.{slugs.get(reason, 'other')}", n, fmt_int(n), "overview.not_deals", f"companies left out: {reason}")
+
+
+def changes(res: Results, plan: str | None = None) -> None:
+    """How many times the plan was changed, and how many of those came after some result had been seen."""
+    text = (config.ROOT / "docs" / "plan.md").read_text(encoding="utf-8") if plan is None else plan
+    rows = [line.split("|") for line in text[text.index("## Amendment log"):].splitlines() if re.match(r"\| \d+ \|", line)]
+    after = [r for r in rows if not r[4].strip().lower().startswith("before")]
+    res.add("plan.changes", len(rows), fmt_int(len(rows)), "docs/plan.md", "changes to the plan")
+    res.add("plan.changes_after", len(after), fmt_int(len(after)), "docs/plan.md", "changes made after a trial run or a result")
+
+
+def judged(deals: pd.DataFrame) -> pd.Series:
+    return deals.reconciles & ((deals.age >= config.JUDGE_MONTHS) | deals.ended)
+
+
+def weigh(part: pd.DataFrame, column: str) -> float | None:
+    """An average over deals, weighted by balance at cutoff, over the deals that have it."""
+    got = part[part[column].notna()]
+    return float(np.average(got[column], weights=got.opening_balance)) if len(got) else None
+
+
+def sizes(res: Results, deals: pd.DataFrame, found: int, lenders: int) -> dict:
+    add = lambda key, value, text, note: res.add(f"data.{key}", value, text, "overview.sizes", note)
+    rows = sum(pq.read_metadata(R.MONTHS / f"{d}.parquet").num_rows for d in deals.deal)
+    files = pd.concat([pq.read_table(L.FILES / f"{d}.parquet", columns=["deal", "filed", "fetched_bytes", "xml_bytes"]).to_pandas() for d in deals.deal], ignore_index=True)
+    reports = sum(pq.read_metadata(D.DEAL_MONTHS / f"{d}.parquet").num_rows for d in deals.deal)
+    good = deals[deals.reconciles]
+    out = {"deals_found": found, "deals": len(deals), "deals_reconciled": len(good), "deals_left_out": len(deals) - len(good), "deals_judged": int(judged(deals).sum()), "deals_open": int((~deals.ended).sum()),
+           "lenders": lenders, "loans": int(deals.loans.sum()), "loan_months": rows, "loan_files": len(files), "reports": reports,
+           "charged_off": int(deals.loans_charged_off.sum())}
+    notes = {"deals_found": "car loan deals in the SEC's index", "deals": "deals loaded", "deals_reconciled": "deals whose loan files match their own reports", "deals_left_out": "deals left out because they do not",
+             "deals_judged": "deals old enough to judge", "deals_open": "deals still reporting", "lenders": "lender programs", "loans": "loans", "loan_months": "loan-month records",
+             "loan_files": "monthly loan files read", "reports": "monthly deal reports read", "charged_off": "loans charged off"}
+    for key, value in out.items():
+        add(key, value, fmt_int(value), notes[key])
+    big = lambda n, digits=1: f"{n / 1e9:,.{digits}f} billion" if n >= 1e9 else f"{n / 1e6:,.{digits}f} million"
+    for key in ("loans", "loan_months"):
+        add(f"{key}_words", out[key], big(out[key]), notes[key])
+    out["pool"] = float(deals.pool.sum())
+    add("pool", out["pool"], fmt_big(out["pool"]), "balance of every loan at its deal's cutoff")
+    out["downloaded"] = int(files.fetched_bytes.sum())
+    add("downloaded", out["downloaded"], f"{fmt_int(out['downloaded'] / 1e9)} GB", "downloaded from the SEC, loan files only")
+    add("unpacked", int(files.xml_bytes.sum()), f"{fmt_num(files.xml_bytes.sum() / 1e12)} TB", "the same files unpacked")
+    first, last, newest = min(deals.sold), max(deals.sold), max(files.filed)
+    for key, day, note in (("first_sale", first, "first deal in the data was sold"), ("last_sale", last, "last deal in the data was sold"), ("last_filing", newest, "newest filing in the data")):
+        out[key] = str(day)
+        add(key, str(day), in_words(day), note)
+    return out
+
+
+def lenders(res: Results, deals: pd.DataFrame) -> list[dict]:
+    """One row per lender, in order of dollars."""
+    out = []
+    old = judged(deals)
+    for slug, part in deals.groupby("lender"):
+        add = lambda key, value, text, note: res.add(f"lender.{slug}.{key}", value, text, "overview.lenders", note)
+        row = {"lender": slug, "name": part.lender_name.iloc[0], "deals": len(part), "open": int((~part.ended).sum()), "left_out": int((~part.reconciles).sum()),
+               "loans": int(part.loans.sum()), "pool": float(part.pool.sum()), "first": int(part.sale_year.min()), "last": int(part.sale_year.max())}
+        add("deals", row["deals"], fmt_int(row["deals"]), "deals"), add("open", row["open"], fmt_int(row["open"]), "deals still reporting")
+        add("loans", row["loans"], fmt_int(row["loans"]), "loans"), add("pool", row["pool"], fmt_big(row["pool"]), "balance at cutoff")
+        for column, (show, note) in WEIGHTED.items():
+            row[column] = weigh(part, column)
+            if row[column] is not None:
+                add(column, row[column], show(row[column]), note)
+        done = part[old[part.index] & part.net_loss.notna()]
+        row["judged"] = len(done)
+        add("judged", len(done), fmt_int(len(done)), "deals old enough to judge")
+        row["net_loss_share"] = float(done.net_loss.sum() / done.pool.sum()) if len(done) else None
+        if len(done):
+            add("net_loss_share", row["net_loss_share"], fmt_pct(row["net_loss_share"], 2), "net loss so far on deals old enough to judge, share of their balance at cutoff")
+        row["fee"] = weigh(part.assign(servicing_fee=part.servicing_fee), "servicing_fee")
+        if row["fee"]:
+            add("fee", row["fee"], fmt_pct(row["fee"], 2), "yearly servicing fee")
+        row["group"] = "subprime" if (row["score"] or 0) < config.SUBPRIME_BELOW else "near-prime" if row["score"] < config.PRIME_FROM else "prime"
+        out.append(row)
+    return sorted(out, key=lambda r: -r["pool"])
+
+
+def each_deal(res: Results, deals: pd.DataFrame) -> list[dict]:
+    out = []
+    for r in deals.sort_values(["sold", "deal"]).to_dict("records"):
+        add = lambda key, value, text, note: res.add(f"deal.{r['deal']}.{key}", value, text, "overview.each_deal", note)
+        late = late_share(r["deal"])
+        row = {k: r[k] for k in ("deal", "lender", "sold", "cutoff", "credit_group", "loans", "pool", "score", "rate", "term", "ltv", "used_share", "subsidized_share", "no_score_share", "keeps",
+                                 "published_life", "published_to_call", "months", "age", "ended", "reconciles", "net_loss", "net_loss_share", "pool_left", "servicing_fee", "cik", "trust", "prospectus")}
+        row = {k: None if isinstance(v, float) and v != v else v for k, v in row.items()}
+        row["name"], row["last"] = deal_name(r["deal"], r["lender"], r["lender_name"]), month_in_words(int(r["last_period"]))
+        row["late_60"] = float(late.late_60.iloc[-1]) if late.loans.iloc[-1] >= config.MIN_GROUP else None
+        add("loans", int(r["loans"]), fmt_int(r["loans"]), "loans at cutoff"), add("pool", float(r["pool"]), fmt_big(r["pool"]), "balance at cutoff")
+        add("months", int(r["age"]), fmt_int(r["age"]), "months from the cutoff to the last report")
+        if row["net_loss"] is not None:
+            add("net_loss", row["net_loss"], fmt_big(row["net_loss"]), "net loss so far, from the deal's own report")
+            add("net_loss_share", row["net_loss_share"], fmt_pct(row["net_loss_share"], 2), "net loss so far, share of the balance at cutoff")
+        for key, note in (("score", "average credit score"), ("rate", "average interest rate"), ("published_life", "the lender's published loss assumption for the life of the deal"),
+                          ("published_to_call", "the published assumption through the expected early payoff of the bonds"), ("pool_left", "balance left at the last report, share of the start"),
+                          ("late_60", "balance 60 or more days late at the last report, share of the balance still open")):
+            if row[key] is not None:
+                add(key, float(row[key]), fmt_int(row[key]) if key == "score" else fmt_pct(row[key], 2 if key.startswith("published") else 1), note)
+        out.append(row)
+    return out
+
+
+CHECKS = {"loans": "Number of loans", "charge_offs": "Charge-offs", "net_loss": "Net loss"}
+
+
+def left_out(res: Results, deals: pd.DataFrame, checks: list[dict]) -> list[dict]:
+    """Every deal left out, and the check it failed."""
+    named = {r.deal: deal_name(r.deal, r.lender, r.lender_name) for r in deals.itertuples()}
+    out = []
+    for r in checks:
+        if r["passes"] or r["deal"] not in named:
+            continue
+        failed = []
+        for key, words in CHECKS.items():
+            if r.get(f"{key}_pass") is not False:
+                continue
+            ours, theirs = r[f"{key}_ours"], r[f"{key}_theirs"]
+            show = fmt_int if key == "loans" else fmt_big
+            for side, value in (("ours", ours), ("theirs", theirs)):
+                res.add(f"left_out.{r['deal']}.{key}.{side}", value, show(value), "overview.left_out", f"{words.lower()}, {'loan files' if side == 'ours' else 'monthly reports'}")
+            failed.append({"check": words, "key": f"left_out.{r['deal']}.{key}"})
+        out.append({"deal": r["deal"], "name": named[r["deal"]], "failed": failed, "error": r.get("error")})
+    return out
+
+
+def run(res: Results, deals: pd.DataFrame, found: int | None = None) -> dict:
+    for prefix in ("data.", "lender.", "deal.", "rule.", "left_out.", "plan."):
+        res.drop_prefix(prefix)
+    rules(res), not_deals(res), changes(res)
+    if found is None:
+        from . import jobs
+        found = len(jobs.by_deal(jobs.ALL_FORMS))
+    return {"sizes": sizes(res, deals, found, deals.lender.nunique()), "lenders": lenders(res, deals), "deals": each_deal(res, deals)}
