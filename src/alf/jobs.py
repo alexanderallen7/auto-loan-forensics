@@ -70,11 +70,11 @@ def documents(what: str, workers: int = 3, only: list[str] | None = None) -> int
 ALL_FORMS = ("ABS-EE", "ABS-EE/A", "10-D", "10-D/A", "424B1", "424B2", "424B3", "424B4", "424B5")
 
 
-def _loans(deal: str, rows: list[dict], threads: int) -> tuple[str, dict]:
+def _loans(deal: str, rows: list[dict], threads: int, cutoff) -> tuple[str, dict]:
     from .ingest import loans as L
     began = time.time()
     try:
-        notes = L.load_deal(deal, rows, threads=threads)
+        notes = L.load_deal(deal, rows, threads=threads, cutoff=cutoff)
     except Exception as err:                                   # the deal is reported and the run goes on
         return deal, {"error": f"{type(err).__name__}: {str(err)[:200]}"}
     notes["seconds"] = round(time.time() - began, 1)
@@ -84,13 +84,15 @@ def _loans(deal: str, rows: list[dict], threads: int) -> tuple[str, dict]:
 def loans(workers: int = 3, only: list[str] | None = None, again: bool = False, threads: int = 3) -> int:
     from .ingest import loans as L
     deals = {d: r for d, r in by_deal(ALL_FORMS).items() if not only or d in only}
-    todo = {d: r for d, r in deals.items() if again or not (L.FILES / f"{d}.parquet").exists()}
+    todo = {d: r for d, r in deals.items() if again or L.stored_version(d) < L.VERSION}
     size = lambda rows: sum(r["form"] in ix.LOAN_FORMS for r in rows)
     total = sum(map(size, todo.values()))
     say(f"loans: {len(todo)} deals to load, {total:,} loan files. {len(deals) - len(todo)} are already stored")
+    from .ingest import forecasts as F
+    cutoffs = {r["deal"]: r["cutoff"] for r in pq.read_table(F.OUT, columns=["deal", "cutoff"]).to_pylist()} if F.OUT.exists() else {}
     began, files, down, bad = time.time(), 0, 0, 0
     with ProcessPoolExecutor(workers, max_tasks_per_child=12) as pool:
-        for job in as_completed([pool.submit(_loans, d, r, threads) for d, r in todo.items()]):
+        for job in as_completed([pool.submit(_loans, d, r, threads, cutoffs.get(d)) for d, r in todo.items()]):
             deal, n = job.result()
             if "error" in n:
                 bad += 1
@@ -104,6 +106,30 @@ def loans(workers: int = 3, only: list[str] | None = None, again: bool = False, 
             say(f"  {deal}: {n['loans']:,} loans, {n['months']} months, {n['rows']:,} rows, {n['fetched'] / 1e6:,.0f} MB in {n['seconds']}s. "
                 f"{files:,} of {total:,} files, {down / 1e9:.1f} GB, about {pace * (total - files) / 3600:.1f} hours left. {odd or ''}")
     say(f"loans: finished in {(time.time() - began) / 3600:.2f} hours, {bad} failed")
+    return bad
+
+
+def _rules(deal: str) -> dict:
+    from .ingest import rules
+    try:
+        return rules.tidy_deal(deal)
+    except Exception as err:                                   # the deal is reported and the run goes on
+        return {"deal": deal, "error": f"{type(err).__name__}: {str(err)[:200]}"}
+
+
+def tidy(workers: int = 4, only: list[str] | None = None, again: bool = False) -> int:
+    """Make the stored loan files alike and work out how each loan ended. No downloads."""
+    from .ingest import loans as L, rules
+    stored = sorted((p.stem for p in L.FILES.glob("*.parquet") if L.stored_version(p.stem) == L.VERSION and (not only or p.stem in only)),
+                    key=lambda d: -(L.RAW_MONTHS / f"{d}.parquet").stat().st_size)
+    todo = [d for d in stored if again or not rules.up_to_date(d)]
+    began, bad = time.time(), 0
+    with ProcessPoolExecutor(workers) as pool:
+        for n in pool.map(_rules, todo):
+            if "error" in n:
+                bad += 1
+                say(f"  {n['deal']} FAILED {n['error']}")
+    say(f"rules: {len(todo)} deals worked out in {time.time() - began:.0f} seconds, {bad} failed, {len(stored) - len(todo)} already done")
     return bad
 
 
@@ -142,9 +168,9 @@ def check(workers: int = 4, only: list[str] | None = None) -> int:
     """Read every deal's monthly reports again and compare its loan files with them."""
     import pyarrow as pa
 
-    from .ingest import documents, forecasts as F, loans as L
+    from .ingest import documents, forecasts as F, rules
     stated = {r["deal"]: r["loans_stated"] for r in pq.read_table(F.OUT, columns=["deal", "loans_stated"]).to_pylist()}
-    deals = sorted(p.stem for p in L.FILES.glob("*.parquet") if (documents.REPORTS / p.name).exists() and (not only or p.stem in only))
+    deals = sorted(p.stem for p in rules.POOL.glob("*.parquet") if (documents.REPORTS / p.name).exists() and (not only or p.stem in only))
     with ProcessPoolExecutor(workers) as pool:
         rows = list(pool.map(_check, deals, [stated.get(d) for d in deals], chunksize=4))
     failed = [r for r in rows if not r["passes"]]

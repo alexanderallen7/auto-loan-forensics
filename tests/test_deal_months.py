@@ -6,7 +6,7 @@ import pyarrow.parquet as pq
 import pytest
 
 from alf.ingest import deal_months as D
-from alf.ingest import loans as L
+from alf.ingest import rules as R
 
 MARCH = 2024 * 12 + 2
 
@@ -36,10 +36,10 @@ def test_a_last_report_of_zeros_keeps_the_losses():
 def stored(tmp_path, monkeypatch):
     """A deal of two months: what the loan files add up to, and what the reports say."""
     monkeypatch.setattr(D, "DEAL_MONTHS", tmp_path / "deal_months")
-    monkeypatch.setattr(L, "FILES", tmp_path / "loan_files")
+    monkeypatch.setattr(R, "POOL", tmp_path / "pool_months")
 
     def write(files, reports, loans=1000):
-        for folder, rows, notes in ((L.FILES, files, {"loans": loans, "opening_balance": 100_000_000_00}), (D.DEAL_MONTHS, reports, None)):
+        for folder, rows, notes in ((R.POOL, files, {"loans": loans, "opening_balance": 100_000_000_00}), (D.DEAL_MONTHS, reports, None)):
             folder.mkdir(exist_ok=True)
             t = pa.Table.from_pylist(rows)
             pq.write_table(t.replace_schema_metadata({"notes": json.dumps(notes)}) if notes else t, folder / "deal-2024-1.parquet")
@@ -48,7 +48,7 @@ def stored(tmp_path, monkeypatch):
 
 
 def files(off, recovered, written=None):
-    return [{"period": MARCH + i, "role": "month", "pool_chargeoff": a * 100, "pool_written_off": (written or off)[i] * 100, "pool_recovery": b * 100, "end_balance": 0}
+    return [{"period": MARCH + i, "chargeoff": a * 100, "written_off": (written or off)[i] * 100, "recovery": b * 100, "end_balance": 0}
             for i, (a, b) in enumerate(zip(off, recovered))]
 
 

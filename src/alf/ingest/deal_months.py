@@ -3,7 +3,6 @@ against them (docs/plan.md, section 6)."""
 from __future__ import annotations
 
 import datetime as dt
-import json
 from dataclasses import dataclass
 
 import pyarrow as pa
@@ -11,7 +10,7 @@ import pyarrow.parquet as pq
 
 from .. import config
 from . import documents, reports
-from . import loans as L
+from . import rules as R
 
 DEAL_MONTHS = config.LAKE / "deal_months"
 SCHEMA = pa.schema([("deal", pa.string()), ("period", pa.int32()), ("period_start", pa.date32()), ("period_end", pa.date32()),
@@ -114,9 +113,7 @@ class Check:
 
 
 def _loan_totals(deal: str) -> tuple[dict[int, dict], dict]:
-    table = pq.read_table(L.FILES / f"{deal}.parquet")
-    notes = json.loads(table.schema.metadata[b"notes"])
-    return {r["period"]: r for r in table.to_pylist() if r["role"] == "month"}, notes
+    return {r["period"]: r for r in pq.read_table(R.POOL / f"{deal}.parquet").to_pylist()}, R.notes_of(deal)
 
 
 def reconcile(deal: str, loans_in_prospectus: int | None = None) -> dict:
@@ -133,19 +130,19 @@ def reconcile(deal: str, loans_in_prospectus: int | None = None) -> dict:
         last = shared[-1]
         missing = [p for p in range(shared[0], last + 1) if p not in files or p not in rows]
         out["months_missing"] = len(missing)
-        ours = sum(files[p]["pool_chargeoff"] for p in shared) / 100
+        ours = sum(files[p]["chargeoff"] for p in shared) / 100
         known = [rows[p]["charged_off"] for p in shared]
         theirs = sum(known) if all(k is not None for k in known) else None
         # When a loan comes back, some reports take its charge-off back and others show that on a line of
         # its own. Whichever way of counting is closer is the one compared.
-        gross = sum(files[p]["pool_written_off"] for p in shared) / 100
-        net = ours - sum(files[p]["pool_recovery"] for p in shared) / 100
+        gross = sum(files[p]["written_off"] for p in shared) / 100
+        net = ours - sum(files[p]["recovery"] for p in shared) / 100
         if theirs is not None and abs(gross - theirs) < abs(ours - theirs):
             ours = gross
         checks.append(Check("charge-offs", ours, theirs, None if theirs is None else max(0.01 * abs(theirs), 0.0005 * pool)))
         told = rows[last]["cum_net_loss"]
         checks.append(Check("net loss", net, told, None if told is None else max(0.05 * abs(told), 0.001 * pool)))
-        out["month_gaps"] = sum(abs(files[p]["pool_chargeoff"] / 100 - rows[p]["charged_off"]) > 1 for p in shared if rows[p]["charged_off"] is not None)
+        out["month_gaps"] = sum(abs(files[p]["chargeoff"] / 100 - rows[p]["charged_off"]) > 1 for p in shared if rows[p]["charged_off"] is not None)
         out["balance_gap"] = (None if rows[last]["pool_end"] is None else files[last]["end_balance"] / 100 - rows[last]["pool_end"])
     for c in checks:
         key = c.name.replace(" ", "_").replace("-", "_")

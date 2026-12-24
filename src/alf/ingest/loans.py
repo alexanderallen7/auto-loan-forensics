@@ -1,8 +1,9 @@
-"""A deal's monthly loan files, turned into one history per loan.
+"""A deal's monthly loan files, lined up by loan and stored as the lender filed them.
 
-For each deal this writes three tables: `loans` (one row per loan: facts at the sale, and how the loan
-ended), `loan_months` (one row per loan and month while anything was happening) and `loan_files` (one
-row per file read, with its SHA-256 and totals). No raw file touches the disk.
+For each deal this writes `raw_loans` (one row per loan: the facts that never change), `raw_months` (one
+row per loan and month while anything was happening) and `loan_files` (one row per file read, with its
+SHA-256 and totals). No raw file touches the disk. What the numbers mean differs from lender to lender,
+and that is settled afterwards, in rules.py, so that a rule can change without a new download.
 
 Month 1 is the first month whose collections belong to the trust. The state at the end of the month
 before it is month 0, the cutoff.
@@ -26,21 +27,18 @@ from ..sec.client import Client, NotFound
 from . import absee
 from . import index as ix
 
-LOANS, MONTHS, FILES = config.LAKE / "loans", config.LAKE / "loan_months", config.LAKE / "loan_files"
+RAW_LOANS, RAW_MONTHS, FILES = config.LAKE / "raw_loans", config.LAKE / "raw_months", config.LAKE / "loan_files"
 M = np.iinfo(np.int32).min                         # a missing number, once a file has been read
+VERSION = 6                                        # raised when this file changes what it stores, so deals load again
 
 FLOWS = ("interest", "principal", "other", "adjustment", "chargeoff", "recovery", "repo_proceeds", "repurchase")
-KEPT = ("begin_balance", "end_balance", *FLOWS, "days_late", "zero_code", "next_payment", "servicing_fee",
-        "repossessed", "modified", "extended", "months_left", "current_rate")
+STATE = ("days_late", "zero_code", "repossessed", "modified", "extended")
+KEPT = ("begin_balance", "end_balance", *FLOWS, *STATE, "next_payment", "servicing_fee", "months_left", "current_rate")
 BY_COLUMN = {column: name for name, (column, _) in absee.FIELDS.items()}
 MONTH_FIELDS = tuple(BY_COLUMN[c] for c in ("period_begin", "period_end", *KEPT))
 FACTS = tuple(c for c, _ in absee.STATIC.values())
 
-# How a loan ended.
-OPEN, CHARGED_OFF, PAID_OFF, REMOVED, UNEXPLAINED = 0, 1, 2, 3, 4
-ENDINGS = {OPEN: "open at the last report", CHARGED_OFF: "charged off", PAID_OFF: "paid off",
-           REMOVED: "repurchased, sold or moved", UNEXPLAINED: "left the file with no explanation"}
-
+NEW_NUMBERS = 0.03                                 # more unknown loans than this in a file means new loan numbers
 
 @dataclass
 class File:
@@ -59,16 +57,38 @@ class File:
     note: str = ""
     totals: dict = field(default_factory=dict)
 
+    def _most(self, name: str) -> int:
+        got = self.batch.columns[name]
+        got = got[got != M]
+        if not len(got):
+            return M
+        values, counts = np.unique(got, return_counts=True)
+        return int(values[counts.argmax()])
+
     @property
     def period(self) -> int:
         """The month the file reports on, as year * 12 + month - 1."""
-        ends = self.batch.columns["period_end"]
-        ends = ends[ends != M]
-        if not len(ends):
-            return M
-        values, counts = np.unique(ends, return_counts=True)
-        day = int(values[counts.argmax()])
-        return day // 10000 * 12 + day // 100 % 100 - 1
+        day = self._most("period_end")
+        return M if day == M else day // 10000 * 12 + day // 100 % 100 - 1
+
+    def total(self, name: str) -> int:
+        return int(_cents(self.batch.columns[name]).sum(dtype=np.int64))
+
+    def covers_after(self, cutoff: dt.date) -> bool:
+        """Whether this is a month of the deal: it ends after the cutoff, and a file that holds the
+        cutoff itself counts when most of its month came after."""
+        ends, begins = self._most("period_end"), self._most("period_begin")
+        if ends == M:
+            return False
+        first = _day(begins) if begins != M else _day(ends).replace(day=1)
+        return _day(ends) > cutoff and (cutoff - first).days < 15
+
+
+def _day(number: int) -> dt.date:
+    """20220131 as a date. A day past the end of its month is read as the last one."""
+    year, month, day = number // 10000, number // 100 % 100, number % 100
+    last = (dt.date(year + month // 12, month % 12 + 1, 1) - dt.timedelta(days=1)).day
+    return dt.date(year, month, min(day, last))
 
 
 def _hashed(pieces: Iterator[bytes], digest) -> Iterator[bytes]:
@@ -162,17 +182,68 @@ def _match(keys: np.ndarray, wanted: np.ndarray) -> tuple[np.ndarray, np.ndarray
     return at, keys[at] == wanted
 
 
-def build(pool: np.ndarray, files: list[File]) -> tuple[History, dict]:
-    """Line the monthly files up by loan. `pool` holds the sorted keys of the deal's loans."""
+SAME_LOAN = ("amount", "made_month", "maturity_month", "term", "vehicle_value", "model_year", "score")
+
+
+def fingerprint(columns: dict) -> np.ndarray:
+    """One number per loan from facts that never change, to know a loan again under another number."""
+    out = np.full(len(columns["key"]), 1469598103934665603, np.uint64)
+    with np.errstate(over="ignore"):
+        for name in SAME_LOAN:
+            out = (out ^ columns[name].astype(np.int64).astype(np.uint64)) * np.uint64(1099511628211)
+            out ^= out >> np.uint64(29)
+    return out
+
+
+def _only_once(values: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """The values that appear exactly once, sorted, and where each one is."""
+    kept, at, times = np.unique(values, return_index=True, return_counts=True)
+    return kept[times == 1], at[times == 1]
+
+
+def renumbered(prints: np.ndarray, balance: np.ndarray, columns: dict, new: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Match rows `new` of a file to loans of the pool by their facts. Loans that share every fact are
+    told apart by the balance they carry over from the month before. Returns (rows, loans)."""
+    theirs = fingerprint(columns)
+    rows, loans = [], []
+    for ours, other in ((prints, theirs), (prints ^ _spread(balance), theirs ^ _spread(_cents(columns["begin_balance"])))):
+        left = np.setdiff1d(new, np.concatenate(rows)) if rows else new
+        free = np.setdiff1d(np.arange(len(ours)), np.concatenate(loans)) if loans else np.arange(len(ours))
+        a, a_at = _only_once(ours[free])
+        b, b_at = _only_once(other[left])
+        both, i, j = np.intersect1d(a, b, assume_unique=True, return_indices=True)
+        loans.append(free[a_at[i]])
+        rows.append(left[b_at[j]])
+    return np.concatenate(rows), np.concatenate(loans)
+
+
+def _spread(cents: np.ndarray) -> np.ndarray:
+    with np.errstate(over="ignore"):
+        return cents.astype(np.int64).astype(np.uint64) * np.uint64(0x9E3779B97F4A7C15)
+
+
+def build(pool: np.ndarray, files: list[File], prints: np.ndarray | None = None) -> tuple[History, dict]:
+    """Line the monthly files up by loan. `pool` holds the sorted keys of the deal's loans, and `prints`
+    their fingerprints in the same order."""
     n, start = len(pool), files[0].period
     months = [f.period - start + 1 for f in files]
     t = months[-1]
     present = np.zeros((n, t), bool)
     values = {c: np.zeros((n, t), np.int32) for c in KEPT}
     notes = {"added_later": 0, "repeated_loans": 0}
+    names, whose = pool, np.arange(n)                          # every number a loan has gone by
+    last = np.zeros(n, np.int32)
     for f, month in zip(files, months):
         c = f.batch.columns
-        at, found = _match(pool, c["key"])
+        at, found = _match(names, c["key"])
+        if (~found).sum() > NEW_NUMBERS * len(found) and "amount" in c and prints is not None:
+            new, loan = renumbered(prints, last, c, np.flatnonzero(~found))
+            names, whose = np.concatenate([names, c["key"][new]]), np.concatenate([whose, loan])
+            order = np.argsort(names, kind="stable")
+            names, whose = names[order], whose[order]
+            notes.setdefault("renumbered", []).append({"month": month, "loans": len(new), "not_matched": int((~found).sum() - len(new))})
+            at, found = _match(names, c["key"])
+        at = whose[at]
         if len(np.unique(c["key"])) != len(c["key"]):
             notes["repeated_loans"] += len(c["key"]) - len(np.unique(c["key"]))
         notes["added_later"] = max(notes["added_later"], int((~found).sum()))
@@ -180,65 +251,13 @@ def build(pool: np.ndarray, files: list[File]) -> tuple[History, dict]:
         present[rows, month - 1] = True
         for name in KEPT:
             got = c[name][found]
-            if name in ("days_late", "zero_code", "repossessed", "modified", "extended", "months_left"):
+            if name in STATE or name == "months_left":
                 got = np.clip(np.where(got == M, 0 if name != "days_late" else -1, got), -1, 32767).astype(np.int32)
             else:
                 got = _cents(got)
             values[name][rows, month - 1] = got
+        last[rows] = values["end_balance"][rows, month - 1]
     return History(pool, months, present, values), notes
-
-
-def endings(h: History, opening: np.ndarray, truth: str = "") -> dict[str, np.ndarray]:
-    """How and when each loan ended (docs/plan.md, section 5)."""
-    v, p = h.values, h.present
-    n, t = p.shape
-    first = lambda mask: np.where(mask.any(axis=1), mask.argmax(axis=1), t)              # t means never
-    code = lambda k: (v["zero_code"] & absee.BIT[k]) > 0
-    off = first(p & ((v["chargeoff"] > 0) | code(4)))
-    removed = first(p & (code(2) | code(3) | code(5)))
-    zero = first(p & ((v["end_balance"] <= 0) | code(1)))
-    last = t - 1 - p[:, ::-1].argmax(axis=1)
-    seen = p.any(axis=1)
-    how, when = np.full(n, OPEN, np.int8), np.full(n, t, np.int32)
-    rows = np.arange(n)
-
-    is_off = off < t
-    how[is_off], when[is_off] = CHARGED_OFF, off[is_off]
-    is_removed = ~is_off & (removed < t)
-    how[is_removed], when[is_removed] = REMOVED, removed[is_removed]
-    is_paid = ~is_off & ~is_removed & (zero < t)
-    how[is_paid], when[is_paid] = PAID_OFF, zero[is_paid]
-
-    left = ~is_off & ~is_removed & ~is_paid & (last < t - 1) & seen                       # the file goes on without it
-    balance, late, due = (v[k][rows, last] for k in ("end_balance", "days_late", "next_payment"))
-    could_clear = left & (late < 60) & (due >= balance)
-    how[could_clear], when[could_clear] = PAID_OFF, np.minimum(last + 1, t - 1)[could_clear]
-    lost = left & ~could_clear
-    how[lost], when[lost] = UNEXPLAINED, last[lost]
-    never = ~seen                                                                          # gone before month 1 ended
-    how[never], when[never] = np.where(opening[never] > 0, UNEXPLAINED, PAID_OFF), 0
-    still = how == OPEN
-    when[still] = t - 1
-    return {"ending": how, "end_month": when + 1, "last_month": np.where(seen, last + 1, 0).astype(np.int32)}
-
-
-def _table(h: History, end: dict[str, np.ndarray]) -> pa.Table:
-    """The rows of loan_months: a loan stays while it has a balance, or money still moves."""
-    v = h.values
-    moving = np.zeros(h.present.shape, bool)
-    for k in FLOWS:
-        moving |= v[k] != 0
-    month = np.arange(1, h.present.shape[1] + 1)
-    keep = h.present & ((v["end_balance"] > 0) | moving | (month[None, :] == end["end_month"][:, None]))
-    loan, at = np.nonzero(keep)
-    pick = lambda name, kind: pa.array(v[name][loan, at].astype(kind))
-    flags = (v["repossessed"][loan, at] > 0) * 1 + (v["modified"][loan, at] > 0) * 2 + (v["extended"][loan, at] > 0) * 4
-    columns = {"loan": pa.array(loan.astype(np.int32)), "month": pa.array((at + 1).astype(np.int16)),
-               "balance": pick("end_balance", np.int32)}
-    columns.update({k: pick(k, np.int32) for k in FLOWS})
-    columns.update({"days_late": pick("days_late", np.int16), "zero_code": pick("zero_code", np.int16),
-                    "flags": pa.array(flags.astype(np.int8))})
-    return pa.table(columns)
 
 
 def _facts(f: File, order: np.ndarray) -> dict:
@@ -292,73 +311,153 @@ def _joined(files: list[File]) -> list[File]:
     return out
 
 
-def assemble(deal: str, sale: dt.date, files: list[File]) -> tuple[pa.Table, pa.Table, pa.Table, dict]:
-    """The three tables of one deal, from every loan file it made."""
-    launch = _joined([f for f in files if f.filed <= sale])
-    later: dict[int, File] = {}
-    for f in _joined([f for f in files if f.filed > sale]):
-        if f.period in later:                                 # filed again: the last version counts
-            later[f.period].role = "replaced"
-        later[f.period] = f
-    if not later:
+def sort_out(files: list[File], sale: dt.date, cutoff: dt.date | None) -> tuple[list[File], list[File]]:
+    """The files that show the pool before it was sold, and one file for each month of the deal.
+
+    A deal's first months are sometimes filed before the sale, and the state at the cutoff is sometimes
+    filed again after it, so the cutoff decides and not the filing date. A month filed before the sale is
+    left out when the next file goes back to the cutoff and covers it again.
+    """
+    known = [f for f in files if f.period != M]
+    if cutoff is None:
+        early, late = [f for f in known if f.filed <= sale], [f for f in known if f.filed > sale]
+    else:
+        early = [f for f in known if f.filed <= sale or not f.covers_after(cutoff)]
+        late = [f for f in known if f.filed > sale and f.covers_after(cutoff)]
+    months: dict[int, File] = {}
+    for f in _joined(late):
+        if f.period in months:                                # filed again: the last version counts
+            months[f.period].role = "replaced"
+        months[f.period] = f
+    launch = _joined(early)
+    if cutoff is not None and months:
+        for f in sorted((f for f in launch if f.covers_after(cutoff)), key=lambda f: -f.period):
+            following = months[min(months)]
+            goes_on = abs(following.total("begin_balance") - f.total("end_balance")) < 0.01 * f.total("end_balance")
+            again = abs(following.total("begin_balance") - f.total("begin_balance")) < abs(following.total("begin_balance") - f.total("end_balance"))
+            if f.period < min(months) and goes_on and not again:
+                months[f.period] = f
+        launch = [f for f in launch if f is not months.get(f.period)]
+    if not months:
         raise RuntimeError("no monthly loan file yet")
-    monthly = [later[k] for k in sorted(later)]
+    return launch, [months[k] for k in sorted(months)]
+
+
+def with_new_numbers(files: list[File], sale: dt.date, again) -> list[File]:
+    """Where a month's loans go by numbers the months before it did not use, read that file again with
+    the facts about each loan, so they can be matched."""
+    known = np.empty(0, np.uint64)
+    out = {id(f): [f] for f in files}
+    for f in sorted((f for f in files if f.filed > sale and f.batch.rows), key=lambda f: (f.period, f.filed, f.accession)):
+        keys = np.unique(f.batch.columns["key"])
+        if len(known) and "amount" not in f.batch.columns and (~np.isin(keys, known)).mean() > NEW_NUMBERS:
+            out[id(f)] = again(f)
+        known = np.union1d(known, keys)
+    return [g for f in files for g in out[id(f)]]
+
+
+def line_up(deal: str, sale: dt.date, files: list[File], cutoff: dt.date | None = None) -> tuple[History, dict, list[dict], dict]:
+    """Every loan of the deal by month, as filed, from all of its files. Returns the history, the facts
+    about each loan, a row for each file, and notes."""
+    launch, monthly = sort_out(files, sale, cutoff)
     pool, described = choose_pool(launch, monthly[0])
     for f in launch:
         f.role = "launch, used" if f is described else "launch, not used"
     for f in monthly:
         f.role = "month"
-    h, notes = build(pool, monthly)
-    first, begin = monthly[0].batch.columns, h.values["begin_balance"][:, 0]
+    if described is None and "amount" not in monthly[0].batch.columns:
+        raise RuntimeError("the first month was read without the facts about each loan")
     source = described or monthly[0]
     at, found = _match(np.sort(source.batch.columns["key"]), pool)
     order = np.argsort(source.batch.columns["key"], kind="stable")[at]
     if not found.all():
         raise RuntimeError(f"{int((~found).sum())} loans have no facts")
+    h, notes = build(pool, monthly, fingerprint(source.batch.columns)[order])
+    n, t = h.present.shape
+    rows = np.arange(n)
+    begin = h.values["begin_balance"][:, 0]
     launch_end = _cents(source.batch.columns["end_balance"])[order] if described else begin
     opening = np.where(h.present[:, 0], begin, launch_end)
-    end = endings(h, opening)
-    late0 = source.batch.columns["days_late"][order] if described else np.zeros(len(pool), np.int64)
-    left0 = source.batch.columns["months_left"][order]
-    fee = h.values["servicing_fee"]
-    has_fee = fee > 0
-    loans = {"loan": pa.array(np.arange(len(pool), dtype=np.int32)), **_facts(source, order),
-             "opening_balance": pa.array(opening.astype(np.int64)),
-             "days_late_0": pa.array(np.where(late0 == M, 0, late0).astype(np.int64)),
+    seen = h.present.any(axis=1)
+    last = t - 1 - h.present[:, ::-1].argmax(axis=1)
+    pick = lambda name: source.batch.columns[name][order]
+    late0 = pick("days_late") if described else np.zeros(n, np.int64)
+    left0, due0, fee = pick("months_left"), pick("next_payment"), h.values["servicing_fee"]
+    facts = {**_facts(source, order), "opening_balance": opening.astype(np.int64), "days_late_0": np.where(late0 == M, 0, late0).astype(np.int64),
              "months_left_0": pa.array(np.where(left0 == M, 0, left0), pa.int64(), mask=left0 == M),
-             "servicing_fee": pa.array(np.where(has_fee.any(1), fee[np.arange(len(pool)), has_fee.argmax(1)], 0).astype(np.int64)),
-             **{k: pa.array(x.astype(np.int16)) for k, x in end.items()}}
-    for k in FLOWS:
-        loans[f"total_{k}"] = pa.array(h.values[k].sum(axis=1, dtype=np.int64))
-    rows = np.arange(len(pool))
-    last = np.maximum(end["last_month"] - 1, 0)
-    loans["last_balance"] = pa.array(h.values["end_balance"][rows, last].astype(np.int64))
-    loans["last_days_late"] = pa.array(h.values["days_late"][rows, last].astype(np.int64))
-    for name, day in (("late_60", 60), ("late_30", 30)):
-        hit = h.present & (h.values["days_late"] >= day) & (h.values["end_balance"] > 0)
-        loans[f"first_{name}"] = pa.array(np.where(hit.any(1), hit.argmax(1) + 1, 0).astype(np.int16))
-    gaps = sorted(set(range(1, h.months[-1] + 1)) - set(h.months))
+             "payment_0": pa.array(np.where(due0 == M, 0, due0), pa.int64(), mask=due0 == M),
+             "servicing_fee": np.where((fee > 0).any(1), fee[rows, (fee > 0).argmax(1)], 0).astype(np.int64),
+             "last_seen": np.where(seen, last + 1, 0).astype(np.int64), "last_due": h.values["next_payment"][rows, last].astype(np.int64)}
     # The balance a month opens with should be the balance the last one closed with.
-    if h.present.shape[1] > 1:
+    if t > 1:
         both = h.present[:, 1:] & h.present[:, :-1]
         moved = both & (np.abs(h.values["begin_balance"][:, 1:].astype(np.int64) - h.values["end_balance"][:, :-1]) > 100)
         notes["balance_jumps"] = float(moved.sum() / max(1, both.sum()))
-    notes.update(deal=deal, sale=sale.isoformat(), first_period=monthly[0].period, months=h.months[-1], missing_months=gaps,
-                 loans=len(pool), launch_used=bool(described), opening_balance=int(opening.sum(dtype=np.int64)),
-                 never_reported=int((~h.present.any(1)).sum()))
-    months = _table(h, end)
+    first = monthly[0]
+    notes.update(version=VERSION, deal=deal, sale=sale.isoformat(), cutoff=cutoff and cutoff.isoformat(), first_period=first.period, months=h.months[-1],
+                 months_filed=h.months, missing_months=sorted(set(range(1, h.months[-1] + 1)) - set(h.months)), loans=n, launch_used=bool(described),
+                 opening_balance=int(opening.sum(dtype=np.int64)), never_reported=int((~seen).sum()),
+                 first_file=dict(begins=first._most("period_begin"), ends=first._most("period_end"), opened=first.total("begin_balance"), closed=first.total("end_balance")),
+                 launch_file=described and dict(begins=described._most("period_begin"), ends=described._most("period_end"), filed=described.filed.isoformat(),
+                                                opened=described.total("begin_balance"), closed=described.total("end_balance")))
     listing = []
     for f in sorted(files, key=lambda f: (f.filed, f.accession)):
-        c = f.batch.columns
         listing.append({"deal": deal, "accession": f.accession, "form": f.form, "filed": f.filed, "name": f.name, "how": f.how,
                         "role": f.role, "period": f.period if f.period != M else None, "zip_bytes": f.zip_bytes,
                         "fetched_bytes": f.fetched_bytes, "xml_bytes": f.xml_bytes, "sha256": f.sha256,
-                        "unread": json.dumps(f.batch.unread), "repeated": json.dumps(f.batch.repeated), "note": f.note, **_totals(c)})
-    return pa.table(loans), months, pa.Table.from_pylist(listing), notes
+                        "unread": json.dumps(f.batch.unread), "repeated": json.dumps(f.batch.repeated), "note": f.note,
+                        "begins": None if f._most("period_begin") == M else f._most("period_begin"),
+                        "ends": None if f._most("period_end") == M else f._most("period_end"), **_totals(f.batch.columns)})
+    return h, facts, listing, notes
 
 
-def load_deal(deal: str, filings: list[dict], client: Client | None = None, threads: int = 3) -> dict:
-    """Read every loan file of a deal and write its tables. The list of files is written last, so a
+def month_table(h: History, keep: np.ndarray) -> pa.Table:
+    """The chosen cells of a history as one row per loan and month."""
+    v = h.values
+    loan, at = np.nonzero(keep)
+    pick = lambda name, kind: pa.array(v[name][loan, at].astype(kind))
+    flags = (v["repossessed"][loan, at] > 0) * 1 + (v["modified"][loan, at] > 0) * 2 + (v["extended"][loan, at] > 0) * 4
+    columns = {"loan": pa.array(loan.astype(np.int32)), "month": pa.array((at + 1).astype(np.int16)), "balance": pick("end_balance", np.int32)}
+    columns.update({k: pick(k, np.int32) for k in FLOWS})
+    columns.update({"days_late": pick("days_late", np.int16), "zero_code": pick("zero_code", np.int16), "flags": pa.array(flags.astype(np.int8))})
+    return pa.table(columns)
+
+
+def moving(h: History) -> np.ndarray:
+    """Where money of any kind moved."""
+    out = np.zeros(h.present.shape, bool)
+    for k in FLOWS:
+        out |= h.values[k] != 0
+    return out
+
+
+def worth_keeping(h: History) -> np.ndarray:
+    """Some lenders keep a finished loan in the file for good. Its months are stored until nothing about
+    it changes any more."""
+    v, p = h.values, h.present
+    still = np.zeros(p.shape, bool)
+    flat = (v["end_balance"] <= 0) & ~moving(h)
+    same = np.ones(p[:, 1:].shape, bool)
+    for k in ("zero_code", "repossessed", "modified", "extended"):
+        same &= v[k][:, 1:] == v[k][:, :-1]
+    still[:, 1:] = p[:, 1:] & p[:, :-1] & flat[:, 1:] & (v["end_balance"][:, :-1] <= 0) & same
+    return p & ~still
+
+
+def write(folder, deal: str, table: pa.Table, level: int = 6, months: bool = False) -> None:
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / f"{deal}.parquet"
+    part = path.with_suffix(".part")
+    how = {}
+    if months:                                                # most columns are nearly all zeros
+        how = {"column_encoding": {"loan": "DELTA_BINARY_PACKED", "month": "DELTA_BINARY_PACKED"},
+               "use_dictionary": ["zero_code", "flags", "days_late", "other", "adjustment", "repurchase", "chargeoff", "recovery", "repo_proceeds"]}
+    pq.write_table(table, part, compression="zstd", compression_level=level, row_group_size=4_000_000, **how)
+    part.replace(path)
+
+
+def load_deal(deal: str, filings: list[dict], client: Client | None = None, threads: int = 3, cutoff: dt.date | None = None) -> dict:
+    """Read every loan file of a deal and store it as filed. The list of files is written last, so a
     deal that has one is complete."""
     client = client or Client()
     sale = sale_date(filings)
@@ -367,16 +466,45 @@ def load_deal(deal: str, filings: list[dict], client: Client | None = None, thre
     with_facts = {r["accession"] for r in todo if r["filed"] <= sale} | {r["accession"] for r in after[:3]}
     with ThreadPoolExecutor(threads) as pool:
         files = [f for got in pool.map(lambda r: fetch(client, r, r["accession"] in with_facts), todo) for f in got]
-    loans, months, listing, notes = assemble(deal, sale, files)
-    listing = listing.replace_schema_metadata({"notes": json.dumps(notes)})
-    for folder, table, level in ((MONTHS, months, 6), (LOANS, loans, 6), (FILES, listing, 3)):
-        folder.mkdir(parents=True, exist_ok=True)
-        path = folder / f"{deal}.parquet"
-        part = path.with_suffix(".part")
-        delta = {"loan": "DELTA_BINARY_PACKED", "month": "DELTA_BINARY_PACKED"} if folder is MONTHS else None
-        pq.write_table(table, part, compression="zstd", compression_level=level, row_group_size=4_000_000,
-                       **({"column_encoding": delta, "use_dictionary": ["zero_code", "flags", "days_late", "other", "adjustment",
-                                                                        "repurchase", "chargeoff", "recovery", "repo_proceeds"]} if delta else {}))
-        part.replace(path)
+    files = with_new_numbers(files, sale, lambda f: fetch(client, next(r for r in todo if r["accession"] == f.accession), True))
+    h, facts, listing, notes = line_up(deal, sale, files, cutoff)
+    months = month_table(h, worth_keeping(h))
+    write(RAW_MONTHS, deal, months, months=True)
+    write(RAW_LOANS, deal, pa.table(facts))
+    write(FILES, deal, pa.Table.from_pylist(listing).replace_schema_metadata({"notes": json.dumps(notes)}), level=3)
     notes.update(files=len(files), rows=months.num_rows, fetched=sum(f.fetched_bytes for f in files), xml=sum(f.xml_bytes for f in files))
     return notes
+
+
+def notes_of(deal: str) -> dict:
+    return json.loads(pq.read_schema(FILES / f"{deal}.parquet").metadata[b"notes"])
+
+
+def stored_version(deal: str) -> int:
+    """The version a stored deal was read with, or 0 when it is not stored."""
+    return notes_of(deal).get("version", 1) if (FILES / f"{deal}.parquet").exists() else 0
+
+
+def open_raw(deal: str) -> tuple[History, pa.Table, dict]:
+    """A stored deal, back in the shape it had when its files were lined up."""
+    facts, long, notes = pq.read_table(RAW_LOANS / f"{deal}.parquet"), pq.read_table(RAW_MONTHS / f"{deal}.parquet"), notes_of(deal)
+    n, t = facts.num_rows, notes["months"]
+    get = lambda name: long[name].to_numpy()
+    at = (get("loan"), get("month") - 1)
+    present = np.zeros((n, t), bool)
+    present[at] = True
+    values = {}
+    for name, column in [("end_balance", "balance"), *((k, k) for k in (*FLOWS, "days_late", "zero_code"))]:
+        values[name] = np.zeros((n, t), np.int32)
+        values[name][at] = get(column)
+    flags = get("flags")
+    for name, bit in (("repossessed", 1), ("modified", 2), ("extended", 4)):
+        values[name] = np.zeros((n, t), np.int32)
+        values[name][at] = (flags & bit) > 0
+    seen = facts["last_seen"].to_numpy()
+    for m in range(1, t):                                      # the months left out by worth_keeping
+        quiet = ~present[:, m] & present[:, m - 1] & (values["end_balance"][:, m - 1] <= 0) & (m < seen)
+        present[quiet, m] = True
+        for k in ("zero_code", "repossessed", "modified", "extended"):
+            values[k][quiet, m] = values[k][quiet, m - 1]
+    return History(np.arange(n), notes["months_filed"], present, values), facts, notes

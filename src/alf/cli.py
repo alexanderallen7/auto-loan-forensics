@@ -32,6 +32,11 @@ def loans(args) -> None:
     raise SystemExit(1 if jobs.loans(args.workers, args.deals, args.again) else 0)
 
 
+def tidy(args) -> None:
+    from . import jobs
+    raise SystemExit(1 if jobs.tidy(args.workers, args.deals, args.again) else 0)
+
+
 def forecasts(args) -> None:
     from . import jobs
     raise SystemExit(1 if jobs.forecasts(args.workers) else 0)
@@ -42,7 +47,7 @@ def check(args) -> None:
     jobs.check(args.workers, args.deals)
 
 
-STEPS = {"forecasts": forecasts, "check": check, "loans": loans, "index": index, "outside": outside, "reports": documents, "prospectuses": documents}
+STEPS = {"rules": tidy, "forecasts": forecasts, "check": check, "loans": loans, "index": index, "outside": outside, "reports": documents, "prospectuses": documents}
 
 
 def main(argv: list[str] | None = None) -> None:
