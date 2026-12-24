@@ -2,6 +2,8 @@
 a deal's files are written whole or not at all, and finished work is skipped."""
 from __future__ import annotations
 
+import queue
+import threading
 import time
 from concurrent.futures import ProcessPoolExecutor, as_completed
 
@@ -70,6 +72,40 @@ def documents(what: str, workers: int = 3, only: list[str] | None = None) -> int
 ALL_FORMS = ("ABS-EE", "ABS-EE/A", "10-D", "10-D/A", "424B1", "424B2", "424B3", "424B4", "424B5")
 
 
+def renewed(call, tasks: list[tuple], workers: int, every: int = 12):
+    """Run `call` on each task and yield results as they come. Each worker is one process, replaced after
+    `every` tasks so memory does not build up. The standard pool can do that too, but it stops for good when
+    all of its processes reach their limit at once, which is how the first full download got stuck."""
+    waiting, results = queue.Queue(), queue.Queue()
+    for task in tasks:
+        waiting.put(task)
+
+    def work() -> None:
+        pool, used = None, 0
+        while True:
+            try:
+                task = waiting.get_nowait()
+            except queue.Empty:
+                break
+            if pool is None or used >= every:
+                if pool:
+                    pool.shutdown()
+                pool, used = ProcessPoolExecutor(1), 0
+            try:
+                results.put((task, pool.submit(call, *task).result(), None))
+                used += 1
+            except Exception as err:                             # the process died: say so, and start another
+                results.put((task, None, err))
+                used = every
+        if pool:
+            pool.shutdown()
+
+    for _ in range(workers):
+        threading.Thread(target=work, daemon=True).start()
+    for _ in tasks:
+        yield results.get()
+
+
 def _loans(deal: str, rows: list[dict], threads: int, cutoff) -> tuple[str, dict]:
     from .ingest import loans as L
     began = time.time()
@@ -91,20 +127,19 @@ def loans(workers: int = 3, only: list[str] | None = None, again: bool = False, 
     from .ingest import forecasts as F
     cutoffs = {r["deal"]: r["cutoff"] for r in pq.read_table(F.OUT, columns=["deal", "cutoff"]).to_pylist()} if F.OUT.exists() else {}
     began, files, down, bad = time.time(), 0, 0, 0
-    with ProcessPoolExecutor(workers, max_tasks_per_child=12) as pool:
-        for job in as_completed([pool.submit(_loans, d, r, threads, cutoffs.get(d)) for d, r in todo.items()]):
-            deal, n = job.result()
-            if "error" in n:
-                bad += 1
-                say(f"  {deal} FAILED {n['error']}")
-                continue
-            files, down = files + n["files"], down + n["fetched"]
-            pace = (time.time() - began) / max(files, 1)
-            odd = {k: n[k] for k in ("added_later", "repeated_loans", "missing_months", "never_reported") if n[k]}
-            if n.get("balance_jumps", 0) > 0.001:
-                odd["balance_jumps"] = round(n["balance_jumps"], 4)
-            say(f"  {deal}: {n['loans']:,} loans, {n['months']} months, {n['rows']:,} rows, {n['fetched'] / 1e6:,.0f} MB in {n['seconds']}s. "
-                f"{files:,} of {total:,} files, {down / 1e9:.1f} GB, about {pace * (total - files) / 3600:.1f} hours left. {odd or ''}")
+    for task, got, err in renewed(_loans, [(d, r, threads, cutoffs.get(d)) for d, r in todo.items()], workers):
+        deal, n = got or (task[0], {"error": f"{type(err).__name__}: {str(err)[:200]}"})
+        if "error" in n:
+            bad += 1
+            say(f"  {deal} FAILED {n['error']}")
+            continue
+        files, down = files + n["files"], down + n["fetched"]
+        pace = (time.time() - began) / max(files, 1)
+        odd = {k: n[k] for k in ("added_later", "repeated_loans", "missing_months", "never_reported") if n[k]}
+        if n.get("balance_jumps", 0) > 0.001:
+            odd["balance_jumps"] = round(n["balance_jumps"], 4)
+        say(f"  {deal}: {n['loans']:,} loans, {n['months']} months, {n['rows']:,} rows, {n['fetched'] / 1e6:,.0f} MB in {n['seconds']}s. "
+            f"{files:,} of {total:,} files, {down / 1e9:.1f} GB, about {pace * (total - files) / 3600:.1f} hours left. {odd or ''}")
     say(f"loans: finished in {(time.time() - began) / 3600:.2f} hours, {bad} failed")
     return bad
 

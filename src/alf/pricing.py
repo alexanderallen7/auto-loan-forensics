@@ -42,6 +42,7 @@ class Cash:
     tail_left: np.ndarray                        # deal, group: balance that left the pool over the last six months
     yardstick: np.ndarray                        # deal: 2-year Treasury yield on the cutoff date, on the monthly basis
     charged_off: np.ndarray = field(default_factory=lambda: np.zeros(0))
+    promised: np.ndarray = field(default_factory=lambda: np.zeros(0))       # deal, group: a year's interest at the loans' own rates
 
 
 def eligible(deals: pd.DataFrame) -> pd.DataFrame:
@@ -57,7 +58,7 @@ def load_cube(table: str, names: list[str]) -> pd.DataFrame:
         part.insert(0, "at", i)
         parts.append(part)
     cube = pd.concat(parts, ignore_index=True)
-    money = [c for c in ("balance", "late_balance", "interest", "principal", "recovery", "repurchase", "chargeoff", "adjustment") if c in cube]
+    money = [c for c in ("balance", "late_balance", "interest", "principal", "recovery", "repurchase", "chargeoff", "adjustment", "promised") if c in cube]
     cube[money] = cube[money] / 100
     return cube
 
@@ -118,7 +119,23 @@ def follow(deals: pd.DataFrame, cube: pd.DataFrame, group: np.ndarray, groups: l
                 paid=spread(np.where(flows, col("interest") + col("principal") + col("repurchase"), 0)), recovered=spread(np.where(flows, recovered, 0)),
                 fee=fee, open_good=good_end, open_late=late_end, interest=whole(col("interest")), lost=whole(col("chargeoff")), came_back=whole(recovered),
                 raw_scale=scale, tail_loss=tail_loss, tail_left=tail_left, yardstick=yields_at(deals.cutoff),
-                charged_off=whole(col("charged_off_loans")))
+                charged_off=whole(col("charged_off_loans")), promised=at_cutoff(col("promised")))
+
+
+def collapse(cash: Cash, deals: np.ndarray, into: np.ndarray, groups: int) -> Cash:
+    """Some deals added up into one, with the old groups put into new ones. `into` holds each old group's new
+    position, or -1. The result gives the same return as following the new groups from the start."""
+    put = np.zeros((cash.out.shape[1], groups))
+    put[np.flatnonzero(into >= 0), into[into >= 0]] = 1
+    add = lambda x: np.tensordot(x[deals].sum(0), put, (0, 0))
+    flat = lambda x: add(x)[None]
+    by_age = lambda x: np.moveaxis(add(x), -1, 0)[None]
+    out = flat(cash.out)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        yardstick = np.nan_to_num((flat(cash.out * cash.yardstick[:, None]) / out)[0])
+    # One Treasury yield per group does not fit one per deal, so each group carries its own in `yardstick`.
+    return Cash(["all"], list(range(groups)), flat(cash.loans), out, by_age(cash.paid), by_age(cash.recovered), by_age(cash.fee), by_age(cash.open_good), by_age(cash.open_late),
+                flat(cash.interest), flat(cash.lost), flat(cash.came_back), np.ones(1), flat(cash.tail_loss), flat(cash.tail_left), yardstick, flat(cash.charged_off), flat(cash.promised))
 
 
 def worth(cash: Cash, weights: np.ndarray, how: str = "main", fee: bool = False, scaled: bool = True) -> tuple[np.ndarray, np.ndarray]:
@@ -150,6 +167,8 @@ def after_losses(cash: Cash, weights: np.ndarray | None = None, **how) -> np.nda
 
 def treasury(cash: Cash, weights: np.ndarray | None = None) -> np.ndarray:
     """The Treasury yield next to each group, weighted by balance."""
+    if cash.deals == ["all"]:                                   # already added up
+        return np.where(cash.out[0] > 0, cash.yardstick, np.nan)
     w = np.ones((1, len(cash.deals))) if weights is None else np.atleast_2d(weights)
     with np.errstate(divide="ignore", invalid="ignore"):
         got = (w @ (cash.out * cash.yardstick[:, None])) / (w @ cash.out)
@@ -179,7 +198,7 @@ def table(cash: Cash, names: list[str], weights: np.ndarray | None = None) -> pd
     yardstick, the brackets, and the plain totals beside it."""
     share = lambda x: x / np.where(cash.out.sum(0) > 0, cash.out.sum(0), np.nan)
     rows = pd.DataFrame({"group": names, "deals": (cash.out > 0).sum(0), "loans": cash.loans.sum(0).astype(int), "balance": cash.out.sum(0),
-                         "return": after_losses(cash), "after_fee": after_losses(cash, fee=True), "treasury": treasury(cash),
+                         "charged": share(cash.promised.sum(0)), "return": after_losses(cash), "after_fee": after_losses(cash, fee=True), "treasury": treasury(cash),
                          "all_open_paid": after_losses(cash, how="high"), "open_marked_down": after_losses(cash, how="low"),
                          "recoveries_unscaled": after_losses(cash, scaled=False), "interest_share": share(cash.interest.sum(0)),
                          "loss_share": share((cash.lost - cash.came_back).sum(0)), "charged_off_share": cash.charged_off.sum(0) / np.maximum(cash.loans.sum(0), 1),
@@ -208,7 +227,7 @@ def turning_points(cash: Cash, weights: np.ndarray | None = None, fee: bool = Fa
 ABOVE_ALL = 0.30                                 # where a break-even is put when even the top band clears the yield
 CUTS = {"rate": ("cash_rate_score", "rate_band", RATE_NAMES), "score": ("cash_rate_score", "score_band", [*SCORE_NAMES, "no score"]),
         "used": ("cash_rate_ltv", "used", ["new", "used"]), "ltv": ("cash_rate_ltv", "ltv_band", [*LTV_NAMES, "no vehicle value"])}
-SHOWN = {"return": "yearly return after losses", "after_fee": "the same after the servicing fee", "treasury": "2-year Treasury yield",
+SHOWN = {"charged": "average interest rate on the loans", "return": "yearly return after losses", "after_fee": "the same after the servicing fee", "treasury": "2-year Treasury yield",
          "interest_share": "interest collected, share of balance at cutoff", "loss_share": "net loss, share of balance at cutoff",
          "charged_off_share": "share of loans charged off", "recovery_rate": "recovered per dollar charged off",
          "all_open_paid": "return if every open loan pays in full", "open_marked_down": "return with open loans marked down",

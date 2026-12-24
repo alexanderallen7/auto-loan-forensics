@@ -40,7 +40,7 @@ def _start(deal: str, threads: int, memory: str, extra: str = "", join: str = ""
     """Two tables every query below works from: `l`, one row per loan with its bands, and `m`, its months."""
     last = R.notes_of(deal)["months"]
     con = duckdb.connect(config={"threads": threads, "memory_limit": memory})
-    con.sql(f"""create temp table l as select loan, opening_balance, days_late_0, ending, end_month, last_month,
+    con.sql(f"""create temp table l as select loan, opening_balance, rate, days_late_0, ending, end_month, last_month,
                 {', '.join(f'{sql}::tinyint {name}' for name, sql in SQL.items())}{extra} from {_path(R.LOANS, deal)} {join} where {only}""")
     # In the last month a loan taken back is put back at the balance that was paid for it.
     con.sql(f"""create temp table m as
@@ -59,12 +59,13 @@ def _cash(keys: tuple[str, ...]) -> str:
     return f"""
         select 0::smallint as "month", {by}, count(*)::int loans, sum(opening_balance)::bigint balance,
                sum(case when days_late_0 >= 60 then opening_balance else 0 end)::bigint late_balance, 0::bigint interest, 0::bigint principal,
-               0::bigint recovery, 0::bigint repurchase, 0::bigint chargeoff, 0::bigint adjustment, 0::int charged_off_loans
+               0::bigint recovery, 0::bigint repurchase, 0::bigint chargeoff, 0::bigint adjustment, 0::int charged_off_loans,
+               sum(opening_balance * coalesce(rate, 0) / 1e6)::bigint promised                            -- a year's interest at the loans' own rates
         from l where opening_balance > 0 group by all
         union all
         select "month", {by}, sum((balance > 0)::int)::int, sum(balance)::bigint, sum(case when days_late >= 60 then balance else 0 end)::bigint,
                sum(interest)::bigint, sum(principal)::bigint, sum(recovery)::bigint, sum(repurchase)::bigint, sum(chargeoff)::bigint, sum(adjustment)::bigint,
-               sum((ending = {R.CHARGED_OFF} and end_month = "month")::int)::int
+               sum((ending = {R.CHARGED_OFF} and end_month = "month")::int)::int, 0::bigint
         from m group by all"""
 
 

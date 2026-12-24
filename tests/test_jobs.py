@@ -1,0 +1,19 @@
+"""Long jobs keep going: workers are replaced, and one that dies does not take the rest with it."""
+import os
+
+from alf import jobs
+
+
+def _work(n: int) -> tuple[int, int]:
+    if n == 7:
+        os._exit(1)                                             # the process dies, as when memory runs out
+    return n, os.getpid()
+
+
+def test_workers_are_replaced_and_a_dead_one_is_reported():
+    """Two workers, three tasks each before a fresh process: both reach the limit together."""
+    got = list(jobs.renewed(_work, [(n,) for n in range(14)], workers=2, every=3))
+    done = {task[0]: value for task, value, err in got if err is None}
+    assert sorted(done) == [n for n in range(14) if n != 7] and [task[0] for task, _, err in got if err] == [7]
+    pids = [pid for _, pid in done.values()]
+    assert len(set(pids)) >= 4 and max(pids.count(p) for p in set(pids)) <= 3

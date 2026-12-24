@@ -19,7 +19,7 @@ def pool(rate: float, months: int, stretch: float = 1.0, pays: float = 0.03, los
          at: int = 0, band: int = 0, late_share: float = 0.0) -> list[dict]:
     """A pool that pays interest at `rate`, returns a share `pays` of its balance each month and writes off a
     share `loses`, of which a share `back` is recovered at once."""
-    rows = [dict(at=at, month=0, rate_band=band, balance=start, late_balance=0.0, interest=0.0, principal=0.0, recovery=0.0, repurchase=0.0, chargeoff=0.0, loans=5000, charged_off_loans=0)]
+    rows = [dict(at=at, month=0, rate_band=band, balance=start, late_balance=0.0, interest=0.0, principal=0.0, recovery=0.0, repurchase=0.0, chargeoff=0.0, loans=5000, charged_off_loans=0, promised=start * rate)]
     left = start
     for m in range(1, months + 1):
         length = stretch if m == 1 else 1.0
@@ -27,7 +27,7 @@ def pool(rate: float, months: int, stretch: float = 1.0, pays: float = 0.03, los
         paid = left * pays
         left -= paid + off
         rows.append(dict(at=at, month=m, rate_band=band, balance=left, late_balance=left * late_share, interest=interest, principal=paid, recovery=off * back, repurchase=0.0,
-                         chargeoff=off, loans=0, charged_off_loans=0))
+                         chargeoff=off, loans=0, charged_off_loans=0, promised=0.0))
     return rows
 
 
@@ -105,3 +105,22 @@ def test_small_groups_are_not_shown():
     small = pool(0.18, 48)
     small[0]["loans"] = 29
     assert np.isnan(pricing.table(followed(deals({}), small), ["x"])["return"][0])
+
+
+def test_the_rate_charged_is_weighted_by_balance():
+    cash = followed(deals({}, {}), pool(0.10, 48, start=3e6), pool(0.20, 48, start=1e6, at=1))
+    got = pricing.table(cash, ["all"]).iloc[0]
+    assert got.charged == pytest.approx(0.125) and got["return"] == pytest.approx(0.125, abs=4e-3)
+
+
+def test_adding_groups_up_gives_the_same_return_as_following_them_together():
+    """The picker adds up small groups. It has to agree with the study, which follows each group from the start."""
+    parts = [pool(0.18, 40, loses=0.01, back=0.4, band=0), pool(0.24, 48, 1.4, loses=0.02, back=0.3, at=1, band=1, late_share=0.1)]
+    table = deals(dict(months=40), dict(first_stretch=1.4, recovery_scale=0.8, servicing_fee=0.03))
+    fine = followed(table, *parts, groups=2)
+    together = [dict(r, rate_band=0) for p in parts for r in p]
+    whole = followed(table, together)
+    small = pricing.collapse(fine, np.ones(2, bool), np.array([0, 0]), 1)
+    for how in ({}, {"fee": True}, {"how": "low"}):
+        assert pricing.after_losses(small, **how)[0] == pytest.approx(pricing.after_losses(whole, **how)[0], abs=1e-9)
+    assert pricing.treasury(small)[0] == pytest.approx(pricing.treasury(whole)[0]) and small.loans[0, 0] == whole.loans.sum()
