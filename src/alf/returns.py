@@ -12,14 +12,15 @@ LOW, HIGH = -0.95, 1.0                            # monthly rates searched
 STEPS = 60
 
 
-def monthly_rate(out: np.ndarray, back: np.ndarray) -> np.ndarray:
+def monthly_rate(out: np.ndarray, back: np.ndarray, first_age: int = 1) -> np.ndarray:
     """Internal rate of return per month for many groups at once.
 
-    `out` holds the balance at cutoff for each group and `back` the cash for months 1, 2, ... in its
-    last axis. A group that put nothing out, or got nothing back, has no rate.
+    `out` holds the balance at cutoff for each group and `back` the cash at ages `first_age`,
+    `first_age` + 1, ... months in its last axis. A group that put nothing out, or got nothing back, has
+    no rate.
     """
     out, back = np.asarray(out, float), np.asarray(back, float)
-    months = np.arange(1, back.shape[-1] + 1)
+    months = np.arange(first_age, first_age + back.shape[-1])
     lo, hi = np.full(out.shape, LOW), np.full(out.shape, HIGH)
     for _ in range(STEPS):
         mid = (lo + hi) / 2
@@ -31,8 +32,8 @@ def monthly_rate(out: np.ndarray, back: np.ndarray) -> np.ndarray:
     return np.where((out > 0) & (back.sum(axis=-1) > 0), rate, np.nan)
 
 
-def yearly_return(out: np.ndarray, back: np.ndarray) -> np.ndarray:
-    return 12 * monthly_rate(out, back)
+def yearly_return(out: np.ndarray, back: np.ndarray, first_age: int = 1) -> np.ndarray:
+    return 12 * monthly_rate(out, back, first_age)
 
 
 def same_basis(par_yield: np.ndarray) -> np.ndarray:

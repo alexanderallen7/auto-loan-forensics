@@ -1,0 +1,107 @@
+"""The return after losses, on made-up deals whose answer is known in advance."""
+from __future__ import annotations
+
+import datetime as dt
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from alf import pricing
+
+
+@pytest.fixture(autouse=True)
+def flat_yield(monkeypatch):
+    monkeypatch.setattr(pricing, "yields_at", lambda days: np.full(len(list(days)), 0.03))
+
+
+def pool(rate: float, months: int, stretch: float = 1.0, pays: float = 0.03, loses: float = 0.0, back: float = 0.0, start: float = 1_000_000.0,
+         at: int = 0, band: int = 0, late_share: float = 0.0) -> list[dict]:
+    """A pool that pays interest at `rate`, returns a share `pays` of its balance each month and writes off a
+    share `loses`, of which a share `back` is recovered at once."""
+    rows = [dict(at=at, month=0, rate_band=band, balance=start, late_balance=0.0, interest=0.0, principal=0.0, recovery=0.0, repurchase=0.0, chargeoff=0.0, loans=5000, charged_off_loans=0)]
+    left = start
+    for m in range(1, months + 1):
+        length = stretch if m == 1 else 1.0
+        interest, off = left * ((1 + rate / 12) ** length - 1), left * loses
+        paid = left * pays
+        left -= paid + off
+        rows.append(dict(at=at, month=m, rate_band=band, balance=left, late_balance=left * late_share, interest=interest, principal=paid, recovery=off * back, repurchase=0.0,
+                         chargeoff=off, loans=0, charged_off_loans=0))
+    return rows
+
+
+def deals(*rows: dict) -> pd.DataFrame:
+    base = dict(first_stretch=1.0, months=48, servicing_fee=0.01, recovery_scale=1.0, cutoff=dt.date(2020, 1, 31), age=48, ended=True, reconciles=True)
+    return pd.DataFrame([{**base, "deal": f"d{i}", **r} for i, r in enumerate(rows)])
+
+
+def followed(table: pd.DataFrame, *pools: list[dict], groups: int = 1) -> pricing.Cash:
+    cube = pd.DataFrame([r for p in pools for r in p])
+    return pricing.follow(table, cube, cube.rate_band.to_numpy(), list(range(groups)))
+
+
+@pytest.mark.parametrize("stretch", [1.0, 2.0, 0.92, 1.4])
+def test_a_pool_that_pays_as_agreed_earns_its_rate(stretch):
+    """Whatever the length of the first period, and with a third of the pool still open at the end."""
+    cash = followed(deals(dict(first_stretch=stretch)), pool(0.18, 48, stretch))
+    assert pricing.after_losses(cash)[0] == pytest.approx(0.18, abs=2e-4)
+    assert pricing.after_losses(cash, fee=True)[0] == pytest.approx(0.17, abs=6e-4)
+    assert pricing.treasury(cash)[0] == pytest.approx(0.03)
+
+
+def test_losses_and_recoveries_move_the_return_by_the_right_amount():
+    """Losing 1% of the balance a month and getting 40% of it back costs 0.6% a month, or 7.2 points a year."""
+    cash = followed(deals({}), pool(0.18, 48, loses=0.01, back=0.4))
+    assert pricing.after_losses(cash)[0] == pytest.approx(0.18 - 0.072, abs=1e-4)
+    half = followed(deals(dict(recovery_scale=0.5)), pool(0.18, 48, loses=0.01, back=0.4))
+    assert pricing.after_losses(half)[0] == pytest.approx(0.18 - 0.096, abs=1e-4)          # half the recoveries after costs
+    assert pricing.after_losses(half, scaled=False)[0] == pytest.approx(0.18 - 0.072, abs=1e-4)
+
+
+def test_the_three_ways_to_value_what_is_still_open():
+    cash = followed(deals(dict(months=24)), pool(0.18, 24, loses=0.01, back=0.4, late_share=0.1))
+    main, high, low = (pricing.after_losses(cash, how=h)[0] for h in ("main", "high", "low"))
+    assert high == pytest.approx(0.18 - 0.072, abs=1e-4)
+    assert low < main < high
+
+
+def test_deals_on_different_calendars_are_pooled_by_balance():
+    """Two deals with the same rate and different first periods, one twice the size, earn that rate together."""
+    cash = followed(deals(dict(first_stretch=2.0), dict(first_stretch=0.92, months=40)), pool(0.12, 48, 2.0), pool(0.12, 40, 0.92, start=2e6, at=1))
+    assert pricing.after_losses(cash)[0] == pytest.approx(0.12, abs=2e-4)
+    assert cash.out.sum() == 3e6 and cash.fee.sum() > 0
+    # Counting a deal twice is the same as having two of it.
+    twice = pricing.after_losses(cash, np.array([[2, 1], [1, 1]]))
+    assert twice.shape == (2, 1) and twice[0, 0] == pytest.approx(0.12, abs=2e-4)
+
+
+def test_no_cash_is_lost_on_the_way():
+    rows = pool(0.21, 48, 1.37, loses=0.008, back=0.45)
+    cash = followed(deals(dict(first_stretch=1.37)), rows)
+    sums = {k: sum(r[k] for r in rows) for k in ("interest", "principal", "recovery", "chargeoff")}
+    assert cash.paid.sum() == pytest.approx(sums["interest"] + sums["principal"]) and cash.recovered.sum() == pytest.approx(sums["recovery"])
+    assert cash.open_good.sum() + cash.open_late.sum() == pytest.approx(rows[-1]["balance"])
+    assert cash.lost.sum() == pytest.approx(sums["chargeoff"])
+
+
+def test_where_higher_rates_stop_paying():
+    """Bands at 10%, 14%, 18% and 22%, where losses climb faster than the rate from the third on."""
+    pools = [pool(r, 48, loses=l, band=b) for b, (r, l) in enumerate([(0.10, 0.001), (0.14, 0.002), (0.18, 0.0100), (0.22, 0.0170)])]
+    cash = followed(deals({}), *pools, groups=4)
+    got = pricing.after_losses(cash)
+    assert np.allclose(got, [0.088, 0.116, 0.060, 0.016], atol=2e-4)
+    peak, level = pricing.turning_points(cash)
+    assert (int(peak), int(level)) == (1, 3)                                             # best at 14%, below the 3% yield from 22% up
+
+
+def test_redraws_keep_the_number_of_deals_in_each_stratum():
+    strata = np.array([2018] * 5 + [2023] * 3)
+    w = pricing.redraws(strata, 200)
+    assert (w[:, :5].sum(1) == 5).all() and (w[:, 5:].sum(1) == 3).all() and w.std() > 0
+
+
+def test_small_groups_are_not_shown():
+    small = pool(0.18, 48)
+    small[0]["loans"] = 29
+    assert np.isnan(pricing.table(followed(deals({}), small), ["x"])["return"][0])

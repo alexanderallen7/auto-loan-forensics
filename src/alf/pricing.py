@@ -1,0 +1,203 @@
+"""Question 1: did the interest rate cover the losses? (docs/plan.md, section 7)
+
+Follow the cash. For each group of loans, the balance at cutoff is money out, and interest, principal and
+recoveries are money back. The yearly return after losses is the rate that makes the two worth the same.
+Deals start on different days, so each month's cash is put at its true age: a payment 1.4 months after the
+cutoff is split between months 1 and 2, which moves no money and keeps its average date.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+import numpy as np
+import pandas as pd
+import pyarrow.parquet as pq
+
+from . import config, cubes, returns
+from .ingest import outside
+
+AGES = 110                                       # months, 0 to 109. The longest deal so far runs under 90
+TAIL = 6                                         # months of losses behind the low valuation of what is still open
+
+
+@dataclass
+class Cash:
+    """Money by deal, group and age. `out` is the balance at cutoff. The rest are dollars at each age."""
+    deals: list[str]
+    groups: list
+    loans: np.ndarray                            # deal, group
+    out: np.ndarray                              # deal, group
+    paid: np.ndarray                             # deal, group, age: interest, principal and buybacks
+    recovered: np.ndarray                        # deal, group, age: scaled to the lender's own after-cost total
+    fee: np.ndarray                              # deal, group, age: the servicing fee
+    open_good: np.ndarray                        # deal, group, age: left at the last report, under 60 days late
+    open_late: np.ndarray                        # deal, group, age: left at the last report, 60 days late or more
+    interest: np.ndarray                         # deal, group
+    lost: np.ndarray                             # deal, group: charged off
+    came_back: np.ndarray                        # deal, group: recovered, scaled
+    raw_scale: np.ndarray                        # deal: the scale that was applied to recoveries
+    tail_loss: np.ndarray                        # deal, group: net loss over the last six months
+    tail_left: np.ndarray                        # deal, group: balance that left the pool over the last six months
+    yardstick: np.ndarray                        # deal: 2-year Treasury yield on the cutoff date, on the monthly basis
+    charged_off: np.ndarray = field(default_factory=lambda: np.zeros(0))
+
+
+def eligible(deals: pd.DataFrame) -> pd.DataFrame:
+    """Deals that reconcile and are old enough to judge: 36 months of reports, or ended."""
+    return deals[deals.reconciles & ((deals.age >= config.JUDGE_MONTHS) | deals.ended)].reset_index(drop=True)
+
+
+def load_cube(table: str, names: list[str]) -> pd.DataFrame:
+    """One cube for some deals, in dollars, with the deal's position in `names`."""
+    parts = []
+    for i, name in enumerate(names):
+        part = pq.read_table(cubes.OUT / table / f"{name}.parquet").to_pandas()
+        part.insert(0, "at", i)
+        parts.append(part)
+    cube = pd.concat(parts, ignore_index=True)
+    money = [c for c in ("balance", "late_balance", "interest", "principal", "recovery", "repurchase", "chargeoff", "adjustment") if c in cube]
+    cube[money] = cube[money] / 100
+    return cube
+
+
+def yields_at(days) -> np.ndarray:
+    t = pq.read_table(outside.YIELDS)
+    known, rates = t["day"].to_pylist(), t["yield_2y"].to_pylist()
+    return returns.same_basis(np.array([outside.yield_on(known, rates, d) for d in days]))
+
+
+def follow(deals: pd.DataFrame, cube: pd.DataFrame, group: np.ndarray, groups: list) -> Cash:
+    """Line the cash up by deal, group and age. `group` holds each cube row's position in `groups`, or -1."""
+    D, G = len(deals), len(groups)
+    keep = group >= 0
+    c, g = cube[keep], group[keep]
+    d, m = c["at"].to_numpy(), c["month"].to_numpy()
+    zero = m == 0
+    at_cutoff = lambda x: np.bincount(d[zero] * G + g[zero], x[zero], D * G).reshape(D, G)
+    whole = lambda x: np.bincount(d * G + g, x, D * G).reshape(D, G)
+    stretch, months = deals.first_stretch.to_numpy(float), deals.months.to_numpy(int)
+    fee_rate = deals.servicing_fee.fillna(0).to_numpy(float)
+    age = np.where(zero, 0.0, stretch[d] + m - 1)
+    low = np.floor(age).astype(int)
+    part = age - low
+
+    def spread(x: np.ndarray) -> np.ndarray:
+        cell = (d * G + g) * AGES
+        return (np.bincount(cell + low, x * (1 - part), D * G * AGES) + np.bincount(cell + np.minimum(low + 1, AGES - 1), x * part, D * G * AGES)).reshape(D, G, AGES)
+
+    col = lambda name: c[name].to_numpy(float)
+    scale = deals.recovery_scale.fillna(1.0).to_numpy(float)
+    recovered = col("recovery") * scale[d]
+    flows = ~zero
+    # The fee is charged on the balance each month opens with.
+    monthly = np.zeros((D, G, int(months.max()) + 2))
+    np.add.at(monthly, (d, g, m), col("balance"))
+    late = np.zeros_like(monthly)
+    np.add.at(late, (d, g, m), col("late_balance"))
+    fee = np.zeros((D, G, AGES))
+    good_end, late_end = np.zeros((D, G, AGES)), np.zeros((D, G, AGES))
+    tail_left = np.zeros((D, G))
+    for i in range(D):
+        lo = np.floor(stretch[i] + np.arange(months[i])).astype(int)
+        fr = stretch[i] + np.arange(months[i]) - lo
+        length = np.where(np.arange(months[i]) == 0, max(stretch[i], 0.0), 1.0)
+        opens = monthly[i, :, :months[i]] * fee_rate[i] / 12 * length
+        np.add.at(fee[i].T, lo, (opens * (1 - fr)).T)
+        np.add.at(fee[i].T, np.minimum(lo + 1, AGES - 1), (opens * fr).T)
+        end, a = months[i], stretch[i] + months[i] - 1
+        k, f = int(np.floor(a)), a - np.floor(a)
+        for array, left in ((good_end, monthly[i, :, end] - late[i, :, end]), (late_end, late[i, :, end])):
+            array[i, :, k] += left * (1 - f)
+            array[i, :, min(k + 1, AGES - 1)] += left * f
+        tail_left[i] = monthly[i, :, max(end - TAIL, 0)] - monthly[i, :, end]
+    recent = flows & (m > months[d] - TAIL)
+    tail_loss = np.bincount(d[recent] * G + g[recent], (col("chargeoff") - recovered)[recent], D * G).reshape(D, G)
+    return Cash(deals=list(deals.deal), groups=list(groups), loans=at_cutoff(col("loans")), out=at_cutoff(col("balance")),
+                paid=spread(np.where(flows, col("interest") + col("principal") + col("repurchase"), 0)), recovered=spread(np.where(flows, recovered, 0)),
+                fee=fee, open_good=good_end, open_late=late_end, interest=whole(col("interest")), lost=whole(col("chargeoff")), came_back=whole(recovered),
+                raw_scale=scale, tail_loss=tail_loss, tail_left=tail_left, yardstick=yields_at(deals.cutoff),
+                charged_off=whole(col("charged_off_loans")))
+
+
+def worth(cash: Cash, weights: np.ndarray, how: str = "main", fee: bool = False, scaled: bool = True) -> tuple[np.ndarray, np.ndarray]:
+    """Money out and money back for each draw and group. `weights` is shaped (draws, deals)."""
+    w = np.atleast_2d(weights).astype(float)
+    G, D = cash.out.shape[1], cash.out.shape[0]
+    total = lambda x: w @ x
+    cube = lambda x: (w @ x.reshape(D, -1)).reshape(len(w), G, AGES)
+    rec = cash.recovered if scaled else cash.recovered / cash.raw_scale[:, None, None]
+    back_total = cash.came_back if scaled else cash.came_back / cash.raw_scale[:, None]
+    back = cube(cash.paid) + cube(rec)
+    if fee:
+        back -= cube(cash.fee)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        recovery_rate = np.nan_to_num(total(back_total) / total(cash.lost), nan=0.0, posinf=0.0)
+        loss_per_dollar = np.nan_to_num(total(cash.tail_loss) / total(cash.tail_left), nan=0.0, posinf=0.0)
+    good, late = cube(cash.open_good), cube(cash.open_late)
+    back += returns.closing_value(good + late, late, recovery_rate[..., None], how, loss_per_dollar[..., None])
+    return total(cash.out), back
+
+
+def after_losses(cash: Cash, weights: np.ndarray | None = None, **how) -> np.ndarray:
+    """The yearly return after losses for each draw (or once, for the deals as they are) and group."""
+    once = weights is None
+    out, back = worth(cash, np.ones((1, len(cash.deals))) if once else weights, **how)
+    rate = returns.yearly_return(out, back, first_age=0)
+    return rate[0] if once else rate
+
+
+def treasury(cash: Cash, weights: np.ndarray | None = None) -> np.ndarray:
+    """The Treasury yield next to each group, weighted by balance."""
+    w = np.ones((1, len(cash.deals))) if weights is None else np.atleast_2d(weights)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        got = (w @ (cash.out * cash.yardstick[:, None])) / (w @ cash.out)
+    return got[0] if weights is None else got
+
+
+def redraws(strata: np.ndarray, draws: int = config.RETURN_DRAWS, seed: int = config.SEED) -> np.ndarray:
+    """How many times each deal is picked when whole deals are redrawn, within each stratum."""
+    rng = np.random.default_rng(seed)
+    out = np.zeros((draws, len(strata)), np.int16)
+    for s in pd.unique(pd.Series(strata)):
+        at = np.flatnonzero(strata == s)
+        picks = rng.integers(0, len(at), (draws, len(at)))
+        for j in range(len(at)):
+            out[:, at[j]] = (picks == j).sum(axis=1)
+    return out
+
+
+def interval(values: np.ndarray, level: float = 0.95) -> tuple[np.ndarray, np.ndarray]:
+    edge = (1 - level) / 2 * 100
+    with np.errstate(invalid="ignore"):
+        return np.nanpercentile(values, edge, axis=0), np.nanpercentile(values, 100 - edge, axis=0)
+
+
+def table(cash: Cash, names: list[str], weights: np.ndarray | None = None) -> pd.DataFrame:
+    """Everything reported for a cut: the return before and after the fee with its interval, the
+    yardstick, the brackets, and the plain totals beside it."""
+    share = lambda x: x / np.where(cash.out.sum(0) > 0, cash.out.sum(0), np.nan)
+    rows = pd.DataFrame({"group": names, "deals": (cash.out > 0).sum(0), "loans": cash.loans.sum(0).astype(int), "balance": cash.out.sum(0),
+                         "return": after_losses(cash), "after_fee": after_losses(cash, fee=True), "treasury": treasury(cash),
+                         "all_open_paid": after_losses(cash, how="high"), "open_marked_down": after_losses(cash, how="low"),
+                         "recoveries_unscaled": after_losses(cash, scaled=False), "interest_share": share(cash.interest.sum(0)),
+                         "loss_share": share((cash.lost - cash.came_back).sum(0)), "charged_off_share": cash.charged_off.sum(0) / np.maximum(cash.loans.sum(0), 1),
+                         "recovery_rate": cash.came_back.sum(0) / np.where(cash.lost.sum(0) > 0, cash.lost.sum(0), np.nan)})
+    if weights is not None:
+        rows["return_low"], rows["return_high"] = interval(after_losses(cash, weights))
+        rows["after_fee_low"], rows["after_fee_high"] = interval(after_losses(cash, weights, fee=True))
+    rows.loc[rows.loans < config.MIN_GROUP, [c for c in rows if c not in ("group", "deals", "loans")]] = np.nan
+    return rows
+
+
+def turning_points(cash: Cash, weights: np.ndarray | None = None) -> tuple[np.ndarray, np.ndarray]:
+    """For each draw: the rate band with the highest return, and the lowest band from which that band and
+    every higher one returned less than the Treasury yield (-1 when there is none). Only bands with at
+    least 1,000 loans in the deals as they are count."""
+    usable = cash.loans.sum(0) >= config.MIN_BAND_LOANS
+    rate = after_losses(cash, weights)
+    line = treasury(cash, weights)
+    overall = np.ones((1, len(cash.deals))) if weights is None else np.atleast_2d(weights)
+    pool = (overall @ (cash.out.sum(1) * cash.yardstick)) / (overall @ cash.out.sum(1))
+    peak = returns.peak_band(np.nan_to_num(rate, nan=-np.inf), usable)
+    level = returns.break_even_band(rate, pool if weights is not None else pool[0], usable)
+    return peak, level
