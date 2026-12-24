@@ -43,8 +43,7 @@ def test_each_filing_is_kept_once_and_for_the_trust():
     assert deals == {1907570: ix.Trust("exeter-2022-1", "exeter", "2022-1", 2022)}
     assert sorted(rows["accession"].to_pylist()) == [f"0001907570-22-00000{i}" for i in (1, 2, 3, 4)]
     assert set(rows["cik"].to_pylist()) == {1907570}
-    assert out == {"companies that set up trusts": 0, "leases": 1, "look at by hand": 1,
-                   "other assets, mostly commercial mortgages": 2} or out["leases"] == 1
+    assert out == {"leases": 1, "look at by hand": 1, "other assets, mostly commercial mortgages": 1}
     assert look == ["Some New Auto Receivables Trust 2022-1"]
 
 
@@ -90,3 +89,10 @@ def test_quarters_and_paths():
     assert q[0] == (2016, 4) and q[1] == (2017, 1) and q[-1] == (2026, 4) and len(q) == 41
     assert ix.zip_path(1907570, "0001907570-22-000001") == (
         "edgar/data/1907570/000190757022000001/0001907570-22-000001.zip")
+
+
+def test_a_trust_that_changes_its_name_is_flagged():
+    changed = "\n".join([row("ABS-EE", "Exeter Automobile Receivables Trust 2022-1", 1, "2022-02-08", "0000000001-22-000001"),
+                         row("ABS-EE", "Exeter Automobile Receivables Trust 2022-2", 1, "2022-05-08", "0000000001-22-000002")])
+    _, deals, _, look = ix.sort_out(ix.parse(changed))
+    assert deals[1].deal == "exeter-2022-1" and len(look) == 1

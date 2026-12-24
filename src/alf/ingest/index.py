@@ -144,27 +144,26 @@ def text_path(cik: int, accession: str) -> str:
 def sort_out(index: pa.Table) -> tuple[pa.Table, dict[int, Trust], Counter, list[str]]:
     """Split the index into the deals and the rest.
 
-    Returns every filing of each deal, once; the deals by CIK; how many companies that filed loan data
-    were left out, by reason; and the names that need a look.
+    Returns every filing of each deal, once; the deals by CIK; how many other trusts filed loan data,
+    by the reason they are left out; and the names that need a look.
     """
-    names: dict[int, set[str]] = {}
-    files_loans: set[int] = set()
-    for form, name, cik in zip(*(index[c].to_pylist() for c in ("form", "name", "cik"))):
-        names.setdefault(cik, set()).add(name)
+    parties: dict[str, dict[int, str]] = {}                 # filing -> the companies it is listed under
+    for form, name, cik, accession in zip(*(index[c].to_pylist() for c in ("form", "name", "cik", "accession"))):
         if form in LOAN_FORMS:
-            files_loans.add(cik)
+            parties.setdefault(accession, {})[cik] = name
     deals: dict[int, Trust] = {}
-    out: Counter = Counter()
-    look: list[str] = []
-    for cik in sorted(files_loans):
-        found = {t for t in map(trust_of, sorted(names[cik])) if t}
-        if len(found) == 1:
-            deals[cik] = found.pop()
-            continue
-        reason = "look at by hand" if found else reason_out(sorted(names[cik])[-1])
-        out[reason] += 1
-        if reason == "look at by hand":
-            look.append(" / ".join(sorted(names[cik])))
+    left: dict[int, str] = {}
+    look: set[str] = set()
+    for listed in parties.values():
+        found = {cik: t for cik, name in listed.items() if (t := trust_of(name))}
+        for cik, t in found.items():
+            if deals.setdefault(cik, t) != t:
+                look.add(f"{listed[cik]} was {deals[cik].deal} in another filing")
+        if not found:                                       # the trust's own name carries a year
+            cik, name = max(listed.items(), key=lambda x: (bool(TAG.search(x[1].lower())), x[0]))
+            left[cik] = reason_out(name)
+            if left[cik] == "look at by hand":
+                look.add(name)
     seen: set[str] = set()
     keep = []
     for i, (cik, accession) in enumerate(zip(index["cik"].to_pylist(), index["accession"].to_pylist())):
@@ -173,4 +172,4 @@ def sort_out(index: pa.Table) -> tuple[pa.Table, dict[int, Trust], Counter, list
             keep.append(i)
     rows = index.take(pa.array(keep, pa.int64()))
     rows = rows.append_column("deal", pa.array([deals[c].deal for c in rows["cik"].to_pylist()], pa.string()))
-    return rows, deals, out, look
+    return rows, deals, Counter(left.values()), sorted(look)
