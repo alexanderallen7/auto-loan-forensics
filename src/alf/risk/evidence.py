@@ -95,6 +95,7 @@ def compare(res: Results, deals: pd.DataFrame, draws: int = config.RETURN_DRAWS)
                 row |= {name: float(now[name][i, 0]), f"{name}_low": float(low), f"{name}_high": float(high)}
                 for part in ("", "_low", "_high"):
                     add(f"{m}.{name}{part}", row[name + part], show(row[name + part]), note + {"": "", "_low": ", lower end of the 95% interval", "_high": ", upper end"}[part])
+            add(f"{m}.auc_words", row["auc"], fmt_pct(row["auc"], 0), "the same AUC in words: how often the model picks the loan that went bad out of two from one deal")
             table.append(row)
         gaps = {}
         for a, c in PAIRS:

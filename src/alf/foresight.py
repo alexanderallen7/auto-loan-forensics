@@ -275,12 +275,12 @@ def run(res: Results, deals: pd.DataFrame, draws: int = config.FORECAST_DRAWS) -
     out["model_adds"] = len(beats) == 2 and all(beats)
     res.add("foresight.model_adds", out["model_adds"], "yes" if out["model_adds"] else "no", "foresight.run",
             "the rule fixed in advance: a lower average miss than (b) and (c), with both intervals clear of zero, at both month 24 and month 36")
-    out["padding"] = padding(res, book, deals)
+    out["against_published"] = against_published(res, book, deals)
     out["updates"] = updates(res, book, rows)
     return out, rows, book
 
 
-def padding(res: Results, book: dict[str, Deal], deals: pd.DataFrame) -> dict:
+def against_published(res: Results, book: dict[str, Deal], deals: pd.DataFrame) -> dict:
     """Actual losses over the published assumption at the same age, for every deal with a number."""
     names = deals.set_index("deal").lender_name
     out = {}
@@ -297,19 +297,20 @@ def padding(res: Results, book: dict[str, Deal], deals: pd.DataFrame) -> dict:
         ratio = np.array(ratio)
         got = {"deals": len(ratio), "median": float(np.median(ratio)), "low": float(np.quantile(ratio, 0.1)), "high": float(np.quantile(ratio, 0.9)), "above": int((ratio > 1).sum()),
                "lenders": {}, "years": {}}
-        key = f"foresight.padding.{target}"
-        res.add(f"{key}.deals", len(ratio), fmt_int(len(ratio)), "foresight.padding", "deals with a published number that reached this age")
-        res.add(f"{key}.median", got["median"], fmt_num(got["median"], 2), "foresight.padding", "actual net loss over the published assumption at the same age, middle deal")
-        res.add(f"{key}.above", got["above"], fmt_int(got["above"]), "foresight.padding", "deals where losses ran above the published assumption")
-        res.add(f"{key}.above_share", got["above"] / len(ratio), fmt_pct(got["above"] / len(ratio), 0), "foresight.padding", "their share")
+        key = f"foresight.actual_over_published.{target}"
+        res.add(f"{key}.deals", len(ratio), fmt_int(len(ratio)), "foresight.against_published", "deals with a published number that reached this age")
+        res.add(f"{key}.median", got["median"], fmt_num(got["median"], 2), "foresight.against_published", "actual net loss over the published assumption at the same age, middle deal")
+        res.add(f"{key}.median_words", got["median"], fmt_pct(got["median"], 0), "foresight.against_published", "the same as a share")
+        res.add(f"{key}.above", got["above"], fmt_int(got["above"]), "foresight.against_published", "deals where losses ran above the published assumption")
+        res.add(f"{key}.above_share", got["above"] / len(ratio), fmt_pct(got["above"] / len(ratio), 0), "foresight.against_published", "their share")
         for what, value in (("lenders", lambda d: names[d.deal]), ("years", lambda d: str(d.sold.year))):
             keys = np.array([value(d) for d in who])
             for k in sorted(set(keys)):
                 part = ratio[keys == k]
                 got[what][k] = {"deals": len(part), "median": float(np.median(part)), "above": int((part > 1).sum())}
-                res.add(f"{key}.{what}.{slug(k)}.median", got[what][k]["median"], fmt_num(got[what][k]["median"], 2), "foresight.padding", "actual over published, middle deal")
-                res.add(f"{key}.{what}.{slug(k)}.deals", len(part), fmt_int(len(part)), "foresight.padding", "deals")
-                res.add(f"{key}.{what}.{slug(k)}.above", got[what][k]["above"], fmt_int(got[what][k]["above"]), "foresight.padding", "deals above the published number")
+                res.add(f"{key}.{what}.{slug(k)}.median", got[what][k]["median"], fmt_num(got[what][k]["median"], 2), "foresight.against_published", "actual over published, middle deal")
+                res.add(f"{key}.{what}.{slug(k)}.deals", len(part), fmt_int(len(part)), "foresight.against_published", "deals")
+                res.add(f"{key}.{what}.{slug(k)}.above", got[what][k]["above"], fmt_int(got[what][k]["above"]), "foresight.against_published", "deals above the published number")
         out[target] = got
     return out
 

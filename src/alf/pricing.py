@@ -198,11 +198,12 @@ def table(cash: Cash, names: list[str], weights: np.ndarray | None = None) -> pd
     yardstick, the brackets, and the plain totals beside it."""
     share = lambda x: x / np.where(cash.out.sum(0) > 0, cash.out.sum(0), np.nan)
     rows = pd.DataFrame({"group": names, "deals": (cash.out > 0).sum(0), "loans": cash.loans.sum(0).astype(int), "balance": cash.out.sum(0),
-                         "charged": share(cash.promised.sum(0)), "return": after_losses(cash), "after_fee": after_losses(cash, fee=True), "treasury": treasury(cash),
+                         "charged": share(cash.promised.sum(0)), "return": after_losses(cash), "cost": np.nan, "after_fee": after_losses(cash, fee=True), "treasury": treasury(cash),
                          "all_open_paid": after_losses(cash, how="high"), "open_marked_down": after_losses(cash, how="low"),
                          "recoveries_unscaled": after_losses(cash, scaled=False), "interest_share": share(cash.interest.sum(0)),
                          "loss_share": share((cash.lost - cash.came_back).sum(0)), "charged_off_share": cash.charged_off.sum(0) / np.maximum(cash.loans.sum(0), 1),
                          "recovery_rate": cash.came_back.sum(0) / np.where(cash.lost.sum(0) > 0, cash.lost.sum(0), np.nan)})
+    rows["cost"] = rows["charged"] - rows["return"]
     if weights is not None:
         rows["return_low"], rows["return_high"] = interval(after_losses(cash, weights))
         rows["after_fee_low"], rows["after_fee_high"] = interval(after_losses(cash, weights, fee=True))
@@ -227,12 +228,16 @@ def turning_points(cash: Cash, weights: np.ndarray | None = None, fee: bool = Fa
 ABOVE_ALL = 0.30                                 # where a break-even is put when even the top band clears the yield
 CUTS = {"rate": ("cash_rate_score", "rate_band", RATE_NAMES), "score": ("cash_rate_score", "score_band", [*SCORE_NAMES, "no score"]),
         "used": ("cash_rate_ltv", "used", ["new", "used"]), "ltv": ("cash_rate_ltv", "ltv_band", [*LTV_NAMES, "no vehicle value"])}
-SHOWN = {"charged": "average interest rate on the loans", "return": "yearly return after losses", "after_fee": "the same after the servicing fee", "treasury": "2-year Treasury yield",
+SHOWN = {"charged": "average interest rate on the loans", "return": "yearly return after losses", "cost": "average rate less the return after losses, points a year", "after_fee": "the same after the servicing fee", "treasury": "2-year Treasury yield",
          "interest_share": "interest collected, share of balance at cutoff", "loss_share": "net loss, share of balance at cutoff",
          "charged_off_share": "share of loans charged off", "recovery_rate": "recovered per dollar charged off",
          "all_open_paid": "return if every open loan pays in full", "open_marked_down": "return with open loans marked down",
          "recoveries_unscaled": "return with recoveries as filed", "return_low": "lower end of the 95% interval", "return_high": "upper end of the 95% interval",
          "after_fee_low": "lower end, after the fee", "after_fee_high": "upper end, after the fee"}
+
+
+def shown(column: str, value: float) -> str:
+    return fmt_points(value) if column == "cost" else fmt_pct(value)
 
 
 def positions(cube: pd.DataFrame, what: str, names: list[str]) -> np.ndarray:
@@ -305,15 +310,21 @@ def run(res: Results, deals: pd.DataFrame, draws: int = config.RETURN_DRAWS) -> 
                 add(f"{key}.balance", float(r["balance"]), fmt_big(r["balance"]), "balance at cutoff")
             for column, note in SHOWN.items():
                 if column in r and r[column] == r[column]:
-                    add(f"{key}.{column}", float(r[column]), fmt_pct(r[column]), note)
+                    add(f"{key}.{column}", float(r[column]), shown(column, r[column]), note)
     # All unsubsidized loans together.
     whole = table(follow(sample, scores, np.where(unsub, 0, -1), ["all"]), ["all"], every).iloc[0]
     out["all"] = {k: (None if v != v else v) for k, v in whole.to_dict().items()}
     for column, note in SHOWN.items():
         if whole[column] == whole[column]:
-            add(f"all.{column}", float(whole[column]), fmt_pct(whole[column]), note)
+            add(f"all.{column}", float(whole[column]), shown(column, whole[column]), note)
     add("all.loans", int(whole.loans), fmt_int(whole.loans), "unsubsidized loans"), add("all.deals", len(sample), fmt_int(len(sample)), "deals judged")
     add("all.balance", float(whole.balance), fmt_big(whole.balance), "balance at cutoff")
+    # The band with the highest return, and the highest band with enough loans to say something about.
+    bands = [r for r in out["cuts"]["rate"] if r["loans"] >= config.MIN_BAND_LOANS]
+    best, top = max(bands, key=lambda r: r["return"]), bands[-1]
+    out["best_band"], out["top_band"] = best["group"], top["group"]
+    for name, r, note in (("best_band", best, "rate band with the highest return after losses"), ("top_band", top, "highest rate band with 1,000 loans or more")):
+        add(f"all.{name}", r["group"], r["group"], note), add(f"all.{name}_floor", config.RATE_EDGES[RATE_NAMES.index(r["group"])], fmt_pct(config.RATE_EDGES[RATE_NAMES.index(r["group"])], 0), "its lowest rate"), add(f"all.{name}_return", float(r["return"]), fmt_pct(r["return"]), "its return"), add(f"all.{name}_loss", float(r["loss_share"]), fmt_pct(r["loss_share"]), "its net loss")
     # Rate band by credit score, and rate band by lender.
     S, B = len(SCORE_NAMES) + 1, len(RATE_NAMES)
     rate, score = positions(scores, "rate_band", RATE_NAMES), positions(scores, "score_band", CUTS["score"][2])
