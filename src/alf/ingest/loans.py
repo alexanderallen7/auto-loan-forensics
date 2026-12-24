@@ -32,6 +32,8 @@ RAW_LOANS, RAW_MONTHS, FILES = config.LAKE / "raw_loans", config.LAKE / "raw_mon
 M = np.iinfo(np.int32).min                         # a missing number, once a file has been read
 VERSION = 6                                        # raised when this file changes what it stores, so deals load again
 MOST = 0.75                                        # the part of a pool a file has to list to describe its loans
+AMENDED = 14                                       # days a lender has to file again what it left out
+GROWN = 0.02                                       # a second month this much longer than the first shows the real pool
 
 FLOWS = ("interest", "principal", "other", "adjustment", "chargeoff", "recovery", "repo_proceeds", "repurchase")
 STATE = ("days_late", "zero_code", "repossessed", "modified", "extended")
@@ -111,6 +113,10 @@ def _small(batch: absee.Batch) -> absee.Batch:
     return batch
 
 
+class NoLoanFile(RuntimeError):
+    """A filing that was made without its loan file."""
+
+
 def other_filers(client: Client, row: dict) -> list[int]:
     """The other companies a filing was made for, read from its index page."""
     page = client.get(ix.zip_path(row["cik"], row["accession"]).replace(".zip", "-index.htm")).text
@@ -148,7 +154,7 @@ def _fetch(client: Client, row: dict, facts: bool) -> list[File]:
         items = client.get(folder + "index.json").json()["directory"]["item"]
         xml = [i for i in items if i["name"].lower().endswith(".xml")]
         if not xml:
-            raise RuntimeError(f"no loan file in {row['accession']}") from err
+            raise NoLoanFile(f"no loan file in {row['accession']}") from err
         name, how = max(xml, key=lambda i: int(i["size"] or 0))["name"], "xml"
         try:
             body = client.get(folder + name).content
@@ -206,7 +212,8 @@ def _match(keys: np.ndarray, wanted: np.ndarray) -> tuple[np.ndarray, np.ndarray
     return at, keys[at] == wanted
 
 
-SAME_LOAN = ("amount", "made_month", "maturity_month", "term", "vehicle_value", "model_year", "score")
+# The month a loan is due to end is not one of these: it moves when the lender gives a borrower more time.
+SAME_LOAN = ("amount", "made_month", "term", "vehicle_value", "model_year", "score")
 
 
 def fingerprint(columns: dict) -> np.ndarray:
@@ -326,14 +333,22 @@ def _facts(f: File, order: np.ndarray) -> dict:
     return out
 
 
-def choose_pool(launch: list[File], first: File) -> tuple[np.ndarray, File | None]:
+def choose_pool(launch: list[File], first: File, second: File | None = None) -> tuple[np.ndarray, File | None]:
     """The deal's loans, and the launch file that shows all of them at the cutoff.
 
     Some deals file a preliminary pool on the launch day, larger or smaller. The first monthly file holds
     the real one. A launch file is the pool when it holds every loan of the first monthly file and at most
     3% more: those extra loans paid off before the first month was reported.
+
+    A pool is closed once it is sold, so it can't grow. When the second month lists many more loans than the
+    first, and a launch file lists them too, the lender filed its first month on the smaller of two pools it
+    had ready, and the second month counts.
     """
     month = np.unique(first.batch.columns["key"])
+    if second is not None and second.batch.rows > (1 + GROWN) * first.batch.rows:
+        later = np.unique(second.batch.columns["key"])
+        if any(np.isin(later, f.batch.columns["key"]).mean() > 0.999 for f in launch):
+            month = np.union1d(month, later)
     best, extra = None, None
     for f in launch:
         keys = np.unique(f.batch.columns["key"])
@@ -450,7 +465,7 @@ def line_up(deal: str, sale: dt.date, files: list[File], cutoff: dt.date | None 
     """Every loan of the deal by month, as filed, from all of its files. Returns the history, the facts
     about each loan, a row for each file, and notes."""
     launch, monthly = sort_out(files, sale, cutoff, stated)
-    pool, whole = choose_pool(launch, monthly[0])
+    pool, whole = choose_pool(launch, monthly[0], monthly[1] if len(monthly) > 1 else None)
     known = known_at_sale(pool, [f for f in launch if f.filed <= sale]) or known_at_sale(pool, [f for f in monthly[:1] if f.filed <= sale])
     for f in launch:
         f.role = "launch, used" if f is whole or f is known else "launch, not used"
@@ -564,10 +579,22 @@ def load_deal(deal: str, filings: list[dict], client: Client | None = None, thre
     todo = sorted((r for r in filings if r["form"] in ix.LOAN_FORMS), key=lambda r: (r["filed"], r["accession"]))
     after = [r for r in todo if r["filed"] > sale]
     with_facts = {r["accession"] for r in todo if r["filed"] <= sale} | {r["accession"] for r in after[:3]}
+    empty: list[str] = []
+
+    def read(r: dict) -> list[File]:
+        try:
+            return fetch(client, r, r["accession"] in with_facts)
+        except NoLoanFile:                                        # the lender left it out, and filed again a few days later
+            if not any(x["form"].endswith("/A") and 0 <= (x["filed"] - r["filed"]).days <= AMENDED for x in todo):
+                raise
+            empty.append(r["accession"])
+            return []
+
     with ThreadPoolExecutor(threads) as pool:
-        files = [f for got in pool.map(lambda r: fetch(client, r, r["accession"] in with_facts), todo) for f in got]
+        files = [f for got in pool.map(read, todo) for f in got]
     files = with_new_numbers(files, sale, lambda f: fetch(client, next(r for r in todo if r["accession"] == f.accession), True))
     h, facts, listing, notes = line_up(deal, sale, files, cutoff, stated)
+    notes["filed_empty"] = empty
     months = month_table(h, worth_keeping(h))
     write(RAW_MONTHS, deal, months, months=True)
     write(RAW_LOANS, deal, pa.table(facts))

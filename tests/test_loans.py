@@ -190,6 +190,23 @@ def test_loans_given_new_numbers_are_known_again():
     assert notes["added_later"] == 0 and notes["balance_jumps"] == 0
 
 
+def test_a_loan_given_more_time_is_still_known_by_its_facts():
+    """BMW numbered its loans again after some had been extended, which moves the month they end."""
+    late = lambda name, m, end: {**varied(name, m, 9000 - 100 * m, 8900 - 100 * m, 70), "loanMaturityDate": end}
+    files = [monthly(1, [*filler(1), late("A", 1, "03/2029")]), monthly(2, [*filler(2), late("B", 2, "05/2029")])]
+    loans, _, _, notes = assemble("made-up-2024-1", SALE, files)
+    assert notes["renumbered"] == [{"month": 2, "loans": 1, "not_matched": 0}] and by_name(loans)["A"]["last_balance"] == 870_000
+
+
+def test_a_first_month_filed_on_the_smaller_of_two_pools():
+    """World Omni 2024-A: the second month's file shows the pool that was sold."""
+    many = lambda m, n: [varied(f"A{i}", m, 6000 - 100 * m, 5900 - 100 * m, i) for i in range(n)]
+    small, large = (made_file(many(0, n), SALE - dt.timedelta(days=8), f"l{n}") for n in (80, 100))
+    loans, _, _, notes = assemble("made-up-2024-1", SALE, [small, large, monthly(1, many(1, 80)), monthly(2, many(2, 100)), monthly(3, many(3, 100))])
+    assert loans.num_rows == 100 and notes["added_later"] == 0 and notes["launch_used"]
+    assert by_name(loans)["A90"]["opening_balance"] == 590_000 and by_name(loans)["A90"]["last_balance"] == 560_000
+
+
 def test_a_file_with_new_numbers_is_read_again_with_its_facts():
     slim = lambda f: setattr(f.batch, "columns", {k: v for k, v in f.batch.columns.items() if k not in L.FACTS}) or f
     rows = lambda names, m: [varied(x, m, 5000, 4900, i) for i, x in enumerate(names)]

@@ -202,9 +202,9 @@ def reconcile(deal: str, loans_in_prospectus: int | None = None) -> dict:
         if theirs is not None and abs(gross - theirs) < abs(ours - theirs):
             ours = gross
         checks.append(Check("charge-offs", ours, theirs, None if theirs is None else max(0.01 * abs(theirs), 0.0005 * pool)))
-        # The running total is compared at the last month that prints one. On Santander's deals sold before
-        # 2020 that total also takes in "Other Adjustments", which no loan file shows and no report explains,
-        # so where every month's own net loss is given, their sum is what is compared.
+        # The running total is compared at the last month that prints one. On Santander's deals that total is
+        # after "Other Adjustments", what the lender paid for loans it had already charged off, and the loan
+        # files leave the price blank. So where every month's own net loss is given, their sum is compared.
         printed = [p for p in shared if rows[p]["cum_net_loss"] is not None]
         told = rows[printed[-1]]["cum_net_loss"] if printed else None
         out["net_loss_through"] = printed[-1] if printed else None
