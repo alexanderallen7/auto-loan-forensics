@@ -17,7 +17,7 @@ from .. import config
 
 LOAN_FORMS = ("ABS-EE", "ABS-EE/A")
 ROW = re.compile(
-    r"^(ABS-EE(?:/A)?|10-D(?:/A)?|10-K(?:/A)?|424B\d|424H(?:/A)?) {2,}(\S.*?) {2,}(\d{1,10}) +(\d{4}-\d{2}-\d{2}) +"
+    r"^(ABS-EE(?:/A)?|10-D(?:/A)?|424B\d|424H(?:/A)?) {2,}(\S.*?) {2,}(\d{1,10}) +(\d{4}-\d{2}-\d{2}) +"
     r"edgar/data/\d+/(\d{10}-\d{2}-\d{6})\.txt[ \r]*$", re.M)
 TAG = re.compile(r"\b(20[12]\d)\s*-\s*([a-z]{0,3}\d{0,2})\b")
 

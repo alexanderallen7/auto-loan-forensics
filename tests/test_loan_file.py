@@ -27,9 +27,12 @@ def slow(xml: bytes) -> list[dict]:
             if name not in FIELDS or not (el.text or "").strip():
                 continue
             column, kind = FIELDS[name]
+            text = el.text.strip()
+            if kind == "codes":
+                row[column] = row.get(column, 0) | absee.BIT.get(int(text), 256)
+                continue
             if column in row:
                 continue
-            text = el.text.strip()
             if kind == "text":
                 row[column] = text
             elif kind == "bool":
@@ -50,6 +53,8 @@ def slow(xml: bytes) -> list[dict]:
 def as_rows(batch) -> list[dict]:
     cols = {}
     for name, values in batch.columns.items():
+        if name == "key":
+            continue
         cols[name] = values.to_pylist() if isinstance(values, pa.Array) else [None if v == MISSING else int(v) for v in values]
     return [{k: v[i] for k, v in cols.items() if v[i] is not None} for i in range(batch.rows)]
 
@@ -103,11 +108,20 @@ def test_unreadable_values_are_counted_and_left_missing():
     assert batch.columns["score"][0] == MISSING and batch.columns["rate"][0] == MISSING
 
 
-def test_repeated_fields_keep_the_first_and_are_counted():
+def test_a_loan_with_two_codes_keeps_both_whatever_their_order():
     rng = random.Random(1)
-    batch = absee.read([loan_xml([record(1, rng, subvented=["1", "2"]), record(2, rng)])])
-    assert batch.columns["subvented"].tolist() == [1, 0]
-    assert batch.repeated == {"subvented": 1}
+    batch = absee.read([loan_xml([record(1, rng, subvented=["1", "2"]), record(2, rng, subvented=["2", "1"]),
+                                  record(3, rng), record(4, rng, subvented="98"), record(5, rng, subvented=None)])])
+    assert batch.columns["subvented"].tolist() == [6, 6, 1, 64, MISSING]
+    assert batch.repeated == {"subvented": 2}
+
+
+def test_the_key_matches_a_loan_across_files():
+    rng = random.Random(2)
+    one = absee.read([loan_xml([record(i, rng) for i in range(30)])]).columns
+    two = absee.read([loan_xml([record(i, rng) for i in reversed(range(30))])], fields=("assetNumber",)).columns
+    assert len(set(one["key"].tolist())) == 30
+    assert one["key"].tolist() == two["key"].tolist()[::-1]
 
 
 @pytest.mark.parametrize("text,cents", [("0", 0), ("0.005", 1), ("0.004999", 0), ("-0.005", -1), ("1234567.891", 123456789),

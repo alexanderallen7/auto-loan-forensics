@@ -75,10 +75,26 @@ class Client:
             self._local.session = self._factory()
         return self._local.session
 
+    def head(self, path: str, stop: tuple[bytes, ...], limit: int) -> bytes:
+        """The start of a file, up to the first of some markers or `limit` bytes. The rest is never
+        downloaded."""
+        def read(r) -> bytes:
+            body = bytearray()
+            for chunk in r.iter_content(1 << 16):
+                start = max(0, len(body) - 64)
+                body += chunk
+                cut = min((i for i in (body.find(m, start) for m in stop) if i >= 0), default=-1)
+                if cut >= 0 or len(body) >= limit:
+                    r.close()
+                    return bytes(body[:cut] if cut >= 0 else body[:limit])
+            return bytes(body)
+        return self.get(path, reader=read)
+
     def get(self, path: str, byte_range: tuple[int, int] | int | None = None, tries: int = 6,
-            timeout: int = 180) -> requests.Response:
+            timeout: int = 180, reader=None):
         """GET one address under /Archives/. `byte_range` is (first, last), or a negative count of
-        bytes from the end of the file."""
+        bytes from the end of the file. With a `reader`, the answer is streamed to it and its result
+        is returned."""
         url = path if path.startswith("https://") else BASE + path.lstrip("/")
         headers = self.headers
         if isinstance(byte_range, int):
@@ -91,7 +107,9 @@ class Client:
         for attempt in range(tries):
             self.limiter.wait()
             try:
-                r = self._session().get(url, headers=headers, timeout=timeout)
+                r = self._session().get(url, headers=headers, timeout=timeout, **({"stream": True} if reader else {}))
+                if reader and r.status_code == 200:
+                    return reader(r)
             except requests.RequestException as err:
                 problem = err
                 time.sleep(min(60, 2 ** attempt))

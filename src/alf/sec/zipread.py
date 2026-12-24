@@ -57,12 +57,14 @@ def list_entries(tail: bytes, total: int) -> list[Entry]:
     return [Entry(*r, end=starts[starts.index(r[5]) + 1]) for r in rows]
 
 
-def pick_loans(entries: list[Entry]) -> Entry:
-    """Exhibit 102, the loan file: the largest .xml in the zip."""
+def pick_loans(entries: list[Entry]) -> list[Entry]:
+    """Exhibit 102, the loan file: the largest .xml in the zip. A big pool can come in parts, so any
+    other .xml of at least a twentieth of that size counts too. The comments file is far smaller."""
     xml = [e for e in entries if e.name.lower().endswith(".xml")]
     if not xml:
         raise BadZip("no .xml in the zip")
-    return max(xml, key=lambda e: e.size)
+    biggest = max(e.size for e in xml)
+    return [e for e in xml if e.size >= biggest / 20]
 
 
 def unpack(raw: bytes, entry: Entry, step: int = 1 << 25) -> Iterator[bytes]:
@@ -98,21 +100,21 @@ def _inflate(body: memoryview, step: int) -> Iterator[bytes]:
         piece = z.decompress(z.unconsumed_tail, step)
 
 
-def fetch_loans(client, path: str) -> tuple[Entry, bytes, int]:
-    """The loan file's entry and packed bytes from a filing's zip, and the zip's full size."""
+def fetch_loans(client, path: str) -> tuple[list[tuple[Entry, bytes]], int]:
+    """Each loan file's entry and packed bytes from a filing's zip, and the zip's full size."""
     tail = client.get(path, byte_range=-TAIL)
     if tail.status_code == 206:
         total = int(tail.headers["Content-Range"].rsplit("/", 1)[1])
     else:
         total = len(tail.content)                # a small zip can come back whole
-    entries = list_entries(tail.content, total)
-    entry = pick_loans(entries)
-    if tail.status_code == 200:
-        return entry, tail.content[entry.offset:entry.end], total
     first = total - len(tail.content)
-    if entry.offset >= first:
-        return entry, tail.content[entry.offset - first:entry.end - first], total
-    body = client.get(path, byte_range=(entry.offset, entry.end - 1)).content
-    if len(body) != entry.end - entry.offset:
-        raise BadZip(f"asked for {entry.end - entry.offset} bytes, got {len(body)}")
-    return entry, body, total
+    out = []
+    for entry in pick_loans(list_entries(tail.content, total)):
+        if entry.offset >= first:
+            out.append((entry, tail.content[entry.offset - first:entry.end - first]))
+            continue
+        body = client.get(path, byte_range=(entry.offset, entry.end - 1)).content
+        if len(body) != entry.end - entry.offset:
+            raise BadZip(f"asked for {entry.end - entry.offset} bytes, got {len(body)}")
+        out.append((entry, body))
+    return out, total

@@ -5,7 +5,8 @@ small compiled scanner that walks the bytes once instead of building a tree. It 
 file, keeps only the fields the project uses, and leaves a missing field missing.
 
 Money is stored in cents, rates in millionths (0.2130 is 213,000), whole dates as yyyymmdd and
-month-only dates as year * 12 + month - 1.
+month-only dates as year * 12 + month - 1. A field that can hold several codes is stored as a set of
+bits, one for each code, because lenders list the same codes in a different order from month to month.
 """
 from __future__ import annotations
 
@@ -68,7 +69,7 @@ MONTHLY = {
     "actualOtherCollectedAmount": ("other", "money"),
     "interestPaidThroughDate": ("paid_through", "date"),
     "zeroBalanceEffectiveDate": ("zero_month", "month"),
-    "zeroBalanceCode": ("zero_code", "int"),
+    "zeroBalanceCode": ("zero_code", "codes"),
     "currentDelinquencyStatus": ("days_late", "int"),
     "repurchaseAmount": ("repurchase", "money"),
     "chargedoffPrincipalAmount": ("chargeoff", "money"),
@@ -84,6 +85,9 @@ FIELDS = {KEY: ("asset", "text"), **STATIC, **MONTHLY}
 NAMES = list(FIELDS)
 KINDS = {name: kind for name, (_, kind) in FIELDS.items()}
 SCALE = {"money": 2, "rate": 6, "int": 0}
+CODES = [name for name in NAMES if KINDS[name] == "codes"]
+CODE_ROW = np.array([CODES.index(n) if n in CODES else -1 for n in NAMES], np.int32)
+BIT = {0: 1, 1: 2, 2: 4, 3: 8, 4: 16, 5: 32, 98: 64, 99: 128}       # any other code is 256
 TABLE = 1024                                      # slots in the name lookup, a power of two
 
 
@@ -110,9 +114,10 @@ RECORD_HASH = np.uint64(_hash(RECORD.encode()))
 
 
 @njit(nogil=True, cache=True)
-def _scan(buf, keys, slots, record, start, stop, seen):
+def _scan(buf, keys, slots, record, start, stop, seen, code_row, bits):
     """One pass over whole records. Fills start/stop with where each field's text sits, per row,
-    and `seen` with how often it appeared. Returns the number of closed records."""
+    `seen` with how often it appeared, and `bits` with every code given. Returns the number of closed
+    records."""
     n, row, pos = len(buf), 0, 0
     mask = len(keys) - 1
     cap = start.shape[1]
@@ -176,6 +181,19 @@ def _scan(buf, keys, slots, record, start, stop, seen):
             if seen[col, row] == 0:
                 start[col, row], stop[col, row] = a, b
             seen[col, row] += 1
+            if code_row[col] >= 0:
+                code, ok = 0, True
+                for p in range(a, b):
+                    if 48 <= buf[p] <= 57:
+                        code = code * 10 + (buf[p] - 48)
+                    else:
+                        ok = False
+                bit = 256
+                if ok and code <= 5:
+                    bit = 1 << code
+                elif ok and code >= 98 and code <= 99:
+                    bit = 64 << (code - 98)
+                bits[code_row[col], row] |= bit
     return row
 
 
@@ -336,6 +354,16 @@ def _gather(buf, start, stop, offsets, data):
     offsets[len(start)] = at
 
 
+@njit(nogil=True, cache=True)
+def _fingerprint(buf, start, stop, out):
+    """64 bits that stand for the text, for matching the same loan across files."""
+    for i in range(len(start)):
+        h = np.uint64(1469598103934665603)
+        for p in range(start[i], stop[i]):
+            h = (h ^ np.uint64(buf[p])) * np.uint64(1099511628211)
+        out[i] = h
+
+
 def _text(buf, start, stop) -> pa.Array:
     length = int(np.maximum(stop - start, 0).sum())
     offsets, data = np.zeros(len(start) + 1, np.int32), np.zeros(max(length, 1), np.uint8)
@@ -362,13 +390,17 @@ class Batch:
 
 
 def scan(piece: bytes, fields: Iterable[str] | None = None) -> Batch:
-    """Read whole records out of one piece of a file."""
+    """Read whole records out of one piece of a file. The column `key` is always there: it matches a
+    loan across files."""
     buf = np.frombuffer(piece, np.uint8)
     cap = piece.count(b"assets>") + 1
     start, stop = np.zeros((len(NAMES), cap), np.int64), np.zeros((len(NAMES), cap), np.int64)
     seen = np.zeros((len(NAMES), cap), np.uint8)
-    rows = _scan(buf, HASHES, SLOTS, RECORD_HASH, start, stop, seen)
-    columns: dict[str, np.ndarray | pa.Array] = {}
+    bits = np.zeros((len(CODES), cap), np.int64)
+    rows = _scan(buf, HASHES, SLOTS, RECORD_HASH, start, stop, seen, CODE_ROW, bits)
+    key = np.empty(rows, np.uint64)
+    _fingerprint(buf, start[0, :rows], stop[0, :rows], key)
+    columns: dict[str, np.ndarray | pa.Array] = {"key": key}
     unread, repeated = {}, {}
     wanted = set(fields) if fields is not None else None
     for i, name in enumerate(NAMES):
@@ -378,6 +410,9 @@ def scan(piece: bytes, fields: Iterable[str] | None = None) -> Batch:
         a, b = start[i, :rows], stop[i, :rows]
         if kind == "text":
             columns[column] = _text(buf, a, b)
+            bad = 0
+        elif kind == "codes":
+            columns[column] = np.where(bits[CODE_ROW[i], :rows] > 0, bits[CODE_ROW[i], :rows], MISSING)
             bad = 0
         else:
             out = np.empty(rows, np.int64)
@@ -414,9 +449,9 @@ def whole_records(pieces: Iterable[bytes]) -> Iterator[bytes]:
         yield left
 
 
-def read(pieces: Iterable[bytes]) -> Batch:
+def read(pieces: Iterable[bytes], fields: Iterable[str] | None = None) -> Batch:
     """A whole file, from its pieces in order."""
-    parts = [scan(p) for p in whole_records(pieces)]
+    parts = [scan(p, fields) for p in whole_records(pieces)]
     parts = [p for p in parts if p.rows]
     if not parts:
         return Batch({FIELDS[n][0]: np.empty(0, np.int64) for n in NAMES}, 0, {}, {})

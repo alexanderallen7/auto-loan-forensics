@@ -106,7 +106,7 @@ def test_only_the_loan_file_comes_down(quiet, method):
     noise = bytes(rng.randrange(256) for _ in range(400_000))
     whole = zipped({"0001-26-1.txt": noise, "ex102.xml": loans, "ex103.xml": b"<comments/>"}, method)
     server = Server({"0001-26-1.zip": whole})
-    entry, raw, total = zipread.fetch_loans(client(server, quiet), "edgar/data/1/2/0001-26-1.zip")
+    [(entry, raw)], total = zipread.fetch_loans(client(server, quiet), "edgar/data/1/2/0001-26-1.zip")
     assert entry.name == "ex102.xml" and total == len(whole)
     assert b"".join(zipread.unpack(raw, entry, 5000)) == loans
     if method == zipfile.ZIP_DEFLATED:
@@ -117,7 +117,7 @@ def test_damaged_bytes_are_refused(quiet):
     whole = zipped({"ex102.xml": b"<a>" + b"x" * 5000 + b"</a>"}, zipfile.ZIP_STORED)
     hurt = bytearray(whole)
     hurt[2000] ^= 1
-    entry, raw, _ = zipread.fetch_loans(client(Server({"z.zip": bytes(hurt)}), quiet), "z.zip")
+    [(entry, raw)], _ = zipread.fetch_loans(client(Server({"z.zip": bytes(hurt)}), quiet), "z.zip")
     with pytest.raises(zipread.BadZip, match="checksum"):
         b"".join(zipread.unpack(raw, entry))
 
