@@ -6,7 +6,7 @@
   <h1>Did the rate cover it?</h1>
   {{ holds(v('pricing.all.return') > v('pricing.all.treasury') and v('pricing.all.top_band_return') < v('pricing.all.best_band_return'), 'the rate covered the losses on average, and the return peaks and falls') }}
   {% call in_short() %}
-  <p>On average, yes: these loans charged {{ r('pricing.all.charged') }} a year and returned {{ r('pricing.all.return') }} after losses, when a 2-year Treasury note paid {{ r('pricing.all.treasury') }}. The return peaks at rates of {{ r('pricing.all.best_band') }} and falls from there.</p>
+  <p>On average, yes: these loans charged {{ r('pricing.all.charged') }} a year and returned {{ r('pricing.all.return') }} after losses, when a 2-year Treasury note paid {{ r('pricing.all.treasury') }}. The return is highest at rates of {{ r('pricing.all.best_band') }} and lower at every rate above that.</p>
   {% endcall %}
 
   <h2>Pick a group of loans</h2>
@@ -27,13 +27,17 @@
 
   <h2>Where a higher rate stopped paying</h2>
   <div class="prose">
-    <p>For deals sold in {{ r('rule.compared_first') }}, the best return came at rates of {{ r('pricing.year_points.2018.peak') }}. For deals sold in {{ r('rule.compared_last') }}, it came at {{ r('pricing.year_points.2023.peak') }}. {% if v('pricing.moved.peak.answer') %}The difference is larger than chance would explain{% else %}That difference could be chance{% endif %}: the 95% interval runs from {{ r('pricing.moved.peak.low') }} to {{ r('pricing.moved.peak.high') }} of interest rate.</p>
-    <p>{% if v('pricing.year_points.2023.break_even') < 0.3 %}In the later deals, every rate band from {{ r('pricing.year_points.2023.break_even') }} up returned less than a Treasury note.{% else %}Even the highest rates in the later deals returned more than a Treasury note.{% endif %}</p>
+    {% set y = 'pricing.year_points.' %}{% set m = 'pricing.moved.' %}
+    <p>Before looking, I picked two years to compare, {{ r('rule.compared_first') }} and {{ r('rule.compared_last') }}. {% if v(y + '2018.peak') == v(y + '2023.peak') %}The best return came at the same rates in both, {{ r(y + '2023.peak') }}, with a 95% interval on the difference from {{ r(m + 'peak.low') }} to {{ r(m + 'peak.high') }} of interest rate.{% else %}The best return came at rates of {{ r(y + '2018.peak') }} in the first and {{ r(y + '2023.peak') }} in the second. {% if v(m + 'peak.answer') %}The difference is larger than chance would explain{% else %}That difference could be chance{% endif %}: the 95% interval runs from {{ r(m + 'peak.low') }} to {{ r(m + 'peak.high') }} of interest rate.{% endif %} {% if v(y + '2018.break_even') >= 0.3 and v(y + '2023.break_even') >= 0.3 %}In neither year did high rates fall short of a Treasury note.{% elif v(y + '2023.break_even') < 0.3 %}In the later deals, every rate band from {{ r(y + '2023.break_even') }} up returned less than a Treasury note.{% endif %}</p>
+    {{ holds(v(y + 'after_fee.2023.break_even') < 0.3 <= v(y + 'after_fee.2018.break_even') and v(m + 'after_fee.break_even.answer') and not v(m + 'same_lenders.after_fee.break_even.answer'), 'after the fee, the highest rates fell short in 2023 and not in 2018, and not at the same lenders') }}
+    <p>The servicing fee changes that. After it, rates from {{ r(y + 'after_fee.2023.break_even') }} up fell short of a Treasury note in the later deals and none did in the earlier ones, a shift larger than chance would explain. It goes away among the {{ r(m + 'same_lenders.count') }} lenders with deals in both years, which points to a change in who was selling deals.</p>
+    {{ holds(v(y + '2020.peak').startswith('26%') and v(y + '2022.break_even') < 0.3 and v('pricing.year.2020.return') > v('pricing.year.2018.return') > v('pricing.year.2022.return'), '2020 was the best year and 2022 the worst') }}
+    <p>The years in between moved much more. Deals sold in 2020 earned the most at rates of {{ r(y + '2020.peak') }}, helped by stimulus payments and rising used-car prices. In deals sold in 2022 the best rates were {{ r(y + '2022.peak') }}, and from {{ r(y + '2022.break_even') }} up every band returned less than a Treasury note.</p>
   </div>
   <div class="pair">
     <figure>
       <p class="figure-title">Return after losses, by the year the deal was sold</p>
-      <p class="figure-sub">Highlighted: {{ r('rule.compared_first') }} and {{ r('rule.compared_last') }}. Gray: the other years.</p>
+      <p class="figure-sub">Named: the two years compared, and 2020 and 2022, the best and the worst. Gray: the others.</p>
       <div class="chart" id="c-years"></div>
       <details class="numbers" id="t-years"></details>
     </figure>

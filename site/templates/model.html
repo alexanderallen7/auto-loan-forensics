@@ -6,7 +6,7 @@
 <div class="shell opening">
   <h1>Which loans go bad?</h1>
   {% call in_short() %}
-  <p>Given two loans from one deal, one that was charged off within 24 months and one that wasn't, the credit score picks the right one {{ r('model.24.score.auc_words') }} of the time, the lender's rate {{ r('model.24.rate.auc_words') }}, and a model using everything in the file {{ r('model.24.boosted.auc_words') }}. {% if v('model.boosting_better') %}Gradient boosting did better than a simple scorecard by more than chance would explain.{% else %}Gradient boosting was not clearly better than a simple scorecard a bank could defend.{% endif %}</p>
+  <p>Given two loans from one deal, one that was charged off within 24 months and one that wasn't, the credit score picks the right one {{ r('model.24.score.auc_words') }} of the time, the lender's rate {{ r('model.24.rate.auc_words') }}, and a model using everything in the file {{ r('model.24.boosted.auc_words') }}. {% if v('model.boosting_better') %}Gradient boosting did a little better than a simple scorecard, by more than chance would explain.{% else %}Gradient boosting was not clearly better than a simple scorecard a bank could defend.{% endif %}</p>
   {% endcall %}
 
   <h2>How well each one ranks loans</h2>
@@ -37,18 +37,24 @@
   <p class="source">Log loss and Brier score measure how far the forecast chances were from what happened. Lower is better for both.</p>
 
   <h2>Were the forecast chances right?</h2>
+  {% set y = 'model.24.year.' %}{{ holds(v(y + '2020.boosted.expected') > 1.3 * v(y + '2020.actual') and v(y + '2022.boosted.expected') < 0.8 * v(y + '2022.actual') and (v(y + '2020.boosted.auc') - v(y + '2022.boosted.auc')) | abs < 0.01 and (v('model.24.boosted.expected') / v('model.24.actual') - 1) | abs < 0.1, 'the boosted model was close on average, too high for 2020 and too low for 2022') }}
+  <div class="prose">
+    <p>On average, close: gradient boosting expected {{ r('model.24.boosted.expected') }} of loans to be charged off within 24 months, and {{ r('model.24.actual') }} were. That average hides two misses that cancel out. For deals sold in 2020 it expected {{ r(y + '2020.boosted.expected') }} and {{ r(y + '2020.actual') }} went bad, because stimulus payments and rising used-car prices held losses down. For deals sold in 2022 it expected {{ r(y + '2022.boosted.expected') }} and {{ r(y + '2022.actual') }} went bad. It ranked loans equally well in both years, with an AUC of {{ r(y + '2020.boosted.auc') }} and {{ r(y + '2022.boosted.auc') }}, but a lender couldn't have trusted the level.</p>
+  </div>
   <figure>
     <p class="figure-title">Loans in ten groups, from safest to riskiest by the model</p>
     <p class="figure-sub">A dot on the dashed line means the forecast matched what happened. Below it, fewer loans went bad than the model expected.</p>
     <ul class="legend" id="l-calibration"></ul>
     <div class="chart" id="c-calibration"></div>
     <details class="numbers" id="t-calibration"></details>
-    <p class="source">Source: SEC EDGAR loan files, test deals only. Many test deals were sold in 2020 and 2021, when stimulus payments and rising used-car prices held losses down. No model trained on earlier years could have known that.</p>
+    <p class="source">Source: SEC EDGAR loan files, test deals only, all years together.</p>
   </figure>
 
   <h2>What the ranking is worth in dollars</h2>
   <div class="prose">
-    <p>A lender could have used the model inside each rate band, where every borrower pays about the same. Across all bands, the riskiest fifth lost {{ r('model.fifths.all_rates.fifth5.loss') }} of every $10,000 lent and the safest fifth {{ r('model.fifths.all_rates.fifth1.loss') }}.</p>
+    <p>A lender could have used the model inside each rate band, where every borrower pays about the same. Across all bands, the riskiest fifth lost {{ r('model.fifths.all_rates.fifth5.loss') }} of every $10,000 lent and the safest fifth {{ r('model.fifths.all_rates.fifth1.loss') }}. After losses the riskiest fifth returned {{ r('model.fifths.all_rates.fifth5.return') }} a year and the safest {{ r('model.fifths.all_rates.fifth1.return') }}, a difference of {{ r('model.fifths.all_rates.return_gap') }} with a 95% interval from {{ r('model.fifths.all_rates.return_gap_low') }} to {{ r('model.fifths.all_rates.return_gap_high') }}.</p>
+    {{ holds(v('model.fifths.28%_and_up.fifth5.return') < 0 < v('model.fifths.28%_and_up.fifth1.return') and v('model.fifths.under_4%.return_gap') > 0, 'the ranking is worth most at the highest rates and nothing at the lowest') }}
+    <p>It is worth the most where rates are highest. At {{ r('pricing.all.top_band') }}, the safest fifth returned {{ r('model.fifths.28%_and_up.fifth1.return') }} a year and the riskiest {{ r('model.fifths.28%_and_up.fifth5.return') }}. At rates under <span class="example">4%</span> it was worth nothing: the riskiest fifth returned {{ r('model.fifths.under_4%.fifth5.return') }} and the safest {{ r('model.fifths.under_4%.fifth1.return') }}.</p>
   </div>
   <figure>
     <p class="figure-title">Net loss per $10,000 lent, safest and riskiest fifth within each rate band</p>
@@ -62,7 +68,7 @@
   <h2>What the rate knows that the file doesn't show</h2>
   <div class="prose">
     <p>Two borrowers can look the same in the file and still be charged different rates. Loans whose rate was highest for what the file shows were charged off {{ r('model.rate_gap.ratio') }} times as often as loans whose rate was lowest. After taking off what a model without the rate already expected, a gap of {{ r('model.rate_gap.unexplained_gap') }} is left, with a 95% interval from {{ r('model.rate_gap.unexplained_gap_low') }} to {{ r('model.rate_gap.unexplained_gap_high') }}.</p>
-    <p>So the lender's rate carries something about the borrower that isn't in the file. It could be income details, how the dealer wrote the loan, or a down payment. The files can't say which.</p>
+    <p>So the lender's rate carries something about the borrower that isn't in the file. It could be something on the application, such as time in a job, or how the dealer wrote the loan. The files can't say which.</p>
   </div>
   <div class="pair">
     <figure>
@@ -97,6 +103,24 @@
     <thead><tr><th>Models fitted on</th><th class="num">Deals behind them</th><th class="num">Charge-offs learned from</th></tr></thead>
     <tbody>{% for x in model.refits %}<tr><th>{{ x.day }}</th><td class="num">{{ r('model.refit.' + x.day + '.deals') }}</td><td class="num">{{ r('model.refit.' + x.day + '.charge_offs') }}</td></tr>{% endfor %}</tbody>
   </table></div>
+  {% endcall %}
+  {{ holds(v('trace.filed_by_the_sale') == v('trace.deals') and (v('trace.everyone.shuffled') - 0.5) | abs < 0.01 and v('trace.everyone.without_moving') > v('trace.everyone.all') - 0.05, 'nothing from after the sale turned up in the trace') }}
+  {% call details("Is that too good to be true?") %}
+  <div class="prose">
+    <p>My plan says to treat an AUC above {{ r('rule.too_good_auc') }} inside a deal as a bug until it has been traced, and gradient boosting averages {{ r('trace.everyone.all') }}. So I looked for anything from after the sale that could have reached it, on {{ r('trace.loans') }} loans from all {{ r('trace.deals') }} test deals.</p>
+  </div>
+  <div class="table-wrap"><table class="facts" style="min-width:min(100%,34rem)">
+    <thead><tr><th>Test</th><th class="num">AUC within deals</th></tr></thead>
+    <tbody>
+    {% for k, text in [('all', 'As scored'), ('shuffled', "Each deal's outcomes shuffled among its loans"), ('without_days_late', 'Days late at the cutoff hidden from the model'), ('without_moving', 'Everything that changes as a loan is paid hidden'), ('on_time', 'Only loans that were on time at the cutoff'), ('same_score', 'Only loans in the same credit score band'), ('1_to_6', 'Charge-offs in the first half year'), ('7_to_12', 'Charge-offs in the second half year'), ('13_to_24', 'Charge-offs in the second year')] %}
+    <tr><th>{{ text }}</th><td class="num">{{ r('trace.everyone.' + k) }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  <div class="prose">
+    <p>Nothing turned up. For all {{ r('trace.filed_by_the_sale') }} deals, the inputs come from a file that was public by the day of the sale. With the outcomes shuffled, the model does no better than a coin. Hiding what changes from month to month costs it little.</p>
+    <p>The score is high because of the good pools. It averages {{ r('trace.prime.all') }} in prime pools and {{ r('trace.subprime.all') }} in subprime ones. Credit scores also spread wider in a prime pool, where the middle four fifths of loans cover {{ r('trace.prime.score_spread') }} points against {{ r('trace.subprime.score_spread') }} in a subprime one, so there is more to tell loans apart by.</p>
+  </div>
   {% endcall %}
   {{ onward([('forecasts.html', 'Four loss forecasts'), ('open.html', 'Open deals'), ('methods.html', 'Methods')]) }}
 </div>

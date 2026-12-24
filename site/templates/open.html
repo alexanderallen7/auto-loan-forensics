@@ -48,6 +48,8 @@
     </tbody>
   </table></div>
   <p class="source">Points are percentage points of the money lent. A minus sign in the difference means my forecast missed by less.</p>
+  {{ holds(v('open.month12.bias') < 0 and v('open.month24.bias') < 0 and v('open.end.bias') < 0, 'the forecasts for open deals ran low') }}
+  <div class="prose"><p>The last column shows which way I missed. My forecasts ran low: losses since 2024 came in above what earlier deals pointed to, by {{ r('open.month12.bias_size') }} over the next year on average.</p></div>
 
   {% call details("How a forecast is made") %}
   <div class="prose">

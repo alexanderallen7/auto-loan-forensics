@@ -10,16 +10,18 @@
 
   <h2>What is in the data</h2>
   <div class="prose">
-    <p>Every registered U.S. car loan deal that has filed loan-by-loan data: {{ r('data.deals_found') }} deals from {{ r('data.lenders') }} lender programs, sold from {{ r('data.first_sale') }} to {{ r('data.last_sale') }}. They hold {{ r('data.loans_words') }} loans and {{ r('data.loan_months_words') }} monthly records of what each loan did. The newest filing here was made on {{ r('data.last_filing') }}.</p>
+    <p>Every registered U.S. car loan deal that has filed loan-by-loan data: {{ r('data.deals_found') }} deals from {{ r('data.lenders') }} lender programs. {% if v('data.deals_too_new') %}Of those, {{ r('data.deals_too_new') }} are too new to have filed a month yet. The other {{ r('data.deals') }}{% else %}They{% endif %} were sold from {{ r('data.first_sale') }} to {{ r('data.last_sale') }} and hold {{ r('data.loans_words') }} loans and {{ r('data.loan_months_words') }} monthly records of what each loan did. The newest filing here was made on {{ r('data.last_filing') }}.</p>
     <p>Other companies file the same kind of data, and I left them out: {{ r('data.left.leases') }} lease deals, {{ r('data.left.motorcycles') }} motorcycle deals, {{ r('data.left.set_up') }} companies that only set up trusts, and {{ r('data.left.other_assets') }} with other kinds of loans, mostly commercial mortgages.</p>
     <p>These are loans lenders chose to sell in registered deals. Many subprime deals are sold privately and never file, credit unions rarely file, and lenders keep a lot of loans themselves. So nothing here describes all car loans.</p>
   </div>
 
   <h2>Checked against the lenders' own reports</h2>
   <div class="prose">
-    <p>Each deal's trust also files a short monthly report. I read {{ r('data.reports') }} of them and compared three totals with what the loan files add up to: the number of loans, the charge-offs and the net loss. A deal counts only if all three match within limits I set beforehand. {{ r('data.deals_reconciled') }} of {{ r('data.deals') }} deals pass.</p>
+    <p>Each deal's trust also files a short monthly report. I read {{ r('data.reports') }} of them and compared three totals with what the loan files add up to: the number of loans, the charge-offs and the net loss. A deal counts only if every total its reports give matches within the plan's limits. {{ r('data.deals_reconciled') }} of {{ r('data.deals') }} deals pass. Not every report prints every total: charge-offs could be compared in {{ r('crosscheck.charge_offs.deals') }} deals and net loss in {{ r('crosscheck.net_loss.deals') }}.</p>
     <p>For the middle deal, charge-offs in the two sources differ by {{ r('crosscheck.charge_offs.middle_gap') }}. Over every deal that could be checked, the loan files show {{ r('crosscheck.charge_offs.ours') }} of charge-offs and the reports {{ r('crosscheck.charge_offs.theirs') }}.</p>
-    <p>As an outside check, I compared the share of loans running late with rates LoanTape publishes from the same SEC files. Over {{ r('crosscheck.months') }} months, the share 60 or more days late differs by {{ r('crosscheck.all.late_60.average_gap') }} on average.</p>
+    <p>As an outside check, I compared the share of loans running late with rates LoanTape publishes from the same SEC files. Over {{ r('crosscheck.months') }} months, the share 60 or more days late differs by {{ r('crosscheck.all.late_60.average_gap') }} on average and the share 30 or more days late by {{ r('crosscheck.all.late_30.average_gap') }}. The widest gap was {{ r('crosscheck.subprime.late_30.widest_year') }}, for subprime loans in 2017, and the plan says to look into any year past half a point.</p>
+    {{ holds(v('crosscheck.all.late_60_their_way.average_gap') < v('crosscheck.all.late_60.average_gap') and v('crosscheck.all.late_30_their_way.average_gap') < 0.5 * v('crosscheck.all.late_30.average_gap'), 'counting the sale files closes most of the gap with LoanTape') }}
+    <p>The reason seems to be where a deal starts. I count from the first month after the sale, and LoanTape's totals fit a count that also takes in the file each lender puts up at the sale, when almost nobody is late yet. Counted that way, the average gaps shrink to {{ r('crosscheck.all.late_60_their_way.average_gap') }} and {{ r('crosscheck.all.late_30_their_way.average_gap') }}, and the widest to {{ r('crosscheck.subprime.late_30_their_way.widest_year') }}.</p>
   </div>
   {% if left_out %}
   {% call details("Deals left out, and why") %}
@@ -63,7 +65,7 @@
       <li>Capital One files recoveries as negative numbers. Ally and Fifth Third file charge-offs with later recoveries already taken off.</li>
       <li>AmeriCredit and GM Financial keep what a repossessed car sold for in a separate column. Carvana's older files count it twice.</li>
       <li>CarMax repeats a written-off amount in a later month. Santander books the same money twice when a loan comes back to life.</li>
-      <li>Exeter hides part of each loan number, so two loans can end up with the same one. I told them apart by amount, dates, term, car value and score.</li>
+      <li>Exeter masks part of each loan number, so two loans can end up with the same one. I told them apart by amount, dates, term, car value and score.</li>
       <li>In some Exeter deals, every loan opens at zero and its balance arrives as an adjustment a month later.</li>
       <li>A credit score of zero means the lender gave none. Those loans are their own group and are never filled in.</li>
     </ul>
@@ -72,13 +74,13 @@
 
   <h2>How the models were kept honest</h2>
   <div class="prose">
-    <p>A model that peeks at the future looks brilliant and is worthless. Every input comes from a file that was public by the day the deal was sold, and loans added to a deal later are not scored. Every loss a model learned from had been reported before the deals it was tested on. Anything that looked too good was treated as a bug until I had traced it.</p>
+    <p>If a model has seen what happened next, its score means nothing. So every input comes from a file that was public by the day the deal was sold, and loans added to a deal later are not scored. Every loss a model learned from had been reported before the deals it was tested on. Anything that looked too good was treated as a bug until I had traced it, and the <a href="model.html">model page</a> shows what I checked when a score came out higher than I expected.</p>
     <p>The <a href="{{ repo('docs/model_validation.md') }}">validation report</a> goes through the models the way a bank's reviewers would, with an independent check in R, limits on use and what to watch.</p>
   </div>
 
   <h2>The plan came first</h2>
   <div class="prose">
-    <p>I wrote down the questions, definitions, limits and pass marks before computing any result. The <a href="{{ repo('docs/plan.md') }}">plan</a> has been changed {{ r('plan.changes') }} times since, mostly because a file did not work the way its description says. Each change is listed with its reason, and {{ r('plan.changes_after') }} of them came after a trial run on part of the data. The two case studies are different: I picked them after I knew how they turned out.</p>
+    <p>I wrote down the questions, definitions, limits and pass marks before computing any result. The <a href="{{ repo('docs/plan.md') }}">plan</a> has been changed {{ r('plan.changes') }} times since, mostly because a file did not work the way its description says. Each change is listed with its reason. {{ r('plan.changes_trial') }} of them came after a trial run on part of the data{% if v('plan.changes_full') %} and {{ r('plan.changes_full') }} after I had seen the full results, and those say which numbers they touch{% endif %}. The two case studies are different: I picked them after I knew how they turned out.</p>
   </div>
 
   <h2>What this can't tell you</h2>

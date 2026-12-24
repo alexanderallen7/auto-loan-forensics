@@ -28,7 +28,7 @@
     const deals = A.table(all), lender = $("#d-lender"), pick = $("#d-deal"), asked = new URLSearchParams(location.search).get("deal"), start = deals.find((d) => d.deal === asked) || deals.find((d) => d.deal === "santander-drive-2022-1") || deals[0];
     const names = Object.entries(all.lenders).sort((a, b) => d3.ascending(a[1], b[1]));
     lender.innerHTML = names.map(([slug, name]) => `<option value="${slug}">${name}</option>`).join("");
-    const fill = (slug) => { pick.innerHTML = deals.filter((d) => d.lender === slug).reverse().map((d) => `<option value="${d.deal}">${d.name.slice(all.lenders[slug].length + 1)}, sold ${d.sold.slice(0, 7)}${d.ended ? "" : ", still running"}</option>`).join(""); };
+    const fill = (slug) => { pick.innerHTML = deals.filter((d) => d.lender === slug).reverse().map((d) => `<option value="${d.deal}">${d.name.slice(all.lenders[slug].length + 1)}, sold ${fmt.date(d.sold).replace(/ \d+,/, "")}${d.ended ? "" : ", still running"}</option>`).join(""); };
     const open = (deal, push) => A.json(`data/deals/${deal}.json`).then((d) => { show(d, all.lenders[d.lender]); if (push) history.replaceState(null, "", `?deal=${deal}`); }).catch((e) => A.failed("#c-deal", e));
     lender.value = start.lender; fill(start.lender); pick.value = start.deal;
     lender.addEventListener("change", () => { fill(lender.value); open(pick.value, true); });

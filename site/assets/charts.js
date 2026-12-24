@@ -81,7 +81,7 @@
   function zero(f, y) { if (y.domain()[0] < 0) f.g.append("line").attr("x1", 0).attr("x2", f.w).attr("y1", y(0)).attr("y2", y(0)).attr("stroke", C.ink2); }
   function reference(f, y, words, side = "end", up = true) {
     f.g.append("line").attr("x1", 0).attr("x2", f.w).attr("y1", y).attr("y2", y).attr("stroke", C.ink2).attr("stroke-width", 1.5).attr("stroke-dasharray", "6 4");
-    f.g.append("text").attr("x", side === "end" ? f.w : 4).attr("y", up ? y - 6 : y + 15).attr("text-anchor", side).attr("class", "label halo").text(words);
+    f.g.append("text").attr("x", side === "end" ? f.w : side === "middle" ? f.w / 2 : 4).attr("y", up ? y - 6 : y + 15).attr("text-anchor", side).attr("class", "label halo").text(words);
   }
   function legend(el, items) {
     const line = (i) => `<svg class="stroke" width="26" height="8" aria-hidden="true"><line x1="0" x2="26" y1="4" y2="4" stroke="${i.color}" stroke-width="${i.width || 2.5}"${i.dash || i.kind === "dash" ? ` stroke-dasharray="${i.dash || "6 4"}"` : ""}/></svg>`;
@@ -113,24 +113,25 @@
     axisBottom(f, x, { format: d3.format(".0%"), title: "Interest rate charged" });
     const band = d3.area().x((d) => x(d.charged)).y0((d) => y(d.kept)).y1((d) => y(d.charged)), line = (k) => d3.line().x((d) => x(d.charged)).y((d) => y(d[k]));
     f.g.append("path").attr("d", band(pts)).attr("fill", C.red).attr("opacity", 0.13);
-    // The Treasury label goes on the first of four spots that nothing else runs through.
-    const reach = (150 / f.w) * (x.domain()[1] - x.domain()[0]), at = { start: pts.filter((d) => d.charged < x.domain()[0] + reach), end: pts.filter((d) => d.charged > x.domain()[1] - reach) };
-    const clear = ([side, up]) => at[side].every((d) => { const gap = (y(safe) - y(d.kept)) * (up ? 1 : -1); return gap < -6 || gap > 26; }) && (up || (f.h - y(safe) > 20 && Math.abs(y(0) - y(safe) - 10) > 12));
-    const [side, up] = [["end", true], ["start", true], ["end", false], ["start", false]].find(clear) || ["start", true];
+    // The Treasury label goes on the first spot that nothing else runs through: at either end, or in the middle on a narrow screen.
+    const keptAt = (px) => { const at = pts.findIndex((d) => x(d.charged) >= px), i = at < 0 ? pts.length - 1 : Math.max(1, at), [p, q] = [pts[i - 1], pts[i]]; return y(p.kept) + (y(q.kept) - y(p.kept)) * Math.max(0, Math.min(1, (px - x(p.charged)) / Math.max(1, x(q.charged) - x(p.charged)))); };
+    const across = (from, to) => d3.range(from, to + 1, 6).map(keptAt), span = { start: [0, 140], end: [f.w - 140, f.w], middle: [f.w / 2 - 70, f.w / 2 + 70] };
+    const clear = ([side, up]) => across(...span[side]).every((line) => { const gap = (y(safe) - line) * (up ? 1 : -1); return gap < -3 || gap > 26; }) && (up || (f.h - y(safe) > 20 && Math.abs(y(0) - y(safe) - 10) > 12));
+    const [side, up] = [["end", true], ["start", true], ["end", false], ["start", false], ["middle", true], ["middle", false]].find(clear) || ["start", true];
     reference(f, y(safe), `2-year Treasury, ${fmt.pct(safe)}`, side, up);
     f.g.append("path").attr("d", line("charged")(pts)).attr("fill", "none").attr("stroke", C.red).attr("stroke-width", 2);
     f.g.append("path").attr("d", line("kept")(pts)).attr("fill", "none").attr("stroke", C.blue).attr("stroke-width", 2.5).attr("stroke-linejoin", "round");
     f.g.selectAll("circle").data(pts).join("circle").attr("cx", (d) => x(d.charged)).attr("cy", (d) => y(d.kept)).attr("r", 4.5).attr("fill", C.blue).attr("stroke", C.paper).attr("stroke-width", 2);
     // "What was kept" goes under its line, or over it in the red gap, wherever the Treasury line and its label are not in the way.
-    const a = pts[Math.floor(pts.length * 0.3)], spot = (share) => pts[Math.min(pts.length - 1, Math.floor(pts.length * share))], base = (d, under) => y(d.kept) + (under ? 22 : -12);
-    const free = ([d, under]) => {
-      const middle = x(d.charged), top = base(d, under) - 14, bottom = base(d, under) + 4, [near, far] = side === "start" ? [0, 130] : [f.w - 130, f.w], [from, to] = up ? [y(safe) - 20, y(safe)] : [y(safe), y(safe) + 20];
-      return !(middle + 46 > near && middle - 46 < far && bottom > from && top < to) && !(top < y(safe) && bottom > y(safe)) && bottom < f.h - 2 && (under || y(d.kept) - y(d.charged) > 36);
+    const a = pts[Math.floor(pts.length * 0.3)], spot = (share) => pts[Math.min(pts.length - 1, Math.floor(pts.length * share))], base = (d, drop) => y(d.kept) + drop;
+    const free = ([d, drop]) => {
+      const under = drop > 0, middle = x(d.charged), top = base(d, drop) - 14, bottom = base(d, drop) + 4, [near, far] = span[side], [from, to] = up ? [y(safe) - 20, y(safe)] : [y(safe), y(safe) + 20], line = across(Math.max(0, middle - 48), Math.min(f.w, middle + 48));
+      return middle > 46 && middle < f.w - 46 && !(middle + 46 > near && middle - 46 < far && bottom > from && top < to) && !(top < y(safe) && bottom > y(safe)) && bottom < f.h - 2 && line.every((v) => (under ? v < top - 1 : v > bottom + 1)) && (under || y(d.kept) - y(d.charged) > 36);
     };
-    const [b, under] = [[0.72, true], [0.6, true], [0.5, true], [0.6, false], [0.5, false], [0.72, false], [0.4, true]].map(([share, low]) => [spot(share), low]).find(free) || [spot(0.72), true];
+    const [b, drop] = [22, 32, 42, -12, 54].flatMap((v) => [0.72, 0.6, 0.5, 0.4, 0.3, 0.8].map((share) => [spot(share), v])).find(free) || [spot(0.72), 22];
     const top = f.g.append("text").attr("class", "strong halo").attr("x", x(a.charged) - 8).attr("y", y(a.charged) - 8).attr("text-anchor", "end").text("What the loans charged"), wide = top.node().getComputedTextLength();
     if (x(a.charged) - 8 - wide < 4) { const at = pts.find((d) => x(d.charged) - 8 - wide >= 4) || pts[pts.length - 1]; top.attr("x", Math.max(wide + 4, x(at.charged) - 8)).attr("y", y(at.charged) - 8); }
-    f.g.append("text").attr("class", "strong halo").attr("x", x(b.charged)).attr("y", base(b, under)).attr("text-anchor", "middle").text("What was kept");
+    f.g.append("text").attr("class", "strong halo").attr("x", x(b.charged)).attr("y", base(b, drop)).attr("text-anchor", "middle").text("What was kept");
     if (y(b.kept) - y(b.charged) > 60) f.g.append("text").attr("class", "strong").attr("x", x(b.charged)).attr("y", (y(b.kept) + y(b.charged)) / 2 + 4).attr("text-anchor", "middle").style("fill", "#8f2413").text("Lost to unpaid loans");
     const mids = pts.map((d) => x(d.charged)), cuts = [0, ...mids.slice(1).map((m, i) => (m + mids[i]) / 2), f.w];
     const hit = f.g.selectAll("rect.hit").data(pts).join("rect").attr("class", "hit").attr("x", (d, i) => cuts[i]).attr("width", (d, i) => Math.max(1, cuts[i + 1] - cuts[i])).attr("height", f.h).attr("fill", "transparent");
@@ -153,7 +154,7 @@
     const all = series.flatMap((s) => s.points), x = d3.scaleLinear().domain([0, opts.months || d3.max(all, (p) => p[0])]).range([0, f.w]);
     const y = d3.scaleLinear().domain([Math.min(0, d3.min(all, (p) => p[1])), opts.top || Math.max(0.002, d3.max(all, (p) => p[1]) * 1.06)]).nice().range([f.h, 0]);
     axisLeft(f, y, { format: (v) => `${round(v * 100, 2)}%`, title: opts.yTitle ?? "Net loss, share of the money lent" });
-    axisBottom(f, x, { title: "Months since the deal's cutoff date", values: d3.range(0, x.domain()[1] + 1, x.domain()[1] > 40 ? 12 : 6) });
+    axisBottom(f, x, { title: "Months since the deal's cutoff date", values: d3.range(0, x.domain()[1] + 1, x.domain()[1] > 40 ? 12 : x.domain()[1] > 9 ? 6 : 1), format: d3.format("d") });
     if (opts.band) f.g.append("path").attr("d", d3.area().x((p) => x(p[0])).y0((p) => y(p[1])).y1((p) => y(p[2]))(opts.band)).attr("fill", C.blue).attr("opacity", 0.13);
     const line = d3.line().x((p) => x(p[0])).y((p) => y(p[1]));
     series.forEach((s) => {

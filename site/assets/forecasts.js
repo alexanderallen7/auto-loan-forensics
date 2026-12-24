@@ -30,6 +30,23 @@
     });
     A.numbers("#t-years", [{ name: "Year sold", text: true, value: (q) => q.year }, { name: "Deals", value: (q) => q.deals }, { name: "Average loss after 24 months", value: (q) => fmt.pct(q.actual, 2) }, ...KEYS.map((k) => ({ name: `${NAMES[k]}, forecast less actual`, value: (q) => `${A.round(q[`${k}_bias`] * 100, 2).toFixed(2)} points` }))], years);
 
+    const yearly = Object.entries(d.against_published["24"].years).map(([year, v]) => ({ year, ...v })).filter((q) => q.deals >= 5);
+    A.responsive("#c-ratio", () => {
+      const f = A.frame("#c-ratio", { height: 300, margin: { top: 30, right: 12, bottom: 46, left: 46 }, label: "Loss after 24 months as a share of the published number, middle deal of each year of sale" });
+      const x = d3.scaleBand().domain(yearly.map((q) => q.year)).range([0, f.w]).padding(0.3), y = d3.scaleLinear().domain([0, Math.max(1.1, d3.max(yearly, (q) => q.median) * 1.05)]).range([f.h, 0]), wide = Math.min(56, x.bandwidth());
+      A.axisLeft(f, y, { format: d3.format(".0%"), title: "Share of the published number", values: [0, 0.25, 0.5, 0.75, 1] });
+      const g = f.g.selectAll("g.y").data(yearly).join("g").attr("transform", (q) => `translate(${x(q.year) + x.bandwidth() / 2},0)`);
+      g.append("rect").attr("x", -wide / 2).attr("width", wide).attr("y", (q) => y(q.median)).attr("height", (q) => f.h - y(q.median)).attr("rx", 2).attr("fill", C.red);
+      g.append("text").attr("class", "label").attr("y", (q) => y(q.median) - 7).attr("text-anchor", "middle").text((q) => fmt.pct(q.median, 0));
+      A.reference(f, y(1), "Published number", "start");
+      f.g.append("line").attr("x2", f.w).attr("y1", f.h).attr("y2", f.h).attr("stroke", C.axis);
+      f.g.selectAll("text.x").data(yearly).join("text").attr("class", "x").attr("x", (q) => x(q.year) + x.bandwidth() / 2).attr("y", f.h + 17).attr("text-anchor", "middle").text((q) => q.year);
+      f.g.append("text").attr("x", f.w).attr("y", f.h + 35).attr("text-anchor", "end").text("Year the deal was sold");
+      g.append("rect").attr("x", -x.step() / 2).attr("width", x.step()).attr("height", f.h).attr("fill", "transparent");
+      A.hover(g, (q) => `<b>Deals sold in ${q.year}</b><br>Middle deal had lost ${fmt.pct(q.median, 0)} of the published number<br>${q.above} of ${q.deals} deals were above it`);
+    });
+    A.numbers("#t-ratio", [{ name: "Year sold", text: true, value: (q) => q.year }, { name: "Deals", value: (q) => q.deals }, { name: "Middle deal, share of the published number", value: (q) => fmt.pct(q.median, 0) }, { name: "Deals above the published number", value: (q) => q.above }], yearly);
+
     const book = d.against_published.end, lenders = Object.entries(book.lenders).map(([name, v]) => ({ name, value: v.median, ...v, color: C.red })).sort((a, b) => b.value - a.value);
     A.responsive("#c-lenders", () => A.bars("#c-lenders", lenders, { left: 134, right: 50, max: Math.max(1.05, d3.max(lenders, (r) => r.value)), format: d3.format(".0%"), show: (v) => fmt.pct(v, 0), title: "Actual loss as a share of the published assumption", label: "Actual loss over the published assumption for each lender",
       tip: (r) => `<b>${r.name}</b><br>Middle deal lost ${fmt.pct(r.median, 0)} of the published number<br>${r.above} of ${r.deals} deals ran above it` }));

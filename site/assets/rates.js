@@ -36,7 +36,7 @@
 
   // ------------------------------------------------------------------ returns by rate, one line for each year
   function years(d) {
-    const all = Object.entries(d.by_year.main).map(([year, v]) => ({ year: +year, ...v })), bright = { 2018: C.ink, 2023: C.blue }, bands = d.rate_bands;
+    const all = Object.entries(d.by_year.main).map(([year, v]) => ({ year: +year, ...v })), bright = { 2018: C.ink, 2020: C.blue, 2022: C.red, 2023: C.ink2 }, bands = d.rate_bands;
     A.responsive("#c-years", () => {
       const f = A.frame("#c-years", { height: 330, margin: { top: 30, right: 52, bottom: 46, left: 44 }, label: "Return after losses by interest rate band, one line for each year of sale" });
       const used = d3.range(bands.length).filter((j) => all.some((y) => y.returns[j] != null)), x = d3.scalePoint().domain(used).range([0, f.w]).padding(0.2);
@@ -47,13 +47,13 @@
       f.g.append("text").attr("x", f.w).attr("y", f.h + 35).attr("text-anchor", "end").text("Interest rate charged, percent");
       const line = d3.line().defined((p) => p[1] != null).x((p) => x(p[0])).y((p) => y(p[1])), order = [...all].sort((a, b) => (bright[a.year] ? 1 : 0) - (bright[b.year] ? 1 : 0));
       order.forEach((v) => {
-        const pts = used.map((j) => [j, v.returns[j]]), last = pts.filter((p) => p[1] != null).pop();
+        const pts = used.map((j) => [j, v.returns[j]]);
         const g = f.g.append("g");
         g.append("path").attr("d", line(pts)).attr("fill", "none").attr("stroke", bright[v.year] || C.gray).attr("stroke-width", bright[v.year] ? 3 : 1.5);
         g.append("path").attr("d", line(pts)).attr("fill", "none").attr("stroke", "transparent").attr("stroke-width", 12);
-        if (bright[v.year]) g.append("text").attr("class", "strong halo").attr("x", x(last[0]) + 7).attr("y", y(last[1])).attr("dy", "0.35em").text(v.year);
         A.hover(g.datum(v), (q) => `<b>Deals sold in ${q.year}</b><br>${fmt.int(q.loans)} loans in ${q.deals} deals<br>Best band: ${bands[q.peak]}<br>2-year Treasury ${fmt.pct(q.treasury)}`);
       });
+      A.endLabels(f, all.filter((v) => bright[v.year]).map((v) => ({ name: v.year, points: used.map((j) => [j, v.returns[j]]).filter((p) => p[1] != null) })), x, y);
     });
     A.numbers("#t-years", [{ name: "Interest rate", text: true, value: (j) => bands[j] }, ...all.map((v) => ({ name: v.year, value: (j) => fmt.pct(v.returns[j]) }))], d3.range(bands.length).filter((j) => all.some((v) => v.returns[j] != null)));
 

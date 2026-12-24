@@ -8,7 +8,7 @@
   {% endcall %}
 
   {{ boxes(r('pricing.all.charged'), r('pricing.all.cost'), r('pricing.all.return'), r('pricing.all.treasury')) }}
-  <p class="fed-note">Every U.S. car loan contract opens with four boxes like these, written for the borrower. These are the lender's side: {{ r('pricing.all.balance') }} of loans whose rates were not subsidized, in {{ r('pricing.all.deals') }} deals old enough to judge.</p>
+  <p class="fed-note">Car loan contracts in the U.S. carry four boxes like these, written for the borrower. These are the lender's side: {{ r('pricing.all.balance') }} of loans whose rates were not subsidized, in {{ r('pricing.all.deals') }} deals old enough to judge.</p>
 
   <figure>
     {{ holds(v('pricing.all.top_band_return') < v('pricing.all.best_band_return'), 'the highest rates did not earn the most') }}
@@ -26,25 +26,26 @@
       <p><a href="rates.html">Pick a lender, year and credit score</a></p>
     </li>
     <li>
-      {{ holds(v('model.24.rate_vs_score.auc_low') > 0, "the lender's rate says more than the credit score") }}
-      <h2>The lender's rate says more than the credit score</h2>
+      {{ holds(v('model.24.rate_vs_score.auc_low') > 0, "the lender's rate says a little more than the credit score") }}
+      <h2>The lender's rate says a little more than the credit score</h2>
       <p>Take two loans from one deal, one that went bad and one that didn't. The credit score picks out the bad one {{ r('model.24.score.auc_words') }} of the time, the interest rate {{ r('model.24.rate.auc_words') }}, and a model with everything in the file {{ r('model.24.boosted.auc_words') }}.</p>
       <p><a href="model.html">See how the models did</a></p>
     </li>
     <li>
-      {{ holds(v('foresight.actual_over_published.end.median') < 1, 'lenders assumed more loss than came') }}
+      {% set newer = 'foresight.actual_over_published.24.years.2024.' %}
+      {{ holds(v('foresight.actual_over_published.end.median') < 1 and v(newer + 'above') / v(newer + 'deals') > 3 * v('foresight.actual_over_published.end.above') / v('foresight.actual_over_published.end.deals'), 'lenders assumed more loss than came, and newer deals run closer') }}
       <h2>Lenders assumed more loss than came</h2>
-      <p>Of {{ r('foresight.actual_over_published.end.deals') }} finished deals with a published loss assumption, {{ r('foresight.actual_over_published.end.above') }} lost more than it. The middle deal lost {{ r('foresight.actual_over_published.end.median_words') }} of what its lender had assumed.</p>
+      <p>Of {{ r('foresight.actual_over_published.end.deals') }} finished deals with a published loss assumption, {{ r('foresight.actual_over_published.end.above') }} lost more than it. The middle deal lost {{ r('foresight.actual_over_published.end.median_words') }} of what its lender had assumed. Newer deals run closer to it: {{ r(newer + 'above') }} of the {{ r(newer + 'deals') }} sold in 2024 were above it after two years.</p>
       <p><a href="forecasts.html">Compare four forecasts</a></p>
     </li>
   </ul>
 
   <h2>What this is built from</h2>
-  <div class="prose"><p>Lenders bundle car loans into deals and sell bonds backed by them. Since late 2016 they have had to file every loan in a registered deal with the SEC, every month. This project reads all of it: {{ r('data.deals') }} deals sold from {{ r('data.first_sale') }} to {{ r('data.last_sale') }} by {{ r('data.lenders') }} lender programs.</p></div>
+  <div class="prose"><p>Lenders bundle car loans into deals and sell bonds backed by them. Since late 2016 they have had to file every loan in a registered deal with the SEC, every month. This project reads all of it, for the {{ r('data.deals') }} deals with a month on file, sold from {{ r('data.first_sale') }} to {{ r('data.last_sale') }} by {{ r('data.lenders') }} lender programs.</p></div>
   <ul class="built">
     <li><b>{{ r('data.loans_words') }}</b>loans, {{ r('data.pool') }} in all</li>
     <li><b>{{ r('data.loan_months_words') }}</b>loan-month records from {{ r('data.loan_files') }} files</li>
-    <li><b>{{ r('data.deals_reconciled') }} of {{ r('data.deals') }}</b>deals match their own monthly reports on loan count, charge-offs and net loss</li>
+    <li><b>{{ r('data.deals_reconciled') }} of {{ r('data.deals') }}</b>deals match the totals in their own monthly reports</li>
     <li><b>{{ r('data.charged_off') }}</b>loans charged off</li>
   </ul>
   {% block shots %}{% endblock %}

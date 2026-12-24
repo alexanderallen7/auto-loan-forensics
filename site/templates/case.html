@@ -27,7 +27,7 @@
       <details class="numbers" id="t-case"></details>
     </div>
   </div>
-  <p class="source">Source: the deal's loan files (Exhibit 102), monthly reports (Form 10-D) and prospectus (Form 424B) on SEC EDGAR. Squares are rounded to whole loans. The forecasts use only what was public when the deal was sold.</p>
+  <p class="source">Source: the deal's loan files (Exhibit 102), monthly reports (Form 10-D) and prospectus (Form 424B) on SEC EDGAR. Squares are rounded to whole loans, and a group of fewer than {{ r('rule.min_group') }} loans is counted with the next better one. The forecasts use only what was public when the deal was sold.</p>
 
   {% block story %}{% endblock %}
 

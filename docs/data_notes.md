@@ -63,7 +63,7 @@ accession number.
   one of them, because an extension moves it. After the change 1, 11 and 1 loans are left without a match.
 - **Nissan** 2025-B numbers its loans one way in its launch files and another way every month after. No
   number is shared, and all 52,533 loans have the same facts.
-- **Exeter** hides part of each number, and different loans can end up with the same one. In Exeter
+- **Exeter** masks part of each number, and different loans can end up with the same one. In Exeter
   2024-1, 37 numbers each stand for two loans in the first three months. Month 4 brings 36 new numbers
   and month 5 another 265, for loans that were there before. They are told apart and matched by the
   same facts. An early version of the loader lost them and the charge-off check failed by 0.58%.
