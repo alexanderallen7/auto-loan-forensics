@@ -1,0 +1,116 @@
+"""One row per deal: what was sold and when, how it is going, and whether its files agree with its reports."""
+from __future__ import annotations
+
+import calendar
+import datetime as dt
+import duckdb
+import pyarrow as pa
+import pyarrow.parquet as pq
+
+from . import config, jobs
+from .groups import LTV, SCORE_OK, SQL, credit_group
+from .ingest import deal_months as D
+from .ingest import forecasts as F
+from .ingest import index as ix
+from .ingest import loans as L
+from .ingest import rules as R
+
+OUT = config.LAKE / "deals.parquet"
+MONTH_DAYS = 365.25 / 12
+QUIET_DAYS = 75                              # a deal with no filing for this long has ended
+
+
+def month_end(period: int) -> dt.date:
+    year, month = period // 12, period % 12 + 1
+    return dt.date(year, month, calendar.monthrange(year, month)[1])
+
+
+def as_day(number: int) -> dt.date:
+    """20220131 as a date. A day past the end of its month is read as the last one."""
+    year, month, day = number // 10000, number // 100 % 100, number % 100
+    return dt.date(year, month, min(day, calendar.monthrange(year, month)[1]))
+
+
+def balances_as_of(notes: dict, cutoff: dt.date, stated: float | None) -> dt.date:
+    """The day the opening balances show. A pool that opens at the balance the lender stated is the pool
+    at the cutoff. Otherwise it is where the launch file ends or, when the first monthly file goes back
+    over the same month, where the launch file begins."""
+    launch, first = notes["launch_file"], notes["first_file"]
+    if stated and abs(notes["opening_balance"] / 100 / stated - 1) < 0.0005 or not launch:
+        return cutoff
+    at_the_end = abs(first["opened"] - launch["closed"]) <= abs(first["opened"] - launch["opened"])
+    day = as_day(launch["ends"]) if at_the_end else as_day(launch["begins"]) - dt.timedelta(days=1)
+    return day if abs((day - cutoff).days) <= 45 and day < month_end(notes["first_period"]) else cutoff
+
+
+def months_between(start: dt.date, end: dt.date) -> float:
+    return (end - start).days / MONTH_DAYS
+
+
+def _pool(deal: str, con: duckdb.DuckDBPyConnection) -> dict:
+    """The pool at the cutoff, weighted by balance."""
+    path = str(R.LOANS / f"{deal}.parquet").replace("\\", "/")
+    weigh = lambda value, where="true": f"sum(case when {where} then {value} * opening_balance end) / nullif(sum(case when {where} then opening_balance end), 0)"
+    share = lambda what: f"sum(case when {what} then opening_balance end) * 1.0 / nullif(sum(opening_balance), 0)"
+    row = con.sql(f"""select count(*) loans_counted, sum(opening_balance) / 100.0 opening_balance,
+        {weigh('score * 1.0', f'coalesce({SCORE_OK}, false)')} score, {share(f'not coalesce({SCORE_OK}, false)')} no_score_share,
+        {weigh('rate / 1e6', 'rate is not null')} rate, {weigh('term * 1.0', 'term > 0')} term,
+        {weigh(f'least({LTV}, 3)', 'coalesce(vehicle_value, 0) > 0')} ltv, {weigh('pti / 1e6', 'pti between 1 and 1000000')} pti,
+        {share(SQL['used'] + ' = 1')} used_share, {share(SQL['subsidized'] + ' = 1')} subsidized_share,
+        {weigh('(term - months_left_0) * 1.0', 'months_left_0 > 0 and term >= months_left_0')} age_at_cutoff,
+        sum((ending = {R.CHARGED_OFF})::int) loans_charged_off, sum((ending = {R.PAID_OFF})::int) loans_paid_off,
+        sum((ending = {R.UNEXPLAINED})::int) loans_unexplained, sum((ending = {R.REMOVED})::int) loans_removed
+        from read_parquet('{path}') where opening_balance > 0""")
+    return dict(zip(row.columns, row.fetchall()[0]))
+
+
+def _row(deal: str, prospectus: dict, check: dict, filings: list[dict], last_filing: dt.date, con) -> dict:
+    notes = R.notes_of(deal)
+    reports = pq.read_table(D.DEAL_MONTHS / f"{deal}.parquet").to_pylist()
+    files = {r["period"]: r for r in pq.read_table(R.POOL / f"{deal}.parquet").to_pylist()}
+    lender = next(x for x in ix.LENDERS if x.slug == jobs.lender_of(deal))
+    pool = _pool(deal, con)
+    cutoff = prospectus.get("cutoff")
+    if cutoff is None:                                          # two deals were sold before the index starts
+        first = min(r["period_start"] for r in reports if r["period_start"]) if any(r["period_start"] for r in reports) else month_end(notes["first_period"]).replace(day=1)
+        cutoff = first - dt.timedelta(days=1)
+    size = next((r["pool_original"] for r in reports if r["pool_original"]), None) or prospectus.get("balance_stated")
+    zero, first_end = balances_as_of(notes, cutoff, size), month_end(notes["first_period"])
+    # The first period often covers a month and a half or two months, and it is given its true length.
+    stretch, first_months = round(months_between(zero, first_end), 4), max(1, round(months_between(cutoff, first_end)))
+    shared = [r for r in reports if r["period"] in files]
+    told = sum(r["recovered"] or 0 for r in shared if r["recovered"] is not None)
+    ours = sum(files[r["period"]]["recovery"] for r in shared if r["recovered"] is not None) / 100
+    scale = round(told / ours, 6) if ours > 0 and told > 0 and len([r for r in shared if r["recovered"] is not None]) >= 0.9 * len(shared) else None
+    last = max((r for r in reports), key=lambda r: r["period"])
+    newest = max(r["filed"] for r in filings)
+    ended = (last_filing - newest).days > QUIET_DAYS or (last["pool_end"] is not None and last["pool_end"] <= 0)
+    size = size or pool["opening_balance"]
+    return {"deal": deal, "lender": lender.slug, "lender_name": lender.name, "cik": filings[0]["cik"],
+            "trust": next(r["name"] for r in filings), "sold": L.sale_date(filings), "cutoff": cutoff, "balances_as_of": zero,
+            "sale_year": L.sale_date(filings).year, "sale_quarter": f"{L.sale_date(filings).year}Q{(L.sale_date(filings).month + 2) // 3}",
+            "first_period": notes["first_period"], "first_stretch": stretch, "first_months": first_months, "months": notes["months"],
+            "age": notes["months"] - 1 + first_months, "last_period": notes["first_period"] + notes["months"] - 1,
+            "last_filed": newest, "ended": ended, "pool": size, "loans": notes["loans"], **pool, "credit_group": credit_group(pool["score"]),
+            "servicing_fee": notes.get("servicing_fee"), "recovery_scale": scale,
+            "net_loss": last["cum_net_loss"], "net_loss_share": None if last["cum_net_loss"] is None or not size else last["cum_net_loss"] / size,
+            "pool_left": None if last["pool_end"] is None or not size else last["pool_end"] / size,
+            "keeps": prospectus.get("keeps"), "published_life": prospectus.get("life"), "published_to_call": prospectus.get("to_call"),
+            "published_timing": prospectus.get("timing"), "prospectus": prospectus.get("link"),
+            "unexplained_share": notes["unexplained_either_way"], "launch_used": notes["launch_used"],
+            "reconciles": bool(check.get("passes")), "files": sum(1 for r in filings if r["form"] in ix.LOAN_FORMS)}
+
+
+def build(only: list[str] | None = None) -> pa.Table:
+    prospectuses = {r["deal"]: r for r in pq.read_table(F.OUT).to_pylist()}
+    checks = {r["deal"]: r for r in pq.read_table(jobs.CHECKS).to_pylist()} if jobs.CHECKS.exists() else {}
+    filings = jobs.by_deal(jobs.ALL_FORMS)
+    last_filing = max(r["filed"] for rows in filings.values() for r in rows)
+    con = duckdb.connect(config={"threads": 4, "memory_limit": "1GB"})
+    stored = sorted(p.stem for p in R.POOL.glob("*.parquet") if (D.DEAL_MONTHS / p.name).exists() and (not only or p.stem in only))
+    rows = [_row(d, prospectuses.get(d, {}), checks.get(d, {}), filings[d], last_filing, con) for d in stored]
+    table = pa.Table.from_pylist(rows)
+    if not only:
+        pq.write_table(table, OUT.with_suffix(".part"), compression="zstd")
+        OUT.with_suffix(".part").replace(OUT)
+    return table

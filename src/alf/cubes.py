@@ -1,0 +1,79 @@
+"""Monthly cash and balances by group of loans, one file per deal.
+
+The loan-by-month tables are far too big to go through for every question, so each deal is added up once
+into three small tables:
+
+  cash_rate_score   by interest rate band, credit score band and subsidy
+  cash_rate_ltv     by interest rate band, new or used, loan-to-value band and subsidy
+  late              by credit score band and how late the loan is
+
+Month 0 is the cutoff. A loan the lender takes back in a deal's last month is counted as still open then,
+because lenders code every loan that way when a deal is called.
+"""
+from __future__ import annotations
+
+import duckdb
+import pyarrow.parquet as pq
+
+from . import config
+from .groups import SQL
+from .ingest import rules as R
+
+OUT = config.LAKE / "cubes"
+TABLES = {"cash_rate_score": ("rate_band", "score_band", "subsidized"),
+          "cash_rate_ltv": ("rate_band", "used", "ltv_band", "subsidized"),
+          "late": ("score_band", "bucket")}
+LATE = "(case when days_late < 1 then 0 when days_late < 30 then 1 when days_late < 60 then 2 when days_late < 90 then 3 else 4 end)"
+LATE_NAMES = ["on time", "1 to 29 days late", "30 to 59 days late", "60 to 89 days late", "90 or more days late"]
+
+
+def _path(folder, deal: str) -> str:
+    return "read_parquet('" + str(folder / f"{deal}.parquet").replace("\\", "/") + "')"
+
+
+def build(deal: str, threads: int = 2, memory: str = "900MB") -> dict[str, int]:
+    last = R.notes_of(deal)["months"]
+    con = duckdb.connect(config={"threads": threads, "memory_limit": memory})
+    con.sql(f"""create temp table l as select loan, opening_balance, days_late_0, ending, end_month, last_month,
+                {', '.join(f'{sql}::tinyint {name}' for name, sql in SQL.items())} from {_path(R.LOANS, deal)}""")
+    # In the last month a loan taken back is put back at the balance that was paid for it.
+    con.sql(f"""create temp table m as
+        select m.loan, m.month, m.interest::bigint interest, m.principal::bigint principal, m.recovery::bigint recovery, m.chargeoff::bigint chargeoff,
+               m.adjustment::bigint adjustment, m.other::bigint other,
+               case when back then 0 else m.repurchase end::bigint repurchase,
+               case when back then m.repurchase else greatest(m.balance, 0) end::bigint balance,
+               m.days_late, l.* exclude (loan)
+        from (select m.*, (l.ending = {R.REMOVED} and l.end_month = {last} and m.month = {last} and m.repurchase > 0) back
+              from {_path(R.MONTHS, deal)} m join l using (loan)) m join l using (loan)""")
+    sizes = {}
+    for table, keys in TABLES.items():
+        if table == "late":
+            by = "score_band"
+            query = f"""
+                select 0::smallint as "month", {by}, {LATE.replace('days_late', 'days_late_0')}::tinyint bucket, count(*)::int loans, sum(opening_balance)::bigint balance,
+                       0::bigint chargeoff, 0::bigint recovery from l where opening_balance > 0 group by 1, 2, 3
+                union all
+                select "month", {by}, (case when balance > 0 then {LATE} else -1 end)::tinyint, sum((balance > 0)::int)::int, sum(balance)::bigint,
+                       sum(chargeoff)::bigint, sum(recovery)::bigint from m group by 1, 2, 3"""
+        else:
+            by = ", ".join(keys)
+            query = f"""
+                select 0::smallint as "month", {by}, count(*)::int loans, sum(opening_balance)::bigint balance,
+                       sum(case when days_late_0 >= 60 then opening_balance else 0 end)::bigint late_balance, 0::bigint interest, 0::bigint principal,
+                       0::bigint recovery, 0::bigint repurchase, 0::bigint chargeoff, 0::bigint adjustment, 0::int charged_off_loans
+                from l where opening_balance > 0 group by all
+                union all
+                select "month", {by}, sum((balance > 0)::int)::int, sum(balance)::bigint, sum(case when days_late >= 60 then balance else 0 end)::bigint,
+                       sum(interest)::bigint, sum(principal)::bigint, sum(recovery)::bigint, sum(repurchase)::bigint, sum(chargeoff)::bigint, sum(adjustment)::bigint,
+                       sum((ending = {R.CHARGED_OFF} and end_month = "month")::int)::int
+                from m group by all"""
+        got = con.sql(f"select * from ({query}) order by all").arrow()
+        got = got.read_all() if hasattr(got, "read_all") else got
+        folder = OUT / table
+        folder.mkdir(parents=True, exist_ok=True)
+        path = folder / f"{deal}.parquet"
+        pq.write_table(got, path.with_suffix(".part"), compression="zstd")
+        path.with_suffix(".part").replace(path)
+        sizes[table] = got.num_rows
+    con.close()
+    return sizes

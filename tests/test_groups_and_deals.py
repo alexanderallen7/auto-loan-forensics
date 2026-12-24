@@ -1,0 +1,80 @@
+"""Bands, the date a deal's balances show, and the monthly tables by group."""
+from __future__ import annotations
+
+import datetime as dt
+
+import duckdb
+import numpy as np
+import pyarrow as pa
+import pyarrow.parquet as pq
+import pytest
+
+from alf import config, cubes, deals, groups
+from alf.ingest import rules as R
+
+
+def test_bands_put_each_edge_in_the_band_above_it():
+    rows = pa.table({"rate": [0, 39_999, 40_000, 199_999, 200_000, 280_000, None], "score": [499, 500, 0, 901, 779, 780, None],
+                     "amount": [79_99, 80_00, 100_00, 119_99, 140_00, 50_00, 50_00], "vehicle_value": [100_00] * 5 + [0, None],
+                     "new_used": [1, 2, 4, 2, 1, 1, None], "subvented": [1, 2, 4, 3, 64, 0, None]})
+    got = duckdb.sql(f"select {', '.join(f'{sql} {name}' for name, sql in groups.SQL.items())} from rows").fetchall()
+    names = list(groups.SQL)
+    band = lambda what: [r[names.index(what)] for r in got]
+    assert band("rate_band") == [0, 0, 1, 8, 9, 13, -1]
+    assert band("score_band") == [0, 1, -1, -1, 7, 8, -1]          # 0 and 901 are not credit scores
+    assert band("ltv_band") == [0, 1, 2, 2, 4, -1, -1]
+    assert band("used") == [0, 1, -1, 1, 0, 0, -1]
+    assert band("subsidized") == [0, 1, 1, 1, 1, -1, -1]           # any code but "no subsidy", alone or with it
+    assert len(groups.RATE_NAMES) == len(config.RATE_EDGES) and len(groups.SCORE_NAMES) == len(config.SCORE_EDGES)
+    assert (groups.name("rate_band", 13), groups.name("score_band", 1), groups.name("score_band", -1)) == ("28% and up", "500 to 539", "no score")
+
+
+def notes(opened: float, launch: tuple | None, first: tuple, period: int = 2022 * 12 + 1) -> dict:
+    side = lambda x: x and dict(zip(("begins", "ends", "opened", "closed"), x))
+    return {"opening_balance": opened, "launch_file": side(launch), "first_file": side(first), "first_period": period}
+
+
+@pytest.mark.parametrize("what, cutoff, stated, given, expected", [
+    ("Exeter 2022-1: the files run by calendar month", dt.date(2022, 1, 23), 871.8,
+     notes(86498, (20220101, 20220131, 87480, 86498), (20220201, 20220228, 86498, 84590)), dt.date(2022, 1, 31)),
+    ("Carvana 2021-N1: the pool opens at the balance in the prospectus", dt.date(2021, 3, 7), 400.0,
+     notes(40000, (20210201, 20210228, 40000, 40000), (20210301, 20210331, 40000, 39320), 2021 * 12 + 2), dt.date(2021, 3, 7)),
+    ("the first monthly file goes back over the launch file's month", dt.date(2019, 6, 3), 503.0,
+     notes(50378, (20190601, 20190630, 50378, 48520), (20190601, 20190731, 50378, 46490), 2019 * 12 + 6), dt.date(2019, 5, 31)),
+    ("no launch file", dt.date(2017, 3, 31), None, notes(1000, None, (20170401, 20170430, 1000, 900), 2017 * 12 + 3), dt.date(2017, 3, 31)),
+    ("a launch file dated long before the sale is not believed", dt.date(2022, 1, 31), 500.0,
+     notes(40000, (20210801, 20210831, 41000, 40000), (20220201, 20220228, 40000, 39000)), dt.date(2022, 1, 31))])
+def test_the_day_the_opening_balances_show(what, cutoff, stated, given, expected):
+    assert deals.balances_as_of(given, cutoff, stated) == expected, what
+
+
+def test_the_first_period_gets_its_true_length():
+    assert round(deals.months_between(dt.date(2020, 5, 31), dt.date(2020, 7, 31)), 2) == 2.00
+    assert round(deals.months_between(dt.date(2022, 1, 31), dt.date(2022, 2, 28)), 2) == 0.92
+
+
+def test_monthly_tables_add_up_to_the_loans(tmp_path, monkeypatch):
+    """Three loans over three months: one pays, one is written off, and one is taken out when the deal ends."""
+    for module, name in ((R, "LOANS"), (R, "MONTHS"), (cubes, "OUT")):
+        monkeypatch.setattr(module, name, tmp_path / name.lower())
+        (tmp_path / name.lower()).mkdir()
+    monkeypatch.setattr(R, "notes_of", lambda deal: {"months": 3})
+    base = dict(rate=[180_000] * 3, score=[600, 700, None], amount=[10_000_00] * 3, vehicle_value=[9_000_00] * 3, new_used=[2, 2, 2], subvented=[1, 1, 1])
+    pq.write_table(pa.table({"loan": pa.array([0, 1, 2], pa.int32()), **base, "opening_balance": [1000_00, 2000_00, 3000_00], "days_late_0": [0, 65, 0],
+                             "ending": [R.OPEN, R.CHARGED_OFF, R.REMOVED], "end_month": [3, 2, 3], "last_month": [3, 3, 3]}), tmp_path / "loans" / "d.parquet")
+    zero = dict.fromkeys(("interest", "principal", "other", "adjustment", "chargeoff", "recovery", "repo_proceeds", "repurchase"), 0)
+    rows = [dict(zero, loan=0, month=m, balance=1000_00 - 100_00 * m, principal=100_00, interest=15_00, days_late=0) for m in (1, 2, 3)]
+    rows += [dict(zero, loan=1, month=1, balance=2000_00, days_late=95), dict(zero, loan=1, month=2, balance=0, chargeoff=2000_00, days_late=0),
+             dict(zero, loan=1, month=3, balance=0, recovery=700_00, days_late=0)]
+    rows += [dict(zero, loan=2, month=m, balance=3000_00, days_late=0) for m in (1, 2)] + [dict(zero, loan=2, month=3, balance=0, repurchase=3000_00, days_late=0)]
+    pq.write_table(pa.Table.from_pylist([{**r, "loan": r["loan"]} for r in rows]), tmp_path / "months" / "d.parquet")
+    cubes.build("d", threads=1)
+    got = {k: pq.read_table(tmp_path / "out" / k / "d.parquet").to_pylist() for k in cubes.TABLES}
+    total = lambda table, what, **where: sum(r[what] for r in got[table] if all(r[k] == v for k, v in where.items()))
+    for table in ("cash_rate_score", "cash_rate_ltv"):
+        assert total(table, "balance", month=0) == 6000_00 and total(table, "late_balance", month=0) == 2000_00 and total(table, "loans", month=0) == 3
+        assert (total(table, "principal"), total(table, "chargeoff"), total(table, "recovery"), total(table, "charged_off_loans")) == (300_00, 2000_00, 700_00, 1)
+        # the loan taken out in the last month is put back at its balance, because the deal was called
+        assert total(table, "balance", month=3) == 700_00 + 3000_00 and total(table, "repurchase") == 0
+    assert total("cash_rate_score", "balance", month=0, score_band=-1) == 3000_00
+    assert total("late", "balance", month=1, bucket=4) == 2000_00 and total("late", "loans", month=1) == 3
