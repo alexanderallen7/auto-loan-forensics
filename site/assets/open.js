@@ -5,9 +5,10 @@
     const lender = $("#o-lender"), group = $("#o-group"), nameOf = (r) => r.name.split(" ").slice(0, -1).join(" ");
     const lenders = d3.sort(Array.from(d3.group(rows, (r) => r.lender), ([slug, r]) => [slug, nameOf(r[0]), r.length]), (d) => d[1]);
     lender.innerHTML = `<option value="all">All lenders</option>${lenders.map(([slug, name, n]) => `<option value="${slug}">${name}, ${n} open</option>`).join("")}`;
-    const asked = new URLSearchParams(location.search).get("lender");
-    lender.value = lenders.some(([slug]) => slug === asked) ? asked : "santander-drive";
+    const link = new URLSearchParams(location.search), asked = link.get("lender"), wanted = link.get("group");
+    lender.value = asked === "all" || lenders.some(([slug]) => slug === asked) ? asked : "santander-drive";
     if (lender.selectedIndex < 0) lender.value = lenders[0][0];
+    if (Array.from(group.options).some((o) => o.value === wanted)) group.value = wanted;
     A.legend("#l-open", [{ name: "Lost so far", color: C.red, kind: "dot" }, { name: "My forecast for the end, with its range", color: C.blue, kind: "dot" }, { name: "The lender's published assumption", color: C.gold, kind: "dot" }]);
 
     function draw() {
@@ -29,8 +30,7 @@
       });
       A.numbers("#t-open", [{ name: "Deal", text: true, value: (r) => `<a href="deals.html?deal=${r.deal}">${r.name}</a>` }, { name: "Months since cutoff", value: (r) => r.age }, { name: "Pool left", value: (r) => fmt.pct(r.left, 0) }, { name: "Lost so far", value: (r) => fmt.pct(r.net, 2) },
         { name: "In 12 months", value: (r) => fmt.pct(r.in_12, 2) }, { name: "At the end", value: (r) => fmt.pct(r.end, 2) }, { name: "Range", value: (r) => `${fmt.pct(r.low, 2)} to ${fmt.pct(r.high, 2)}` }, { name: "Published", value: (r) => (r.published == null ? "" : fmt.pct(r.published, 2)) }], some);
-      const query = new URLSearchParams(lender.value === "all" ? {} : { lender: lender.value });
-      history.replaceState(null, "", `${location.pathname}${query.size ? `?${query}` : ""}`);
+      history.replaceState(null, "", `${location.pathname}?${new URLSearchParams({ lender: lender.value, ...(group.value === "all" ? {} : { group: group.value }) })}`);
     }
     [lender, group].forEach((el) => el.addEventListener("change", draw));
     draw();
