@@ -200,6 +200,9 @@ def reconcile(deal: str, loans_in_prospectus: int | None = None) -> dict:
         checks.append(Check("net loss", net, told, limit))
         out["month_gaps"] = sum(abs(files[p]["chargeoff"] / 100 - rows[p]["charged_off"]) > 1 for p in shared if rows[p]["charged_off"] is not None)
         out["balance_gap"] = (None if rows[last]["pool_end"] is None else files[last]["end_balance"] / 100 - rows[last]["pool_end"])
+        apart = {p: (files[p]["end_balance"] / 100 - rows[p]["pool_end"]) / pool for p in shared if rows[p]["pool_end"]}
+        worst = max(apart, key=lambda p: abs(apart[p]), default=None)
+        out["worst_balance_gap_share"], out["worst_balance_period"] = apart.get(worst), worst
     for c in checks:
         key = c.name.replace(" ", "_").replace("-", "_")
         out.update({f"{key}_ours": c.ours, f"{key}_theirs": c.theirs, f"{key}_limit": c.limit, f"{key}_pass": c.passes})

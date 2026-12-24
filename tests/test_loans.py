@@ -402,3 +402,44 @@ def test_carvana_counted_each_sale_twice_until_the_end_of_2021():
     h = L.History(np.array([1]), [1, 2, 3], np.ones((n, t), bool), values)
     R.alike(h, np.array([9000_00]), "carvana", 2021 * 12 + 10)
     assert h.values["recovery"][0].tolist() == [4000_00, 1100_00, 5000_00]
+
+
+def history(**columns):
+    """One loan's months, with every column that is not given at zero."""
+    t = len(next(iter(columns.values())))
+    values = {k: np.zeros((1, t), np.int32) for k in L.KEPT}
+    for k, x in columns.items():
+        values[k][0] = x
+    return L.History(np.array([1]), list(range(1, t + 1)), np.ones((1, t), bool), values)
+
+
+def test_an_adjustment_the_balance_never_followed_is_dropped():
+    h = history(end_balance=[9000_00, 9000_00, 8800_00], adjustment=[0, 9000_00, 0], principal=[0, 0, 200_00])
+    notes = R.alike(h, np.array([9000_00]), "drive")
+    assert h.values["adjustment"][0].tolist() == [0, 0, 0] and notes["idle_adjustments_cents"] == 9000_00
+    left = history(end_balance=[9000_00, 0], adjustment=[0, 9000_00])                                    # this one did follow
+    assert R.alike(left, np.array([9000_00]), "drive")["idle_adjustments_cents"] == 0 and left.values["adjustment"][0, 1] == 9000_00
+
+
+def test_a_loan_marked_as_bought_back_that_carries_on_never_left():
+    opening = np.array([5600_00])
+    h = history(end_balance=[0, 5000_00, 4800_00], adjustment=[5600_00, 0, 0], principal=[0, 300_00, 200_00], zero_code=[absee.BIT[3], 0, 0])
+    notes = R.never_left(h, opening)
+    assert notes == {"never_left": 1, "never_left_cents": 5600_00}
+    assert h.values["end_balance"][0].tolist() == [5300_00, 5000_00, 4800_00]
+    assert h.values["principal"][0].tolist() == [300_00, 300_00, 200_00]          # what was missing had been paid
+    end = R.endings(h, opening, np.array([200_00]))
+    R.cash(h, opening, end)
+    assert end["ending"][0] == R.OPEN and h.values["repurchase"].sum() == 0
+    assert R.adds_up(h, opening)["unexplained_either_way"] == 0
+    stays = history(end_balance=[5000_00, 0, 0], adjustment=[600_00, 5000_00, 0], zero_code=[0, absee.BIT[3], absee.BIT[3]])
+    assert R.never_left(stays, opening)["never_left"] == 0 and R.endings(stays, opening, np.array([0]))["ending"][0] == R.REMOVED
+
+
+def test_a_payoff_that_bounced_is_not_the_end():
+    opening = np.array([5000_00])
+    still_open = history(end_balance=[0, 5000_00, 4900_00], principal=[5000_00, -5000_00, 100_00])
+    assert R.endings(still_open, opening, np.array([0]))["ending"][0] == R.OPEN
+    paid_later = history(end_balance=[0, 5000_00, 0, 0], principal=[5000_00, -5000_00, 5000_00, 0])
+    got = R.endings(paid_later, opening, np.array([0]))
+    assert (got["ending"][0], got["end_month"][0]) == (R.PAID_OFF, 3)

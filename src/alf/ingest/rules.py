@@ -19,7 +19,7 @@ from . import loans as L
 from .loans import FLOWS, History
 
 LOANS, MONTHS, POOL = config.LAKE / "loans", config.LAKE / "loan_months", config.LAKE / "pool_months"
-RULES = 4                                          # raised when a rule changes, so stored deals are worked out again
+RULES = 5                                          # raised when a rule changes, so stored deals are worked out again
 POOL_SUMS = ("chargeoff", "recovery", "end_balance", "interest", "principal", "repo_proceeds", "repurchase", "adjustment", "other")
 LEAST_CHARGEOFF = 10_000                           # $100: a smaller write-off is a leftover at payoff, not a default
 
@@ -61,7 +61,9 @@ def alike(h: History, opening: np.ndarray, lender: str = "", first_period: int =
        Carvana's files up to December 2021 hold each sale twice in the recovery column, so one comes off.
     4. The adjustment column holds payments that were reversed or refunded. They come off principal. On a
        loan already charged off the column means something else, and settle() deals with it.
-    5. California Republic shows a recovery a second time as principal.
+    5. An adjustment the balance never followed changed nothing, so it is dropped. Drive 2020-1 files the
+       whole balance of 198 loans that way in one month, and the loans carry on as before.
+    6. California Republic shows a recovery a second time as principal.
     """
     v = h.values
     rec, off, prin, adj, sale = (v[k] for k in ("recovery", "chargeoff", "principal", "adjustment", "repo_proceeds"))
@@ -99,9 +101,53 @@ def alike(h: History, opening: np.ndarray, lender: str = "", first_period: int =
     notes["payments_taken_back_cents"] = int(adj[wrong].sum(dtype=np.int64))
     prin[wrong] += adj[wrong]
     adj[wrong] = 0
+    if lender not in ADJUSTMENT_IS_LOSS:
+        idle = here & ~finished & (adj != 0) & (np.abs(left - prin - off) <= 100)
+        notes["idle_adjustments_cents"] = int(np.abs(adj[idle].astype(np.int64)).sum())
+        adj[idle] = 0
     shown_twice = here & has & (prin == rec) & (finished | (off > 0)) & (np.abs(left - off) <= 100)
     notes["recoveries_shown_as_principal_cents"] = int(prin[shown_twice].sum(dtype=np.int64))
     prin[shown_twice] = 0
+    return notes
+
+
+def never_left(h: History, opening: np.ndarray) -> dict:
+    """A loan marked as bought back, sold or moved that carries on with a balance never left. In place.
+
+    Exeter 2021-1 marks 433 loans that way in its first month and shows them as usual from the second. The
+    mark is taken off, the balance is put back, and whatever is missing from it counts as paid.
+    """
+    v, here = h.values, h.present
+    gone = here & ((v["zero_code"] & (absee.BIT[2] | absee.BIT[3] | absee.BIT[5])) > 0)
+    open_ = here & (v["end_balance"] > 0) & ~gone
+    later = np.zeros_like(open_)                                            # open in some later month
+    later[:, :-1] = np.logical_or.accumulate(open_[:, ::-1], axis=1)[:, ::-1][:, 1:]
+    wrong = gone & later
+    rows = np.flatnonzero(wrong.any(axis=1))
+    notes = {"never_left": len(rows), "never_left_cents": 0}
+    if not len(rows):
+        return notes
+    cols = {k: v[k][rows].astype(np.int64) for k in ("end_balance", "principal", "chargeoff", "adjustment", "repurchase", "zero_code")}
+    end, bad, seen = cols["end_balance"], wrong[rows], here[rows]
+    for k in ("adjustment", "repurchase"):
+        cols[k][bad] = 0
+    cols["zero_code"][bad] &= ~(absee.BIT[2] | absee.BIT[3] | absee.BIT[5])
+    needed = np.zeros(len(rows), np.int64)                                  # what the next month opened with
+    for t in range(end.shape[1] - 1, -1, -1):
+        blank = bad[:, t] & (end[:, t] <= 0)
+        end[blank, t] = needed[blank]
+        opened = np.maximum(end[:, t], 0) + sum(cols[k][:, t] for k in ("principal", "chargeoff", "adjustment", "repurchase"))
+        needed = np.where(seen[:, t], opened, needed)
+    balance = opening[rows].astype(np.int64)
+    for t in range(end.shape[1]):
+        b = bad[:, t]
+        notes["never_left_cents"] += int(balance[b].sum())
+        missing = np.where(b, balance - end[:, t] - cols["principal"][:, t] - cols["chargeoff"][:, t], 0)
+        cols["principal"][:, t] += np.maximum(missing, 0)
+        cols["adjustment"][:, t] += np.minimum(missing, 0)
+        balance = np.where(seen[:, t], end[:, t], balance)
+    for k, got in cols.items():
+        v[k][rows] = got.astype(v[k].dtype)
     return notes
 
 
@@ -124,7 +170,10 @@ def endings(h: History, opening: np.ndarray, due: np.ndarray) -> dict[str, np.nd
     taken = (v["adjustment"] >= LEAST_CHARGEOFF) & (2 * v["adjustment"].astype(np.int64) >= before) & (v["end_balance"] <= 0) & (v["chargeoff"] <= 0) & (v["zero_code"] == 0) & owed
     off = first(p & ((written >= LEAST_CHARGEOFF) & (v["chargeoff"] > 0) | code(4) & owed))
     removed = first(p & (code(2) | code(3) | code(5) | taken))
-    zero = first(p & ((v["end_balance"] <= 0) | code(1)))
+    # A payoff that bounced is not the end: the loan is paid off once it has no balance for good.
+    balance_left = p & (v["end_balance"] > 0)
+    last_owing = np.where(balance_left.any(axis=1), t - 1 - balance_left[:, ::-1].argmax(axis=1), -1)
+    zero = first(p & ((v["end_balance"] <= 0) | code(1)) & (np.arange(t)[None, :] >= last_owing[:, None]))
     last = t - 1 - p[:, ::-1].argmax(axis=1)
     seen = p.any(axis=1)
     how, when = np.full(n, OPEN, np.int8), np.full(n, t, np.int32)
@@ -282,6 +331,7 @@ def work_out(h: History, facts: dict | pa.Table, notes: dict) -> tuple[pa.Table,
     opening = facts["opening_balance"].to_numpy().astype(np.int64)
     out = dict(notes, rules=RULES)
     out.update(alike(h, opening, lender, notes.get("first_period", 0)))
+    out.update(never_left(h, opening))
     end = endings(h, opening, facts["last_due"].to_numpy())    # dated by the file's own first charge-off
     out.update(settle(h, opening))
     out.update(cash(h, opening, end, lender))
