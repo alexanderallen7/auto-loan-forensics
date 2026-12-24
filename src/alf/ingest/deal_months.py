@@ -52,6 +52,12 @@ def _signed(row: dict) -> dict:
     return row
 
 
+def _month_after(row: dict, known: dict[int, dict]) -> int | None:
+    """CarMax 2025-2 went on printing the dates of its first month on the next two reports. A report that opens
+    with the balance another one closed with belongs to the month after it."""
+    return next((p + 1 for p, r in known.items() if p + 1 not in known and r["pool_end"] and row["pool_start"] and abs(r["pool_end"] - row["pool_start"]) < 0.01), None)
+
+
 def parse(deal: str, documents_table: pa.Table) -> tuple[list[dict], list[str]]:
     """The rows of deal_months for one deal, oldest first, and the filings that could not be read."""
     lender = lender_of(deal)
@@ -75,6 +81,9 @@ def parse(deal: str, documents_table: pa.Table) -> tuple[list[dict], list[str]]:
             unread.append(f"{first['accession']} filed {first['filed']}: the report of another deal")
             continue
         period = period_of(end)
+        if period in by_period and first["form"] == "10-D" and (after := _month_after(best, by_period)):
+            period, start = after, dt.date(after // 12, after % 12 + 1, 1)
+            best |= {"period_start": start, "period_end": (start + dt.timedelta(days=31)).replace(day=1) - dt.timedelta(days=1)}
         row = {"deal": deal, "period": period, "times_filed": by_period.get(period, {}).get("times_filed", 0) + 1,
                **{k: first[k] for k in ("accession", "form", "filed", "accepted", "cik")}, **best}
         row["servicing_fee"] = next((f for d in docs if (f := reports.fee_rate(d["text"], best["pool_start"])) is not None), None)
@@ -174,8 +183,11 @@ def _loan_totals(deal: str) -> tuple[dict[int, dict], dict]:
     return {r["period"]: r for r in pq.read_table(R.POOL / f"{deal}.parquet").to_pylist()}, R.notes_of(deal)
 
 
-def reconcile(deal: str, loans_in_prospectus: int | None = None) -> dict:
-    """Loan count, charge-offs and net loss: the loan files against the monthly reports."""
+def reconcile(deal: str, loans_in_prospectus: int | None = None, balance_in_prospectus: float | None = None) -> dict:
+    """Loan count, charge-offs and net loss: the loan files against the monthly reports.
+
+    Some prospectuses describe a larger pool, cut a month before the one that was sold. Where that is the only
+    count there is, the loans still open at the end of the first month are compared with the first report."""
     files, notes = _loan_totals(deal)
     rows = {r["period"]: r for r in pq.read_table(DEAL_MONTHS / f"{deal}.parquet").to_pylist()}
     shared = sorted(set(files) & set(rows))
@@ -186,7 +198,8 @@ def reconcile(deal: str, loans_in_prospectus: int | None = None) -> dict:
     checks = [Check("loans", notes["loans"], count, None if count is None else 0.001 * count)]
     if shared and shared[0] == min(files) and checks[0].passes is False:
         out["loans_gone_early"] = gone_early(notes["loans"], count, files[shared[0]], rows[shared[0]])
-        if out["loans_gone_early"]:
+        other_pool = count == loans_in_prospectus and bool(balance_in_prospectus) and abs(balance_in_prospectus / pool - 1) > 0.0005
+        if (out["loans_gone_early"] or other_pool) and rows[shared[0]]["loans_end"]:
             checks = [Check("loans", files[shared[0]]["open_loans"], rows[shared[0]]["loans_end"], 0.001 * rows[shared[0]]["loans_end"])]
     if shared:
         last = shared[-1]

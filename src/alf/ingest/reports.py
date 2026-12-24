@@ -359,13 +359,17 @@ CARMAX = Reader(
                r"121 or more days past due", -1),
     })
 
+# Ally prints two balances. In three deals the "principal balance" is a discounted one, and the amount financed
+# is what borrowers owe. In the others the two are the same.
+_ally = lambda pick: (At(r"Aggregate Amount Financed(?= \| [\d,]+\.\d\d)", pick), At(r"Aggregate Receivables Principal Balance", pick))
+
 ALLY = Reader(
     period=(ends(r"Collection Period, Begin", r"Collection Period, End"), ends(r"^Begin(?= \|)", r"^End(?= \|)")),
     fields={
-        "pool_original": At(r"Aggregate Receivables Principal Balance"),
+        "pool_original": _ally(0),
         "loans_original": At(r"Number of Receivables"),
-        "pool_start": At(r"Aggregate Receivables Principal Balance", 1),
-        "pool_end": At(r"Aggregate Receivables Principal Balance", 2),
+        "pool_start": _ally(1),
+        "pool_end": _ally(2),
         "loans_end": At(r"Number of Receivables", 2),
         "net_loss": At(r"^Current(?= \|)", 2, after=r"Number of Units Charged-Off"),
         "cum_net_loss": (At(r"^Totals(?= \|)", 1, after=r"Number of Units Charged-Off"),
@@ -438,21 +442,28 @@ FIFTH_THIRD = Reader(
                          At(r"Receivables 150 ?\+ Days Delinquent", -1))),
     })
 
+# The first report of Ford 2020-A covers two months and shows each on its own. The balance and the late loans are
+# those at the end of the second, and the losses of both add up.
+_second = lambda words, table: (At(words, -1, after=table + r" - May$"), At(words, -1))
+_both = lambda words: (Sum(tuple(At(words, -1, after=rf"DELINQUENT RECEIVABLES - {m}$") for m in ("APRIL", "MAY"))), At(words, -1))
+
 FORD = Reader(
     period=(span(r"^Collection Period"), month(r"^Collection Period")),
     fields={
         "pool_original": At(r"^Initial Pool Balance"),
         "loans_original": At(r"^Initial Pool Balance", 1),
         "pool_start": At(r"^Pool Balance"),
-        "pool_end": At(r"^Pool Balance", -1),
-        "loans_end": At(r"^Number of Receivables Outstanding", -1),
-        "charged_off": At(r"^Realized Loss \(Charge-Offs\)", -1),
+        "pool_end": _second(r"^Pool Balance", r"^Pool Information"),
+        "loans_end": _second(r"^Number of Receivables Outstanding", r"^Pool Information"),
+        "charged_off": _both(r"^Realized Loss \(Charge-Offs\)"),
         "recovered": At(r"^\(?Recoveries\)?", -1, after=r"^Realized Loss \(Charge-Offs\)"),
-        "net_loss": At(r"^Net Loss for Current Collection Period", -1),
+        "net_loss": _both(r"^Net Loss for Current Collection Period"),
         "cum_net_loss": At(r"^Cumulative Net Loss for All Collection Periods", -1),
         "cum_net_loss_share": At(r"^Ratio of Cumulative Net Loss for all Collection Periods[^|]*", -1, share=True),
-        **late(r"^31-60 Days Delinquent", r"^61-90 Days Delinquent", r"^91-120 Days Delinquent",
-               r"^Over 120 Days Delinquent", -1),
+        "late_31": _second(r"^31-60 Days Delinquent", r"DELINQUENT RECEIVABLES"),
+        "late_61": _second(r"^61-90 Days Delinquent", r"DELINQUENT RECEIVABLES"),
+        "late_91": _second(r"^91-120 Days Delinquent", r"DELINQUENT RECEIVABLES"),
+        "late_121": _second(r"^Over 120 Days Delinquent", r"DELINQUENT RECEIVABLES"),
     })
 
 HONDA = Reader(

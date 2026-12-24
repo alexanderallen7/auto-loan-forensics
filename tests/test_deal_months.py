@@ -67,6 +67,14 @@ def test_a_corrected_report_can_come_a_year_later_and_replaces_the_first():
     assert len(unread) == 2                                    # a correction of nothing, and a first report a year late
 
 
+def test_a_report_with_last_months_dates_goes_to_the_month_it_covers():
+    march = dt.date(2024, 3, 31)
+    lines = lambda opened, closed: [toyota(march, 500)[0], f"Receivables Pool Balance | 1,000,000.00 | {opened:,.2f} | {closed:,.2f}", *toyota(march, 500)[2:]]
+    documents = [filing(a, "10-D", dt.date(2024, m, 20), lines(*b)) for a, m, b in (("a", 4, (900_000, 880_000)), ("b", 5, (880_000, 850_000)), ("c", 6, (850_000, 820_000)))]
+    rows, unread = D.parse("toyota-2019-a", pa.Table.from_pylist(documents))
+    assert [(r["accession"], r["period_end"].isoformat(), r["pool_end"]) for r in rows] == [("a", "2024-03-31", 880_000.0), ("b", "2024-04-30", 850_000.0), ("c", "2024-05-31", 820_000.0)] and not unread
+
+
 @pytest.fixture
 def stored(tmp_path, monkeypatch):
     """A deal of two months: what the loan files add up to, and what the reports say."""

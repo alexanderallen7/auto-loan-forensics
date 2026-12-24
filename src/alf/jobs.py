@@ -190,11 +190,11 @@ def forecasts(workers: int = 4) -> int:
     return len(bad)
 
 
-def _check(deal: str, stated: int | None) -> dict:
+def _check(deal: str, stated: tuple) -> dict:
     from .ingest import deal_months
     try:
         _, unread = deal_months.build(deal)
-        return {**deal_months.reconcile(deal, stated), "unread": unread}
+        return {**deal_months.reconcile(deal, *stated), "unread": unread}
     except Exception as err:                                   # the deal is reported and the run goes on
         return {"deal": deal, "passes": False, "error": f"{type(err).__name__}: {str(err)[:200]}", "unread": []}
 
@@ -204,10 +204,10 @@ def check(workers: int = 4, only: list[str] | None = None) -> int:
     import pyarrow as pa
 
     from .ingest import documents, forecasts as F, rules
-    stated = {r["deal"]: r["loans_stated"] for r in pq.read_table(F.OUT, columns=["deal", "loans_stated"]).to_pylist()}
+    stated = {r["deal"]: (r["loans_stated"], r["balance_stated"]) for r in pq.read_table(F.OUT, columns=["deal", "loans_stated", "balance_stated"]).to_pylist()}
     deals = sorted(p.stem for p in rules.POOL.glob("*.parquet") if (documents.REPORTS / p.name).exists() and (not only or p.stem in only))
     with ProcessPoolExecutor(workers) as pool:
-        rows = list(pool.map(_check, deals, [stated.get(d) for d in deals], chunksize=4))
+        rows = list(pool.map(_check, deals, [stated.get(d, ()) for d in deals], chunksize=4))
     failed = [r for r in rows if not r["passes"]]
     for r in failed:
         why = r.get("error") or "; ".join(f"{k.replace('_', ' ')} {r[k + '_ours']:,.0f} against {r[k + '_theirs']:,.0f}, limit {r[k + '_limit']:,.0f}"

@@ -67,6 +67,23 @@ def test_an_empty_line_of_defaults_means_none_yet():
     assert got["charged_off"] == 0.0 and got["recovered"] == -13590.46 and got["net_loss"] is None
 
 
+def test_ally_counts_what_borrowers_owe_and_not_a_discounted_balance():
+    lines = ["Aggregate Receivables Principal Balance | 1,071,953,466.28 | 1,071,953,466.28 | 997,814,017.06", "Aggregate Amount Financed | 1,112,887,614.32 | 1,112,887,614.32 | 1,034,681,113.36",
+             "Average Aggregate Amount Financed | Number of Units Charged-Off | Net Charge-Offs"]
+    got = R.read("ally", "\n".join(lines))
+    assert (got["pool_original"], got["pool_start"], got["pool_end"]) == (1_112_887_614.32, 1_112_887_614.32, 1_034_681_113.36)
+
+
+def test_fords_report_on_two_months_ends_with_the_second():
+    table = lambda month, count, close: [f"Pool Information - {month}", f"Number of Receivables Outstanding | 34,181 | {count}", f"Pool Balance | 914,193,806.49 | {close}"]
+    losses = lambda head, off, late: [head, f"Realized Loss (Charge-Offs) | 35 | {off}", "(Recoveries) | 0 | 0.00", f"Net Loss for Current Collection Period | {off}", f"31-60 Days Delinquent | 0.33% | 115 | {late}"]
+    lines = [*table("April", "33,507", "882,711,301.76"), *table("May", "32,728", "855,078,182.47"), *losses("VIII. NET LOSS AND DELINQUENT RECEIVABLES - APRIL", "111.78", "2,933,301.87"),
+             *losses("NET LOSS AND DELINQUENT RECEIVABLES - MAY", "155.91", "2,840,354.39")]
+    got = R.read("ford", "\n".join(lines))
+    assert (got["pool_start"], got["pool_end"], got["loans_end"], got["late_31"]) == (914_193_806.49, 855_078_182.47, 32_728.0, 2_840_354.39)
+    assert got["charged_off"] == got["net_loss"] == pytest.approx(267.69)
+
+
 def test_a_date_with_a_typing_slip_still_reads():
     assert [d.isoformat() for d in R.dates("Collection Period Ending Date: | 06/30/20222")] == ["2022-06-30"]
     assert [d.isoformat() for d in R.dates("1 1/30/2026 and 2/1/22")] == ["2026-11-30", "2022-02-01"]
