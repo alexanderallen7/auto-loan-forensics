@@ -37,6 +37,28 @@ def test_a_deals_months_add_up_to_its_own_reports(deal):
     assert h.age.tolist() == [1, 2, 3] and set(h.source) == {"Reported"}
 
 
+def _reports(tmp_path, rows: list[tuple]) -> None:
+    pq.write_table(pa.Table.from_pylist([dict(period=JAN + i, charged_off=a, net_loss=b, cum_net_loss=c) for i, (a, b, c) in enumerate(rows)]), tmp_path / "reports" / "d.parquet")
+
+
+def test_a_loan_file_that_is_ahead_of_the_reports_waits(deal, tmp_path):
+    _reports(tmp_path, [(30.0, 25.0, 25.0), (25.0, 15.0, 40.0)])
+    h = M.history(deal)
+    assert h.month.tolist() == [1, 2] and (h.charged_off - h.recovered).sum() == pytest.approx(40.0) and h.closing.iloc[-1] == 780.0
+
+
+def test_a_last_report_without_a_loan_file_is_still_a_month(deal, tmp_path):
+    _reports(tmp_path, [(30.0, 25.0, 25.0), (25.0, 15.0, 40.0), (20.0, 12.0, 52.0), (6.0, -2.0, 50.0)])
+    rows = pq.read_table(tmp_path / "cash_rate_score" / "d.parquet").to_pylist()
+    rows[-1] |= dict(balance=500_00, principal=260_00)                                     # the third month leaves 500 open
+    pq.write_table(pa.Table.from_pylist(rows), tmp_path / "cash_rate_score" / "d.parquet")
+    pq.write_table(pa.Table.from_pylist([dict(month=1, principal=30_00, loans=1)]), tmp_path / "paid" / "d.parquet")
+    h = M.history(deal)
+    last = h.iloc[-1]
+    assert h.month.tolist() == [1, 2, 3, 4] and h.age.tolist() == [1, 2, 3, 4] and (h.charged_off - h.recovered).sum() == pytest.approx(50.0)
+    assert last.opening == 500.0 and last.closing == 494.0 and last.charged_off == 6.0 and last.recovered == 8.0 and last.interest == pytest.approx(500 * 15 / 780, abs=0.01)
+
+
 def pool(months: int = 40, loss: float = 0.01, left: float = 0.08) -> pd.DataFrame:
     """A made-up record: the same rates every month, bought out when little is left."""
     rows, balance = [], 1000.0
@@ -102,7 +124,7 @@ def test_an_open_deal_follows_its_forecast_and_ends_where_the_lender_buys_the_re
     ended = [SimpleNamespace(deal=f"old{i}", lender="l", credit_group="prime", ended=True, pool_left=0.08) for i in range(3)]
     past = {r.deal: pool().assign(age=lambda d: d.month, period=lambda d: JAN + d.month, source="Reported") for r in ended}
     now = pool().iloc[:20].assign(age=lambda d: d.month, period=lambda d: JAN + d.month, source="Reported")
-    row = SimpleNamespace(deal="new", lender="l", credit_group="prime", ended=False, pool_left=None, pool=1000.0)
+    row = SimpleNamespace(deal="new", lender="l", credit_group="prime", ended=False, pool_left=None, pool=1000.0, age=20)
     run = M.run_off(pd.DataFrame([vars(r) for r in ended]), past)
     path = {"net": 0.07} | {f"at_{m}": 0.07 + 0.03 * min(m, 24) / 24 for m in M.FORECAST_ENDS[1:]}
     base = M.base_case(row, now, path, run)
@@ -111,6 +133,19 @@ def test_an_open_deal_follows_its_forecast_and_ends_where_the_lender_buys_the_re
     assert (ahead.charged_off - ahead.recovered).to_numpy() == pytest.approx(np.full(len(ahead), 1000 * 0.03 / 24), abs=0.011)
     assert ahead.closing.iloc[-1] <= 80 < ahead.closing.iloc[-2] and (ahead.opening - ahead.regular - ahead.payoffs - ahead.charged_off - ahead.other - ahead.closing).abs().max() < 0.005
     assert M.base_case(SimpleNamespace(ended=True), now, path, run) is now
+    row.age, so_far = 21, (now.charged_off - now.recovered).sum() / 1000                   # the newest loan file is a month ahead of the reports
+    path = {"net": so_far + 0.002} | {f"at_{m}": so_far + 0.002 + 0.03 * min(m, 24) / 24 for m in M.FORECAST_ENDS[1:]}
+    later = M.base_case(row, now, path, run).iloc[20:]
+    assert (later.charged_off - later.recovered).to_numpy() == pytest.approx(np.r_[2.0, np.full(len(later) - 1, 1000 * 0.03 / 24)], abs=0.011)
+
+
+def test_break_even_is_the_first_loss_level_that_leaves_a_class_short(monkeypatch):
+    """Where a pool is wiped out within months, its total loss can come down again at the highest levels."""
+    r = M.rates(pool(), 1000.0, 0.012, 1)
+    paid = iter([700.0, 650.0, 590.0, 560.0, 640.0])
+    monkeypatch.setattr(M, "pay", lambda got, classes: {"paid": [next(paid)]})
+    even, (loss, _) = M.break_even(r, CLASSES.iloc[:1], M.Scenario("Base"), levels=(0.0, 0.05, 0.1, 0.15, 0.2))
+    assert loss[1] < even[0] < loss[2] and even[0] == pytest.approx(loss[1] + (650 - 600) / (650 - 590) * (loss[2] - loss[1]))
 
 
 def test_a_lender_with_few_deals_borrows_its_groups_pace():

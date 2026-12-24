@@ -16,15 +16,12 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-import pyarrow.parquet as pq
 import xlsxwriter
 from xlsxwriter.utility import xl_cell_to_rowcol, xl_col_to_name
 
 from . import config, foresight
 from . import dealmodel as M
 from .deals import month_end
-from .ingest import bonds as B
-from .ingest import forecasts as F
 from .overview import deal_name, judged
 from .results import Results, fmt_big, fmt_int, fmt_pct
 
@@ -67,7 +64,7 @@ def slug(lender: str) -> str:
 
 
 def in_model(deals: pd.DataFrame) -> pd.DataFrame:
-    """The deals whose loan files match their reports."""
+    """The deals whose loan files match their reports, with a credit score to sort their pools by."""
     return deals[deals.reconciles & deals.credit_group.notna()]
 
 
@@ -133,6 +130,8 @@ def register(res: Results, deals: pd.DataFrame, book: Book) -> None:
     totals("", good, "all")
     for lender, part in good.groupby("lender_name"):
         totals(f"lender.{slug(lender)}.", part, lender)
+    scoreless = int((deals.reconciles & deals.credit_group.isna()).sum())
+    add("without_scores", scoreless, fmt_int(scoreless), "deals left out of the Excel model because their loans come without credit scores")
     add("months", len(book.months), fmt_int(len(book.months)), "deal-months in the Excel model, reported and forecast")
     holding = set(book.classes.Deal) if len(book.classes) else set()
     add("with_bonds", len(holding), fmt_int(len(holding)), "deals with their bond classes in the Excel model")
@@ -523,7 +522,7 @@ PLAN_ROW = 14                                      # the heading row on Plan vs 
 
 
 def plan_sheet(w: Writer, ws) -> None:
-    w.widths(ws, A=2, B_C=10, D=11, E_G=14, H_I=10, J_L=15, M_N=10, O=3)
+    w.widths(ws, A=2, B_C=10, D=11, E_G=14, H=10, I=13, J_L=15, M=10, N=13, O=3)
     w.title(ws, "Plan vs actual", "=Deal_picked")
     w.words(ws, "B5", "The plan is the loss assumption the lender published when it sold the deal. Actual is the net loss in the deal's monthly reports.")
     ws.write("B6", "Flag a gap of more than", w.look())
@@ -658,8 +657,11 @@ def bond_sheet(w: Writer, ws, e: Engine, g: Grid) -> None:
         w.put(ws, r - 1, 5, f'=IF({here},1-E{r}/Balance_at_cutoff,"")', w.look(num_format=SHARE))
         for k in range(3):
             w.put(ws, r - 1, 6 + k, f"=IF({here},MIN(C{r},MAX(0,E{r}-Engine!${e.block[k]['Principal paid, running total']}${e.last})),\"\")", w.look(num_format=MONEY, font_color=LINK))
-        # The last level that still pays the class in full, then the point between it and the next one.
-        k, cash, loss = f"SUMPRODUCT(--($O${r0}:$O${r1}>=E{r}))", f"$O${r0}:$O${r1}", f"$N${r0}:$N${r1}"
+        # The levels before the first one that leaves the class short, then the point between that one and the last
+        # that paid. (Counting every level that pays is not the same: where a pool is wiped out within months, its
+        # total loss can come down again at the highest levels.)
+        cash, loss = f"$O${r0}:$O${r1}", f"$N${r0}:$N${r1}"
+        k = f"IFERROR(MATCH(1,INDEX(--({cash}<E{r}),0),0)-1,{LEVELS})"
         between = f"INDEX({loss},{k})+(INDEX({cash},{k})-E{r})/(INDEX({cash},{k})-INDEX({cash},{k}+1))*(INDEX({loss},{k}+1)-INDEX({loss},{k}))"
         w.put(ws, r - 1, 9, f'=IF(NOT({here}),"",IF({k}=0,"Not covered",IF({k}={LEVELS},"Over "&TEXT(N${r1},"0%"),{between})))', w.look(num_format=SHARE, bold=True, align="right"))
         w.put(ws, r - 1, 10, f'=IF(ISNUMBER(J{r}),IF(Scenarios!$C$16>0,J{r}/Scenarios!$C$16,""),"")', w.look(num_format=TIMES))
@@ -760,7 +762,7 @@ def lender_sheet(w: Writer, ws, book: Book) -> None:
     w.words(ws, "B4", "Net loss is what has been lost so far, so a lender with many young deals looks better than it will end up. For a fair comparison, press Yes under Old enough to judge.")
 
 
-CHECK_HEAD = ["This workbook", "RESULTS.md or other side", "Difference", "Result", "What is compared"]
+CHECK_HEAD = ["This workbook", "Compared with", "Difference", "Result", "What is compared"]
 
 
 def checks_sheet(w: Writer, ws, book: Book, e: Engine, g: Grid) -> None:
@@ -859,12 +861,13 @@ def checks_sheet(w: Writer, ws, book: Book, e: Engine, g: Grid) -> None:
 def notes_sheet(w: Writer, ws, book: Book, res: Results, made: dt.date) -> None:
     w.widths(ws, A=2, B=30, C=120)
     w.title(ws, "Notes", "Where the numbers come from, and what is simplified")
-    n = {k: res.text(f"excel.{k}") for k in ("deals", "with_bonds", "with_plan", "lenders_with_bonds")}
+    n = {k: res.text(f"excel.{k}") for k in ("deals", "with_bonds", "with_plan", "lenders_with_bonds", "without_scores")}
     without = sorted(set(book.deals.Deal) - set(book.bonds))
     lines = [
         ("Sources", "Public filings on SEC.gov: the monthly loan files (Form ABS-EE), the monthly deal reports (Form 10-D) and the prospectuses (Form 424B). The sheets hold sums over whole pools and no single loans."),
-        ("Which deals", f"{n['deals']} registered U.S. car loan deals whose loan files match their own monthly reports. Leases and motorcycles are left out."),
-        ("Charge-offs and recoveries", "Charge-offs are the ones in the deal's monthly report. Recoveries are those less the change in the report's running total of net losses, so the months add up to the published figure. In Santander Drive and Drive deals they include what Santander paid for loans it had already charged off."),
+        ("Which deals", f"{n['deals']} registered U.S. car loan deals whose loan files match their own monthly reports. Leases and motorcycles are left out"
+         + (f", and so are {n['without_scores']} deals whose loans come without credit scores." if n["without_scores"] != "0" else ".")),
+        ("Charge-offs and recoveries", "Charge-offs are the ones in the deal's monthly report. Recoveries are those less the change in the report's running total of net losses, so the months add up to the published figure. The record ends with the last report. In Santander Drive and Drive deals they include what Santander paid for loans it had already charged off."),
         ("Principal and interest", "Added up from the loan files. Paid off early is principal from loans that reached a zero balance that month without a loss, plus loans the lender bought back. Other changes is whatever else moved the balance."),
         ("Forecast months", "For a deal still reporting, the months ahead are this project's forecast. Losses follow the method on the site's Open deals page. The pool shrinks the way the lender's earlier deals did at the same age."),
         ("The end of a deal", "Lenders buy the last loans once little is left. The model does that in the first month, at or after the end of the base case, when the balance is no higher than where the real deal ended. For a deal still reporting it uses the middle of the lender's earlier deals. Losses stop there, so the loss over the life of an open deal is a little lower here than the site's forecast, which follows the pool to its last loan."),

@@ -49,7 +49,11 @@ def history(row) -> pd.DataFrame:
     """One line for each month on record. Charge-offs are the ones the deal's reports give, and what came back
     is those less the change in the reports' running total of net losses, so the months add up to the number
     shown everywhere else. The loan files give the rest. In Santander's deals what came back includes what the
-    lender paid for loans it had already charged off."""
+    lender paid for loans it had already charged off.
+
+    The record ends with the last report. GM Financial's loan files come out a week before its reports, so its
+    newest file can be a month ahead, and that month waits. A last month with a report and no loan file has no
+    payments on record: it opens where the month before closed and gets interest at that month's rate."""
     cash = pq.read_table(cubes.OUT / "cash_rate_score" / f"{row.deal}.parquet").to_pandas().groupby("month")[["balance", "interest", "principal", "recovery", "repurchase", "chargeoff"]].sum() / 100
     paid = pq.read_table(cubes.OUT / "paid" / f"{row.deal}.parquet").to_pandas().set_index("month").principal / 100
     cash = cash.reindex(range(int(cash.index.max()) + 1))
@@ -73,6 +77,14 @@ def history(row) -> pd.DataFrame:
         net[i] = monthly[i] if np.isnan(running[i]) else running[i] - so_far
         so_far += net[i]
     out["charged_off"], out["recovered"], out["interest"] = gross, gross - net, at(cash.interest)
+    last = int(told.index.max())
+    ends = out.iloc[-1]
+    out = out[out.period <= last]
+    if last > ends.period:
+        gross, net, left = told.charged_off[last], told.cum_net_loss[last] - so_far, ends.closing
+        out.loc[len(out)] = {"month": ends.month + last - ends.period, "age": ends.age + last - ends.period, "period": last, "opening": left, "closing": left - gross, "regular": 0.0, "payoffs": 0.0,
+                             "charged_off": gross, "recovered": gross - net, "interest": left * ends.interest / ends.opening}
+    out = out.astype({"month": int, "age": int, "period": int})
     out["source"] = "Reported"
     return finish(out)
 
@@ -125,10 +137,14 @@ def carry_on(row, past: pd.DataFrame, forecast: dict, run: RunOff) -> pd.DataFra
     shrinks the way the lender's earlier ones did. The deal ends once its balance is down to where the lender
     usually buys the rest, so losses after that point are not the deal's and are not here."""
     points = np.maximum.accumulate([forecast["net"], *(forecast[f"at_{m}"] for m in FORECAST_ENDS[1:])])
+    waiting = max(0, int(row.age) - int(past.age.iloc[-1]))  # the forecast starts at the newest loan file, which can be a month ahead of the reports
+    when, points = [m + waiting for m in FORECAST_ENDS], points.tolist()
+    if waiting:                                              # what that month lost comes first
+        when, points = [0, *when], [min(points[0], float((past.charged_off - past.recovered).sum()) / row.pool), *points]
     regular, payoffs, interest = (run.of(row, w) for w in ("regular", "payoffs", "interest"))
     back, stop = run.one(run.back, row, 0.4), run.one(run.left, row, CALL) * past.opening.iloc[0]
     age, period, left, month = int(past.age.iloc[-1]), int(past.period.iloc[-1]), float(past.closing.iloc[-1]), int(past.month.iloc[-1])
-    lost = np.interp(np.arange(MONTHS + 1), FORECAST_ENDS, points)
+    lost = np.interp(np.arange(MONTHS + 1), when, points)
     out = []
     for ahead in range(1, MONTHS - age + 1):
         gross = min(row.pool * (lost[ahead] - lost[ahead - 1]) / (1 - back), left * 0.5)
