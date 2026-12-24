@@ -53,6 +53,13 @@ def test_the_first_period_gets_its_true_length():
     assert round(deals.months_between(dt.date(2022, 1, 31), dt.date(2022, 2, 28)), 2) == 0.92
 
 
+def test_what_a_lender_paid_for_loans_it_had_charged_off():
+    reports = [dict(period=1, net_loss=100.0, cum_net_loss=100.0), dict(period=2, net_loss=80.0, cum_net_loss=150.0), dict(period=3, net_loss=50.0, cum_net_loss=195.5)]
+    assert deals.bought_after_loss("drive", reports) == 34.5
+    assert deals.bought_after_loss("toyota", reports) == 0.0                   # only Santander's reports work this way
+    assert deals.bought_after_loss("drive", [*reports, dict(period=4, net_loss=None, cum_net_loss=195.5)]) == 0.0
+
+
 def test_monthly_tables_add_up_to_the_loans(tmp_path, monkeypatch):
     """Three loans over three months: one pays, one is written off, and one is taken out when the deal ends."""
     for module, name in ((R, "LOANS"), (R, "MONTHS"), (cubes, "OUT")):
@@ -78,6 +85,7 @@ def test_monthly_tables_add_up_to_the_loans(tmp_path, monkeypatch):
         assert total(table, "balance", month=3) == 700_00 + 3000_00 and total(table, "repurchase") == 0
     assert total("cash_rate_score", "balance", month=0, score_band=-1) == 3000_00
     assert total("late", "balance", month=1, bucket=4) == 2000_00 and total("late", "loans", month=1) == 3
+    assert pq.read_table(tmp_path / "out" / "paid" / "d.parquet").num_rows == 0      # nobody paid off
     # Loan 1 was 65 days late at the cutoff. It was written off in month 2 and paid 700 in month 3, both inside three months.
     ahead = pq.read_table(tmp_path / "out" / "ahead" / "d.parquet").to_pylist()
     assert [(r["start"], r["bucket"], r["stretch"], r["chargeoff"], r["recovery"]) for r in ahead] == [(0, 3, 0, 2000_00, 700_00)]

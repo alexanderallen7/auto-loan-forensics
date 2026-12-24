@@ -1,13 +1,14 @@
 """Monthly cash and balances by group of loans, one file per deal.
 
 The loan-by-month tables are far too big to go through for every question, so each deal is added up once
-into four small tables:
+into five small tables:
 
   cash_rate_score   by interest rate band, credit score band and subsidy
   cash_rate_ltv     by interest rate band, new or used, loan-to-value band and subsidy
   late              by credit score band and how late the loan is
   ahead             by the band and lateness a loan had every third month: what was written off and recovered
                     on those loans afterwards, by how many months later. Bucket -1 is loans written off already
+  paid              by month: principal from loans that were paid off in full that month
 
 Month 0 is the cutoff. A loan the lender takes back in a deal's last month is counted as still open then,
 because lenders code every loan that way when a deal is called.
@@ -25,6 +26,7 @@ OUT = config.LAKE / "cubes"
 TABLES = {"cash_rate_score": ("rate_band", "score_band", "subsidized"),
           "cash_rate_ltv": ("rate_band", "used", "ltv_band", "subsidized"),
           "late": ("score_band", "bucket")}
+EVERY_TABLE = (*TABLES, "ahead", "paid")
 EVERY = 3                                          # months between the starting points of `ahead`
 STRETCHES = (3, 6, 12, 18, 24, 36, 60)             # where each stretch of months ahead ends
 LATE = "(case when days_late < 1 then 0 when days_late < 30 then 1 when days_late < 60 then 2 when days_late < 90 then 3 else 4 end)"
@@ -104,7 +106,9 @@ def _ahead() -> str:
 
 def build(deal: str, threads: int = 2, memory: str = "900MB") -> dict[str, int]:
     con = _start(deal, threads, memory)
-    sizes = {"ahead": _write(con, "ahead", deal, _ahead())}
+    sizes = {"ahead": _write(con, "ahead", deal, _ahead()),
+             "paid": _write(con, "paid", deal, f"""select "month", sum(principal)::bigint principal, count(*)::int loans from m
+                                                   where ending = {R.PAID_OFF} and end_month = "month" group by 1""")}
     for table, keys in TABLES.items():
         if table == "late":
             by = "score_band"
