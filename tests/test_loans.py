@@ -123,7 +123,8 @@ def test_a_loan_that_comes_back_takes_its_charge_off_back(filed_as_negative):
     b = by_name(loans)["B"]
     assert b["total_chargeoff"] == 0 and b["last_balance"] == 630_000
     assert (b["ending"], b["end_month"]) == (R.CHARGED_OFF, 2)    # what the file said at the time still stands
-    assert notes["returned_loans"] == (0 if filed_as_negative else 1)
+    assert notes["returned_loans"] == 1
+    assert b["total_principal"] == 20_000 + 50_000 + 20_000       # the 500 missing from the balance was paid
     assert [x["pool_chargeoff"] for x in listing] == [0, 700_000, -700_000, 0]
 
 
@@ -206,7 +207,7 @@ def test_a_recovery_shown_again_as_principal_is_not_counted_twice():
              monthly(2, [*filler(2), row("R", 2, 0, 0, recoveredAmount="2500.00", actualPrincipalCollectedAmount="2500.00", actualInterestCollectedAmount="0.00", zeroBalanceCode="4")])]
     loans, _, _, notes = assemble("made-up-2024-1", SALE, files)
     r = by_name(loans)["R"]
-    assert (r["total_principal"], r["total_recovery"]) == (0, 250_000) and notes["recoveries_shown_as_principal"] == 1
+    assert (r["total_principal"], r["total_recovery"]) == (0, 250_000) and notes["recoveries_shown_as_principal_cents"] == 250_000
 
 
 def test_a_loan_bought_back_is_paid_for_at_its_balance():
@@ -349,3 +350,34 @@ def test_a_stored_deal_comes_back_the_same(tmp_path, monkeypatch):
     for i in range(3):
         assert a[i].to_pylist() == b[i].to_pylist()
     assert a[3] == b[3]
+
+
+def test_a_charge_off_shown_again_and_cancelled_moves_no_money():
+    """CarMax repeats the written-off amount in a later month, with an adjustment that cancels it."""
+    got, notes = last_two("X", row("X", 1, 9000, 0, actualPrincipalCollectedAmount="0", chargedoffPrincipalAmount="9000.00", zeroBalanceCode="4"),
+                          row("X", 2, 0, 0, actualPrincipalCollectedAmount="0", chargedoffPrincipalAmount="9000.00", otherPrincipalAdjustmentAmount="-9000.00", recoveredAmount="3000.00", zeroBalanceCode="4"))
+    assert (got["total_principal"], got["total_chargeoff"], got["total_recovery"], got["total_adjustment"]) == (0, 900_000, 300_000, 0)
+    assert notes["repeated_chargeoffs"] == 1 and abs(notes["unexplained_either_way"]) < 1e-9
+
+
+def test_a_recovery_booked_again_as_payments_counts_once():
+    """Santander: $5,000 comes in after the loss, then the loan returns with that money as principal and interest."""
+    got, notes = last_two("X", row("X", 1, 9000, 0, actualPrincipalCollectedAmount="0", actualInterestCollectedAmount="0", chargedoffPrincipalAmount="9000.00", zeroBalanceCode="4"),
+                          row("X", 2, 0, 0, actualPrincipalCollectedAmount="0", actualInterestCollectedAmount="0", recoveredAmount="5000.00", zeroBalanceCode="4"),
+                          row("X", 3, 0, 4300, actualPrincipalCollectedAmount="4700.00", actualInterestCollectedAmount="300.00", otherPrincipalAdjustmentAmount="-9000.00"))
+    assert (got["total_principal"], got["total_interest"], got["total_recovery"], got["total_chargeoff"]) == (470_000, 30_000, 0, 0)
+    assert got["last_balance"] == 430_000 and notes["recoveries_booked_again_cents"] == 500_000 and abs(notes["unexplained_either_way"]) < 1e-9
+
+
+def test_principal_paid_after_the_loss_reduces_the_loss():
+    got, _ = last_two("X", row("X", 1, 9000, 0, actualPrincipalCollectedAmount="0", chargedoffPrincipalAmount="9000.00", zeroBalanceCode="4"),
+                      row("X", 2, 0, 0, actualPrincipalCollectedAmount="800.00", chargedoffPrincipalAmount="-800.00", zeroBalanceCode="4"),
+                      row("X", 3, 0, 0, actualPrincipalCollectedAmount="700.00", zeroBalanceCode="4"))
+    assert (got["total_principal"], got["total_chargeoff"], got["ending"]) == (150_000, 750_000, R.CHARGED_OFF)
+
+
+def test_a_balance_adjusted_away_with_no_code_was_bought_back():
+    """Bridgecrest: the takeouts in its reports equal the adjustments that close loans in its files."""
+    got, notes = last_two("X", row("X", 1, 9000, 8900), row("X", 2, 8900, 0, actualPrincipalCollectedAmount="0", otherPrincipalAdjustmentAmount="8900.00", zeroBalanceCode=None))
+    assert (got["ending"], got["total_repurchase"], got["total_adjustment"]) == (R.REMOVED, 890_000, 0)
+    assert abs(notes["unexplained_either_way"]) < 1e-9

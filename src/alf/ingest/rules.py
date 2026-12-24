@@ -19,7 +19,7 @@ from . import loans as L
 from .loans import FLOWS, History
 
 LOANS, MONTHS, POOL = config.LAKE / "loans", config.LAKE / "loan_months", config.LAKE / "pool_months"
-RULES = 1                                          # raised when a rule changes, so stored deals are worked out again
+RULES = 2                                          # raised when a rule changes, so stored deals are worked out again
 POOL_SUMS = ("chargeoff", "recovery", "end_balance", "interest", "principal", "repo_proceeds", "repurchase", "adjustment", "other")
 LEAST_CHARGEOFF = 10_000                           # $100: a smaller write-off is a leftover at payoff, not a default
 
@@ -45,8 +45,7 @@ def carried(h: History, opening: np.ndarray) -> np.ndarray:
 
 
 def alike(h: History, opening: np.ndarray, lender: str = "") -> dict:
-    """Make the money columns mean the same thing for every lender, in place. Each rule comes from
-    comparing the files with the lender's own monthly reports (docs/data_notes.md).
+    """Make the money columns mean the same thing for every lender, in place.
 
     1. Capital One files recoveries as negative numbers.
     2. Ally and Fifth Third file charge-offs net: a later recovery is also a negative charge-off, and at
@@ -54,7 +53,9 @@ def alike(h: History, opening: np.ndarray, lender: str = "") -> dict:
        balance that was written off, and what came back is the difference.
     3. AmeriCredit, GM Financial, Santander and others file the cost of taking a car back as negative
        sale proceeds. It comes off recoveries, unless the recovery column already shows it.
-    4. The adjustment column holds payments that were reversed or refunded. They come off principal.
+    4. The adjustment column holds payments that were reversed or refunded. They come off principal. On a
+       loan already charged off the column means something else, and settle() deals with it.
+    5. California Republic shows a recovery a second time as principal.
     """
     v = h.values
     rec, off, prin, adj, sale = (v[k] for k in ("recovery", "chargeoff", "principal", "adjustment", "repo_proceeds"))
@@ -78,13 +79,19 @@ def alike(h: History, opening: np.ndarray, lender: str = "") -> dict:
         cost = (sale < 0) & (rec != sale)
         rec[cost] += sale[cost]
         notes["costs_off_recoveries_cents"] = int(sale[cost].sum(dtype=np.int64))
+    written = np.zeros(here.shape, np.int64)
+    written[:, 1:] = np.cumsum(np.maximum(off, 0), axis=1, dtype=np.int64)[:, :-1]
+    finished = (written > 0) & (before <= 0)
     if lender in ADJUSTMENT_IS_PRINCIPAL:
         wrong = here & (adj != 0)
     else:
-        wrong = here & (adj < 0) & (np.abs(left - prin - off - adj) <= 100)
+        wrong = here & ~finished & (adj < 0) & (np.abs(left - prin - off - adj) <= 100)
     notes["payments_taken_back_cents"] = int(adj[wrong].sum(dtype=np.int64))
     prin[wrong] += adj[wrong]
     adj[wrong] = 0
+    shown_twice = here & has & (prin == rec) & (finished | (off > 0)) & (np.abs(left - off) <= 100)
+    notes["recoveries_shown_as_principal_cents"] = int(prin[shown_twice].sum(dtype=np.int64))
+    prin[shown_twice] = 0
     return notes
 
 
@@ -93,16 +100,20 @@ def endings(h: History, opening: np.ndarray, due: np.ndarray) -> dict[str, np.nd
     """How and when each loan ended (docs/plan.md, section 5).
 
     A charge-off is $100 or more written off, or the code for one on a loan that still owed something.
-    Smaller amounts are leftovers written off as a loan pays off.
+    Smaller amounts are leftovers written off as a loan pays off. A balance that leaves through the
+    adjustment column, with no loss and no code, was bought back: at Bridgecrest those balances add up to
+    the takeouts and purchases in its reports.
     """
     v, p = h.values, h.present
     n, t = p.shape
     first = lambda mask: np.where(mask.any(axis=1), mask.argmax(axis=1), t)              # t means never
     code = lambda k: (v["zero_code"] & absee.BIT[k]) > 0
     written = np.cumsum(np.maximum(v["chargeoff"], 0), axis=1, dtype=np.int64)
-    owed = carried(h, opening) >= LEAST_CHARGEOFF
+    before = carried(h, opening)
+    owed = before >= LEAST_CHARGEOFF
+    taken = (v["adjustment"] >= LEAST_CHARGEOFF) & (2 * v["adjustment"].astype(np.int64) >= before) & (v["end_balance"] <= 0) & (v["chargeoff"] <= 0) & (v["zero_code"] == 0) & owed
     off = first(p & ((written >= LEAST_CHARGEOFF) & (v["chargeoff"] > 0) | code(4) & owed))
-    removed = first(p & (code(2) | code(3) | code(5)))
+    removed = first(p & (code(2) | code(3) | code(5) | taken))
     zero = first(p & ((v["end_balance"] <= 0) | code(1)))
     last = t - 1 - p[:, ::-1].argmax(axis=1)
     seen = p.any(axis=1)
@@ -130,69 +141,92 @@ def endings(h: History, opening: np.ndarray, due: np.ndarray) -> dict[str, np.nd
 
 
 def settle(h: History, opening: np.ndarray) -> dict:
-    """Count every charge-off once, in place.
+    """Follow each charged-off loan to the end, so that its balance adds up every month. In place.
 
-    Some files repeat a charged-off amount in the months after it, on a loan that no longer has a
-    balance. And some loans come back: the lender takes the charge-off back and the loan has a balance
-    again. Most lenders file that as a negative amount. Where they do not, the earlier amount is taken
-    back here in the month the loan returns, which is what the lender's own monthly report does. A
-    loan's charge-offs never add up to less than zero.
+    Once a loan is written off, its balance in, its payments, its loss and its balance out have to agree:
+
+    - Some files repeat the charged-off amount later, with an adjustment that cancels it. It counts once.
+    - Some loans come back with a balance. The whole charge-off is then taken back, which is what the
+      lenders' own reports do, and whatever is missing from the balance has been paid. Santander books
+      money it first showed as a recovery again as principal and interest that month, so that much comes
+      off recoveries.
+    - Principal collected on a loan that owes nothing reduces what was written off.
+
+    A loan's charge-offs never add up to less than zero.
     """
     v = h.values
     rows = np.flatnonzero((v["chargeoff"] != 0).any(axis=1))
-    notes = {"repeated_chargeoffs": 0, "repeated_chargeoff_cents": 0, "returned_loans": 0, "returned_cents": 0}
+    notes = {"repeated_chargeoffs": 0, "repeated_chargeoff_cents": 0, "returned_loans": 0, "returned_cents": 0, "recoveries_booked_again_cents": 0}
     if len(rows):
-        amount, end, here = v["chargeoff"][rows].astype(np.int64), v["end_balance"][rows], h.present[rows]
-        so_far, balance = np.zeros(len(rows), np.int64), opening[rows].astype(np.int64)
-        for t in range(amount.shape[1]):
-            x = amount[:, t]
-            gone = (so_far > 0) & (balance <= 0)
-            repeat = gone & (x > 0) & (end[:, t] <= 0)
-            notes["repeated_chargeoffs"] += int(repeat.sum())
-            notes["repeated_chargeoff_cents"] += int(x[repeat].sum())
-            back = gone & here[:, t] & (end[:, t] > 0) & (x >= 0)
+        off, prin, rec, adj, fees, end = (v[k][rows].astype(np.int64) for k in ("chargeoff", "principal", "recovery", "adjustment", "interest", "end_balance"))
+        fees, end, here = fees + v["other"][rows], np.maximum(end, 0), h.present[rows]
+        written, recovered, balance = np.zeros(len(rows), np.int64), np.zeros(len(rows), np.int64), opening[rows].astype(np.int64)
+        for t in range(off.shape[1]):
+            x, paid, e = off[:, t].copy(), prin[:, t].copy(), end[:, t]
+            done = here[:, t] & (written > 0) & (balance <= 0)              # written off, and nothing owed
+            back = done & (e > 0)
+            flat = done & (e <= 0)
+            again = flat & (x > 0)
+            notes["repeated_chargeoffs"] += int(again.sum())
+            notes["repeated_chargeoff_cents"] += int(x[again].sum())
             notes["returned_loans"] += int(back.sum())
-            notes["returned_cents"] += int(so_far[back].sum())
-            x = np.where(repeat, 0, np.where(back, x - so_far, x))
-            x = np.maximum(x, -so_far)
-            so_far += x
-            amount[:, t] = x
-            balance = np.where(here[:, t], end[:, t], balance)
-        v["chargeoff"][rows] = amount.astype(np.int32)
+            notes["returned_cents"] += int(written[back].sum())
+            x = np.where(back, -written, np.where(flat, -np.minimum(paid, written), x))
+            paid = np.where(back, np.maximum(written - e, 0), np.where(flat, np.minimum(paid, written), paid))
+            low = ~done & (x < -written)                                    # more taken back than was written off
+            paid = np.where(low, paid + x + written, paid)
+            x = np.where(low, -written, x)
+            booked = np.where(back & (rec[:, t] >= 0), np.clip(np.minimum(recovered, paid + fees[:, t]), 0, None), 0)
+            notes["recoveries_booked_again_cents"] += int(booked.sum())
+            rec[:, t] -= booked
+            off[:, t], prin[:, t] = x, paid
+            adj[done, t] = 0
+            written += x
+            recovered = np.where(written > 0, recovered + rec[:, t], 0)
+            balance = np.where(here[:, t], e, balance)
+        for name, got in (("chargeoff", off), ("principal", prin), ("recovery", rec), ("adjustment", adj)):
+            v[name][rows] = got.astype(np.int32)
     sale = v["repo_proceeds"]                                   # the same sale shown again month after month
-    again = (sale[:, 1:] != 0) & (sale[:, 1:] == sale[:, :-1])
-    notes["repeated_sales"] = int(again.sum())
-    sale[:, 1:][again] = 0
+    same = (sale[:, 1:] != 0) & (sale[:, 1:] == sale[:, :-1])
+    notes["repeated_sales"] = int(same.sum())
+    sale[:, 1:][same] = 0
     return notes
 
 
 def cash(h: History, opening: np.ndarray, end: dict[str, np.ndarray], lender: str = "") -> dict:
     """The rest of the money columns, once it is known how each loan ended. In place.
 
-    A few files show a recovery on a charged-off loan a second time as principal. When a lender buys a
-    loan back, the files show the balance leaving and not the price, which the deal's documents set at
-    the balance: that amount goes in `repurchase` when the file leaves it blank. And Volkswagen's
-    reports count what it adjusts away at a payoff as a loss.
+    When a lender buys a loan back, the files show the balance leaving and not the price, which the
+    deal's documents set at the balance: that amount goes in `repurchase` when the file leaves it blank.
+    And Volkswagen's reports count what it adjusts away at a payoff as a loss.
     """
-    v, n = h.values, len(opening)
-    month = np.arange(h.present.shape[1])
-    off = (end["ending"] == CHARGED_OFF)[:, None] & (month[None, :] >= end["end_month"][:, None] - 1)
-    twice = off & (v["recovery"] != 0) & (v["principal"] == v["recovery"])
-    notes = {"recoveries_shown_as_principal": int(twice.sum()), "recoveries_shown_as_principal_cents": int(v["principal"][twice].sum(dtype=np.int64))}
-    v["principal"][twice] = 0
+    v = h.values
     rows = np.flatnonzero(end["ending"] == REMOVED)
     at = end["end_month"][rows] - 1
     before = np.where(at > 0, v["end_balance"][rows, np.maximum(at - 1, 0)], opening[rows]).astype(np.int64)
     price = before - v["principal"][rows, at] - v["chargeoff"][rows, at] - v["end_balance"][rows, at]
     blank = (v["repurchase"][rows, at] == 0) & (price > 0)
     v["repurchase"][rows[blank], at[blank]] = price[blank]
-    notes.update(bought_back=int(blank.sum()), bought_back_cents=int(price[blank].sum()))
+    v["adjustment"][rows[blank], at[blank]] = 0
+    notes = dict(bought_back=int(blank.sum()), bought_back_cents=int(price[blank].sum()))
     if lender in ADJUSTMENT_IS_LOSS:
         lost = h.present & (v["adjustment"] > 0) & (v["end_balance"] <= 0)
         notes["adjusted_away_cents"] = int(v["adjustment"][lost].sum(dtype=np.int64))
         v["chargeoff"][lost] += v["adjustment"][lost]
         v["adjustment"][lost] = 0
     return notes
+
+
+def adds_up(h: History, opening: np.ndarray) -> dict:
+    """How much balance leaves the pool with nothing to show for it, as a share of the pool: principal,
+    losses, buybacks and adjustments should explain every change in a loan's balance."""
+    v = h.values
+    gap = np.where(h.present, carried(h, opening).astype(np.int64) - np.maximum(v["end_balance"], 0), 0)
+    for k in ("principal", "chargeoff", "repurchase", "adjustment"):
+        gap -= v[k]
+    pool = max(1, int(opening.sum(dtype=np.int64)))
+    return {"unexplained_share": float(gap.sum() / pool), "unexplained_either_way": float(np.abs(gap).sum() / pool),
+            "adjusted_share": float(np.abs(v["adjustment"].astype(np.int64)).sum() / pool)}
 
 
 def _middle(values: pa.ChunkedArray | pa.Array) -> float:
@@ -241,6 +275,7 @@ def work_out(h: History, facts: dict | pa.Table, notes: dict) -> tuple[pa.Table,
     end = endings(h, opening, facts["last_due"].to_numpy())    # dated by the file's own first charge-off
     out.update(settle(h, opening))
     out.update(cash(h, opening, end, lender))
+    out.update(adds_up(h, opening))
     n = len(opening)
     rows, last = np.arange(n), np.maximum(end["last_month"] - 1, 0)
     loans = {"loan": pa.array(np.arange(n, dtype=np.int32)), **{k: facts[k] for k in facts.column_names if k not in ("last_seen", "last_due")},
