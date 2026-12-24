@@ -12,6 +12,7 @@ Every other key is a study number and changes only when the study is rerun.
 - [case](#case): the two deals the case studies follow. 37 numbers.
 - [crosscheck](#crosscheck): late payments counted here against LoanTape's published rates. 39 numbers.
 - [data](#data): what was found, downloaded and checked. 26 numbers.
+- [databricks](#databricks): the same tables on Databricks. 7 numbers.
 - [deal](#deal): every deal. 4,922 numbers.
 - [excel](#excel): the Excel model. 125 numbers.
 - [foresight](#foresight): forecasts of a deal's losses made on the day it was sold. 604 numbers.
@@ -149,6 +150,21 @@ What was found, downloaded and checked.
 | `data.pool` | $690.3 billion | 6.90281e+11 | `overview.sizes` | balance of every loan at its deal's cutoff |
 | `data.reports` | 18,923 | 18923 | `overview.sizes` | monthly deal reports read |
 | `data.unpacked` | 3.4 TB | 3359543877046 | `overview.sizes` | the same files unpacked |
+
+
+## databricks
+
+The same tables on Databricks.
+
+| Key | Shown as | Exact value | Produced by | Note |
+|---|---|---|---|---|
+| `databricks.loans` | 29,891,783 | 29891783 | `databricks.prove` | loans loaded on Databricks |
+| `databricks.models` | 28 | 28 | `databricks.project` | dbt models that run on both databases |
+| `databricks.returns` | 33 | 33 | `databricks.prove` | yearly returns solved in SQL on Databricks that match the study's |
+| `databricks.rows` | 367,121 | 367121 | `databricks.prove` | rows in those tables |
+| `databricks.rows_apart` | 0 | 0 | `databricks.prove` | rows that only one of the two databases has |
+| `databricks.tables` | 11 | 11 | `databricks.prove` | final tables built on Databricks that are the same as DuckDB's, row by row |
+| `databricks.tests` | 52 | 52 | `databricks.project` | dbt data tests that run on both databases |
 
 
 ## deal

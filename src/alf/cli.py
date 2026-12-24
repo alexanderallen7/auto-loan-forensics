@@ -52,6 +52,12 @@ def study(args) -> None:
     build.STEPS[args.step](args)
 
 
+def databricks(args) -> None:
+    """The same dbt project on Databricks. Not part of "all", because it needs a workspace and a sign-in."""
+    from . import databricks as D
+    D.run(args.profile)
+
+
 def everything(args) -> None:
     """Every step in order. Downloads already done are skipped."""
     from . import build
@@ -66,7 +72,7 @@ def everything(args) -> None:
 
 
 STEPS = {"all": everything, "index": index, "outside": outside, "prospectuses": documents, "reports": documents, "forecasts": forecasts,
-         "loans": loans, "rules": tidy, "check": check,
+         "loans": loans, "rules": tidy, "check": check, "databricks": databricks,
          **dict.fromkeys(("deals", "cubes", "pricing", "models", "evidence", "trace", "foresight", "ahead", "sitedata", "bonds", "excel", "warehouse", "marts", "results", "site"), study)}
 
 
@@ -76,5 +82,6 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--deals", type=lambda s: s.split(","), help="only these deals, separated by commas")
     p.add_argument("--workers", type=int, default=3)
     p.add_argument("--again", action="store_true", help="load a deal again even if it is already stored")
+    p.add_argument("--profile", help="which sign-in of the databricks command line tool to use")
     args = p.parse_args(argv)
     STEPS[args.step](args)

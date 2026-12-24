@@ -69,6 +69,7 @@ def fmt_big(value: float) -> str:
 TOGETHER = 4          # rows it takes before numbers that repeat get a table of their own
 ABOUT = {
     "case": "the two deals the case studies follow", "crosscheck": "late payments counted here against LoanTape's published rates", "data": "what was found, downloaded and checked",
+    "databricks": "the same tables on Databricks",
     "deal": "every deal", "excel": "the Excel model", "foresight": "forecasts of a deal's losses made on the day it was sold", "left_out": "deals left out, and why",
     "lender": "every lender program", "live": "the weekly update", "model": "models of which loans would be charged off", "open": "forecasts for deals that are still running",
     "plan": "changes to the analysis plan", "powerbi": "the Power BI report", "pricing": "returns after losses", "rule": "limits fixed in the plan or the code",

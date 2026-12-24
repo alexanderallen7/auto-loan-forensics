@@ -611,6 +611,48 @@
   "text": "3.4 TB",
   "value": 3359543877046
  },
+ "databricks.loans": {
+  "note": "loans loaded on Databricks",
+  "source": "databricks.prove",
+  "text": "29,891,783",
+  "value": 29891783
+ },
+ "databricks.models": {
+  "note": "dbt models that run on both databases",
+  "source": "databricks.project",
+  "text": "28",
+  "value": 28
+ },
+ "databricks.returns": {
+  "note": "yearly returns solved in SQL on Databricks that match the study's",
+  "source": "databricks.prove",
+  "text": "33",
+  "value": 33
+ },
+ "databricks.rows": {
+  "note": "rows in those tables",
+  "source": "databricks.prove",
+  "text": "367,121",
+  "value": 367121
+ },
+ "databricks.rows_apart": {
+  "note": "rows that only one of the two databases has",
+  "source": "databricks.prove",
+  "text": "0",
+  "value": 0
+ },
+ "databricks.tables": {
+  "note": "final tables built on Databricks that are the same as DuckDB's, row by row",
+  "source": "databricks.prove",
+  "text": "11",
+  "value": 11
+ },
+ "databricks.tests": {
+  "note": "dbt data tests that run on both databases",
+  "source": "databricks.project",
+  "text": "52",
+  "value": 52
+ },
  "deal.ally-2017-1.late_60": {
   "note": "balance 60 or more days late at the last report, share of the balance still open",
   "source": "overview.each_deal",
