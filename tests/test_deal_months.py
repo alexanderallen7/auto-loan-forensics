@@ -162,6 +162,13 @@ def test_what_most_reports_say_beats_the_first_one():
     assert D.usual(rows, "loans_original") == 65216.0 and D.usual([{"loans_original": None}], "loans_original") is None
 
 
+def test_a_first_report_that_charges_two_months_does_not_double_the_fee():
+    fees = lambda start, *x: [{"servicing_fee": f, "period_start": start, "period_end": dt.date(2026, 11, 30)} for f in x]
+    two, one = dt.date(2026, 10, 1), dt.date(2026, 11, 1)
+    assert D.yearly_fee(fees(two, 0.02)) == 0.01 and D.yearly_fee(fees(two, 0.02, 0.01)) == 0.01      # Honda 2026-4, Toyota 2026-D
+    assert D.yearly_fee(fees(one, 0.03)) == 0.03 and D.yearly_fee(fees(two, None, None)) is None and D.yearly_fee([]) is None
+
+
 def test_costs_the_reports_print_are_added_back_before_comparing(stored, monkeypatch):
     """The loan files show recoveries before costs, and the reports show them after."""
     told = reports([900_000, 700_000], [650_000, 520_000])                 # 300,000 and 200,000 came back, less 50,000 and 20,000

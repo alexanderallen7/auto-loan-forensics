@@ -103,7 +103,7 @@ def _row(deal: str, prospectus: dict, check: dict, filings: list[dict], last_fil
             "first_period": notes["first_period"], "first_stretch": stretch, "first_months": first_months, "months": notes["months"],
             "age": notes["months"] - 1 + first_months, "last_period": notes["first_period"] + notes["months"] - 1,
             "last_filed": newest, "ended": ended, "pool": size, "loans": notes["loans"], **pool, "credit_group": credit_group(pool["score"]),
-            "servicing_fee": D.usual(reports, "servicing_fee") or notes.get("servicing_fee"), "servicing_fee_in_file": notes.get("servicing_fee"), "recovery_scale": scale,
+            "servicing_fee": D.yearly_fee(reports) or notes.get("servicing_fee"), "servicing_fee_in_file": notes.get("servicing_fee"), "recovery_scale": scale,
             "bought_after_loss": bought_after_loss(lender.slug, reports),
             "net_loss": last["cum_net_loss"], "net_loss_share": None if last["cum_net_loss"] is None or not size else last["cum_net_loss"] / size,
             "pool_left": None if last["pool_end"] is None or not size else last["pool_end"] / size,

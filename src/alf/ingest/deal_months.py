@@ -98,6 +98,17 @@ def usual(rows: list[dict], name: str) -> float | None:
     return seen.most_common(1)[0][0] if seen else None
 
 
+def yearly_fee(rows: list[dict]) -> float | None:
+    """The yearly servicing fee most of a deal's reports charge. A first report that covers two months charges
+    for both, so it is only asked when it is the only one, and shared out over its months."""
+    later = usual(rows[1:], "servicing_fee")
+    if later or not rows or not rows[0]["servicing_fee"]:
+        return later
+    first = rows[0]
+    covers = max(1, round((first["period_end"] - first["period_start"]).days / 30.4)) if first["period_start"] else 1
+    return round(round(first["servicing_fee"] / covers / reports.FEE_STEP) * reports.FEE_STEP, 4)
+
+
 def loan_count(ours: int, rows: list[dict], in_prospectus: int | None) -> float | None:
     """The deal's own number of loans, for the check. Reports misprint it: Carvana 2022-P2 gives another count
     from its second month on. So a match with the first report, with most of them or with the prospectus will do."""
