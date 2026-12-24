@@ -8,6 +8,7 @@ from __future__ import annotations
 import datetime as dt
 import json
 import time
+from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
@@ -115,6 +116,15 @@ def evidence(args) -> None:
     jobs.say(f"evidence: {len(risk)} deals scored, {len(res.entries):,} numbers registered in all")
 
 
+def trace(args) -> None:
+    """Where the ranking comes from, and whether anything from after the sale got in."""
+    from .risk import trace as T
+    res = Results.load()
+    out = T.run(res, table(), jobs.say)
+    res.save(), keep("trace", out)
+    jobs.say(f"trace: {out['deals']} deals, inputs filed by the sale for {out['filed_by_the_sale']}")
+
+
 def foresight(args) -> None:
     from . import foresight as F
     res = Results.load()
@@ -168,6 +178,13 @@ def warehouse(args) -> None:
     W.run(table())
 
 
+def marts(args) -> None:
+    """The final tables: dbt on DuckDB, then a copy of them for the Power BI report."""
+    from . import powerbi
+    powerbi.run_dbt()
+    powerbi.run()
+
+
 def excel(args) -> None:
     """The Excel model. On Windows with Excel, Excel then adds the PivotTable and every deal is compared with Python."""
     from . import excel as X
@@ -185,7 +202,8 @@ def excel(args) -> None:
     done = E.finish(X.PATH)
     proof = E.prove(X.PATH, book, log=jobs.say)
     if done["errors"] or done["stray"] or not str(done["checks"]).startswith("Pass") or proof["failed"]:
-        raise SystemExit("\n".join(["excel: something does not match", str(done["checks"]), *done["errors"][:20], *done["stray"][:20], *proof["failed"][:40]]))
+        apart = Counter(x.split(": ", 1)[-1] for x in proof["failed"])            # a total that fails shows up again under every deal
+        raise SystemExit("\n".join(["excel: something does not match", str(done["checks"]), *done["errors"][:20], *done["stray"][:20], *(f"{n} times: {x}" for x, n in apart.most_common(40))]))
     X.proved(res, proof)
     res.save()
     jobs.say(f"excel: {len(book.deals)} deals. {done['checks']}. {proof['numbers']:,} numbers match the Python version, the worst by ${proof['worst']['dollars']:.6f}")
@@ -197,8 +215,8 @@ def results(args) -> None:
     jobs.say(f"results: wrote {path.name}")
 
 
-STEPS = {"deals": deals, "cubes": cubes, "pricing": pricing, "models": models, "evidence": evidence, "foresight": foresight, "ahead": ahead, "sitedata": sitedata,
-         "bonds": bonds, "excel": excel, "warehouse": warehouse, "results": results, "site": site}
+STEPS = {"deals": deals, "cubes": cubes, "pricing": pricing, "models": models, "evidence": evidence, "trace": trace, "foresight": foresight, "ahead": ahead, "sitedata": sitedata,
+         "bonds": bonds, "excel": excel, "warehouse": warehouse, "marts": marts, "results": results, "site": site}
 
 
 def everything(args) -> None:
