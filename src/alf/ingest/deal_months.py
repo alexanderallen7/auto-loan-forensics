@@ -19,6 +19,11 @@ SCHEMA = pa.schema([("deal", pa.string()), ("period", pa.int32()), ("period_star
                     *[(name, pa.float64()) for name in reports.FIELDS], ("cum_basis", pa.string())])
 
 
+# The loan files of these lenders leave out what repossessed cars sold for, so their net loss cannot be
+# worked out from the files. Their recoveries come from the monthly reports.
+NO_SALE_PROCEEDS = {"mercedes-benz"}
+
+
 def period_of(day: dt.date) -> int:
     """A month as one number: year * 12 + month - 1."""
     return day.year * 12 + day.month - 1
@@ -26,6 +31,21 @@ def period_of(day: dt.date) -> int:
 
 def lender_of(deal: str) -> str:
     return deal.rsplit("-20", 1)[0]
+
+
+def _another_deal(row: dict, known: dict[int, dict]) -> bool:
+    """Ford once filed the 2017-B report under 2017-C as well. A deal's original pool never changes, so a
+    report with a different one belongs to another deal."""
+    mine = next((r["pool_original"] for r in known.values() if r["pool_original"]), None)
+    return bool(mine and row["pool_original"] and abs(row["pool_original"] / mine - 1) > 0.02)
+
+
+def _signed(row: dict) -> dict:
+    """GM Financial prints a month's net loss without its sign in months when recoveries were larger."""
+    own = _own_net(row)
+    if own is not None and row["net_loss"] is not None and own < 0 < row["net_loss"] and abs(own + row["net_loss"]) < 0.05:
+        row["net_loss"] = own
+    return row
 
 
 def parse(deal: str, documents_table: pa.Table) -> tuple[list[dict], list[str]]:
@@ -38,12 +58,17 @@ def parse(deal: str, documents_table: pa.Table) -> tuple[list[dict], list[str]]:
     unread = []
     order = sorted(filings.values(), key=lambda docs: (docs[0]["accepted"] or dt.datetime.combine(docs[0]["filed"], dt.time())))
     for docs in order:
-        best = max((reports.read(lender, d["text"]) for d in docs), key=reports.found)
+        best = _signed(max((reports.read(lender, d["text"]) for d in docs), key=reports.found))
         first = docs[0]
         end = best["period_end"]
-        # A report comes out within three months of the period it covers.
-        if reports.found(best) < 5 or end is None or not 0 <= (first["filed"] - end).days <= 95:
+        # A report comes out within three months of the period it covers. A corrected one can come later,
+        # for a month that has a report already.
+        late = 95 if end is None or first["form"] != "10-D/A" or period_of(end) not in by_period else 800
+        if reports.found(best) < 5 or end is None or not 0 <= (first["filed"] - end).days <= late:
             unread.append(f"{first['accession']} filed {first['filed']}: {reports.found(best)} numbers, period {end}")
+            continue
+        if _another_deal(best, by_period):
+            unread.append(f"{first['accession']} filed {first['filed']}: the report of another deal")
             continue
         period = period_of(end)
         row = {"deal": deal, "period": period, "times_filed": by_period.get(period, {}).get("times_filed", 0) + 1,
@@ -66,6 +91,9 @@ def fill(rows: list[dict]) -> list[dict]:
     month's own charge-offs and recoveries are added to the last total.
     """
     total, whole = 0.0, True
+    if rows and rows[0]["pool_end"] is None and rows[0]["pool_start"] is not None:
+        # World Omni's first report prints one balance, and it is the closing one.
+        rows[0]["pool_start"], rows[0]["pool_end"] = rows[0]["pool_original"], rows[0]["pool_start"]
     for i, row in enumerate(rows):
         before = rows[i - 1] if i else None
         blanked = bool(before and before["cum_net_loss"] and not row["cum_net_loss"] and not row["pool_end"]
@@ -140,8 +168,14 @@ def reconcile(deal: str, loans_in_prospectus: int | None = None) -> dict:
         if theirs is not None and abs(gross - theirs) < abs(ours - theirs):
             ours = gross
         checks.append(Check("charge-offs", ours, theirs, None if theirs is None else max(0.01 * abs(theirs), 0.0005 * pool)))
-        told = rows[last]["cum_net_loss"]
-        checks.append(Check("net loss", net, told, None if told is None else max(0.05 * abs(told), 0.001 * pool)))
+        # The running total is compared at the last month that prints one.
+        printed = [p for p in shared if rows[p]["cum_net_loss"] is not None]
+        told = rows[printed[-1]]["cum_net_loss"] if printed else None
+        out["net_loss_through"] = printed[-1] if printed else None
+        if printed and printed[-1] != last:
+            net = sum(files[p]["chargeoff"] - files[p]["recovery"] for p in shared if p <= printed[-1]) / 100
+        limit = None if told is None or lender_of(deal) in NO_SALE_PROCEEDS else max(0.05 * abs(told), 0.001 * pool)
+        checks.append(Check("net loss", net, told, limit))
         out["month_gaps"] = sum(abs(files[p]["chargeoff"] / 100 - rows[p]["charged_off"]) > 1 for p in shared if rows[p]["charged_off"] is not None)
         out["balance_gap"] = (None if rows[last]["pool_end"] is None else files[last]["end_balance"] / 100 - rows[last]["pool_end"])
     for c in checks:

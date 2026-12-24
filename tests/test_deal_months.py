@@ -32,6 +32,41 @@ def test_a_last_report_of_zeros_keeps_the_losses():
     assert rows[1]["cum_net_loss"] == 5500.0 and rows[1]["cum_basis"] == "last total plus the month"
 
 
+def test_world_omnis_first_report_prints_only_the_closing_balance():
+    first = D.fill([month(0, pool_end=None, pool_start=960.0, pool_original=1000.0)])[0]
+    assert (first["pool_start"], first["pool_end"]) == (1000.0, 960.0)
+
+
+def test_a_net_loss_printed_without_its_sign_gets_it_back():
+    signed = lambda off, back, net: D._signed(month(0, charged_off=off, recovered=back, net_loss=net))["net_loss"]
+    assert signed(37_118.40, 176_204.40, 139_086.00) == pytest.approx(-139_086.00)
+    assert signed(500.0, 200.0, 300.0) == 300.0 and signed(100.0, 400.0, -300.0) == -300.0 and signed(None, 400.0, 300.0) == 300.0
+
+
+def test_a_report_with_another_original_pool_belongs_to_another_deal():
+    known = {MARCH: month(0, pool_original=1_997_343_293.47)}
+    assert D._another_deal(month(1, pool_original=1_410_368_510.87), known)
+    assert not D._another_deal(month(1, pool_original=1_997_343_293.47), known) and not D._another_deal(month(1, pool_original=None), known)
+
+
+def filing(accession, form, filed, lines):
+    return dict(deal="toyota-2019-a", cik=1, accession=accession, form=form, filed=filed, accepted=dt.datetime.combine(filed, dt.time(9)), period=None, kind="EX-99.1", name="r.htm", text="\n".join(lines))
+
+
+def toyota(day, loss):
+    return [f"for the Collection Period {day:%m}/01/{day:%Y} through {day:%m/%d/%Y}", "Receivables Pool Balance | 1,000,000.00 | 900,000.00 | 880,000.00", "Number of Contracts | 100 | 95 | 93",
+            f"Gross Principal of Liquidated Receivables | {loss:,.2f}", f"Net Credit Losses | {loss:,.2f} | {loss:,.2f}"]
+
+
+def test_a_corrected_report_can_come_a_year_later_and_replaces_the_first():
+    march, april = dt.date(2024, 3, 31), dt.date(2024, 4, 30)
+    documents = [filing("a", "10-D", dt.date(2024, 4, 20), toyota(march, 500)), filing("b", "10-D/A", dt.date(2025, 3, 1), toyota(march, 700)),
+                 filing("c", "10-D/A", dt.date(2025, 3, 1), toyota(april, 10)), filing("d", "10-D", dt.date(2025, 3, 1), toyota(march, 900))]
+    rows, unread = D.parse("toyota-2019-a", pa.Table.from_pylist(documents))
+    assert [(r["accession"], r["charged_off"], r["times_filed"]) for r in rows] == [("b", 700.0, 2)]
+    assert len(unread) == 2                                    # a correction of nothing, and a first report a year late
+
+
 @pytest.fixture
 def stored(tmp_path, monkeypatch):
     """A deal of two months: what the loan files add up to, and what the reports say."""
@@ -68,6 +103,13 @@ def test_a_deal_that_matches_its_reports_passes(stored):
 def test_a_missing_loan_file_month_is_caught(stored):
     out = stored(files([600_000, 0], [100_000, 0]), reports([600_000, 400_000], [500_000, 260_000]))
     assert not out["passes"] and out["charge_offs_pass"] is False
+
+
+def test_net_loss_is_compared_at_the_last_month_that_prints_a_total(stored):
+    told = reports([900, 700, 800], [600, 500, 650])
+    told[2]["cum_net_loss"] = None
+    got = stored(files([900, 700, 800], [300, 200, 799]), told)
+    assert (got["net_loss_ours"], got["net_loss_theirs"], got["net_loss_through"]) == (1100, 1100, MARCH + 1) and got["passes"]
 
 
 def test_the_wrong_pool_is_caught(stored):

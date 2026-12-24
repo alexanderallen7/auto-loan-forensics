@@ -31,6 +31,8 @@ def number(cell: str) -> float | None:
     if text in DASH:
         return 0.0
     squeezed = re.sub(r"(?<=[\d.,])\s+(?=[\d.,)%])", "", text)
+    if re.fullmatch(r"\d{1,3}(?:[.,]\d{3})+\.\d\d", squeezed):                         # "1.067,394,391.04"
+        squeezed = re.sub(r"[.,](?=\d{3}(?!\d))", "", squeezed)
     if not NUMBER.fullmatch(squeezed):
         return None
     digits = re.sub(r"[^\d.]", "", squeezed)
@@ -79,7 +81,7 @@ class Page:
     """The lines of one report, searched by their words."""
 
     def __init__(self, text: str):
-        self.lines = _unroll(text.split("\n"))
+        self.lines = _unroll(re.sub("[\u2010\u2011]", "-", text).split("\n"))
 
     def find(self, pattern: str, after: str | None = None, before: str | None = None, nth: int = 0) -> str | None:
         """What follows the words on the first line that has them, or on the nth such line."""
@@ -149,15 +151,13 @@ def _unroll(lines: list[str]) -> list[str]:
 
 
 def _numbered(line: str, last: int = 0) -> list[tuple[int, str, list[str]]]:
-    """(number, words, amounts) for each item '(n) words (n) amounts', in order from the one after `last`."""
+    """(number, words, amounts) for each item '(n) words (n) amounts', in order from the one after `last`.
+    Up to a dozen numbers in a row can be skipped, because the rows of the note table carry theirs once."""
     out, at, n = [], 0, last
+    find = lambda k: re.compile(rf"\({k} ?\) (?=\S)(.{{0,400}}?) ?\({k} ?\)(?= |$)").search(line, at)
     while True:
-        n += 1
-        item = re.compile(rf"\({n} ?\) (?=\S)(.{{0,400}}?) ?\({n} ?\)(?= |$)").search(line, at)
+        n, item = next(((k, hit) for k in range(n + 1, n + 14) if (hit := find(k))), (n, None))
         if not item:
-            later = re.compile(rf"\({n + 1} ?\) (?=\S)(.{{0,400}}?) ?\({n + 1} ?\)(?= |$)").search(line, at)
-            if later:                                                            # a number was skipped
-                continue
             return out
         at = item.end()
         numbers = []
@@ -180,10 +180,13 @@ class At:
     share: bool = False
     sign: int = 1
     bare: bool = False                 # the line has no words of its own, only numbers
+    blank: float | None = None         # what an empty line stands for
 
     def read(self, page: Page) -> float | None:
         values = page.values(self.words, share=self.share, bare=self.bare, after=self.after, before=self.before,
                              nth=self.nth)
+        if values is not None and not any(v is not None for v in values):
+            return self.blank
         if not values:
             return None
         try:
@@ -291,9 +294,9 @@ SANTANDER = Reader(
         "loans_original": (At(r"\} ?Number of Receivables"),
                            At(r"^(Total|Initial Purchase)\b", 0, after=r"Purchases \| Units")),
         "pool_start": At(r"\} ?Principal Balance of the Receivables", 1),
-        "pool_end": At(r"\} ?Principal Balance of the Receivables", -1),
+        "pool_end": (At(r"\} ?Principal Balance of the Receivables", -1), At(r"End of period aggregate Principal Balance")),
         "loans_end": At(r"\} ?Number of Receivables", -1),
-        "charged_off": At(r"Receivables becoming Defaulted Receivables during period", -1),
+        "charged_off": At(r"Receivables becoming Defaulted Receivables during period", -1, blank=0.0),
         "other_loss": At(r"Cram Down Losses occurring during period", -1),
         "recovered": At(r"Liquidation Proceeds collected during period", -1),
         "net_loss": At(r"\} ?Net losses during period"),
@@ -328,11 +331,13 @@ BRIDGECREST = Reader(
         "pool_start": At(r"Beginning Pool Balance", -1),
         "pool_end": At(r"Ending Pool Balance[^|]*", -1),
         "loans_end": At(r"Number of Receivables at End of Collection Period", -1),
-        "charged_off": At(r"Charged-off Losses \(system current period\)", -1),
+        "charged_off": At(r"Charged-off Losses ?\(system current period\)", -1),
         "recovered": Sum((At(r"Gross Liquidation Proceeds occurring in the current Collection Period[^|]*", -1),
                           At(r"Less (Net )?Liquidation Expenses incurred in the current Collection Period", -1))),
-        "net_loss": At(r"Net Losses in Period[^|]*", -1),
-        "cum_net_loss": At(r"Aggregate Realized Losses[^|]*", -1),
+        "net_loss": (At(r"Net Losses in Period[^|]*", -1),
+                     At(r"\bNet Charged-Off Receivables losses occurring in current Collection Period[^|]*", -1)),
+        "cum_net_loss": (At(r"Aggregate Realized Losses[^|]*", -1),
+                         At(r"aggregate amount of Net Charged-Off Receivables losses as of the last day of the current[^|]*", -1)),
         "cum_net_loss_share": At(r"Aggregate Realized Loss percentage[^|]*", -1, share=True),
         **late(r"\b31-60", r"\b61-90", r"\b91-120", r"\b(121\+|121 ?\+ ?|over 120|> ?120)", -1),
     })
@@ -500,7 +505,7 @@ MERCEDES = Reader(
     })
 
 NISSAN = Reader(
-    period=(ends(r"Collection Period Start", r"Collection Period End"),),
+    period=(ends(r"Collection Period Start", r"Collection Period End"), month(r"^for the month of")),
     fields={
         "pool_original": At(r"^Pool Balance"),
         "pool_start": At(r"^Pool Balance", 1),

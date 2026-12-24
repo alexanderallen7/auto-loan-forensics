@@ -21,7 +21,8 @@ from . import index as ix
 
 REPORTS = config.LAKE / "reports"
 PROSPECTUSES = config.LAKE / "prospectuses"
-STOP = (b"<TYPE>EX-102", b"<TYPE>EX-103", b"<TYPE>GRAPHIC")
+STOP = (b"<TYPE>EX-102", b"<TYPE>EX-103")                              # what a monthly report is read up to
+STOP_PROSPECTUS = (*STOP, b"<TYPE>GRAPHIC")
 LIMIT = 30_000_000
 BLOCK = {"p", "div", "h1", "h2", "h3", "h4", "h5", "h6", "li", "ul", "ol", "center", "hr", "body", "blockquote", "dl",
          "dt", "dd", "section", "article", "header", "footer", "tr", "td", "th"}
@@ -204,7 +205,8 @@ def split(body: bytes) -> tuple[dict, list[tuple[str, str, str]]]:
 def wanted(form: str, kind: str, name: str) -> bool:
     if name.lower().endswith((".pdf", ".xml", ".jpg", ".gif", ".png", ".zip")):
         return False
-    return kind.startswith("424") if form.startswith("424") else kind.startswith(("10-D", "EX-99"))
+    # Some filings label the report EX-9 or EX-9.1 instead of EX-99.
+    return kind.startswith("424") if form.startswith("424") else kind.startswith(("10-D", "EX-9"))
 
 
 def _one_by_one(client: Client, row: dict) -> tuple[dict, list[tuple[str, str, str]]]:
@@ -219,7 +221,8 @@ def _one_by_one(client: Client, row: dict) -> tuple[dict, list[tuple[str, str, s
 
 def fetch(client: Client, row: dict) -> list[dict]:
     try:
-        facts, docs = split(client.head(ix.text_path(row["cik"], row["accession"]), STOP, LIMIT))
+        stop = STOP_PROSPECTUS if row["form"].startswith("424") else STOP
+        facts, docs = split(client.head(ix.text_path(row["cik"], row["accession"]), stop, LIMIT))
     except RuntimeError:
         facts, docs = _one_by_one(client, row)
     day = lambda s: dt.datetime.strptime(s, "%Y%m%d").date() if s else None

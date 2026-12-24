@@ -46,6 +46,27 @@ def test_numbers_as_lenders_type_them(cell, value):
     assert R.number(cell) == value
 
 
+def test_a_comma_typed_as_a_point():
+    assert R.number("1.067,394,391.04") == 1_067_394_391.04 and R.number("1.23.4") is None
+
+
+def test_a_report_made_of_pictures_is_read_past_the_note_table():
+    """The words behind the picture run together on one line. The note rows carry their number once."""
+    items = [f"({n}) Item number {n} (e) ({n}) {n}00.00" for n in range(1, 23)]
+    items += [f"({n}) Class {c} 185,400,000.00 21,070,906.56 69.50%" for n, c in zip(range(23, 29), "ABCDEF")]
+    items += [f"({n}) Filler words that make the line long enough to be a picture ({n}) {n}00.00" for n in range(29, 45)]
+    items += ["(45) Net Charged\u2010Off Receivables losses occurring in current Collection Period {(38)-(41)} (45) 1,044,536.91",
+              "(46) The aggregate amount of Net Charged\u2010Off Receivables losses as of the last day of the current Collection Period (46) 43,308,553.95"]
+    got = R.read("carvana", "CRVNA Servicer Report Collection Period: 8/1/2024 Through 8/31/2024 " + " ".join(items))
+    assert (got["net_loss"], got["cum_net_loss"]) == (1_044_536.91, 43_308_553.95)
+
+
+def test_an_empty_line_of_defaults_means_none_yet():
+    lines = ["{96} Receivables becoming Defaulted Receivables during period | {96} |  | ", "{98} Net Liquidation Proceeds collected during period | {98} | 54 | (13,590.46)"]
+    got = R.read("santander-drive", "\n".join(lines))
+    assert got["charged_off"] == 0.0 and got["recovered"] == -13590.46 and got["net_loss"] is None
+
+
 def test_a_date_with_a_typing_slip_still_reads():
     assert [d.isoformat() for d in R.dates("Collection Period Ending Date: | 06/30/20222")] == ["2022-06-30"]
     assert [d.isoformat() for d in R.dates("1 1/30/2026 and 2/1/22")] == ["2026-11-30", "2022-02-01"]
