@@ -39,6 +39,7 @@ JUDGE_MONTHS = 36
 MIN_GROUP = 30                                   # no group smaller than this is ever shown
 MIN_BAND_LOANS = 1000
 RETURN_DRAWS = 1000
+COMPARED_YEARS = (2018, 2023)
 
 # Question 2 (section 8).
 HORIZONS = (24, 36)

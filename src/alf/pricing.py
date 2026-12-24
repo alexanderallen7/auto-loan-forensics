@@ -14,7 +14,9 @@ import pandas as pd
 import pyarrow.parquet as pq
 
 from . import config, cubes, returns
+from .groups import LTV_NAMES, RATE_NAMES, SCORE_NAMES
 from .ingest import outside
+from .results import Results, fmt_big, fmt_int, fmt_pct, fmt_points, slug
 
 AGES = 110                                       # months, 0 to 109. The longest deal so far runs under 90
 TAIL = 6                                         # months of losses behind the low valuation of what is still open
@@ -189,15 +191,162 @@ def table(cash: Cash, names: list[str], weights: np.ndarray | None = None) -> pd
     return rows
 
 
-def turning_points(cash: Cash, weights: np.ndarray | None = None) -> tuple[np.ndarray, np.ndarray]:
+def turning_points(cash: Cash, weights: np.ndarray | None = None, fee: bool = False) -> tuple[np.ndarray, np.ndarray]:
     """For each draw: the rate band with the highest return, and the lowest band from which that band and
     every higher one returned less than the Treasury yield (-1 when there is none). Only bands with at
     least 1,000 loans in the deals as they are count."""
     usable = cash.loans.sum(0) >= config.MIN_BAND_LOANS
-    rate = after_losses(cash, weights)
-    line = treasury(cash, weights)
+    rate = after_losses(cash, weights, fee=fee)
     overall = np.ones((1, len(cash.deals))) if weights is None else np.atleast_2d(weights)
     pool = (overall @ (cash.out.sum(1) * cash.yardstick)) / (overall @ cash.out.sum(1))
     peak = returns.peak_band(np.nan_to_num(rate, nan=-np.inf), usable)
     level = returns.break_even_band(rate, pool if weights is not None else pool[0], usable)
     return peak, level
+
+
+# ------------------------------------------------------------------------------------------- the study
+ABOVE_ALL = 0.30                                 # where a break-even is put when even the top band clears the yield
+CUTS = {"rate": ("cash_rate_score", "rate_band", RATE_NAMES), "score": ("cash_rate_score", "score_band", [*SCORE_NAMES, "no score"]),
+        "used": ("cash_rate_ltv", "used", ["new", "used"]), "ltv": ("cash_rate_ltv", "ltv_band", [*LTV_NAMES, "no vehicle value"])}
+SHOWN = {"return": "yearly return after losses", "after_fee": "the same after the servicing fee", "treasury": "2-year Treasury yield",
+         "interest_share": "interest collected, share of balance at cutoff", "loss_share": "net loss, share of balance at cutoff",
+         "charged_off_share": "share of loans charged off", "recovery_rate": "recovered per dollar charged off",
+         "all_open_paid": "return if every open loan pays in full", "open_marked_down": "return with open loans marked down",
+         "recoveries_unscaled": "return with recoveries as filed", "return_low": "lower end of the 95% interval", "return_high": "upper end of the 95% interval",
+         "after_fee_low": "lower end, after the fee", "after_fee_high": "upper end, after the fee"}
+
+
+def positions(cube: pd.DataFrame, what: str, names: list[str]) -> np.ndarray:
+    """Each row's group, unsubsidized loans only. A missing value is the last group where there is one for it."""
+    g = cube[what].to_numpy().astype(int)
+    missing = len(names) - 1 if names[-1].startswith("no ") else -1
+    return np.where(cube.subsidized.to_numpy() != 0, -1, np.where(g < 0, missing, g))
+
+
+def edge(position: np.ndarray) -> np.ndarray:
+    """The lowest rate of a band, or ABOVE_ALL for no band."""
+    return np.append(config.RATE_EDGES, ABOVE_ALL)[np.where(np.asarray(position) < 0, len(config.RATE_EDGES), position)]
+
+
+def points_by_year(deals: pd.DataFrame, cube: pd.DataFrame, draws: int, fee: bool = False) -> dict:
+    """The peak and the break-even for the deals of each year, with redraws of that year's deals."""
+    out = {}
+    for year, some in deals.groupby("sale_year"):
+        at = some.index.to_numpy()
+        part = cube[cube["at"].isin(at)].copy()
+        part["at"] = np.searchsorted(at, part["at"].to_numpy())
+        cash = follow(some.reset_index(drop=True), part, positions(part, "rate_band", RATE_NAMES), RATE_NAMES)
+        peak, level = turning_points(cash, fee=fee)
+        w = redraws(np.zeros(len(some)), draws, config.SEED + int(year))
+        peaks, levels = turning_points(cash, w, fee=fee)
+        out[int(year)] = {"deals": len(some), "loans": int(cash.loans.sum()), "peak": int(np.atleast_1d(peak)[0]), "break_even": int(np.atleast_1d(level)[0]),
+                          "peaks": peaks, "levels": levels, "returns": after_losses(cash, fee=fee), "usable": cash.loans.sum(0) >= config.MIN_BAND_LOANS,
+                          "treasury": float(np.average(cash.yardstick, weights=cash.out.sum(1)))}
+    return out
+
+
+def moved(points: dict, first: int, last: int) -> dict:
+    """How far the peak and the break-even moved between two years, in rate, with the 95% interval."""
+    a, b, out = points[first], points[last], {}
+    for name, draws in (("peak", "peaks"), ("break_even", "levels")):
+        gap = edge(b[draws]) - edge(a[draws])
+        low, high = interval(gap)
+        out[name] = {"from": float(edge(a[name])), "to": float(edge(b[name])), "change": float(edge(b[name]) - edge(a[name])), "low": float(low), "high": float(high),
+                     "moved": bool(low > 0 or high < 0)}
+    return out
+
+
+def run(res: Results, deals: pd.DataFrame, draws: int = config.RETURN_DRAWS) -> dict:
+    """Every table of question 1. Returns what the site draws and registers every number in it."""
+    sample = eligible(deals)
+    names = list(sample.deal)
+    res.drop_prefix("pricing.")
+    source = "pricing.run"
+    add = lambda key, value, text, note="": res.add(f"pricing.{key}", value, text, source, note)
+    out: dict = {"cuts": {}}
+    scores, values = load_cube("cash_rate_score", names), load_cube("cash_rate_ltv", names)
+    every = redraws(np.zeros(len(sample)), draws)
+    lenders = [x for x in dict.fromkeys(deals.sort_values("lender").lender_name) if x in set(sample.lender_name)]
+    years = sorted(int(y) for y in sample.sale_year.unique())
+    unsub = scores.subsidized.to_numpy() == 0
+    by_deal = {"lender": (sample.lender_name.map(lenders.index).to_numpy(), lenders, sample.lender_name.to_numpy()),
+               "year": (sample.sale_year.map(years.index).to_numpy(), [str(y) for y in years], sample.sale_year.to_numpy())}
+    jobs = [(cut, scores if t == "cash_rate_score" else values, None, n, every) for cut, (t, _, n) in CUTS.items()]
+    jobs += [(cut, scores, np.where(unsub, g[scores["at"].to_numpy()], -1), n, redraws(strata, draws)) for cut, (g, n, strata) in by_deal.items()]
+    for cut, cube, group, names_, weights in jobs:
+        group = positions(cube, CUTS[cut][1], names_) if group is None else group
+        t = table(follow(sample, cube, group, names_), names_, weights)
+        t = t[t.loans > 0]
+        out["cuts"][cut] = t.astype(object).where(t.notna(), None).to_dict("records")
+        for r in t.to_dict("records"):
+            key = f"{cut}.{slug(r['group'])}"
+            add(f"{key}.loans", int(r["loans"]), fmt_int(r["loans"]), "loans")
+            add(f"{key}.deals", int(r["deals"]), fmt_int(r["deals"]), "deals")
+            if r["balance"] == r["balance"]:
+                add(f"{key}.balance", float(r["balance"]), fmt_big(r["balance"]), "balance at cutoff")
+            for column, note in SHOWN.items():
+                if column in r and r[column] == r[column]:
+                    add(f"{key}.{column}", float(r[column]), fmt_pct(r[column]), note)
+    # All unsubsidized loans together.
+    whole = table(follow(sample, scores, np.where(unsub, 0, -1), ["all"]), ["all"], every).iloc[0]
+    out["all"] = {k: (None if v != v else v) for k, v in whole.to_dict().items()}
+    for column, note in SHOWN.items():
+        if whole[column] == whole[column]:
+            add(f"all.{column}", float(whole[column]), fmt_pct(whole[column]), note)
+    add("all.loans", int(whole.loans), fmt_int(whole.loans), "unsubsidized loans"), add("all.deals", len(sample), fmt_int(len(sample)), "deals judged")
+    add("all.balance", float(whole.balance), fmt_big(whole.balance), "balance at cutoff")
+    # Rate band by credit score, and rate band by lender.
+    S, B = len(SCORE_NAMES) + 1, len(RATE_NAMES)
+    rate, score = positions(scores, "rate_band", RATE_NAMES), positions(scores, "score_band", CUTS["score"][2])
+    lender = np.where(unsub, by_deal["lender"][0][scores["at"].to_numpy()], -1)
+    for what, row, rows in (("score_by_rate", score, CUTS["score"][2]), ("lender_by_rate", lender, lenders)):
+        cash = follow(sample, scores, np.where((rate >= 0) & (row >= 0), row * B + rate, -1), [f"{a}|{b}" for a in rows for b in RATE_NAMES])
+        count, got = cash.loans.sum(0).reshape(len(rows), B), after_losses(cash).reshape(len(rows), B)
+        loss = ((cash.lost - cash.came_back).sum(0) / np.where(cash.out.sum(0) > 0, cash.out.sum(0), np.nan)).reshape(len(rows), B)
+        shown = count >= config.MIN_BAND_LOANS
+        out[what] = {"rows": rows, "columns": RATE_NAMES, "loans": count.astype(int).tolist(), "return": [[round(float(x), 5) if s and x == x else None for x, s in zip(a, b)] for a, b in zip(got, shown)],
+                     "loss": [[round(float(x), 5) if s and x == x else None for x, s in zip(a, b)] for a, b in zip(loss, shown)]}
+        for i, a in enumerate(rows):
+            for j, b in enumerate(RATE_NAMES):
+                if shown[i, j] and got[i, j] == got[i, j]:
+                    add(f"{what}.{slug(a)}.{slug(b)}.return", float(got[i, j]), fmt_pct(got[i, j]), "yearly return after losses")
+                    add(f"{what}.{slug(a)}.{slug(b)}.loss", float(loss[i, j]), fmt_pct(loss[i, j]), "net loss, share of balance at cutoff")
+    # Where higher rates stop paying, by year of sale.
+    out["by_year"], out["moved"] = {}, {}
+    both = [y for y in config.COMPARED_YEARS if y in years]
+    samples = {"": sample}
+    if len(both) == 2:
+        same = set(sample.lender[sample.sale_year == both[0]]) & set(sample.lender[sample.sale_year == both[1]])
+        samples[".same_lenders"] = sample[sample.lender.isin(same) & sample.sale_year.isin(both)]
+        out["same_lenders"] = sorted(set(sample.lender_name[sample.lender.isin(same)]))
+        add("moved.same_lenders.count", len(same), fmt_int(len(same)), f"lenders with deals in both {both[0]} and {both[1]}")
+    for fee in (False, True):
+        for label, some in samples.items():
+            label += ".after_fee" if fee else ""
+            points = points_by_year(some, scores, draws, fee)
+            years_out = {}
+            for y, p in points.items():
+                (pl, ph), (bl, bh) = interval(edge(p["peaks"])), interval(edge(p["levels"]))
+                years_out[y] = {"deals": p["deals"], "loans": p["loans"], "treasury": p["treasury"], "peak": p["peak"], "peak_low": float(pl), "peak_high": float(ph),
+                                "break_even": p["break_even"], "break_even_low": float(bl), "break_even_high": float(bh),
+                                "returns": [round(float(x), 5) if u and x == x else None for x, u in zip(p["returns"], p["usable"])]}
+                key = f"year_points{label}.{y}"
+                add(f"{key}.peak", RATE_NAMES[p["peak"]], RATE_NAMES[p["peak"]], "rate band with the highest return after losses")
+                add(f"{key}.peak_return", float(p["returns"][p["peak"]]), fmt_pct(p["returns"][p["peak"]]), "its return")
+                add(f"{key}.break_even", float(edge(p["break_even"])), "none" if p["break_even"] < 0 else fmt_pct(edge(p["break_even"]), 0),
+                    "rate from which every band returned less than the Treasury yield")
+                add(f"{key}.treasury", p["treasury"], fmt_pct(p["treasury"]), "2-year Treasury yield, weighted by balance")
+                add(f"{key}.deals", p["deals"], fmt_int(p["deals"]), "deals judged")
+                for j, (x, u) in enumerate(zip(p["returns"], p["usable"])):
+                    if u and x == x:
+                        add(f"{key}.{slug(RATE_NAMES[j])}", float(x), fmt_pct(x), "yearly return after losses")
+            out["by_year"][label or "main"] = years_out
+            if len(both) == 2:
+                m = moved(points, *both)
+                out["moved"][label or "main"] = m
+                for what, v in m.items():
+                    for k in ("change", "low", "high"):
+                        add(f"moved{label}.{what}.{k}", v[k], fmt_points(v[k], 0), f"{both[1]} less {both[0]}, percentage points of rate")
+                    add(f"moved{label}.{what}.answer", v["moved"], "yes" if v["moved"] else "no", "does the 95% interval leave out zero")
+    out["years"], out["rate_bands"], out["rate_edges"] = years, RATE_NAMES, list(config.RATE_EDGES)
+    return out
