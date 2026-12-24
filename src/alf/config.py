@@ -41,6 +41,7 @@ MIN_GROUP = 30                                   # no group smaller than this is
 MIN_BAND_LOANS = 1000
 RETURN_DRAWS = 1000
 COMPARED_YEARS = (2018, 2023)
+TOO_GOOD_AUC = 0.80                              # above this inside a deal, a score is a bug until it has been traced
 
 # Question 2 (section 8).
 HORIZONS = (24, 36)
