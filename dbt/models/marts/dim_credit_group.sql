@@ -5,3 +5,5 @@ union all
 select 'Prime', 3, 'Average credit score of {{ var("prime_from") }} or more'
 union all
 select 'No scores', 4, 'The lender gives no credit scores'
+union all
+select '{{ several().credit_group }}', 5, 'Groups with too few loans to show on their own, put together'

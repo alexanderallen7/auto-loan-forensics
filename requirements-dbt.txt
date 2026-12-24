@@ -1,0 +1,7 @@
+# dbt runs in an environment of its own, because its packages and this project's do not agree.
+#   python -m venv .venv-dbt
+#   .venv-dbt/Scripts/pip install -r requirements-dbt.txt        (.venv-dbt/bin/pip on a Mac or Linux)
+dbt-core==1.12.8
+dbt-duckdb==1.12.0
+dbt-databricks==1.13.2
+duckdb==2.0.1

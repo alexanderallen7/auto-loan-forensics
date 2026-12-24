@@ -24,6 +24,7 @@ vars:
   prime_from: 680
   judge_months: 36      # months of reports a deal needs before its returns are judged, unless it has ended
   smallest_group: 30    # no group with fewer loans than this leaves the intermediate layer
+  month_is_complete_at: 95   # the share of open deals that must have reported, in percent, before a month counts as the latest
 
 models:
   auto_loans:

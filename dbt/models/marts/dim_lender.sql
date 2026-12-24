@@ -20,3 +20,5 @@ select
 from {{ ref('int_deals') }} as d
 inner join groups as g on d.lender = g.lender and g.place = 1
 group by d.lender, d.lender_name, g.credit_group
+union all
+select '{{ several().lender }}', '{{ several().lender_name }}', '{{ several().credit_group }}', 0, cast(null as date), cast(null as date)

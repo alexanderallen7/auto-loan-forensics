@@ -28,5 +28,11 @@ models:
     description: Cash on unsubsidized loans by lender, kind of pool, year sold, rate band, score band and months since the cutoff, in ten-thousandths of a cent.
   - name: int_cohort_groups
     description: Loans each of those groups started with.
+  - name: int_cohort_pools
+    description: >
+      Which of those groups go together because they have fewer than 30 loans. They keep their rate band and score band
+      and lose their lender, kind of pool and year.
+  - name: int_cohort_shown
+    description: The groups after that, with the loans each started with.
   - name: int_cohort_bands
     description: The band each of those groups is shown under.

@@ -49,3 +49,22 @@ select
 from counted as c
 inner join whole_bands as w on {% for key in by %}c.{{ key }} = w.{{ key }} and {% endfor %}c.rate_band = w.rate_band
 {%- endmacro %}
+
+{# What small groups from more than one lender, kind of pool and year are called once they are put together. #}
+{% macro several() -%}
+{{ return({'lender': 'several', 'lender_name': 'Several lenders', 'credit_group': 'Several kinds', 'sale_year': 0}) }}
+{%- endmacro %}
+
+{# The cash of a group of loans in one month since the cutoff. The flows come in ten-thousandths of a cent. #}
+{% macro cash_columns(f) -%}
+    {{ total(f ~ '.loans') }} as loans,
+    {{ dollars(total(f ~ '.money_out_cents')) }} as money_out,
+    {{ dollars(total(f ~ '.promised_cents')) }} as year_of_interest,
+    {{ dollars(total(f ~ '.treasury_total')) }} / 1000000 as year_of_treasury,
+    {{ total(f ~ '.charged_off_loans') }} as charged_off_loans,
+    {{ dollars(total(f ~ '.paid_e4')) }} / 10000 as paid,
+    {{ dollars(total(f ~ '.recovered_e4')) }} / 10000 as recovered,
+    {{ dollars(total(f ~ '.charged_off_e4')) }} / 10000 as charged_off,
+    {{ dollars(total(f ~ '.open_on_time_e4')) }} / 10000 as open_on_time,
+    {{ dollars(total(f ~ '.open_late_e4')) }} / 10000 as open_late
+{%- endmacro %}

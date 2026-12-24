@@ -2,7 +2,7 @@ version: 2
 
 models:
   - name: dim_lender
-    description: One row per lender program.
+    description: One row per lender program, and one called "Several lenders" for groups too small to show by lender.
     columns:
       - name: lender
         data_tests: [unique, not_null]
@@ -12,12 +12,12 @@ models:
           - relationships:
               arguments: {to: ref('dim_credit_group'), field: credit_group}
   - name: dim_credit_group
-    description: The three kinds of pool, by the average credit score of the borrowers.
+    description: The kinds of pool, by the average credit score of the borrowers, and one for small groups put together.
     columns:
       - name: credit_group
         data_tests: [unique, not_null]
   - name: dim_year_sold
-    description: The years deals were sold in.
+    description: The years deals were sold in. Year 0 holds groups too small to show by year.
     columns:
       - name: year_sold
         data_tests: [unique, not_null]
@@ -39,6 +39,11 @@ models:
     columns:
       - name: day
         data_tests: [unique, not_null]
+      - name: most_deals_reported
+        description: Yes when at least 95% of the deals open that month have filed their report. The newest month is No until the late filers are in.
+        data_tests:
+          - accepted_values:
+              arguments: {values: ['Yes', 'No']}
   - name: dim_rate_band
     description: Bands of a loan's interest rate. "Other rates" holds groups that were too small to show.
     columns:
@@ -98,7 +103,20 @@ models:
     description: >
       Cash on loans whose rate was not subsidized, in deals old enough to judge, by lender, kind of pool, year sold,
       rate band, score band and months since the cutoff. The yearly return after losses is worked out from it.
+      Groups under 30 loans are put together across lenders and years, so totals by rate and score are exact.
     columns:
+      - name: lender
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_lender'), field: lender}
+      - name: credit_group
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_credit_group'), field: credit_group}
+      - name: year_sold
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_year_sold'), field: year_sold}
       - name: money_out
         description: Balance at cutoff, in the row for month 0.
       - name: paid
@@ -109,6 +127,17 @@ models:
         description: Balance left at the last report on loans less than 60 days late. It counts in full.
       - name: open_late
         description: Balance left at the last report on loans 60 or more days late. It counts at the group's own recovery rate.
+  - name: fct_lender_cash
+    description: The same cash by lender, kind of pool, year sold and months since the cutoff, without the bands, so returns by lender and year are exact.
+    columns:
+      - name: lender
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_lender'), field: lender}
+      - name: year_sold
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_year_sold'), field: year_sold}
 
 exposures:
   - name: power_bi_report
@@ -127,6 +156,7 @@ exposures:
       - ref('fct_deal_month')
       - ref('fct_loan_group')
       - ref('fct_group_cash')
+      - ref('fct_lender_cash')
     owner:
       name: Alex Allen
   - name: databricks_dashboard
