@@ -198,3 +198,8 @@ def load(client, today: dt.date | None = None, workers: int = 4) -> pa.Table:
 
     with ThreadPoolExecutor(workers) as pool:
         return pa.concat_tables(pool.map(one, quarters(today)))
+
+
+def stored() -> pa.Table:
+    """Every quarter's index rows that were read before, with nothing fetched."""
+    return pa.concat_tables(pq.read_table(p) for p in sorted(INDEX_DIR.glob("*.parquet")))

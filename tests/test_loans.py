@@ -489,6 +489,42 @@ def test_an_adjustment_the_balance_never_followed_is_dropped():
     assert R.alike(left, np.array([9000_00]), "drive")["idle_adjustments_cents"] == 0 and left.values["adjustment"][0, 1] == 9000_00
 
 
+def test_bmws_early_payments_are_shown_twice_and_count_once():
+    """Its adjustment column repeats the part of the principal paid early, and its balances lag a little behind."""
+    columns = dict(end_balance=[900_00, 700_00], principal=[102_00, 197_00], adjustment=[40_00, 150_00])
+    for lender, left in (("bmw", 0), ("ford", 190_00)):
+        h, opening = history(**columns), np.array([1000_00])
+        R.alike(h, opening, lender)
+        assert h.values["adjustment"].sum() == left and h.values["principal"].sum() == 299_00
+    h = history(end_balance=[900_00, 950_00], principal=[100_00, 0], adjustment=[0, -50_00])       # a payment taken back still comes off
+    R.alike(h, np.array([1000_00]), "bmw")
+    assert h.values["principal"].tolist() == [[100_00, -50_00]] and not h.values["adjustment"].any()
+
+
+def test_a_loan_that_leaves_with_nothing_to_show_was_bought_back():
+    """386 loans of BMW 2018-A go from a full balance to none, with code 99 and no payment."""
+    ended = lambda **c: (h := history(**c), R.endings(h, np.array([9000_00]), np.array([200_00])))
+    h, end = ended(end_balance=[8900_00, 0], principal=[100_00, 0], zero_code=[128, 128])
+    assert end["ending"].tolist() == [R.REMOVED] and end["end_month"].tolist() == [2]
+    R.cash(h, np.array([9000_00]), end)
+    assert h.values["repurchase"].tolist() == [[0, 8900_00]]
+    paid = ended(end_balance=[8900_00, 0], principal=[100_00, 8900_00], zero_code=[128, 128])[1]
+    assert paid["ending"].tolist() == [R.PAID_OFF]
+    coded = ended(end_balance=[8900_00, 0], principal=[100_00, 0], zero_code=[128, 2])[1]                   # the code says it was paid
+    assert coded["ending"].tolist() == [R.PAID_OFF]
+
+
+def test_what_is_missing_from_a_loss_is_what_the_car_sold_for():
+    """BMW owes 9,000 on a loan, writes off 2,500 and never shows the 6,500 the car brought."""
+    opening = np.array([9000_00])
+    h = history(end_balance=[9000_00, 0], chargeoff=[0, 2500_00], zero_code=[128, 16])
+    end = R.endings(h, opening, np.array([200_00]))
+    assert R.sold_for(h, opening, end)["sold_before_the_loss_was_filed_cents"] == 6500_00
+    assert h.values["principal"].tolist() == [[0, 6500_00]] and R.adds_up(h, opening)["unexplained_share"] == 0
+    whole = history(end_balance=[9000_00, 0], chargeoff=[0, 9000_00], zero_code=[0, 16])
+    assert R.sold_for(whole, opening, R.endings(whole, opening, np.array([0])))["sold_before_the_loss_was_filed_cents"] == 0
+
+
 def test_a_loan_marked_as_bought_back_that_carries_on_never_left():
     opening = np.array([5600_00])
     h = history(end_balance=[0, 5000_00, 4800_00], adjustment=[5600_00, 0, 0], principal=[0, 300_00, 200_00], zero_code=[absee.BIT[3], 0, 0])
@@ -558,4 +594,26 @@ def test_a_loan_file_that_is_listed_but_not_served_is_read_from_the_filings_text
     got = L.fetch(Shelf({"0000000001-26-000001.txt": text}, ["loans.xml", "notes.xml"]), filing, facts=True)
     assert [(f.how, f.name, f.batch.rows) for f in got] == [("text", "0000000001-26-000001.txt", 40)]
     with pytest.raises(L.NotFound):
-        L.fetch(Shelf({}, ["loans.xml"]), filing, facts=True)
+        L.fetch(TwoFilers({}, ["loans.xml"], home=1), filing, facts=True)
+
+
+class TwoFilers(Shelf):
+    """A filing made for companies 1 and 7 whose files are served under one of them only."""
+    def __init__(self, served, listed, home):
+        super().__init__(served, listed)
+        self.home = home
+
+    def get(self, path, byte_range=None, **more):
+        from types import SimpleNamespace
+        if path.endswith("-index.htm"):
+            return SimpleNamespace(text='<a href="/cgi-bin/browse-edgar?action=getcompany&amp;CIK=0000000007">Assets LLC</a> <a href="?CIK=0000000001">Trust</a> <a href="?CIK=0000000007">again</a>')
+        if not path.endswith("index.json") and f"/data/{self.home}/" not in path:
+            raise L.NotFound(path)
+        return super().get(path, byte_range, **more)
+
+
+def test_a_filing_served_under_the_lenders_own_number_only_is_found_there():
+    filing = {"accession": "0000000001-26-000001", "form": "ABS-EE", "filed": SALE, "cik": 1}
+    shelf = TwoFilers({"loans.xml": loan_xml(filler(1))}, ["loans.xml"], home=7)
+    assert L.other_filers(shelf, filing) == [7]
+    assert [(f.how, f.name, f.batch.rows) for f in L.fetch(shelf, filing, facts=True)] == [("xml", "loans.xml", 40)]

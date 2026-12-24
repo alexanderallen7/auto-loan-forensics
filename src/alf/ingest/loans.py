@@ -13,6 +13,7 @@ from __future__ import annotations
 import datetime as dt
 import hashlib
 import json
+import re
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field, replace
 from typing import Iterator
@@ -110,8 +111,27 @@ def _small(batch: absee.Batch) -> absee.Batch:
     return batch
 
 
+def other_filers(client: Client, row: dict) -> list[int]:
+    """The other companies a filing was made for, read from its index page."""
+    page = client.get(ix.zip_path(row["cik"], row["accession"]).replace(".zip", "-index.htm")).text
+    return [cik for cik in dict.fromkeys(int(n) for n in re.findall(r"CIK=(\d{1,10})", page)) if cik != row["cik"]]
+
+
 def fetch(client: Client, row: dict, facts: bool) -> list[File]:
-    """Read one filing's loan data. `facts` asks for the fields that never change as well."""
+    """Read one filing's loan data. `facts` asks for the fields that never change as well. A filing made
+    for two companies, the trust and the lender's own, is now and then served under only one of them."""
+    try:
+        return _fetch(client, row, facts)
+    except NotFound:
+        for cik in other_filers(client, row):
+            try:
+                return _fetch(client, {**row, "cik": cik}, facts)
+            except NotFound:
+                continue
+        raise
+
+
+def _fetch(client: Client, row: dict, facts: bool) -> list[File]:
     fields = None if facts else (absee.KEY, *MONTH_FIELDS)
     base = dict(accession=row["accession"], form=row["form"], filed=row["filed"])
     try:

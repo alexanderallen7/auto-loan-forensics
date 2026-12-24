@@ -19,13 +19,14 @@ from . import loans as L
 from .loans import FLOWS, History
 
 LOANS, MONTHS, POOL = config.LAKE / "loans", config.LAKE / "loan_months", config.LAKE / "pool_months"
-RULES = 7                                          # raised when a rule changes, so stored deals are worked out again
+RULES = 9                                          # raised when a rule changes, so stored deals are worked out again
 POOL_SUMS = ("chargeoff", "recovery", "end_balance", "interest", "principal", "repo_proceeds", "repurchase", "adjustment", "other")
 LEAST_CHARGEOFF = 10_000                           # $100: a smaller write-off is a leftover at payoff, not a default
 
 # What a lender's adjustment column holds, settled by comparing it with the lender's own monthly reports.
 ADJUSTMENT_IS_PRINCIPAL = ("world-omni", "world-omni-select", "hyundai", "mercedes-benz", "capital-one")
 ADJUSTMENT_IS_LOSS = ("volkswagen",)
+ADJUSTMENT_REPEATS = ("bmw",)                      # the part of the principal that was paid early, shown a second time
 # Lenders whose recovery column leaves out what repossessed cars sold for, which has a column of its own.
 PROCEEDS_APART = ("americredit", "gm-financial")
 # Carvana's files up to December 2021 count each sale twice in the recovery column.
@@ -80,6 +81,7 @@ def alike(h: History, opening: np.ndarray, lender: str = "", first_period: int =
     5. An adjustment the balance never followed changed nothing, so it is dropped. Drive 2020-1 files the
        whole balance of 198 loans that way in one month, and the loans carry on as before.
     6. California Republic shows a recovery a second time as principal.
+    7. BMW's adjustment column repeats the part of the month's principal that was paid early, so it is dropped.
     """
     v = h.values
     rec, off, prin, adj, sale = (v[k] for k in ("recovery", "chargeoff", "principal", "adjustment", "repo_proceeds"))
@@ -117,6 +119,10 @@ def alike(h: History, opening: np.ndarray, lender: str = "", first_period: int =
     notes["payments_taken_back_cents"] = int(adj[wrong].sum(dtype=np.int64))
     prin[wrong] += adj[wrong]
     adj[wrong] = 0
+    if lender in ADJUSTMENT_REPEATS:
+        repeats = here & (adj > 0) & (adj <= prin)
+        notes["adjustments_repeating_principal_cents"] = int(adj[repeats].sum(dtype=np.int64))
+        adj[repeats] = 0
     if lender not in ADJUSTMENT_IS_LOSS:
         idle = here & ~finished & (adj != 0) & (np.abs(left - prin - off) <= 100)
         notes["idle_adjustments_cents"] = int(np.abs(adj[idle].astype(np.int64)).sum())
@@ -174,7 +180,8 @@ def endings(h: History, opening: np.ndarray, due: np.ndarray) -> dict[str, np.nd
     A charge-off is $100 or more written off, or the code for one on a loan that still owed something.
     Smaller amounts are leftovers written off as a loan pays off. A balance that leaves through the
     adjustment column, with no loss and no code, was bought back: at Bridgecrest those balances add up to
-    the takeouts and purchases in its reports.
+    the takeouts and purchases in its reports. So was one that leaves with nothing to show for it at all:
+    in BMW 2018-A those add up to the purchase payments in its reports.
     """
     v, p = h.values, h.present
     n, t = p.shape
@@ -183,7 +190,10 @@ def endings(h: History, opening: np.ndarray, due: np.ndarray) -> dict[str, np.nd
     written = np.cumsum(np.maximum(v["chargeoff"], 0), axis=1, dtype=np.int64)
     before = carried(h, opening)
     owed = before >= LEAST_CHARGEOFF
-    taken = (v["adjustment"] >= LEAST_CHARGEOFF) & (2 * v["adjustment"].astype(np.int64) >= before) & (v["end_balance"] <= 0) & (v["chargeoff"] <= 0) & (v["zero_code"] == 0) & owed
+    shown = v["principal"].astype(np.int64) + v["chargeoff"] + v["repurchase"]
+    unpaid = np.maximum(before - shown, v["adjustment"])                 # what left through the adjustment column, or with nothing to show
+    no_code = (v["zero_code"] & ~absee.BIT[99]) == 0
+    taken = (unpaid >= LEAST_CHARGEOFF) & (2 * unpaid >= before) & (v["end_balance"] <= 0) & (v["chargeoff"] <= 0) & no_code & owed & p
     off = first(p & ((written >= LEAST_CHARGEOFF) & (v["chargeoff"] > 0) | code(4) & owed))
     removed = first(p & (code(2) | code(3) | code(5) | taken))
     # A payoff that bounced is not the end: the loan is paid off once it has no balance for good.
@@ -292,6 +302,24 @@ def cash(h: History, opening: np.ndarray, end: dict[str, np.ndarray], lender: st
     return notes
 
 
+def sold_for(h: History, opening: np.ndarray, end: dict[str, np.ndarray]) -> dict:
+    """What is still missing from a charged-off loan's balance came in as cash. In place.
+
+    BMW takes the sale of the car off a loss before it files the loss, and Ally clears what is left of a
+    charged-off loan in a later month. The losses of both match their reports without that money, so it
+    was paid.
+    """
+    v = h.values
+    rows = np.flatnonzero(end["ending"] == CHARGED_OFF)
+    after = np.arange(1, h.present.shape[1] + 1)[None, :] >= end["end_month"][rows][:, None]
+    gap = carried(h, opening)[rows].astype(np.int64) - np.maximum(v["end_balance"][rows], 0)
+    for k in ("principal", "chargeoff", "repurchase", "adjustment"):
+        gap -= v[k][rows]
+    gap = np.where(h.present[rows] & after & (gap >= LEAST_CHARGEOFF), gap, 0)
+    v["principal"][rows] += gap.astype(np.int32)
+    return {"sold_before_the_loss_was_filed_cents": int(gap.sum())}
+
+
 def adds_up(h: History, opening: np.ndarray) -> dict:
     """How much balance leaves the pool with nothing to show for it, as a share of the pool: principal,
     losses, buybacks and adjustments should explain every change in a loan's balance."""
@@ -359,6 +387,7 @@ def work_out(h: History, facts: dict | pa.Table, notes: dict) -> tuple[pa.Table,
     end = endings(h, opening, facts["last_due"].to_numpy())    # dated by the file's own first charge-off
     out.update(settle(h, opening))
     out.update(cash(h, opening, end, lender))
+    out.update(sold_for(h, opening, end))
     out.update(adds_up(h, opening))
     n = len(opening)
     rows, last = np.arange(n), np.maximum(end["last_month"] - 1, 0)

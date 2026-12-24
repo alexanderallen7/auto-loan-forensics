@@ -159,6 +159,17 @@ class Check:
         return None if self.gap is None or self.limit is None else abs(self.gap) <= self.limit
 
 
+GONE_EARLY = 0.005                                 # the most of a pool that may leave before its first loan file and never be listed
+
+
+def gone_early(listed: int, stated: float | None, file: dict, report: dict) -> int:
+    """How many loans left before the first loan file was cut and are in no file. Exeter's newer deals leave
+    out loans that paid off or were bought back in the first weeks. That is what happened when the file is
+    a little short and the loans still open at the end of that month are the ones the report counts."""
+    short, ours, theirs = (stated or 0) - listed, file.get("open_loans"), report.get("loans_end")
+    return int(short) if ours and theirs and 0 < short <= GONE_EARLY * stated and abs(ours - theirs) <= 0.0001 * theirs else 0
+
+
 def _loan_totals(deal: str) -> tuple[dict[int, dict], dict]:
     return {r["period"]: r for r in pq.read_table(R.POOL / f"{deal}.parquet").to_pylist()}, R.notes_of(deal)
 
@@ -173,6 +184,10 @@ def reconcile(deal: str, loans_in_prospectus: int | None = None) -> dict:
     out = {"deal": deal, "pool": pool, "loans": notes["loans"], "months_shared": len(shared),
            "months_loans": len(files), "months_reports": len(rows), "last_shared": shared[-1] if shared else None}
     checks = [Check("loans", notes["loans"], count, None if count is None else 0.001 * count)]
+    if shared and shared[0] == min(files) and checks[0].passes is False:
+        out["loans_gone_early"] = gone_early(notes["loans"], count, files[shared[0]], rows[shared[0]])
+        if out["loans_gone_early"]:
+            checks = [Check("loans", files[shared[0]]["open_loans"], rows[shared[0]]["loans_end"], 0.001 * rows[shared[0]]["loans_end"])]
     if shared:
         last = shared[-1]
         missing = [p for p in range(shared[0], last + 1) if p not in files or p not in rows]

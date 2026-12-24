@@ -125,6 +125,19 @@ def test_the_wrong_pool_is_caught(stored):
     assert not out["passes"] and out["loans_pass"] is False
 
 
+def test_loans_gone_before_the_first_file_do_not_fail_a_deal(stored):
+    """Exeter 2025-3's files list 104 fewer loans than its report, and the open loans match every month."""
+    told, ours = reports([600_000, 400_000], [500_000, 250_000], loans=50_000), files([600_000, 400_000], [100_000, 150_000])
+    for i, n in enumerate((49_600, 49_000)):
+        told[i]["loans_end"], ours[i]["open_loans"] = float(n), n
+    got = stored(ours, told, loans=49_850)
+    assert got["passes"] and got["loans_gone_early"] == 150 and (got["loans_ours"], got["loans_theirs"]) == (49_600, 49_600)
+    ours[0]["open_loans"] = 49_550                                                         # some of the open ones are missing too
+    assert not stored(ours, told, loans=49_850)["passes"]
+    ours[0]["open_loans"] = 49_600
+    assert not stored(ours, told, loans=49_000)["passes"]                                  # 2% short is not a few early payoffs
+
+
 def test_returned_loans_may_be_counted_either_way(stored):
     """Santander reports a charge-off and takes it back on another line. CarMax nets the two."""
     took_back = files([5_000_000, 3_000_000], [0, 0], written=[5_000_000, 3_400_000])
