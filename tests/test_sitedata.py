@@ -48,5 +48,12 @@ def test_a_small_status_is_found_in_a_deal_file(tmp_path):
 def test_every_open_deal_says_when_its_forecast_was_made():
     forecast = {"made": DAY, "deal": "ally-2025-1", "age": 9, "net": 0.004, "at_12": 0.009, "at_60": 0.013, "low_60": 0.011, "high_60": 0.015, "low_12": 0.008, "high_12": 0.010, "benchmark_60": 0.014}
     deal = {"deal": "ally-2025-1", "name": "Ally 2025-1", "lender": "ally", "credit_group": "prime", "sold": dt.date(2025, 10, 9), "pool_left": 0.8, "published_life": None}
-    row, = sitedata.open_table(pd.DataFrame([forecast]), [deal])
-    assert row["made"] == DAY and row["at_the_end"] == 0.013 and row["development_factor_at_the_end"] == 0.014
+    both = pd.DataFrame([forecast, forecast | {"deal": "ally-2026-1", "made": dt.date(2027, 1, 23)}]), [deal, deal | {"deal": "ally-2026-1"}]
+    row, later = sitedata.open_table(*both)
+    assert (row["made"], later["made"]) == ("2026-12-24", "2027-01-23") and row["at_the_end"] == 0.013 and row["development_factor_at_the_end"] == 0.014
+    assert sitedata.open_page(*both)["made"] == "2027-01-23"
+
+
+@pytest.mark.parametrize("last, ended, reach", [(10, False, 48), (30, False, 54), (90, False, 96), (30, True, 48), (60, True, 60)])
+def test_the_curves_of_an_open_deal_run_past_its_last_report(last, ended, reach):
+    assert sitedata.reach(last, ended) == reach

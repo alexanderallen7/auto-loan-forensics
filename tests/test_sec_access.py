@@ -59,18 +59,25 @@ class Reply:
         self.status_code, self.content, self.headers = status, content, headers or {}
         self.url, self.text = "https://www.sec.gov/x", content.decode("latin-1")
 
+    def iter_content(self, size):
+        return (self.content[i:i + size] for i in range(0, len(self.content), size))
+
+    def close(self):
+        pass
+
 
 class Server:
-    """A pretend sec.gov with byte ranges, which fails the first `trouble` requests."""
+    """A pretend sec.gov with byte ranges, which fails the first `trouble` requests. A file is found by its whole
+    address under /Archives/, or by its name alone."""
 
     def __init__(self, files, trouble=()):
         self.files, self.trouble, self.asked = files, list(trouble), []
 
-    def get(self, url, headers=None, timeout=None):
+    def get(self, url, headers=None, timeout=None, stream=False):
         self.asked.append((url, headers))
         if self.trouble:
             return Reply(self.trouble.pop(0))
-        body = self.files.get(url.rsplit("/", 1)[1])
+        body = self.files.get(url.split("/Archives/")[-1], self.files.get(url.rsplit("/", 1)[1]))
         if body is None:
             return Reply(404)
         want = re.fullmatch(r"bytes=(\d*)-(\d+)", (headers or {}).get("Range", ""))

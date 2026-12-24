@@ -52,6 +52,12 @@ def registry(tmp_path):
     return r
 
 
+def test_the_weekly_job_can_have_a_newer_value_for_a_number_of_the_study(tmp_path):
+    res = R.Results(tmp_path / "r.json")
+    res.add("deal.x-2025-1.months", 9, "9", "study"), res.add("deal.y-2025-1.months", 5, "5", "study"), res.add("live.deal.x-2025-1.months", 10, "10", "update")
+    assert res.newest("deal.x-2025-1.months") == "live.deal.x-2025-1.months" and res.newest("deal.y-2025-1.months") == "deal.y-2025-1.months"
+
+
 def test_numbers_that_repeat_for_every_deal_share_one_table(tmp_path):
     lines = registry(tmp_path).to_markdown().splitlines()
     top = lines.index("| `deal.` | `.loans` | `.score` |")

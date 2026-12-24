@@ -54,17 +54,18 @@ def _signed(row: dict) -> dict:
 
 def _month_after(row: dict, known: dict[int, dict]) -> int | None:
     """CarMax 2025-2 went on printing the dates of its first month on the next two reports. A report that opens
-    with the balance another one closed with belongs to the month after it."""
-    return next((p + 1 for p, r in known.items() if p + 1 not in known and r["pool_end"] and row["pool_start"] and abs(r["pool_end"] - row["pool_start"]) < 0.01), None)
+    with the balance another one closed with, to the dollar, belongs to the month after it."""
+    return next((p + 1 for p, r in known.items() if p + 1 not in known and r["pool_end"] and row["pool_start"] and abs(r["pool_end"] - row["pool_start"]) < 1), None)
 
 
-def parse(deal: str, documents_table: pa.Table) -> tuple[list[dict], list[str]]:
-    """The rows of deal_months for one deal, oldest first, and the filings that could not be read."""
+def parse(deal: str, documents_table: pa.Table, known: dict[int, dict] | None = None) -> tuple[list[dict], list[str]]:
+    """The rows of deal_months for one deal, oldest first, and the filings that could not be read. `known` holds
+    the months that were read before, when only the newest filings are at hand."""
     lender = lender_of(deal)
     filings: dict[str, list[dict]] = {}
     for d in documents_table.to_pylist():
         filings.setdefault(d["accession"], []).append(d)
-    by_period: dict[int, dict] = {}
+    by_period: dict[int, dict] = dict(known or {})
     unread = []
     order = sorted(filings.values(), key=lambda docs: (docs[0]["accepted"] or dt.datetime.combine(docs[0]["filed"], dt.time())))
     for docs in order:

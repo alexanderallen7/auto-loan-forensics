@@ -135,12 +135,24 @@ def foresight(args) -> None:
 
 
 def ahead(args) -> None:
-    from . import ahead as A
-    res = Results.load()
-    out, h, chosen = A.run(res, table())
+    """How the forecasts of open deals would have done, today's forecasts, and the small files the weekly job goes on from."""
+    from . import ahead as A, live, overview, sitedata as S, update as U
+    from .ingest import index as ix
+    from .ingest.deal_months import lender_of
+    res, deals, day = Results.load(), table(), dt.date.today()
+    deals = deals[deals.reconciles]
+    out, h, chosen = A.run(res, deals)
+    S.save_csv("deal_months.csv", S.month_rows(table().sort_values(["sold", "deal"]).deal))
+    index = pd.read_parquet(jobs.FILINGS_INDEX)
+    files = pd.DataFrame([r for deal in deals[~deals.ended].deal for r in live.last_year(deal, day)])
+    store = live.export(h, deals, out, day, files, index[index.deal.isin(deals.deal) & index.form.isin(U.FORMS)])
+    light = live.history(store)
+    worst = live.against(res, A.forecast(h, day, chosen, out["spread"]), live.forecast(store, light, day))
     res.save(), keep("ahead", out)
-    A.forecast(h, dt.date.today(), chosen, out["spread"]).to_parquet(OPEN)
-    jobs.say(f"open deals: settings {out['settings']}")
+    live.current(store).to_parquet(OPEN)
+    unread = sorted(set(index.deal) - set(table().deal))
+    U.publish(store, light, S.OUT, config.LIVE_JSON, {}, day, [overview.deal_name(d, lender_of(d), ix.BY_SLUG[lender_of(d)].name) for d in unread], fresh=True)
+    jobs.say(f"open deals: settings {out['settings']}, {len(store.state):,} balances kept for {len({r['deal'] for r in store.state})} deals, forecasts within {worst * 100:.3f} points of the full method's")
 
 
 def sitedata(args) -> None:

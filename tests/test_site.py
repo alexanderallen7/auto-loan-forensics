@@ -47,6 +47,13 @@ def test_words_the_plan_rules_out_are_caught(res):
     assert sitebuild.style_problems("<p>Losses ran above the lender's published assumption.</p>") == []
 
 
+def test_a_page_can_ask_for_the_newest_value_of_a_number(res, tmp_path):
+    res.add("live.data.deals", 5, "5", "update")
+    env = sitebuild.environment(res, tmp_path)
+    shown = env.from_string("<p>{{ r('data.deals') }} then, {{ now('data.deals') }} by now, {{ now('data.good') }} good</p>").render()
+    assert re.sub(r"<[^>]+>", "", shown) == "4 then, 5 by now, 3 good" and sitebuild.check_html(shown, res) == []
+
+
 def test_a_claim_in_words_needs_the_numbers_behind_it():
     assert sitebuild.holds(True, "losses came in lower") == ""
     with pytest.raises(SiteError, match="losses came in lower"):

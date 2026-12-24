@@ -109,6 +109,10 @@ class Results:
     def value(self, key: str):
         return self._get(key)["value"]
 
+    def newest(self, key: str) -> str:
+        """The weekly job's key for a number of the study, when it has a later value for it."""
+        return f"live.{key}" if f"live.{key}" in self.entries else key
+
     def _get(self, key: str) -> dict:
         if key not in self.entries:
             raise KeyError(f"{key} is not in RESULTS")

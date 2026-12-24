@@ -116,9 +116,14 @@ def one_deal(row: dict, book: dict[str, foresight.Deal], model: np.ndarray | Non
         out["published"] = {"life": row["published_life"], "to_call": row["published_to_call"], "timing": told.get("timing"), "sentence": told.get("sentence"), "link": told.get("link")}
     if deal in book:
         got = foresight.curves(book, book[deal], model)
-        upto = min(foresight.LONGEST, max(last, 48)) + 1
+        upto = reach(last, row["ended"]) + 1
         out["curves"] = {k: None if v is None else [round(float(x), 5) for x in v[:upto]] for k, v in got.items()}
     return out
+
+
+def reach(last: int, ended: bool) -> int:
+    """How many months of forecast curves a deal's page gets. An open deal's run on, because the weekly job adds months."""
+    return min(foresight.LONGEST, max(last if ended else last + 24, 48))
 
 
 # ------------------------------------------------------------------------- the picker: did the rate cover it?
@@ -219,16 +224,17 @@ CSVS = {"lenders.csv": "lender", "deals.csv": "deal", "deal_months.csv": "deal a
         "forecasts_at_sale.csv": "deal and age", "open_deals.csv": "deal still running"}
 
 
-def tables(facts: dict, choices: dict, forecasts: pd.DataFrame | None, at_sale: pd.DataFrame | None, out: Path | None = None) -> None:
-    """The numbers behind the charts as CSV files."""
+def save_csv(name: str, rows: list[dict], out: Path | None = None) -> None:
     folder = Path(out or OUT) / "csv"
     folder.mkdir(parents=True, exist_ok=True)
+    with open(folder / name, "w", encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(f, list(rows[0]), lineterminator="\n")
+        w.writeheader(), w.writerows([{k: "" if (v := tidy(x)) is None else v for k, x in r.items()} for r in rows])
 
-    def save(name: str, rows: list[dict]) -> None:
-        with open(folder / name, "w", encoding="utf-8", newline="") as f:
-            w = csv.DictWriter(f, list(rows[0]), lineterminator="\n")
-            w.writeheader(), w.writerows([{k: "" if (v := tidy(x)) is None else v for k, x in r.items()} for r in rows])
 
+def tables(facts: dict, choices: dict, forecasts: pd.DataFrame | None, at_sale: pd.DataFrame | None, out: Path | None = None) -> None:
+    """The numbers behind the charts as CSV files."""
+    save = lambda name, rows: save_csv(name, rows, out)
     save("lenders.csv", [{"lender": r["name"], "deals": r["deals"], "still_open": r["open"], "loans": r["loans"], "balance_usd": r["pool"], "average_score": r["score"], "average_rate": r["rate"],
                           "servicing_fee": r["fee"], "deals_old_enough_to_judge": r["judged"], "net_loss_share_of_those": r["net_loss_share"]} for r in facts["lenders"]])
     save("deals.csv", [{"deal": r["deal"], "name": r["name"], "lender": r["lender"], "sold": r["sold"], "cutoff": r["cutoff"], "credit_group": r["credit_group"], "loans": r["loans"], "balance_usd": r["pool"],
@@ -236,7 +242,7 @@ def tables(facts: dict, choices: dict, forecasts: pd.DataFrame | None, at_sale: 
                         "subsidized_share": r["subsidized_share"], "servicing_fee": r["servicing_fee"], "published_loss_assumption": r["published_life"], "months": r["age"], "ended": r["ended"],
                         "net_loss_share": r["net_loss_share"], "balance_left_share": r["pool_left"], "late_60_share": r["late_60"], "matches_its_reports": r["reconciles"], "sec_cik": r["cik"], "prospectus": r["prospectus"]}
                        for r in facts["deals"]])
-    save("deal_months.csv", list(_months(facts["deals"])))
+    save("deal_months.csv", month_rows([r["deal"] for r in facts["deals"]]))
     save("returns_by_rate.csv", [{"lender": lender, "year_sold": key.split("|")[0], "score_band": s if (s := key.split("|")[1]) == ALL else SCORES[int(s)], "rate_band": [*RATE_NAMES, ALL][i],
                                   "deals_in_the_choice": cell["deals"], "loans": n, "balance_usd": cell["balance"][i], "average_rate": cell["charged"][i], "net_loss_share": cell["loss"][i],
                                   "return_after_losses": cell["return"][i], "return_after_losses_and_fee": cell["after_fee"][i], "treasury_2_year": cell["treasury"][i]}
@@ -248,41 +254,43 @@ def tables(facts: dict, choices: dict, forecasts: pd.DataFrame | None, at_sale: 
         save("open_deals.csv", open_table(forecasts, facts["deals"]))
 
 
-def _months(deals: list[dict]):
-    for r in deals:
-        t = pq.read_table(D.DEAL_MONTHS / f"{r['deal']}.parquet", columns=["period", "filed", "accession", "pool_end", "charged_off", "recovered", "cum_net_loss", "late_61"]).to_pandas().sort_values("period")
-        for m in t.itertuples():
-            yield {"deal": r["deal"], "month": f"{m.period // 12}-{m.period % 12 + 1:02d}", "filed": m.filed, "balance_left_usd": m.pool_end, "charged_off_usd": m.charged_off, "recovered_usd": m.recovered,
-                   "net_loss_to_date_usd": m.cum_net_loss, "sec_accession": m.accession}
+def month_rows(names) -> list[dict]:
+    """Every monthly report of some deals. The weekly job adds to this file and reads the deals' histories from it."""
+    out = []
+    for deal in names:
+        t = pq.read_table(D.DEAL_MONTHS / f"{deal}.parquet", columns=["period", "filed", "accession", "pool_end", "charged_off", "recovered", "cum_net_loss"]).to_pandas().sort_values("period")
+        out += [{"deal": deal, "month": f"{m.period // 12}-{m.period % 12 + 1:02d}", "filed": m.filed, "balance_left_usd": m.pool_end, "charged_off_usd": m.charged_off, "recovered_usd": m.recovered,
+                 "net_loss_to_date_usd": m.cum_net_loss, "sec_accession": m.accession} for m in t.itertuples()]
+    return out
 
 
 def open_table(forecasts: pd.DataFrame, deals: list[dict]) -> list[dict]:
     """The same forecasts as rows of a file, each with the day it was made."""
-    page = open_page(forecasts, deals)
     keep = {"deal": "deal", "made": "made", "age": "months_since_cutoff", "net": "net_loss_share", "in_12": "in_12_months", "end": "at_the_end", "low": "at_the_end_low", "high": "at_the_end_high", "benchmark": "development_factor_at_the_end"}
-    return [{new: ({"made": page["made"]} | r)[old] for old, new in keep.items()} for r in page["rows"]]
+    return [{new: r[old] for old, new in keep.items()} for r in open_page(forecasts, deals)["rows"]]
 
 
 def open_page(forecasts: pd.DataFrame, deals: list[dict]) -> dict:
-    """The current forecast of every deal still running."""
+    """The current forecast of every deal still running, each with the day it was made."""
     known = {r["deal"]: r for r in deals}
     rows = []
     for r in forecasts.sort_values("deal").to_dict("records"):
         d = known[r["deal"]]
-        rows.append({"deal": r["deal"], "name": d["name"], "lender": d["lender"], "group": d["credit_group"], "sold": d["sold"], "age": r["age"], "left": d["pool_left"], "net": r["net"], "published": d["published_life"],
+        rows.append({"made": str(r["made"])[:10], "deal": r["deal"], "name": d["name"], "lender": d["lender"], "group": d["credit_group"], "sold": d["sold"], "age": r["age"], "left": d["pool_left"], "net": r["net"], "published": d["published_life"],
                      "end": r["at_60"], "low": r["low_60"], "high": r["high_60"], "in_12": r["at_12"], "low_12": r["low_12"], "high_12": r["high_12"], "benchmark": r["benchmark_60"]})
-    return {"made": forecasts.made.iloc[0], "rows": rows}
+    return {"made": max(r["made"] for r in rows) if rows else None, "rows": rows}
 
 
 # --------------------------------------------------------------------------------------- the check
 def disagreements(res: Results, folder: Path | None = None) -> list[str]:
-    """Numbers in the chart files that differ from the registry's number for the same thing."""
+    """Numbers in the chart files that differ from the registry's newest number for the same thing."""
     folder, bad = Path(folder or OUT), []
     read = lambda name: json.loads((folder / f"{name}.json").read_text(encoding="utf-8"))
 
     def same(key: str, value) -> None:
         if value is None:
             return
+        key = res.newest(key)
         if key not in res.entries:
             bad.append(f"{key} is drawn but not in RESULTS")
         elif abs(float(res.value(key)) - float(value)) > max(6e-6, abs(float(value)) * 1e-5):

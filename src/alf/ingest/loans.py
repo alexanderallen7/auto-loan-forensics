@@ -128,8 +128,8 @@ def other_filers(client: Client, row: dict) -> list[int]:
     return [cik for cik in dict.fromkeys(int(n) for n in re.findall(r"CIK=(\d{1,10})", page)) if cik != row["cik"]]
 
 
-def fetch(client: Client, row: dict, facts: bool) -> list[File]:
-    """Read one filing's loan data. `facts` asks for the fields that never change as well. A filing made
+def fetch(client: Client, row: dict, facts: bool | tuple[str, ...]) -> list[File]:
+    """Read one filing's loan data. `facts` asks for the fields that never change as well, or names the ones to read. A filing made
     for two companies, the trust and the lender's own, is now and then served under only one of them."""
     try:
         return _fetch(client, row, facts)
@@ -142,8 +142,8 @@ def fetch(client: Client, row: dict, facts: bool) -> list[File]:
         raise
 
 
-def _fetch(client: Client, row: dict, facts: bool) -> list[File]:
-    fields = None if facts else (absee.KEY, *MONTH_FIELDS)
+def _fetch(client: Client, row: dict, facts: bool | tuple[str, ...]) -> list[File]:
+    fields = None if facts is True else (absee.KEY, *(facts or ()), *MONTH_FIELDS)
     base = dict(accession=row["accession"], form=row["form"], filed=row["filed"])
     try:
         found, total = zipread.fetch_loans(client, ix.zip_path(row["cik"], row["accession"]))
