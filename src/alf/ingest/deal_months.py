@@ -1,0 +1,155 @@
+"""One row per deal and month, from the lender's own monthly reports, and the check of the loan files
+against them (docs/plan.md, section 6)."""
+from __future__ import annotations
+
+import datetime as dt
+import json
+from dataclasses import dataclass
+
+import pyarrow as pa
+import pyarrow.parquet as pq
+
+from .. import config
+from . import documents, reports
+from . import loans as L
+
+DEAL_MONTHS = config.LAKE / "deal_months"
+SCHEMA = pa.schema([("deal", pa.string()), ("period", pa.int32()), ("period_start", pa.date32()), ("period_end", pa.date32()),
+                    ("accession", pa.string()), ("form", pa.string()), ("filed", pa.date32()), ("accepted", pa.timestamp("ms")),
+                    ("cik", pa.int64()), ("times_filed", pa.int16()),
+                    *[(name, pa.float64()) for name in reports.FIELDS], ("cum_basis", pa.string())])
+
+
+def period_of(day: dt.date) -> int:
+    """A month as one number: year * 12 + month - 1."""
+    return day.year * 12 + day.month - 1
+
+
+def lender_of(deal: str) -> str:
+    return deal.rsplit("-20", 1)[0]
+
+
+def parse(deal: str, documents_table: pa.Table) -> tuple[list[dict], list[str]]:
+    """The rows of deal_months for one deal, oldest first, and the filings that could not be read."""
+    lender = lender_of(deal)
+    filings: dict[str, list[dict]] = {}
+    for d in documents_table.to_pylist():
+        filings.setdefault(d["accession"], []).append(d)
+    by_period: dict[int, dict] = {}
+    unread = []
+    order = sorted(filings.values(), key=lambda docs: (docs[0]["accepted"] or dt.datetime.combine(docs[0]["filed"], dt.time())))
+    for docs in order:
+        best = max((reports.read(lender, d["text"]) for d in docs), key=reports.found)
+        first = docs[0]
+        end = best["period_end"]
+        # A report comes out within three months of the period it covers.
+        if reports.found(best) < 5 or end is None or not 0 <= (first["filed"] - end).days <= 95:
+            unread.append(f"{first['accession']} filed {first['filed']}: {reports.found(best)} numbers, period {end}")
+            continue
+        period = period_of(end)
+        row = {"deal": deal, "period": period, "times_filed": by_period.get(period, {}).get("times_filed", 0) + 1,
+               **{k: first[k] for k in ("accession", "form", "filed", "accepted", "cik")}, **best}
+        by_period[period] = row
+    return [by_period[k] for k in sorted(by_period)], unread
+
+
+def _own_net(row: dict) -> float | None:
+    if row["charged_off"] is None or row["recovered"] is None:
+        return None
+    return row["charged_off"] + (row["other_loss"] or 0.0) - row["recovered"]
+
+
+def fill(rows: list[dict]) -> list[dict]:
+    """Complete the running total of net losses.
+
+    Some lenders print only a percentage, so their total is the sum of the months. Others print zeros
+    for the losses in the last report, once the deal has been called and the pool is gone. There the
+    month's own charge-offs and recoveries are added to the last total.
+    """
+    total, whole = 0.0, True
+    for i, row in enumerate(rows):
+        before = rows[i - 1] if i else None
+        blanked = bool(before and before["cum_net_loss"] and not row["cum_net_loss"] and not row["pool_end"]
+                       and abs(before["cum_net_loss"]) > 1000)
+        if blanked:
+            row["net_loss"], row["cum_net_loss"], row["cum_net_loss_share"] = _own_net(row), None, None
+        whole &= row["net_loss"] is not None and (i == 0 or row["period"] == before["period"] + 1)
+        total += row["net_loss"] or 0.0
+        if row["cum_net_loss"] is not None:
+            row["cum_basis"] = "reported"
+            continue
+        row["cum_basis"] = None
+        if blanked and row["net_loss"] is not None:
+            row["cum_net_loss"], row["cum_basis"] = before["cum_net_loss"] + row["net_loss"], "last total plus the month"
+        elif whole:
+            row["cum_net_loss"], row["cum_basis"] = total, "sum of the months"
+    return rows
+
+
+def build(deal: str) -> tuple[pa.Table, list[str]]:
+    rows, unread = parse(deal, pq.read_table(documents.REPORTS / f"{deal}.parquet"))
+    table = pa.Table.from_pylist(fill(rows), SCHEMA)
+    DEAL_MONTHS.mkdir(parents=True, exist_ok=True)
+    path = DEAL_MONTHS / f"{deal}.parquet"
+    pq.write_table(table, path.with_suffix(".part"), compression="zstd")
+    path.with_suffix(".part").replace(path)
+    return table, unread
+
+
+@dataclass
+class Check:
+    """One comparison of the loan files with the reports."""
+    name: str
+    ours: float | None
+    theirs: float | None
+    limit: float | None
+
+    @property
+    def gap(self) -> float | None:
+        return None if self.ours is None or self.theirs is None else self.ours - self.theirs
+
+    @property
+    def passes(self) -> bool | None:
+        return None if self.gap is None or self.limit is None else abs(self.gap) <= self.limit
+
+
+def _loan_totals(deal: str) -> tuple[dict[int, dict], dict]:
+    table = pq.read_table(L.FILES / f"{deal}.parquet")
+    notes = json.loads(table.schema.metadata[b"notes"])
+    return {r["period"]: r for r in table.to_pylist() if r["role"] == "month"}, notes
+
+
+def reconcile(deal: str, loans_in_prospectus: int | None = None) -> dict:
+    """Loan count, charge-offs and net loss: the loan files against the monthly reports."""
+    files, notes = _loan_totals(deal)
+    rows = {r["period"]: r for r in pq.read_table(DEAL_MONTHS / f"{deal}.parquet").to_pylist()}
+    shared = sorted(set(files) & set(rows))
+    pool = next((r["pool_original"] for r in rows.values() if r["pool_original"]), None) or notes["opening_balance"] / 100
+    count = next((r["loans_original"] for r in rows.values() if r["loans_original"]), None) or loans_in_prospectus
+    out = {"deal": deal, "pool": pool, "loans": notes["loans"], "months_shared": len(shared),
+           "months_loans": len(files), "months_reports": len(rows), "last_shared": shared[-1] if shared else None}
+    checks = [Check("loans", notes["loans"], count, None if count is None else 0.001 * count)]
+    if shared:
+        last = shared[-1]
+        missing = [p for p in range(shared[0], last + 1) if p not in files or p not in rows]
+        out["months_missing"] = len(missing)
+        ours = sum(files[p]["pool_chargeoff"] for p in shared) / 100
+        known = [rows[p]["charged_off"] for p in shared]
+        theirs = sum(known) if all(k is not None for k in known) else None
+        # When a loan comes back, some reports take its charge-off back and others show that on a line of
+        # its own. Whichever way of counting is closer is the one compared.
+        gross = sum(files[p]["pool_written_off"] for p in shared) / 100
+        net = ours - sum(files[p]["pool_recovery"] for p in shared) / 100
+        if theirs is not None and abs(gross - theirs) < abs(ours - theirs):
+            ours = gross
+        checks.append(Check("charge-offs", ours, theirs, None if theirs is None else max(0.01 * abs(theirs), 0.0005 * pool)))
+        told = rows[last]["cum_net_loss"]
+        checks.append(Check("net loss", net, told, None if told is None else max(0.05 * abs(told), 0.001 * pool)))
+        out["month_gaps"] = sum(abs(files[p]["pool_chargeoff"] / 100 - rows[p]["charged_off"]) > 1 for p in shared if rows[p]["charged_off"] is not None)
+        out["balance_gap"] = (None if rows[last]["pool_end"] is None else files[last]["end_balance"] / 100 - rows[last]["pool_end"])
+    for c in checks:
+        key = c.name.replace(" ", "_").replace("-", "_")
+        out.update({f"{key}_ours": c.ours, f"{key}_theirs": c.theirs, f"{key}_limit": c.limit, f"{key}_pass": c.passes})
+    tested = [c.passes for c in checks if c.passes is not None]
+    out["passes"] = bool(tested) and all(tested)
+    return out
