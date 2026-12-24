@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "alf"
+version = "0.1.0"
+description = "Auto loan forensics: every loan in every registered U.S. car loan deal since 2017, followed month by month"
+requires-python = ">=3.11"
+dependencies = [
+    "pandas>=2.2,<3",
+    "numpy",
+    "pyarrow",
+    "duckdb",
+    "requests",
+    "numba",
+    "scipy",
+    "statsmodels",
+    "scikit-learn",
+    "lightgbm==4.6.0",
+    "matplotlib",
+    "pillow",
+    "jinja2",
+    "markdown",
+    "tzdata",
+    "openpyxl",
+    "lxml",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+excel = ["pywin32; platform_system == 'Windows'"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-q"
+markers = ["sec: needs the SEC's website, never run in CI"]

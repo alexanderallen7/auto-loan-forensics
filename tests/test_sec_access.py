@@ -1,0 +1,127 @@
+"""Staying under the SEC's limit, and taking one file out of a remote zip. Nothing here goes online."""
+from __future__ import annotations
+
+import random
+import re
+import zipfile
+
+import pytest
+
+from alf import config
+from alf.sec import zipread
+from alf.sec.client import Client, Limiter, NotFound
+
+from made_up import loan_xml, record, zipped
+
+
+class Clock:
+    def __init__(self):
+        self.now = 1000.0
+
+    def time(self):
+        return self.now
+
+    def sleep(self, seconds):
+        self.now += seconds
+
+
+def test_requests_are_spaced_out_even_across_two_limiters(tmp_path):
+    clock = Clock()
+    one = Limiter(tmp_path / "slots.db", per_second=8, clock=clock.time, sleep=clock.sleep)
+    two = Limiter(tmp_path / "slots.db", per_second=8, clock=clock.time, sleep=clock.sleep)    # another process
+    times = []
+    for i in range(40):
+        (one if i % 2 else two).wait()
+        times.append(clock.now)
+    for first in range(len(times) - 8):
+        assert times[first + 8] - times[first] >= 1.0 - 1e-6            # never a ninth inside a second
+
+
+def test_the_configured_rate_is_below_eight():
+    assert config.SEC_REQUESTS_PER_SECOND < 8
+
+
+class Reply:
+    def __init__(self, status, content=b"", headers=None):
+        self.status_code, self.content, self.headers = status, content, headers or {}
+
+
+class Server:
+    """A pretend sec.gov with byte ranges, which fails the first `trouble` requests."""
+
+    def __init__(self, files, trouble=()):
+        self.files, self.trouble, self.asked = files, list(trouble), []
+
+    def get(self, url, headers=None, timeout=None):
+        self.asked.append((url, headers))
+        if self.trouble:
+            return Reply(self.trouble.pop(0))
+        body = self.files.get(url.rsplit("/", 1)[1])
+        if body is None:
+            return Reply(404)
+        want = re.fullmatch(r"bytes=(\d*)-(\d+)", (headers or {}).get("Range", ""))
+        if not want:
+            return Reply(200, body)
+        first = max(0, len(body) - int(want[2])) if want[1] == "" else int(want[1])
+        last = len(body) - 1 if want[1] == "" else min(int(want[2]), len(body) - 1)
+        return Reply(206, body[first:last + 1], {"Content-Range": f"bytes {first}-{last}/{len(body)}"})
+
+
+@pytest.fixture
+def quiet(monkeypatch, tmp_path):
+    monkeypatch.setattr("alf.sec.client.time.sleep", lambda s: None)
+    return Limiter(tmp_path / "slots.db", per_second=1e6)
+
+
+def client(server, limiter):
+    return Client(contact="someone@example.com", limiter=limiter, session_factory=lambda: server)
+
+
+def test_every_request_names_a_contact(quiet):
+    server = Server({"a.txt": b"hello"})
+    assert client(server, quiet).get("edgar/a.txt").content == b"hello"
+    assert "someone@example.com" in server.asked[0][1]["User-Agent"]
+
+
+def test_no_contact_means_no_request(monkeypatch, tmp_path):
+    monkeypatch.setattr(config, "ROOT", tmp_path)
+    monkeypatch.delenv("SEC_CONTACT", raising=False)
+    with pytest.raises(RuntimeError, match="SEC_CONTACT"):
+        Client()
+
+
+def test_a_502_is_tried_again_and_a_404_is_not(quiet):
+    server = Server({"a.txt": b"ok"}, trouble=[502, 503])
+    assert client(server, quiet).get("edgar/a.txt").content == b"ok"
+    assert len(server.asked) == 3
+    with pytest.raises(NotFound):
+        client(server, quiet).get("edgar/none.txt")
+
+
+@pytest.mark.parametrize("method", [zipfile.ZIP_DEFLATED, zipfile.ZIP_STORED])
+def test_only_the_loan_file_comes_down(quiet, method):
+    rng = random.Random(2)
+    loans = loan_xml([record(i, rng) for i in range(300)])
+    noise = bytes(rng.randrange(256) for _ in range(400_000))
+    whole = zipped({"0001-26-1.txt": noise, "ex102.xml": loans, "ex103.xml": b"<comments/>"}, method)
+    server = Server({"0001-26-1.zip": whole})
+    entry, raw, total = zipread.fetch_loans(client(server, quiet), "edgar/data/1/2/0001-26-1.zip")
+    assert entry.name == "ex102.xml" and total == len(whole)
+    assert b"".join(zipread.unpack(raw, entry, 5000)) == loans
+    if method == zipfile.ZIP_DEFLATED:
+        assert len(server.asked) <= 2 and len(raw) < len(whole) / 4
+
+
+def test_damaged_bytes_are_refused(quiet):
+    whole = zipped({"ex102.xml": b"<a>" + b"x" * 5000 + b"</a>"}, zipfile.ZIP_STORED)
+    hurt = bytearray(whole)
+    hurt[2000] ^= 1
+    entry, raw, _ = zipread.fetch_loans(client(Server({"z.zip": bytes(hurt)}), quiet), "z.zip")
+    with pytest.raises(zipread.BadZip, match="checksum"):
+        b"".join(zipread.unpack(raw, entry))
+
+
+def test_a_file_list_longer_than_the_tail_is_noticed():
+    whole = zipped({f"{i}.xml": b"x" for i in range(30)})
+    with pytest.raises(zipread.BadZip):
+        zipread.list_entries(whole[-200:], len(whole))

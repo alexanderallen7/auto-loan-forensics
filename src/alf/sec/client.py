@@ -1,0 +1,111 @@
+"""Polite access to sec.gov.
+
+One limiter covers every thread and every process on the machine: each request books the next free
+time slot in a small database file, so two commands running side by side still stay under the limit
+together.
+"""
+from __future__ import annotations
+
+import sqlite3
+import threading
+import time
+from pathlib import Path
+
+import requests
+
+from .. import config
+
+BASE = "https://www.sec.gov/Archives/"
+RETRY_STATUS = {429, 500, 502, 503, 504}
+
+
+class Limiter:
+    def __init__(self, path: Path | None = None, per_second: float = config.SEC_REQUESTS_PER_SECOND,
+                 clock=time.time, sleep=time.sleep):
+        self.path = Path(path or config.DATA / "sec_slots.db")
+        self.gap = 1.0 / per_second
+        self.clock, self.sleep = clock, sleep
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        with self._open() as db:
+            db.execute("CREATE TABLE IF NOT EXISTS slot (id INTEGER PRIMARY KEY CHECK (id = 1), next_at REAL)")
+            db.execute("INSERT OR IGNORE INTO slot VALUES (1, 0)")
+
+    def _open(self) -> sqlite3.Connection:
+        return sqlite3.connect(self.path, timeout=120, isolation_level=None)
+
+    def book(self, hold: float = 0.0) -> float:
+        """Reserve the next slot and return its time. `hold` pushes every later slot back, for when
+        the server asks for a pause."""
+        db = self._open()
+        try:
+            db.execute("BEGIN IMMEDIATE")
+            booked = db.execute("SELECT next_at FROM slot").fetchone()[0]
+            at = max(self.clock(), booked)
+            if booked - self.clock() > 3600:      # a clock change, not a queue
+                at = self.clock()
+            db.execute("UPDATE slot SET next_at = ?", (at + self.gap + hold,))
+            db.execute("COMMIT")
+        finally:
+            db.close()
+        return at
+
+    def wait(self) -> None:
+        delay = self.book() - self.clock()
+        if delay > 0:
+            self.sleep(delay)
+
+
+class NotFound(Exception):
+    """The SEC has no file at this address."""
+
+
+class Client:
+    def __init__(self, contact: str | None = None, limiter: Limiter | None = None, session_factory=requests.Session):
+        self.contact = contact or config.sec_contact()
+        self.limiter = limiter or Limiter()
+        self._local = threading.local()
+        self._factory = session_factory
+
+    @property
+    def headers(self) -> dict[str, str]:
+        return {"User-Agent": f"auto-loan-forensics {self.contact}", "Accept-Encoding": "gzip, deflate"}
+
+    def _session(self):
+        if not hasattr(self._local, "session"):
+            self._local.session = self._factory()
+        return self._local.session
+
+    def get(self, path: str, byte_range: tuple[int, int] | int | None = None, tries: int = 6,
+            timeout: int = 180) -> requests.Response:
+        """GET one address under /Archives/. `byte_range` is (first, last), or a negative count of
+        bytes from the end of the file."""
+        url = path if path.startswith("https://") else BASE + path.lstrip("/")
+        headers = self.headers
+        if isinstance(byte_range, int):
+            headers["Range"] = f"bytes={byte_range}"
+        elif byte_range:
+            headers["Range"] = f"bytes={byte_range[0]}-{byte_range[1]}"
+        if byte_range is not None:
+            headers["Accept-Encoding"] = "identity"
+        problem: Exception | None = None
+        for attempt in range(tries):
+            self.limiter.wait()
+            try:
+                r = self._session().get(url, headers=headers, timeout=timeout)
+            except requests.RequestException as err:
+                problem = err
+                time.sleep(min(60, 2 ** attempt))
+                continue
+            if r.status_code in (200, 206):
+                if byte_range is not None and r.status_code == 200 and len(r.content) > 50_000_000:
+                    raise RuntimeError(f"the server ignored the byte range for {url}")
+                return r
+            if r.status_code == 404:
+                raise NotFound(url)
+            problem = RuntimeError(f"{r.status_code} for {url}")
+            if r.status_code in (403, 429):       # told to slow down: everyone pauses
+                self.limiter.book(hold=30.0 * (attempt + 1))
+            elif r.status_code not in RETRY_STATUS:
+                break
+            time.sleep(min(60, 2 ** attempt))
+        raise problem or RuntimeError(f"no answer for {url}")
