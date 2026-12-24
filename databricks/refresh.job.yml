@@ -1,0 +1,61 @@
+resources:
+  jobs:
+    refresh:
+      name: Auto loans, weekly refresh
+      description: Loads the uploaded files, runs the dbt project, and compares every final table with the one DuckDB made on the laptop.
+      performance_target: STANDARD
+      max_concurrent_runs: 1
+      timeout_seconds: 7200
+      schedule:
+        quartz_cron_expression: 0 0 9 ? * MON
+        timezone_id: America/Chicago
+        pause_status: UNPAUSED
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
+        - name: schema
+          default: ${var.schema}
+        - name: raw_schema
+          default: ${var.raw_schema}
+      tasks:
+        - task_key: load
+          description: Turns the uploaded Parquet files into tables.
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: load.sql
+        - task_key: dbt
+          description: Builds and tests the 28 models, the same project that runs on DuckDB.
+          depends_on:
+            - task_key: load
+          environment_key: dbt
+          dbt_task:
+            project_directory: ../dbt
+            warehouse_id: ${var.warehouse_id}
+            catalog: ${var.catalog}
+            schema: ${var.schema}
+            commands:
+              - dbt build
+        - task_key: compare
+          description: Fails if one row of one final table differs from DuckDB's.
+          depends_on:
+            - task_key: dbt
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: compare.sql
+        - task_key: returns
+          description: Solves for the yearly return after losses, for the dashboard.
+          depends_on:
+            - task_key: compare
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: returns.sql
+      environments:
+        - environment_key: dbt
+          spec:
+            environment_version: "4"
+            dependencies:
+              - dbt-core==1.12.8
+              - dbt-databricks==1.13.2

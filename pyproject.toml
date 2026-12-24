@@ -28,7 +28,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest"]
+dev = ["pytest", "PyYAML"]
 excel = ["XlsxWriter", "pywin32; platform_system == 'Windows'"]
 
 [tool.setuptools.packages.find]

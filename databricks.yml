@@ -1,0 +1,38 @@
+# The project on Databricks: two schemas, a volume for uploaded files, a weekly job and a dashboard.
+#
+#   python -m alf databricks         uploads the files, deploys this bundle, runs the job and checks the result
+#
+# The workspace address is not here. The command line tool takes it from a profile on the laptop:
+#   databricks auth login --host <your workspace> --profile <name>
+#   set DATABRICKS_CONFIG_PROFILE=<name>
+bundle:
+  name: auto-loan-forensics
+  databricks_cli_version: ">= 1.20.0"
+
+include:
+  - databricks/*.yml
+
+# Only the code goes up. The data is uploaded to the volume.
+sync:
+  paths:
+    - dbt
+    - databricks
+
+variables:
+  catalog:
+    description: The Unity Catalog catalog that holds both schemas. Free Edition starts with one named workspace.
+    default: workspace
+  schema:
+    description: Where dbt puts its models.
+    default: auto_loans
+  raw_schema:
+    description: Where the uploaded files and the tables made from them live.
+    default: auto_loans_raw
+  warehouse_id:
+    description: The SQL warehouse everything runs on. Free Edition has one, of the smallest size.
+    lookup:
+      warehouse: Serverless Starter Warehouse
+
+targets:
+  main:
+    default: true

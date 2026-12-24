@@ -1,0 +1,1668 @@
+{
+  "datasets": [
+    {
+      "name": "all_loans",
+      "displayName": "All loans",
+      "queryLines": [
+        "select r.loans, r.charged, r.kept, r.lost, r.charged_off_share, d.deals, d.all_loans, d.pool\n",
+        "from returns_after_losses r\n",
+        "cross join (select count(*) as deals, sum(loans) as all_loans, sum(pool) as pool from dim_deal) d\n",
+        "where r.grouped_by = 'All loans'"
+      ]
+    },
+    {
+      "name": "by_rate",
+      "displayName": "Returns by interest rate",
+      "queryLines": [
+        "select name, sort_order, part, share\n",
+        "from returns_after_losses\n",
+        "lateral view stack(2, 'Kept after losses', kept, 'Lost to charge-offs', lost) as part, share\n",
+        "where grouped_by = 'Interest rate'\n",
+        "order by sort_order, part"
+      ]
+    },
+    {
+      "name": "by_score",
+      "displayName": "Returns by credit score",
+      "queryLines": [
+        "select name, sort_order, part, share\n",
+        "from returns_after_losses\n",
+        "lateral view stack(2, 'Kept after losses', kept, 'Lost to charge-offs', lost) as part, share\n",
+        "where grouped_by = 'Credit score'\n",
+        "order by sort_order, part"
+      ]
+    },
+    {
+      "name": "by_year",
+      "displayName": "Returns by year sold",
+      "queryLines": [
+        "select name, sort_order, part, share\n",
+        "from returns_after_losses\n",
+        "lateral view stack(2, 'Kept after losses', kept, 'Lost to charge-offs', lost) as part, share\n",
+        "where grouped_by = 'Year sold'\n",
+        "order by sort_order, part"
+      ]
+    },
+    {
+      "name": "deal_months",
+      "displayName": "Deals by month",
+      "queryLines": [
+        "select m.month_end, m.credit_group, l.lender_name, string(m.year_sold) as year_sold, m.deal, m.loan_balance, m.late_60_balance,\n",
+        "       m.month_end = newest.day as is_newest, m.month_end = last_day(add_months(newest.day, -12)) as is_year_earlier\n",
+        "from fct_deal_month m\n",
+        "join dim_lender l on l.lender = m.lender\n",
+        "join dim_date t on t.day = m.month_end and t.most_deals_reported = 'Yes'\n",
+        "cross join (select max(day) as day from dim_date where most_deals_reported = 'Yes') newest\n",
+        "where m.month_end >= '2018-01-01'"
+      ],
+      "columns": [
+        {
+          "displayName": "Share late",
+          "description": "Balance 60 or more days late, over the balance of all loans",
+          "expression": "SUM(`late_60_balance`) / SUM(`loan_balance`)"
+        },
+        {
+          "displayName": "Share late now",
+          "description": "The same in the newest month most deals have reported",
+          "expression": "SUM(CASE WHEN `is_newest` THEN `late_60_balance` END) / SUM(CASE WHEN `is_newest` THEN `loan_balance` END)"
+        },
+        {
+          "displayName": "Share late a year earlier",
+          "description": "The same twelve months before",
+          "expression": "SUM(CASE WHEN `is_year_earlier` THEN `late_60_balance` END) / SUM(CASE WHEN `is_year_earlier` THEN `loan_balance` END)"
+        }
+      ]
+    },
+    {
+      "name": "open_deals",
+      "displayName": "Open deals",
+      "queryLines": [
+        "select d.deal_name, d.lender_name, d.credit_group, string(d.year_sold) as year_sold, d.sold, d.months_since_cutoff, d.pool, m.balance_left, d.net_loss, d.planned_net_loss,\n",
+        "       d.net_loss_share, d.planned_net_loss / d.pool as published_by_now, d.published_loss,\n",
+        "       case when d.months_since_cutoff >= 12 then d.net_loss / nullif(d.planned_net_loss, 0) end as times_published\n",
+        "from dim_deal d\n",
+        "join (select deal, max_by(pool_balance, month_end) filter (where pool_balance is not null) as balance_left from fct_deal_month group by deal) m on m.deal = d.deal\n",
+        "where d.status = 'Still reporting'\n",
+        "order by times_published desc nulls last"
+      ],
+      "columns": [
+        {
+          "displayName": "Loss against published",
+          "description": "Losses so far over what the lenders' published curves say for the same age",
+          "expression": "SUM(CASE WHEN `planned_net_loss` IS NOT NULL THEN `net_loss` END) / SUM(`planned_net_loss`)"
+        }
+      ]
+    },
+    {
+      "name": "comparison",
+      "displayName": "Databricks against DuckDB",
+      "queryLines": [
+        "select table_name, rows_databricks, rows_duckdb, only_in_databricks, only_in_duckdb, compared_at\n",
+        "from duckdb_comparison\n",
+        "order by table_name"
+      ],
+      "columns": [
+        {
+          "displayName": "Tables that match",
+          "description": "Tables where neither side has a row the other lacks",
+          "expression": "SUM(CASE WHEN `only_in_databricks` + `only_in_duckdb` = 0 THEN 1 ELSE 0 END)"
+        },
+        {
+          "displayName": "Rows compared",
+          "description": "Rows in the final tables",
+          "expression": "SUM(`rows_databricks`)"
+        },
+        {
+          "displayName": "Rows that differ",
+          "description": "Rows only one side has",
+          "expression": "SUM(`only_in_databricks` + `only_in_duckdb`)"
+        }
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "returns",
+      "displayName": "Returns",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1",
+      "layout": [
+        {
+          "widget": {
+            "name": "returns-title",
+            "multilineTextboxSpec": {
+              "lines": [
+                "# Car loans: did the interest rate cover the losses?\n",
+                "\n",
+                "Loans in car loan deals registered with the SEC since 2017, followed month by month in the lenders' own filings. These are loans that lenders chose to sell in registered deals. Many subprime deals are sold privately and never file."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "deals",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "all_loans",
+                  "fields": [
+                    {
+                      "name": "deals",
+                      "expression": "`deals`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "deals",
+                  "displayName": "Deals",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 0
+                    },
+                    "hideGroupSeparator": false
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Deals",
+                "showDescription": true,
+                "description": "Every registered deal with loan files"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "loans",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "all_loans",
+                  "fields": [
+                    {
+                      "name": "all_loans",
+                      "expression": "`all_loans`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "all_loans",
+                  "displayName": "Loans",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 0
+                    },
+                    "hideGroupSeparator": false
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Loans",
+                "showDescription": true,
+                "description": "At the start of those deals"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "charged",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "all_loans",
+                  "fields": [
+                    {
+                      "name": "charged",
+                      "expression": "`charged`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "charged",
+                  "displayName": "Interest rate charged",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Interest rate charged",
+                "showDescription": true,
+                "description": "A year, loans without a subsidized rate"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kept",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "all_loans",
+                  "fields": [
+                    {
+                      "name": "kept",
+                      "expression": "`kept`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "kept",
+                  "displayName": "Return after losses",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Return after losses",
+                "showDescription": true,
+                "description": "A year, the same loans, before fees"
+              }
+            }
+          },
+          "position": {
+            "x": 9,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "return-by-rate",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "by_rate",
+                  "fields": [
+                    {
+                      "name": "name",
+                      "expression": "`name`"
+                    },
+                    {
+                      "name": "part",
+                      "expression": "`part`"
+                    },
+                    {
+                      "name": "share",
+                      "expression": "`share`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "name",
+                  "displayName": "Interest rate on the loan",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "custom-order",
+                      "orderedValues": [
+                        "under 4%",
+                        "4% to 6%",
+                        "6% to 8%",
+                        "8% to 10%",
+                        "10% to 12%",
+                        "12% to 14%",
+                        "14% to 16%",
+                        "16% to 18%",
+                        "18% to 20%",
+                        "20% to 22%",
+                        "22% to 24%",
+                        "24% to 26%",
+                        "26% to 28%",
+                        "28% and up"
+                      ]
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "share",
+                  "displayName": "Percent a year",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 1
+                    }
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "part",
+                  "displayName": "Of the rate charged",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "custom-order",
+                      "orderedValues": [
+                        "Lost to charge-offs",
+                        "Kept after losses"
+                      ]
+                    },
+                    "mappings": [
+                      {
+                        "value": "Kept after losses",
+                        "color": "#1F5FD1"
+                      },
+                      {
+                        "value": "Lost to charge-offs",
+                        "color": "#D2391F"
+                      }
+                    ]
+                  }
+                },
+                "label": {
+                  "show": false
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "What loans charged, and what was left after losses, by interest rate",
+                "showDescription": true,
+                "description": "The whole bar is the rate charged. Blue is what was kept."
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 5,
+            "width": 12,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "return-by-score",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "by_score",
+                  "fields": [
+                    {
+                      "name": "name",
+                      "expression": "`name`"
+                    },
+                    {
+                      "name": "part",
+                      "expression": "`part`"
+                    },
+                    {
+                      "name": "share",
+                      "expression": "`share`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "name",
+                  "displayName": "Credit score when the loan was made",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "custom-order",
+                      "orderedValues": [
+                        "under 500",
+                        "500 to 539",
+                        "540 to 579",
+                        "580 to 619",
+                        "620 to 659",
+                        "660 to 699",
+                        "700 to 739",
+                        "740 to 779",
+                        "780 and up",
+                        "No score"
+                      ]
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "share",
+                  "displayName": "Percent a year",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 1
+                    }
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "part",
+                  "displayName": "Of the rate charged",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "custom-order",
+                      "orderedValues": [
+                        "Lost to charge-offs",
+                        "Kept after losses"
+                      ]
+                    },
+                    "mappings": [
+                      {
+                        "value": "Kept after losses",
+                        "color": "#1F5FD1"
+                      },
+                      {
+                        "value": "Lost to charge-offs",
+                        "color": "#D2391F"
+                      }
+                    ]
+                  },
+                  "legend": {
+                    "hide": true
+                  }
+                },
+                "label": {
+                  "show": false
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "The same by credit score",
+                "showDescription": true,
+                "description": "Blue is what was kept, red what was lost to charge-offs."
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 12,
+            "width": 7,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "return-by-year",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "by_year",
+                  "fields": [
+                    {
+                      "name": "name",
+                      "expression": "`name`"
+                    },
+                    {
+                      "name": "part",
+                      "expression": "`part`"
+                    },
+                    {
+                      "name": "share",
+                      "expression": "`share`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "name",
+                  "displayName": "Year sold",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "custom-order",
+                      "orderedValues": [
+                        "2017",
+                        "2018",
+                        "2019",
+                        "2020",
+                        "2021",
+                        "2022",
+                        "2023",
+                        "2024"
+                      ]
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "share",
+                  "displayName": "Percent a year",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 1
+                    }
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "part",
+                  "displayName": "Of the rate charged",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "custom-order",
+                      "orderedValues": [
+                        "Lost to charge-offs",
+                        "Kept after losses"
+                      ]
+                    },
+                    "mappings": [
+                      {
+                        "value": "Kept after losses",
+                        "color": "#1F5FD1"
+                      },
+                      {
+                        "value": "Lost to charge-offs",
+                        "color": "#D2391F"
+                      }
+                    ]
+                  },
+                  "legend": {
+                    "hide": true
+                  }
+                },
+                "label": {
+                  "show": false
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "The same by year the deal was sold",
+                "showDescription": true,
+                "description": "Later deals are too young to judge."
+              }
+            }
+          },
+          "position": {
+            "x": 7,
+            "y": 12,
+            "width": 5,
+            "height": 7
+          }
+        }
+      ]
+    },
+    {
+      "name": "open-deals",
+      "displayName": "Open deals",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1",
+      "layout": [
+        {
+          "widget": {
+            "name": "open-title",
+            "multilineTextboxSpec": {
+              "lines": [
+                "# Deals that are still reporting\n",
+                "\n",
+                "Late balances and losses in deals that still file every month. A published loss is the lender's own assumption from before the sale. It's an accounting input, and lenders don't promise it."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "pick-kind",
+            "queries": [
+              {
+                "name": "open_deals_credit_group",
+                "query": {
+                  "datasetName": "open_deals",
+                  "fields": [
+                    {
+                      "name": "credit_group",
+                      "expression": "`credit_group`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "deal_months_credit_group",
+                "query": {
+                  "datasetName": "deal_months",
+                  "fields": [
+                    {
+                      "name": "credit_group",
+                      "expression": "`credit_group`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "credit_group",
+                    "displayName": "Kind of pool",
+                    "queryName": "open_deals_credit_group"
+                  },
+                  {
+                    "fieldName": "credit_group",
+                    "displayName": "Kind of pool",
+                    "queryName": "deal_months_credit_group"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Kind of pool"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 4,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "pick-lender",
+            "queries": [
+              {
+                "name": "open_deals_lender_name",
+                "query": {
+                  "datasetName": "open_deals",
+                  "fields": [
+                    {
+                      "name": "lender_name",
+                      "expression": "`lender_name`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "deal_months_lender_name",
+                "query": {
+                  "datasetName": "deal_months",
+                  "fields": [
+                    {
+                      "name": "lender_name",
+                      "expression": "`lender_name`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "lender_name",
+                    "displayName": "Lender",
+                    "queryName": "open_deals_lender_name"
+                  },
+                  {
+                    "fieldName": "lender_name",
+                    "displayName": "Lender",
+                    "queryName": "deal_months_lender_name"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Lender"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 2,
+            "width": 4,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "pick-year",
+            "queries": [
+              {
+                "name": "open_deals_year_sold",
+                "query": {
+                  "datasetName": "open_deals",
+                  "fields": [
+                    {
+                      "name": "year_sold",
+                      "expression": "`year_sold`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "deal_months_year_sold",
+                "query": {
+                  "datasetName": "deal_months",
+                  "fields": [
+                    {
+                      "name": "year_sold",
+                      "expression": "`year_sold`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "year_sold",
+                    "displayName": "Year sold",
+                    "queryName": "open_deals_year_sold"
+                  },
+                  {
+                    "fieldName": "year_sold",
+                    "displayName": "Year sold",
+                    "queryName": "deal_months_year_sold"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Year sold"
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 2,
+            "width": 4,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "open-count",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "open_deals",
+                  "fields": [
+                    {
+                      "name": "count(deal_name)",
+                      "expression": "COUNT(`deal_name`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "count(deal_name)",
+                  "displayName": "Deals still reporting",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 0
+                    },
+                    "hideGroupSeparator": false
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Deals still reporting",
+                "showDescription": true,
+                "description": "Filed in the last 75 days"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 4,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "open-balance",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "open_deals",
+                  "fields": [
+                    {
+                      "name": "sum(balance_left)",
+                      "expression": "SUM(`balance_left`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(balance_left)",
+                  "displayName": "Balance left",
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "USD",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Balance left",
+                "showDescription": true,
+                "description": "What borrowers in those deals still owe"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 4,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "late-now",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "deal_months",
+                  "fields": [
+                    {
+                      "name": "measure(Share late now)",
+                      "expression": "MEASURE(`Share late now`)"
+                    },
+                    {
+                      "name": "measure(Share late a year earlier)",
+                      "expression": "MEASURE(`Share late a year earlier`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(Share late now)",
+                  "displayName": "Now",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 1
+                    }
+                  }
+                },
+                "target": {
+                  "fieldName": "measure(Share late a year earlier)",
+                  "displayName": "A year earlier",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Balance 60 or more days late",
+                "showDescription": true,
+                "description": "Now, and a year earlier in gray"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 4,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "open-against",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "open_deals",
+                  "fields": [
+                    {
+                      "name": "measure(Loss against published)",
+                      "expression": "MEASURE(`Loss against published`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(Loss against published)",
+                  "displayName": "Loss against the published loss",
+                  "format": {
+                    "type": "number-plain",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 2
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Loss against the published loss",
+                "showDescription": true,
+                "description": "1.00 would match the lenders' curves"
+              }
+            }
+          },
+          "position": {
+            "x": 9,
+            "y": 4,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "late-by-month",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "deal_months",
+                  "fields": [
+                    {
+                      "name": "month_end",
+                      "expression": "`month_end`"
+                    },
+                    {
+                      "name": "credit_group",
+                      "expression": "`credit_group`"
+                    },
+                    {
+                      "name": "measure(Share late)",
+                      "expression": "MEASURE(`Share late`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "month_end",
+                  "displayName": "Month",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(Share late)",
+                  "displayName": "Share of balance",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 1
+                    }
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "credit_group",
+                  "displayName": "Kind of pool",
+                  "scale": {
+                    "type": "categorical",
+                    "mappings": [
+                      {
+                        "value": "Subprime",
+                        "color": "#D2391F"
+                      },
+                      {
+                        "value": "Near-prime",
+                        "color": "#8A5BB8"
+                      },
+                      {
+                        "value": "Prime",
+                        "color": "#1F5FD1"
+                      },
+                      {
+                        "value": "No scores",
+                        "color": "#7A879E"
+                      }
+                    ]
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Balance 60 or more days late, by kind of pool",
+                "showDescription": true,
+                "description": "Subprime: average credit score under 620. Near-prime: 620 to 679. Prime: 680 or more."
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 7,
+            "width": 12,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "open-table",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "open_deals",
+                  "fields": [
+                    {
+                      "name": "deal_name",
+                      "expression": "`deal_name`"
+                    },
+                    {
+                      "name": "credit_group",
+                      "expression": "`credit_group`"
+                    },
+                    {
+                      "name": "sold",
+                      "expression": "`sold`"
+                    },
+                    {
+                      "name": "months_since_cutoff",
+                      "expression": "`months_since_cutoff`"
+                    },
+                    {
+                      "name": "balance_left",
+                      "expression": "`balance_left`"
+                    },
+                    {
+                      "name": "net_loss_share",
+                      "expression": "`net_loss_share`"
+                    },
+                    {
+                      "name": "published_by_now",
+                      "expression": "`published_by_now`"
+                    },
+                    {
+                      "name": "published_loss",
+                      "expression": "`published_loss`"
+                    },
+                    {
+                      "name": "times_published",
+                      "expression": "`times_published`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "deal_name",
+                    "displayName": "Deal"
+                  },
+                  {
+                    "fieldName": "credit_group",
+                    "displayName": "Kind of pool"
+                  },
+                  {
+                    "fieldName": "sold",
+                    "displayName": "Sold"
+                  },
+                  {
+                    "fieldName": "months_since_cutoff",
+                    "displayName": "Months old"
+                  },
+                  {
+                    "fieldName": "balance_left",
+                    "displayName": "Balance left",
+                    "format": {
+                      "type": "number-currency",
+                      "currencyCode": "USD",
+                      "abbreviation": "compact",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 1
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "net_loss_share",
+                    "displayName": "Lost so far",
+                    "format": {
+                      "type": "number-percent",
+                      "decimalPlaces": {
+                        "type": "exact",
+                        "places": 1
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "published_by_now",
+                    "displayName": "Published, this age",
+                    "format": {
+                      "type": "number-percent",
+                      "decimalPlaces": {
+                        "type": "exact",
+                        "places": 1
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "published_loss",
+                    "displayName": "Published, whole life",
+                    "format": {
+                      "type": "number-percent",
+                      "decimalPlaces": {
+                        "type": "exact",
+                        "places": 1
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "times_published",
+                    "displayName": "Times published",
+                    "format": {
+                      "type": "number-plain",
+                      "decimalPlaces": {
+                        "type": "exact",
+                        "places": 2
+                      }
+                    }
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Open deals, furthest above the published loss first",
+                "showDescription": true,
+                "description": "Losses are shares of the pool at the start. The last column is lost so far over published for this age, for deals at least 12 months old."
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 13,
+            "width": 12,
+            "height": 8
+          }
+        }
+      ]
+    },
+    {
+      "name": "checks",
+      "displayName": "Checks",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1",
+      "layout": [
+        {
+          "widget": {
+            "name": "checks-title",
+            "multilineTextboxSpec": {
+              "lines": [
+                "# The same project on two databases\n",
+                "\n",
+                "One dbt project builds these tables here and in DuckDB on a laptop. After every run the job compares each final table with DuckDB's copy, row by row, and fails if one value differs."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "tables-match",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "comparison",
+                  "fields": [
+                    {
+                      "name": "measure(Tables that match)",
+                      "expression": "MEASURE(`Tables that match`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(Tables that match)",
+                  "displayName": "Final tables that match",
+                  "format": {
+                    "type": "number-plain"
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Final tables that match",
+                "showDescription": true,
+                "description": "Out of 11"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 4,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "rows-compared",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "comparison",
+                  "fields": [
+                    {
+                      "name": "measure(Rows compared)",
+                      "expression": "MEASURE(`Rows compared`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(Rows compared)",
+                  "displayName": "Rows compared",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 0
+                    },
+                    "hideGroupSeparator": false
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Rows compared",
+                "showDescription": true,
+                "description": "Every column of every row"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 2,
+            "width": 4,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "rows-differ",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "comparison",
+                  "fields": [
+                    {
+                      "name": "measure(Rows that differ)",
+                      "expression": "MEASURE(`Rows that differ`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(Rows that differ)",
+                  "displayName": "Rows that differ",
+                  "format": {
+                    "type": "number-plain"
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Rows that differ",
+                "showDescription": true,
+                "description": "Found on one side only"
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 2,
+            "width": 4,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "comparison-table",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "comparison",
+                  "fields": [
+                    {
+                      "name": "table_name",
+                      "expression": "`table_name`"
+                    },
+                    {
+                      "name": "rows_databricks",
+                      "expression": "`rows_databricks`"
+                    },
+                    {
+                      "name": "rows_duckdb",
+                      "expression": "`rows_duckdb`"
+                    },
+                    {
+                      "name": "only_in_databricks",
+                      "expression": "`only_in_databricks`"
+                    },
+                    {
+                      "name": "only_in_duckdb",
+                      "expression": "`only_in_duckdb`"
+                    },
+                    {
+                      "name": "compared_at",
+                      "expression": "`compared_at`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "table_name",
+                    "displayName": "Table"
+                  },
+                  {
+                    "fieldName": "rows_databricks",
+                    "displayName": "Rows in Databricks",
+                    "format": {
+                      "type": "number-plain",
+                      "abbreviation": "none",
+                      "decimalPlaces": {
+                        "type": "exact",
+                        "places": 0
+                      },
+                      "hideGroupSeparator": false
+                    }
+                  },
+                  {
+                    "fieldName": "rows_duckdb",
+                    "displayName": "Rows in DuckDB",
+                    "format": {
+                      "type": "number-plain",
+                      "abbreviation": "none",
+                      "decimalPlaces": {
+                        "type": "exact",
+                        "places": 0
+                      },
+                      "hideGroupSeparator": false
+                    }
+                  },
+                  {
+                    "fieldName": "only_in_databricks",
+                    "displayName": "Only in Databricks",
+                    "format": {
+                      "type": "number-plain",
+                      "abbreviation": "none",
+                      "decimalPlaces": {
+                        "type": "exact",
+                        "places": 0
+                      },
+                      "hideGroupSeparator": false
+                    }
+                  },
+                  {
+                    "fieldName": "only_in_duckdb",
+                    "displayName": "Only in DuckDB",
+                    "format": {
+                      "type": "number-plain",
+                      "abbreviation": "none",
+                      "decimalPlaces": {
+                        "type": "exact",
+                        "places": 0
+                      },
+                      "hideGroupSeparator": false
+                    }
+                  },
+                  {
+                    "fieldName": "compared_at",
+                    "displayName": "Compared"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Each final table"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 5,
+            "width": 12,
+            "height": 8
+          }
+        }
+      ]
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "canvasBackgroundColor": {
+        "light": "#F2F5F9",
+        "dark": "#10182B"
+      },
+      "widgetBackgroundColor": {
+        "light": "#FFFFFF",
+        "dark": "#18223A"
+      },
+      "widgetBorderColor": {
+        "light": "#C7CFDC",
+        "dark": "#2B3856"
+      },
+      "fontColor": {
+        "light": "#16233F",
+        "dark": "#E8EDF6"
+      },
+      "selectionColor": {
+        "light": "#1F5FD1",
+        "dark": "#8DB4F5"
+      },
+      "visualizationColors": [
+        "#1F5FD1",
+        "#D2391F",
+        "#E39A00",
+        "#16233F",
+        "#8A5BB8",
+        "#2F8F83",
+        "#7A879E",
+        "#A85B2A"
+      ],
+      "widgetHeaderAlignment": "LEFT",
+      "widgetCornerRadius": 0
+    }
+  }
+}

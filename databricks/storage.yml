@@ -1,0 +1,17 @@
+resources:
+  schemas:
+    raw:
+      catalog_name: ${var.catalog}
+      name: ${var.raw_schema}
+      comment: Car loan deals from SEC filings, as uploaded. Money is in whole cents, rates and shares in millionths.
+    models:
+      catalog_name: ${var.catalog}
+      name: ${var.schema}
+      comment: Car loan deals from SEC filings, cleaned and added up by dbt.
+  volumes:
+    files:
+      catalog_name: ${var.catalog}
+      schema_name: ${resources.schemas.raw.name}
+      name: files
+      volume_type: MANAGED
+      comment: Parquet files uploaded from the laptop. The folder named duckdb holds the same final tables made there.
