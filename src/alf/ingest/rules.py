@@ -19,13 +19,15 @@ from . import loans as L
 from .loans import FLOWS, History
 
 LOANS, MONTHS, POOL = config.LAKE / "loans", config.LAKE / "loan_months", config.LAKE / "pool_months"
-RULES = 2                                          # raised when a rule changes, so stored deals are worked out again
+RULES = 3                                          # raised when a rule changes, so stored deals are worked out again
 POOL_SUMS = ("chargeoff", "recovery", "end_balance", "interest", "principal", "repo_proceeds", "repurchase", "adjustment", "other")
 LEAST_CHARGEOFF = 10_000                           # $100: a smaller write-off is a leftover at payoff, not a default
 
 # What a lender's adjustment column holds, settled by comparing it with the lender's own monthly reports.
 ADJUSTMENT_IS_PRINCIPAL = ("world-omni", "world-omni-select", "hyundai", "mercedes-benz", "capital-one")
 ADJUSTMENT_IS_LOSS = ("volkswagen",)
+# Lenders whose recovery column leaves out what repossessed cars sold for, which has a column of its own.
+PROCEEDS_APART = ("americredit", "gm-financial")
 
 # How a loan ended.
 OPEN, CHARGED_OFF, PAID_OFF, REMOVED, UNEXPLAINED = 0, 1, 2, 3, 4
@@ -51,8 +53,9 @@ def alike(h: History, opening: np.ndarray, lender: str = "") -> dict:
     2. Ally and Fifth Third file charge-offs net: a later recovery is also a negative charge-off, and at
        Ally the sale of the car has already come off the first amount. The loss before recoveries is the
        balance that was written off, and what came back is the difference.
-    3. AmeriCredit, GM Financial, Santander and others file the cost of taking a car back as negative
-       sale proceeds. It comes off recoveries, unless the recovery column already shows it.
+    3. AmeriCredit and GM Financial keep sale proceeds apart from other recoveries, so the two columns are
+       added up. Santander and others put the proceeds in both, and file the cost of taking a car back as
+       negative proceeds only. That cost comes off recoveries, unless the recovery column shows it too.
     4. The adjustment column holds payments that were reversed or refunded. They come off principal. On a
        loan already charged off the column means something else, and settle() deals with it.
     5. California Republic shows a recovery a second time as principal.
@@ -76,9 +79,9 @@ def alike(h: History, opening: np.ndarray, lender: str = "") -> dict:
         off[...] = gross
         notes["chargeoffs_filed_net"] = True
     else:
-        cost = (sale < 0) & (rec != sale)
-        rec[cost] += sale[cost]
-        notes["costs_off_recoveries_cents"] = int(sale[cost].sum(dtype=np.int64))
+        apart = sale != 0 if lender in PROCEEDS_APART else (sale < 0) & (rec != sale)
+        rec[apart] += sale[apart]
+        notes["proceeds_added_to_recoveries_cents"] = int(sale[apart].sum(dtype=np.int64))
     written = np.zeros(here.shape, np.int64)
     written[:, 1:] = np.cumsum(np.maximum(off, 0), axis=1, dtype=np.int64)[:, :-1]
     finished = (written > 0) & (before <= 0)

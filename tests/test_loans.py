@@ -289,6 +289,15 @@ def test_the_cost_of_taking_a_car_back_comes_off_recoveries():
     assert got["total_recovery"] == (3000 - 400 - 50) * 100       # the 50 is already in the recovery column
 
 
+def test_americredit_keeps_sale_proceeds_apart_from_other_recoveries():
+    rows = {1: row("X", 1, 9000, 0, actualPrincipalCollectedAmount="0", chargedoffPrincipalAmount="9000.00", zeroBalanceCode="4", repossessedProceedsAmount="4000.00"),
+            2: row("X", 2, 0, 0, zeroBalanceCode="4", recoveredAmount="300.00", repossessedProceedsAmount="-120.00"),
+            3: row("X", 3, 0, 0, zeroBalanceCode="4", recoveredAmount="60.00", repossessedProceedsAmount="60.00")}
+    files = [monthly(m, [*filler(m), r]) for m, r in rows.items()]
+    for deal, back in (("americredit-2024-1", 4000 + 300 - 120 + 60 + 60), ("santander-drive-2024-1", 300 - 120 + 60)):
+        assert by_name(assemble(deal, SALE, files)[0])["X"]["total_recovery"] == back * 100
+
+
 def test_a_payment_that_bounced_comes_off_principal():
     got, _ = last_two("X", row("X", 1, 9000, 8800), row("X", 2, 8800, 9000, actualPrincipalCollectedAmount="0", otherPrincipalAdjustmentAmount="-200.00"))
     assert got["total_principal"] == 0 and got["total_adjustment"] == 0

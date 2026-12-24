@@ -112,6 +112,14 @@ def test_net_loss_is_compared_at_the_last_month_that_prints_a_total(stored):
     assert (got["net_loss_ours"], got["net_loss_theirs"], got["net_loss_through"]) == (1100, 1100, MARCH + 1) and got["passes"]
 
 
+def test_adjustments_only_the_report_knows_are_kept_apart(stored):
+    """Santander's running total before 2020 is lower than the sum of its months."""
+    told = reports([900_000, 700_000], [600_000, 500_000])
+    told[1]["cum_net_loss"] = 700_000.0
+    got = stored(files([900_000, 700_000], [300_000, 200_000]), told)
+    assert got["passes"] and got["net_loss_theirs"] == 1_100_000 and got["other_adjustments"] == -400_000
+
+
 def test_the_wrong_pool_is_caught(stored):
     out = stored(files([600_000, 400_000], [100_000, 150_000]), reports([600_000, 400_000], [500_000, 250_000], loans=1359))
     assert not out["passes"] and out["loans_pass"] is False
