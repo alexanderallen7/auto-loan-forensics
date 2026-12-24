@@ -27,7 +27,7 @@ BLOCK = {"p", "div", "h1", "h2", "h3", "h4", "h5", "h6", "li", "ul", "ol", "cent
          "dt", "dd", "section", "article", "header", "footer", "tr", "td", "th"}
 SKIP = {"script", "style", "head", "title"}
 SCHEMA = pa.schema([("deal", pa.string()), ("cik", pa.int64()), ("accession", pa.string()), ("form", pa.string()),
-                    ("filed", pa.date32()), ("accepted", pa.timestamp("s")), ("period", pa.date32()),
+                    ("filed", pa.date32()), ("accepted", pa.timestamp("ms")), ("period", pa.date32()),
                     ("kind", pa.string()), ("name", pa.string()), ("text", pa.string())])
 
 
@@ -207,9 +207,21 @@ def wanted(form: str, kind: str, name: str) -> bool:
     return kind.startswith("424") if form.startswith("424") else kind.startswith(("10-D", "EX-99"))
 
 
+def _one_by_one(client: Client, row: dict) -> tuple[dict, list[tuple[str, str, str]]]:
+    """The same documents from the filing's folder, for when the server cannot send the whole text."""
+    folder = f"edgar/data/{row['cik']}/{row['accession'].replace('-', '')}/"
+    top = client.get(f"{folder}{row['accession']}-index-headers.html").text.replace("&lt;", "<").replace("&gt;", ">")
+    facts, _ = split(top.encode("latin-1", "replace"))
+    names = {name.strip(): kind.strip() for kind, name in re.findall(r"<TYPE>([^\r\n<]+).*?<FILENAME>(?:<a[^>]*>)?([^\r\n<]+)", top, re.S)}
+    docs = [(kind, name, client.get(folder + name).text) for name, kind in names.items() if wanted(row["form"], kind, name)]
+    return facts, docs
+
+
 def fetch(client: Client, row: dict) -> list[dict]:
-    body = client.head(ix.text_path(row["cik"], row["accession"]), STOP, LIMIT)
-    facts, docs = split(body)
+    try:
+        facts, docs = split(client.head(ix.text_path(row["cik"], row["accession"]), STOP, LIMIT))
+    except RuntimeError:
+        facts, docs = _one_by_one(client, row)
     day = lambda s: dt.datetime.strptime(s, "%Y%m%d").date() if s else None
     out = []
     for kind, name, text in docs:
@@ -227,7 +239,7 @@ def load_deal(deal: str, rows: list[dict], folder: Path, workers: int = 3) -> tu
     """Fetch a deal's documents that are not stored yet. Returns how many filings were added and any
     that failed."""
     path = folder / f"{deal}.parquet"
-    old = pq.read_table(path) if path.exists() else SCHEMA.empty_table()
+    old = pq.read_table(path).cast(SCHEMA) if path.exists() else SCHEMA.empty_table()
     have = set(old["accession"].to_pylist())
     todo = [r for r in rows if r["accession"] not in have]
     if not todo:

@@ -16,6 +16,7 @@ PILOT = ("exeter-2022-1", "santander-drive-2022-1", "bridgecrest-2024-1", "carma
 FIRST = ("santander-drive", "drive", "exeter", "exeter-select", "bridgecrest", "americredit", "carvana",
          "carmax-select", "world-omni-select")                # subprime and near-prime lenders load first
 FILINGS_INDEX = config.LAKE / "filings_index.parquet"
+CHECKS = config.LAKE / "checks.parquet"
 
 
 def lender_of(deal: str) -> str:
@@ -43,7 +44,10 @@ def say(text: str) -> None:
 def _documents(deal: str, rows: list[dict], what: str) -> tuple[str, int, list[str]]:
     from .ingest import documents
     folder = documents.REPORTS if what == "reports" else documents.PROSPECTUSES
-    return (deal, *documents.load_deal(deal, rows, folder))
+    try:
+        return (deal, *documents.load_deal(deal, rows, folder))
+    except Exception as err:                                   # the deal is reported and the run goes on
+        return deal, 0, [f"everything: {type(err).__name__} {str(err)[:200]}"]
 
 
 def documents(what: str, workers: int = 3, only: list[str] | None = None) -> int:
@@ -101,3 +105,55 @@ def loans(workers: int = 3, only: list[str] | None = None, again: bool = False, 
                 f"{files:,} of {total:,} files, {down / 1e9:.1f} GB, about {pace * (total - files) / 3600:.1f} hours left. {odd or ''}")
     say(f"loans: finished in {(time.time() - began) / 3600:.2f} hours, {bad} failed")
     return bad
+
+
+def _forecast(deal: str) -> dict:
+    from .ingest import forecasts
+    try:
+        return forecasts.read_one(deal)
+    except Exception as err:                                   # the deal is reported and the run goes on
+        return {"deal": deal, "error": f"{type(err).__name__}: {str(err)[:200]}"}
+
+
+def forecasts(workers: int = 4) -> int:
+    """Read every stored prospectus: the lender's loss assumption, the cutoff date and the size of the pool."""
+    from .ingest import documents, forecasts as F
+    deals = sorted(p.stem for p in documents.PROSPECTUSES.glob("*.parquet"))
+    with ProcessPoolExecutor(workers) as pool:
+        rows = list(pool.map(_forecast, deals, chunksize=6))
+    bad = [r for r in rows if "error" in r]
+    for r in bad:
+        say(f"  {r['deal']} FAILED {r['error']}")
+    good = F.save([r for r in rows if "error" not in r])
+    say(f"forecasts: {good.num_rows} prospectuses, {sum(good['published'].to_pylist())} with a loss assumption, {len(bad)} failed")
+    return len(bad)
+
+
+def _check(deal: str, stated: int | None) -> dict:
+    from .ingest import deal_months
+    try:
+        _, unread = deal_months.build(deal)
+        return {**deal_months.reconcile(deal, stated), "unread": unread}
+    except Exception as err:                                   # the deal is reported and the run goes on
+        return {"deal": deal, "passes": False, "error": f"{type(err).__name__}: {str(err)[:200]}", "unread": []}
+
+
+def check(workers: int = 4, only: list[str] | None = None) -> int:
+    """Read every deal's monthly reports again and compare its loan files with them."""
+    import pyarrow as pa
+
+    from .ingest import documents, forecasts as F, loans as L
+    stated = {r["deal"]: r["loans_stated"] for r in pq.read_table(F.OUT, columns=["deal", "loans_stated"]).to_pylist()}
+    deals = sorted(p.stem for p in L.FILES.glob("*.parquet") if (documents.REPORTS / p.name).exists() and (not only or p.stem in only))
+    with ProcessPoolExecutor(workers) as pool:
+        rows = list(pool.map(_check, deals, [stated.get(d) for d in deals], chunksize=4))
+    failed = [r for r in rows if not r["passes"]]
+    for r in failed:
+        why = r.get("error") or "; ".join(f"{k.replace('_', ' ')} {r[k + '_ours']:,.0f} against {r[k + '_theirs']:,.0f}, limit {r[k + '_limit']:,.0f}"
+                                          for k in ("loans", "charge_offs", "net_loss") if r.get(k + "_pass") is False) or "nothing to compare"
+        say(f"  {r['deal']} does not reconcile: {why}")
+    if not only:
+        names = sorted({k for r in rows for k in r})
+        pq.write_table(pa.Table.from_pylist([{k: r.get(k) for k in names} for r in rows]), CHECKS)
+    say(f"check: {len(rows) - len(failed)} of {len(rows)} deals reconcile")
+    return len(failed)
