@@ -67,7 +67,7 @@ def everything(args) -> None:
 
 STEPS = {"all": everything, "index": index, "outside": outside, "prospectuses": documents, "reports": documents, "forecasts": forecasts,
          "loans": loans, "rules": tidy, "check": check,
-         **dict.fromkeys(("deals", "cubes", "pricing", "models", "evidence", "foresight", "ahead", "sitedata", "results", "site"), study)}
+         **dict.fromkeys(("deals", "cubes", "pricing", "models", "evidence", "foresight", "ahead", "sitedata", "bonds", "excel", "results", "site"), study)}
 
 
 def main(argv: list[str] | None = None) -> None:

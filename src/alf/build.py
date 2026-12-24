@@ -73,7 +73,7 @@ def cubes(args) -> None:
     from . import cubes as C
     from .ingest import rules as R
     names = [d for d in table().deal if not args.deals or d in args.deals]
-    newest = lambda d: min((p.stat().st_mtime if (p := C.OUT / t / f"{d}.parquet").exists() else 0) for t in C.TABLES)
+    newest = lambda d: min((p.stat().st_mtime if (p := C.OUT / t / f"{d}.parquet").exists() else 0) for t in C.EVERY_TABLE)
     todo = [d for d in names if args.again or newest(d) < (R.POOL / f"{d}.parquet").stat().st_mtime]
     with ProcessPoolExecutor(args.workers) as pool:
         list(pool.map(_cube, todo))
@@ -154,6 +154,37 @@ def site(args) -> None:
     sitebuild.build(log=jobs.say)
 
 
+def bonds(args) -> None:
+    """Every deal's bond classes, from its first monthly report."""
+    from .ingest import bonds as B
+    deals = table()
+    got, missing = B.build(dict(zip(deals.deal, deals.pool)))
+    jobs.say(f"bonds: {got.deal.nunique()} deals' classes read. Not read: {missing or 'none'}")
+
+
+def excel(args) -> None:
+    """The Excel model. On Windows with Excel, Excel then adds the PivotTable and every deal is compared with Python."""
+    from . import excel as X
+    from .ingest import bonds as B
+    from .ingest import forecasts as F
+    res, deals = Results.load(), table()
+    told = {r["deal"]: r for r in pq.read_table(F.OUT).to_pylist()}
+    book = X.run(res, deals, pd.read_parquet(OPEN), pd.read_parquet(B.OUT), told)
+    try:
+        import win32com.client  # noqa: F401
+    except ImportError:
+        jobs.say("excel: written, without the PivotTable and the values, which need desktop Excel")
+        return
+    from . import exceltools as E
+    done = E.finish(X.PATH)
+    proof = E.prove(X.PATH, book, log=jobs.say)
+    if done["errors"] or done["stray"] or not str(done["checks"]).startswith("Pass") or proof["failed"]:
+        raise SystemExit("\n".join(["excel: something does not match", str(done["checks"]), *done["errors"][:20], *done["stray"][:20], *proof["failed"][:40]]))
+    X.proved(res, proof)
+    res.save()
+    jobs.say(f"excel: {len(book.deals)} deals. {done['checks']}. {proof['numbers']:,} numbers match the Python version, the worst by ${proof['worst']['dollars']:.6f}")
+
+
 def results(args) -> None:
     from .results import load_all
     path = load_all().write_markdown()
@@ -161,7 +192,7 @@ def results(args) -> None:
 
 
 STEPS = {"deals": deals, "cubes": cubes, "pricing": pricing, "models": models, "evidence": evidence, "foresight": foresight, "ahead": ahead, "sitedata": sitedata,
-         "results": results, "site": site}
+         "bonds": bonds, "excel": excel, "results": results, "site": site}
 
 
 def everything(args) -> None:

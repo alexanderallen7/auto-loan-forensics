@@ -112,6 +112,8 @@ def sizes(res: Results, deals: pd.DataFrame, found: int, lenders: int) -> dict:
     out["downloaded"] = int(files.fetched_bytes.sum())
     add("downloaded", out["downloaded"], f"{fmt_int(out['downloaded'] / 1e9)} GB", "downloaded from the SEC, loan files only")
     add("unpacked", int(files.xml_bytes.sum()), f"{fmt_num(files.xml_bytes.sum() / 1e12)} TB", "the same files unpacked")
+    out["net_loss"] = float(deals.net_loss.sum())
+    add("net_loss", out["net_loss"], fmt_big(out["net_loss"]), "net loss so far on every deal, from the deals' own reports")
     first, last, newest = min(deals.sold), max(deals.sold), max(files.filed)
     for key, day, note in (("first_sale", first, "first deal in the data was sold"), ("last_sale", last, "last deal in the data was sold"), ("last_filing", newest, "newest filing in the data")):
         out[key] = str(day)
@@ -139,6 +141,8 @@ def lenders(res: Results, deals: pd.DataFrame) -> list[dict]:
         row["net_loss_share"] = float(done.net_loss.sum() / done.pool.sum()) if len(done) else None
         if len(done):
             add("net_loss_share", row["net_loss_share"], fmt_pct(row["net_loss_share"], 2), "net loss so far on deals old enough to judge, share of their balance at cutoff")
+        row["net_loss"] = float(part.net_loss.sum())
+        add("net_loss", row["net_loss"], fmt_big(row["net_loss"]), "net loss so far on all of its deals, from the deals' own reports")
         row["fee"] = weigh(part.assign(servicing_fee=part.servicing_fee), "servicing_fee")
         if row["fee"]:
             add("fee", row["fee"], fmt_pct(row["fee"], 2), "yearly servicing fee")
