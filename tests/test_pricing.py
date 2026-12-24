@@ -32,7 +32,7 @@ def pool(rate: float, months: int, stretch: float = 1.0, pays: float = 0.03, los
 
 
 def deals(*rows: dict) -> pd.DataFrame:
-    base = dict(first_stretch=1.0, months=48, servicing_fee=0.01, recovery_scale=1.0, cutoff=dt.date(2020, 1, 31), age=48, ended=True, reconciles=True)
+    base = dict(first_stretch=1.0, months=48, servicing_fee=0.01, recovery_scale=1.0, bought_after_loss=0.0, cutoff=dt.date(2020, 1, 31), age=48, ended=True, reconciles=True)
     return pd.DataFrame([{**base, "deal": f"d{i}", **r} for i, r in enumerate(rows)])
 
 
@@ -57,6 +57,16 @@ def test_losses_and_recoveries_move_the_return_by_the_right_amount():
     half = followed(deals(dict(recovery_scale=0.5)), pool(0.18, 48, loses=0.01, back=0.4))
     assert pricing.after_losses(half)[0] == pytest.approx(0.18 - 0.096, abs=1e-4)          # half the recoveries after costs
     assert pricing.after_losses(half, scaled=False)[0] == pytest.approx(0.18 - 0.072, abs=1e-4)
+
+
+def test_money_for_loans_bought_back_after_their_loss_counts_as_recovered():
+    pools = pool(0.15, 48, loses=0.01, back=0.4), pool(0.15, 48, loses=0.01, back=0.4, at=1)
+    off = sum(r["chargeoff"] for r in pools[0])
+    table = deals({"bought_after_loss": off * 0.2}, {"bought_after_loss": 0.0, "recovery_scale": 0.9})
+    counted = pricing.with_buybacks(table, pd.DataFrame(pools[0] + pools[1]))
+    assert counted.recovery_scale.tolist() == pytest.approx([1.5, 0.9])           # 40% came back, and 20% more was paid
+    assert followed(counted, *pools).came_back[0, 0] == pytest.approx(off * 0.6)
+    assert table.recovery_scale.tolist() == [1.0, 0.9]
 
 
 def test_the_three_ways_to_value_what_is_still_open():

@@ -18,6 +18,7 @@ from .ingest import rules as R
 OUT = config.LAKE / "deals.parquet"
 MONTH_DAYS = 365.25 / 12
 QUIET_DAYS = 75                              # a deal with no filing for this long has ended
+BUYS_BACK = ("drive", "santander-drive")     # their running total of net losses is after loans bought back once charged off
 
 
 def month_end(period: int) -> dt.date:
@@ -65,6 +66,15 @@ def _pool(deal: str, con: duckdb.DuckDBPyConnection) -> dict:
     return dict(zip(row.columns, row.fetchall()[0]))
 
 
+def bought_after_loss(lender: str, reports: list[dict]) -> float:
+    """What the lender paid for loans it had already charged off. Santander's reports take it off the running
+    total as "Other Adjustments," and leave it out of the month's net loss."""
+    if lender not in BUYS_BACK or any(r["net_loss"] is None for r in reports):
+        return 0.0
+    last = max((r for r in reports if r["cum_net_loss"] is not None), key=lambda r: r["period"], default=None)
+    return 0.0 if last is None else round(sum(r["net_loss"] for r in reports if r["period"] <= last["period"]) - last["cum_net_loss"], 2)
+
+
 def _row(deal: str, prospectus: dict, check: dict, filings: list[dict], last_filing: dt.date, con) -> dict:
     notes = R.notes_of(deal)
     reports = pq.read_table(D.DEAL_MONTHS / f"{deal}.parquet").to_pylist()
@@ -94,6 +104,7 @@ def _row(deal: str, prospectus: dict, check: dict, filings: list[dict], last_fil
             "age": notes["months"] - 1 + first_months, "last_period": notes["first_period"] + notes["months"] - 1,
             "last_filed": newest, "ended": ended, "pool": size, "loans": notes["loans"], **pool, "credit_group": credit_group(pool["score"]),
             "servicing_fee": D.usual(reports, "servicing_fee") or notes.get("servicing_fee"), "servicing_fee_in_file": notes.get("servicing_fee"), "recovery_scale": scale,
+            "bought_after_loss": bought_after_loss(lender.slug, reports),
             "net_loss": last["cum_net_loss"], "net_loss_share": None if last["cum_net_loss"] is None or not size else last["cum_net_loss"] / size,
             "pool_left": None if last["pool_end"] is None or not size else last["pool_end"] / size,
             "keeps": prospectus.get("keeps"), "published_life": prospectus.get("life"), "published_to_call": prospectus.get("to_call"),

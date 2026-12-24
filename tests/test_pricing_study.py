@@ -39,11 +39,20 @@ def world(tmp_path, monkeypatch):
         for t in ("cash_rate_score", "cash_rate_ltv"):
             (tmp_path / t).mkdir(exist_ok=True)
             cube.to_parquet(tmp_path / t / f"{name}.parquet")
-        table.append(dict(deal=name, lender=lender, lender_name=f"Lender {lender.upper()}", sale_year=year, first_stretch=1.0, months=40, servicing_fee=0.01, recovery_scale=1.0,
+        table.append(dict(deal=name, lender=lender, lender_name=f"Lender {lender.upper()}", sale_year=year, first_stretch=1.0, months=40, servicing_fee=0.01, recovery_scale=1.0, bought_after_loss=0.0,
                           cutoff=dt.date(year, 1, 31), age=40, ended=False, reconciles=True))
     table.append({**table[0], "deal": "too-young", "age": 12})
     table.append({**table[0], "deal": "does-not-match", "reconciles": False})
     return pd.DataFrame(table)
+
+
+def test_buybacks_are_shown_beside_the_main_result(world, tmp_path):
+    """Nothing comes back in these deals, so the money has nowhere to go and the return stays where it was."""
+    res = Results(tmp_path / "results.json")
+    assert "buybacks" not in pricing.run(res, world, draws=20)
+    world.loc[0, "bought_after_loss"] = 1e6
+    out = pricing.run(res, world, draws=20)
+    assert out["buybacks"]["deals"] == 1 and out["buybacks"]["more"] == 0 and list(out["buybacks"]["lenders"]) == ["Lender A"]
 
 
 def test_the_whole_pricing_step(world, tmp_path):

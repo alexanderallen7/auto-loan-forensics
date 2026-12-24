@@ -283,6 +283,7 @@ def run(res: Results, deals: pd.DataFrame, draws: int = config.FORECAST_DRAWS) -
 def against_published(res: Results, book: dict[str, Deal], deals: pd.DataFrame) -> dict:
     """Actual losses over the published assumption at the same age, for every deal with a number."""
     names = deals.set_index("deal").lender_name
+    bought = (deals.bought_after_loss / deals["pool"]).set_axis(deals.deal)
     out = {}
     for target in TARGETS:
         ratio, who = [], []
@@ -303,6 +304,14 @@ def against_published(res: Results, book: dict[str, Deal], deals: pd.DataFrame) 
         res.add(f"{key}.median_words", got["median"], fmt_pct(got["median"], 0), "foresight.against_published", "the same as a share")
         res.add(f"{key}.above", got["above"], fmt_int(got["above"]), "foresight.against_published", "deals where losses ran above the published assumption")
         res.add(f"{key}.above_share", got["above"] / len(ratio), fmt_pct(got["above"] / len(ratio), 0), "foresight.against_published", "their share")
+        if target == "end" and any(bought[d.deal] > 0 for d in who):
+            # Santander's running total is after loans it bought back once they were charged off.
+            other = np.array([(d.at(d.last) + bought[d.deal]) / d.curve[min(d.last, LONGEST)] for d in who])
+            got["buybacks"] = {"deals": int(sum(bought[d.deal] > 0 for d in who)), "median": float(np.median(other)), "above": int((other > 1).sum())}
+            res.add(f"{key}.buybacks.deals", got["buybacks"]["deals"], fmt_int(got["buybacks"]["deals"]), "foresight.against_published", "deals whose running total is after loans bought back once charged off")
+            res.add(f"{key}.buybacks.median", got["buybacks"]["median"], fmt_num(got["buybacks"]["median"], 2), "foresight.against_published", "the middle ratio with those loans counted as losses")
+            res.add(f"{key}.buybacks.median_words", got["buybacks"]["median"], fmt_pct(got["buybacks"]["median"], 0), "foresight.against_published", "the same as a share")
+            res.add(f"{key}.buybacks.above", got["buybacks"]["above"], fmt_int(got["buybacks"]["above"]), "foresight.against_published", "deals above the published assumption with those loans counted as losses")
         for what, value in (("lenders", lambda d: names[d.deal]), ("years", lambda d: str(d.sold.year))):
             keys = np.array([value(d) for d in who])
             for k in sorted(set(keys)):

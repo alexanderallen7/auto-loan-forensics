@@ -79,6 +79,16 @@ def test_an_update_moves_between_the_plan_and_the_deals_own_pace():
     assert FS.updated(curve, 0.048, 6, 24, 0.5) == pytest.approx(0.048 + 18 * 0.004 * 1.5)
 
 
+def test_losses_against_the_published_number_with_and_without_buybacks(tmp_path):
+    """Six finished deals lose 90% of what was published. In two, loans worth another 2% of the pool were bought
+    back after they had been charged off, which the running total leaves out."""
+    deals = [deal(f"d{i}", dt.date(2018, 1 + i, 1), 48, per_month=0.0036, ended=True) for i in range(6)]
+    table = pd.DataFrame({"deal": [d.deal for d in deals], "lender_name": "A", "pool": 1e9, "bought_after_loss": [2e7, 2e7, 0, 0, 0, 0]})
+    out = FS.against_published(Results(tmp_path / "r.json"), book(*deals), table)["end"]
+    assert out["deals"] == 6 and out["above"] == 0 and out["median"] == pytest.approx(0.9)
+    assert out["buybacks"] == {"deals": 2, "median": pytest.approx(0.9), "above": 2}           # 17.28% + 2% against 19.2%
+
+
 def rows(misses: dict[str, float], n: int = 40) -> pd.DataFrame:
     rng = np.random.default_rng(0)
     actual = rng.uniform(0.02, 0.1, n)

@@ -286,6 +286,15 @@ def same_rate(sample: pd.DataFrame, cube: pd.DataFrame, weights: np.ndarray) -> 
     return {"gap": float(gap(after_losses(cash))), "low": float(low), "high": float(high), "bands": int(usable.sum()), "loans": int(counts[:, usable].sum())}
 
 
+def with_buybacks(deals: pd.DataFrame, cube: pd.DataFrame) -> pd.DataFrame:
+    """The deals with what their lender paid for loans it had already charged off counted as recoveries. The
+    reports give it by deal and month and not by loan, so it goes where the deal's recoveries went."""
+    scale = deals.recovery_scale.fillna(1.0).to_numpy(float)
+    back = np.bincount(cube["at"].to_numpy(), cube.recovery.to_numpy(float), len(deals)) * scale
+    more = np.divide(deals.bought_after_loss.to_numpy(float), back, out=np.zeros(len(deals)), where=back > 0)
+    return deals.assign(recovery_scale=scale * (1 + more))
+
+
 def moved(points: dict, first: int, last: int) -> dict:
     """How far the peak and the break-even moved between two years, in rate, with the 95% interval."""
     a, b, out = points[first], points[last], {}
@@ -336,6 +345,22 @@ def run(res: Results, deals: pd.DataFrame, draws: int = config.RETURN_DRAWS) -> 
             add(f"all.{column}", float(whole[column]), shown(column, whole[column]), note)
     add("all.loans", int(whole.loans), fmt_int(whole.loans), "unsubsidized loans"), add("all.deals", len(sample), fmt_int(len(sample)), "deals judged")
     add("all.balance", float(whole.balance), fmt_big(whole.balance), "balance at cutoff")
+    # The same with the money lenders paid for loans they had already charged off.
+    paid = sample.bought_after_loss.to_numpy(float)
+    if (paid > 0).any():
+        counted = with_buybacks(sample, scores)
+        again = float(after_losses(follow(counted, scores, np.where(unsub, 0, -1), ["all"]))[0])
+        got = {"amount": float(paid.sum()), "deals": int((paid > 0).sum()), "return": again, "more": again - float(whole["return"]), "lenders": {}}
+        note = "with what the lender paid for loans it had already charged off counted as recoveries"
+        add("buybacks.amount", got["amount"], fmt_big(got["amount"]), "paid by lenders for loans they had already charged off, in the deals judged"), add("buybacks.deals", got["deals"], fmt_int(got["deals"]), "deals where that happened")
+        add("buybacks.return", again, fmt_pct(again), f"yearly return after losses, {note}"), add("buybacks.more", got["more"], fmt_points(got["more"], 2), "points a year that adds")
+        for name in sorted(set(sample.lender_name[paid > 0])):
+            some = (sample.lender_name == name).to_numpy()
+            one = np.where(unsub & some[scores["at"].to_numpy()], 0, -1)
+            a, b = (float(after_losses(follow(t, scores, one, ["all"]))[0]) for t in (sample, counted))
+            got["lenders"][name] = {"return": a, "counted": b}
+            add(f"buybacks.{slug(name)}.return", b, fmt_pct(b), f"{name}: yearly return after losses, {note}"), add(f"buybacks.{slug(name)}.more", b - a, fmt_points(b - a, 2), "points a year that adds")
+        out["buybacks"] = got
     # The band with the highest return, and the highest band with enough loans to say something about.
     bands = [r for r in out["cuts"]["rate"] if r["loans"] >= config.MIN_BAND_LOANS]
     best, top = max(bands, key=lambda r: r["return"]), bands[-1]
