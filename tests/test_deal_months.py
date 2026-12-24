@@ -151,3 +151,9 @@ def test_costs_the_reports_print_are_added_back_before_comparing(stored, monkeyp
     monkeypatch.setattr(D, "RECOVERIES_BEFORE_COSTS", {"deal"})
     got = D.reconcile("deal-2024-1")
     assert got["passes"] and got["net_loss_ours"] == got["net_loss_theirs"] == 1_100_000 and got["recovery_costs"] == 70_000
+
+
+def test_the_loan_count_may_match_the_first_report_most_reports_or_the_prospectus():
+    drive, carvana = [{"loans_original": n} for n in (89894.0, None, 65216.0, 65216.0)], [{"loans_original": n} for n in (25052.0, 24150.0, 24150.0)]
+    assert D.loan_count(65216, drive, None) == 65216.0 and D.loan_count(25052, carvana, None) == 25052.0
+    assert D.loan_count(24000, carvana, 24010) == 24010.0 and D.loan_count(5, [{"loans_original": None}], None) is None

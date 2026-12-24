@@ -14,7 +14,7 @@ import datetime as dt
 import hashlib
 import json
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Iterator
 
 import numpy as np
@@ -30,6 +30,7 @@ from . import index as ix
 RAW_LOANS, RAW_MONTHS, FILES = config.LAKE / "raw_loans", config.LAKE / "raw_months", config.LAKE / "loan_files"
 M = np.iinfo(np.int32).min                         # a missing number, once a file has been read
 VERSION = 6                                        # raised when this file changes what it stores, so deals load again
+MOST = 0.75                                        # the part of a pool a file has to list to describe its loans
 
 FLOWS = ("interest", "principal", "other", "adjustment", "chargeoff", "recovery", "repo_proceeds", "repurchase")
 STATE = ("days_late", "zero_code", "repossessed", "modified", "extended")
@@ -38,7 +39,6 @@ BY_COLUMN = {column: name for name, (column, _) in absee.FIELDS.items()}
 MONTH_FIELDS = tuple(BY_COLUMN[c] for c in ("period_begin", "period_end", *KEPT))
 FACTS = tuple(c for c, _ in absee.STATIC.values())
 
-NEW_NUMBERS = 0.03                                 # more unknown loans than this in a file means new loan numbers
 
 @dataclass
 class File:
@@ -129,11 +129,15 @@ def fetch(client: Client, row: dict, facts: bool) -> list[File]:
         xml = [i for i in items if i["name"].lower().endswith(".xml")]
         if not xml:
             raise RuntimeError(f"no loan file in {row['accession']}") from err
-        name = max(xml, key=lambda i: int(i["size"] or 0))["name"]
-        body = client.get(folder + name).content
+        name, how = max(xml, key=lambda i: int(i["size"] or 0))["name"], "xml"
+        try:
+            body = client.get(folder + name).content
+        except NotFound:                                      # listed and not served: the whole filing as one text file holds it too
+            name, how = f"{row['accession']}.txt", "text"
+            body = client.get(folder + name, timeout=600).content
         step = 1 << 25
         batch = _small(absee.read((body[i:i + step] for i in range(0, len(body), step)), fields))
-        return [File(name=name, zip_bytes=0, fetched_bytes=len(body), xml_bytes=len(body), how="xml",
+        return [File(name=name, zip_bytes=0, fetched_bytes=len(body), xml_bytes=len(body), how=how,
                      sha256=hashlib.sha256(body).hexdigest(), batch=batch, note=str(err)[:120], **base)]
 
 
@@ -201,14 +205,40 @@ def _only_once(values: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     return kept[times == 1], at[times == 1]
 
 
-def renumbered(prints: np.ndarray, balance: np.ndarray, columns: dict, new: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+def apart(f: File) -> int:
+    """Where one number stands for two different loans in a file, give each its own key, made from the
+    number and the loan's facts. Returns how many rows that changed."""
+    c = f.batch.columns
+    if "amount" not in c or not f.batch.rows:
+        return 0
+    order = np.argsort(c["key"], kind="stable")
+    keys = c["key"][order]
+    twice = np.zeros(len(keys), bool)
+    twice[1:] = keys[1:] == keys[:-1]
+    twice[:-1] |= twice[1:]
+    rows = order[twice]
+    if not len(rows):
+        return 0
+    prints = fingerprint({k: c[k][rows] for k in ("key", *SAME_LOAN)})
+    number, at = np.unique(c["key"][rows], return_inverse=True)
+    low, high = np.full(len(number), np.iinfo(np.uint64).max), np.zeros(len(number), np.uint64)
+    np.minimum.at(low, at, prints), np.maximum.at(high, at, prints)
+    different = (low != high)[at]
+    c["key"] = c["key"].copy()
+    c["key"][rows[different]] ^= prints[different]
+    return int(different.sum())
+
+
+def renumbered(prints: np.ndarray, balance: np.ndarray, columns: dict, new: np.ndarray, taken: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     """Match rows `new` of a file to loans of the pool by their facts. Loans that share every fact are
-    told apart by the balance they carry over from the month before. Returns (rows, loans)."""
+    told apart by the balance they carry over from the month before. `taken` marks the loans the file
+    already shows under a number that is known. Returns (rows, loans)."""
     theirs = fingerprint(columns)
     rows, loans = [], []
+    open_ = np.flatnonzero(~taken)
     for ours, other in ((prints, theirs), (prints ^ _spread(balance), theirs ^ _spread(_cents(columns["begin_balance"])))):
         left = np.setdiff1d(new, np.concatenate(rows)) if rows else new
-        free = np.setdiff1d(np.arange(len(ours)), np.concatenate(loans)) if loans else np.arange(len(ours))
+        free = np.setdiff1d(open_, np.concatenate(loans)) if loans else open_
         a, a_at = _only_once(ours[free])
         b, b_at = _only_once(other[left])
         both, i, j = np.intersect1d(a, b, assume_unique=True, return_indices=True)
@@ -236,8 +266,10 @@ def build(pool: np.ndarray, files: list[File], prints: np.ndarray | None = None)
     for f, month in zip(files, months):
         c = f.batch.columns
         at, found = _match(names, c["key"])
-        if (~found).sum() > NEW_NUMBERS * len(found) and "amount" in c and prints is not None:
-            new, loan = renumbered(prints, last, c, np.flatnonzero(~found))
+        if not found.all() and "amount" in c and prints is not None:
+            taken = np.zeros(n, bool)
+            taken[whose[at[found]]] = True
+            new, loan = renumbered(prints, last, c, np.flatnonzero(~found), taken)
             names, whose = np.concatenate([names, c["key"][new]]), np.concatenate([whose, loan])
             order = np.argsort(names, kind="stable")
             names, whose = names[order], whose[order]
@@ -275,11 +307,11 @@ def _facts(f: File, order: np.ndarray) -> dict:
 
 
 def choose_pool(launch: list[File], first: File) -> tuple[np.ndarray, File | None]:
-    """The deal's loans, and the launch file that describes them.
+    """The deal's loans, and the launch file that shows all of them at the cutoff.
 
-    Some deals file a preliminary, larger pool on the launch day. The first monthly file holds the
-    real one. A launch file is used when it holds every loan of the first monthly file and at most 3%
-    more: those extra loans paid off before the first month was reported.
+    Some deals file a preliminary pool on the launch day, larger or smaller. The first monthly file holds
+    the real one. A launch file is the pool when it holds every loan of the first monthly file and at most
+    3% more: those extra loans paid off before the first month was reported.
     """
     month = np.unique(first.batch.columns["key"])
     best, extra = None, None
@@ -292,6 +324,22 @@ def choose_pool(launch: list[File], first: File) -> tuple[np.ndarray, File | Non
     if best is None:
         return month, None
     return np.unique(np.concatenate([month, np.unique(best.batch.columns["key"])])), best
+
+
+def known_at_sale(pool: np.ndarray, files: list[File]) -> File | None:
+    """Which of some files, all public at the sale, lists the most of the pool, and the last of them if
+    several do. None when that is not most of the pool."""
+    shown = [(np.isin(pool, f.batch.columns["key"]).mean(), f.filed, i) for i, f in enumerate(files)]
+    return files[max(shown)[-1]] if shown and max(shown)[0] >= MOST else None
+
+
+def _state(f: File | None, pool: np.ndarray, name: str) -> np.ndarray:
+    """One column of a file for every loan of the pool, missing where the file does not list the loan."""
+    if f is None:
+        return np.full(len(pool), M, np.int32)
+    order = np.argsort(f.batch.columns["key"], kind="stable")
+    at, found = _match(f.batch.columns["key"][order], pool)
+    return np.where(found, f.batch.columns[name][order[at]], M)
 
 
 def _joined(files: list[File]) -> list[File]:
@@ -311,12 +359,13 @@ def _joined(files: list[File]) -> list[File]:
     return out
 
 
-def sort_out(files: list[File], sale: dt.date, cutoff: dt.date | None) -> tuple[list[File], list[File]]:
+def sort_out(files: list[File], sale: dt.date, cutoff: dt.date | None, stated: float | None = None) -> tuple[list[File], list[File]]:
     """The files that show the pool before it was sold, and one file for each month of the deal.
 
     A deal's first months are sometimes filed before the sale, and the state at the cutoff is sometimes
     filed again after it, so the cutoff decides and not the filing date. A month filed before the sale is
-    left out when the next file goes back to the cutoff and covers it again.
+    left out when the next file goes back to the cutoff and covers it again, or when it ends at the
+    balance the prospectus states for the cutoff.
     """
     known = [f for f in files if f.period != M]
     if cutoff is None:
@@ -335,7 +384,8 @@ def sort_out(files: list[File], sale: dt.date, cutoff: dt.date | None) -> tuple[
             following = months[min(months)]
             goes_on = abs(following.total("begin_balance") - f.total("end_balance")) < 0.01 * f.total("end_balance")
             again = abs(following.total("begin_balance") - f.total("begin_balance")) < abs(following.total("begin_balance") - f.total("end_balance"))
-            if f.period < min(months) and goes_on and not again:
+            at_cutoff = bool(stated) and abs(f.total("end_balance") / 100 / stated - 1) < 0.0005
+            if f.period < min(months) and goes_on and not again and not at_cutoff:
                 months[f.period] = f
         launch = [f for f in launch if f is not months.get(f.period)]
     if not months:
@@ -343,50 +393,80 @@ def sort_out(files: list[File], sale: dt.date, cutoff: dt.date | None) -> tuple[
     return launch, [months[k] for k in sorted(months)]
 
 
+def _with_rest(source: File, other: File, pool: np.ndarray) -> File:
+    """A file with the pool's loans it lacks added from another one."""
+    a, b = source.batch.columns, other.batch.columns
+    missing = pool[~np.isin(pool, a["key"])]
+    if not len(missing) or "amount" not in b:
+        return source
+    keys, rows = np.unique(b["key"], return_index=True)
+    rows = rows[np.isin(keys, missing)]
+    columns = {k: pa.concat_arrays([v, b[k].take(pa.array(rows))]) if isinstance(v, pa.Array) else np.concatenate([v, b[k][rows]]) for k, v in a.items()}
+    return replace(source, batch=absee.Batch(columns, source.batch.rows + len(rows), source.batch.unread, source.batch.repeated))
+
+
 def with_new_numbers(files: list[File], sale: dt.date, again) -> list[File]:
-    """Where a month's loans go by numbers the months before it did not use, read that file again with
-    the facts about each loan, so they can be matched."""
-    known = np.empty(0, np.uint64)
+    """Read a month's file again with the facts about each loan where it holds a number the files before
+    it did not use, or a number two loans share, so its loans can be matched by their facts."""
     out = {id(f): [f] for f in files}
+    shared = np.empty(0, np.uint64)
+    for f in files:
+        before = f.batch.columns["key"]
+        if apart(f):
+            shared = np.union1d(shared, before[before != f.batch.columns["key"]])
+    known = np.empty(0, np.uint64)
     for f in sorted((f for f in files if f.filed > sale and f.batch.rows), key=lambda f: (f.period, f.filed, f.accession)):
-        keys = np.unique(f.batch.columns["key"])
-        if len(known) and "amount" not in f.batch.columns and (~np.isin(keys, known)).mean() > NEW_NUMBERS:
+        keys, times = np.unique(f.batch.columns["key"], return_counts=True)
+        if len(known) and "amount" not in f.batch.columns and (not np.isin(keys, known).all() or np.isin(keys[times > 1], shared).any()):
             out[id(f)] = again(f)
+            for g in out[id(f)]:
+                apart(g)
+            keys = np.unique(np.concatenate([g.batch.columns["key"] for g in out[id(f)]]))
         known = np.union1d(known, keys)
     return [g for f in files for g in out[id(f)]]
 
 
-def line_up(deal: str, sale: dt.date, files: list[File], cutoff: dt.date | None = None) -> tuple[History, dict, list[dict], dict]:
+def line_up(deal: str, sale: dt.date, files: list[File], cutoff: dt.date | None = None, stated: float | None = None) -> tuple[History, dict, list[dict], dict]:
     """Every loan of the deal by month, as filed, from all of its files. Returns the history, the facts
     about each loan, a row for each file, and notes."""
-    launch, monthly = sort_out(files, sale, cutoff)
-    pool, described = choose_pool(launch, monthly[0])
+    launch, monthly = sort_out(files, sale, cutoff, stated)
+    pool, whole = choose_pool(launch, monthly[0])
+    known = known_at_sale(pool, [f for f in launch if f.filed <= sale]) or known_at_sale(pool, [f for f in monthly[:1] if f.filed <= sale])
     for f in launch:
-        f.role = "launch, used" if f is described else "launch, not used"
+        f.role = "launch, used" if f is whole or f is known else "launch, not used"
     for f in monthly:
         f.role = "month"
-    if described is None and "amount" not in monthly[0].batch.columns:
+    # The facts about a loan come from the file that was public at the sale. A loan added later has them from
+    # the file that shows the final pool, or from the first month.
+    parts = [f for f in (known, whole, monthly[0]) if f is not None and "amount" in f.batch.columns]
+    if not parts:
         raise RuntimeError("the first month was read without the facts about each loan")
-    source = described or monthly[0]
-    at, found = _match(np.sort(source.batch.columns["key"]), pool)
-    order = np.argsort(source.batch.columns["key"], kind="stable")[at]
+    source = parts[0]
+    for f in parts[1:]:
+        source = _with_rest(source, f, pool)
+    order = np.argsort(source.batch.columns["key"], kind="stable")
+    at, found = _match(source.batch.columns["key"][order], pool)
     if not found.all():
         raise RuntimeError(f"{int((~found).sum())} loans have no facts")
+    order = order[at]
     h, notes = build(pool, monthly, fingerprint(source.batch.columns)[order])
     n, t = h.present.shape
     rows = np.arange(n)
-    begin = h.values["begin_balance"][:, 0]
-    launch_end = _cents(source.batch.columns["end_balance"])[order] if described else begin
-    opening = np.where(h.present[:, 0], begin, launch_end)
+    opening = np.where(h.present[:, 0], h.values["begin_balance"][:, 0], _cents(_state(whole, pool, "end_balance")))
     seen = h.present.any(axis=1)
     last = t - 1 - h.present[:, ::-1].argmax(axis=1)
     pick = lambda name: source.batch.columns[name][order]
-    late0 = pick("days_late") if described else np.zeros(n, np.int64)
+    number = lambda values: pa.array(np.where(values == M, 0, values).astype(np.int64), mask=values == M)
+    months_known = known is monthly[0]                          # filed by the sale, but it ends a month after the cutoff
+    listed = np.isin(pool, known.batch.columns["key"]) if known else np.zeros(n, bool)
+    late0 = _state(whole or (None if months_known else known), pool, "days_late")
+    ends, begins = _state(None if months_known else known, pool, "end_balance"), _state(known, pool, "begin_balance")
     left0, due0, fee = pick("months_left"), pick("next_payment"), h.values["servicing_fee"]
     facts = {**_facts(source, order), "opening_balance": opening.astype(np.int64), "days_late_0": np.where(late0 == M, 0, late0).astype(np.int64),
-             "months_left_0": pa.array(np.where(left0 == M, 0, left0), pa.int64(), mask=left0 == M),
-             "payment_0": pa.array(np.where(due0 == M, 0, due0), pa.int64(), mask=due0 == M),
+             "months_left_0": number(left0), "payment_0": number(due0),
              "servicing_fee": np.where((fee > 0).any(1), fee[rows, (fee > 0).argmax(1)], 0).astype(np.int64),
+             # What was public about each loan at the sale: listed or not, its balance and how late it was.
+             "in_launch_file": listed, "launch_balance": number(np.where(ends > 0, ends, begins)), "launch_days_late": number(_state(None if months_known else known, pool, "days_late")),
              "last_seen": np.where(seen, last + 1, 0).astype(np.int64), "last_due": h.values["next_payment"][rows, last].astype(np.int64)}
     # The balance a month opens with should be the balance the last one closed with.
     if t > 1:
@@ -395,11 +475,11 @@ def line_up(deal: str, sale: dt.date, files: list[File], cutoff: dt.date | None 
         notes["balance_jumps"] = float(moved.sum() / max(1, both.sum()))
     first = monthly[0]
     notes.update(version=VERSION, deal=deal, sale=sale.isoformat(), cutoff=cutoff and cutoff.isoformat(), first_period=first.period, months=h.months[-1],
-                 months_filed=h.months, missing_months=sorted(set(range(1, h.months[-1] + 1)) - set(h.months)), loans=n, launch_used=bool(described),
+                 months_filed=h.months, missing_months=sorted(set(range(1, h.months[-1] + 1)) - set(h.months)), loans=n, launch_used=bool(whole), known_at_sale=float(listed.mean()), known_filed=known and known.filed.isoformat(),
                  opening_balance=int(opening.sum(dtype=np.int64)), never_reported=int((~seen).sum()),
                  first_file=dict(begins=first._most("period_begin"), ends=first._most("period_end"), opened=first.total("begin_balance"), closed=first.total("end_balance")),
-                 launch_file=described and dict(begins=described._most("period_begin"), ends=described._most("period_end"), filed=described.filed.isoformat(),
-                                                opened=described.total("begin_balance"), closed=described.total("end_balance")))
+                 launch_file=whole and dict(begins=whole._most("period_begin"), ends=whole._most("period_end"), filed=whole.filed.isoformat(),
+                                                opened=whole.total("begin_balance"), closed=whole.total("end_balance")))
     listing = []
     for f in sorted(files, key=lambda f: (f.filed, f.accession)):
         listing.append({"deal": deal, "accession": f.accession, "form": f.form, "filed": f.filed, "name": f.name, "how": f.how,
@@ -456,7 +536,7 @@ def write(folder, deal: str, table: pa.Table, level: int = 6, months: bool = Fal
     part.replace(path)
 
 
-def load_deal(deal: str, filings: list[dict], client: Client | None = None, threads: int = 3, cutoff: dt.date | None = None) -> dict:
+def load_deal(deal: str, filings: list[dict], client: Client | None = None, threads: int = 3, cutoff: dt.date | None = None, stated: float | None = None) -> dict:
     """Read every loan file of a deal and store it as filed. The list of files is written last, so a
     deal that has one is complete."""
     client = client or Client()
@@ -467,7 +547,7 @@ def load_deal(deal: str, filings: list[dict], client: Client | None = None, thre
     with ThreadPoolExecutor(threads) as pool:
         files = [f for got in pool.map(lambda r: fetch(client, r, r["accession"] in with_facts), todo) for f in got]
     files = with_new_numbers(files, sale, lambda f: fetch(client, next(r for r in todo if r["accession"] == f.accession), True))
-    h, facts, listing, notes = line_up(deal, sale, files, cutoff)
+    h, facts, listing, notes = line_up(deal, sale, files, cutoff, stated)
     months = month_table(h, worth_keeping(h))
     write(RAW_MONTHS, deal, months, months=True)
     write(RAW_LOANS, deal, pa.table(facts))

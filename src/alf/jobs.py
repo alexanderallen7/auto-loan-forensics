@@ -106,11 +106,11 @@ def renewed(call, tasks: list[tuple], workers: int, every: int = 12):
         yield results.get()
 
 
-def _loans(deal: str, rows: list[dict], threads: int, cutoff) -> tuple[str, dict]:
+def _loans(deal: str, rows: list[dict], threads: int, cutoff, stated) -> tuple[str, dict]:
     from .ingest import loans as L
     began = time.time()
     try:
-        notes = L.load_deal(deal, rows, threads=threads, cutoff=cutoff)
+        notes = L.load_deal(deal, rows, threads=threads, cutoff=cutoff, stated=stated)
     except Exception as err:                                   # the deal is reported and the run goes on
         return deal, {"error": f"{type(err).__name__}: {str(err)[:200]}"}
     notes["seconds"] = round(time.time() - began, 1)
@@ -125,9 +125,9 @@ def loans(workers: int = 3, only: list[str] | None = None, again: bool = False, 
     total = sum(map(size, todo.values()))
     say(f"loans: {len(todo)} deals to load, {total:,} loan files. {len(deals) - len(todo)} are already stored")
     from .ingest import forecasts as F
-    cutoffs = {r["deal"]: r["cutoff"] for r in pq.read_table(F.OUT, columns=["deal", "cutoff"]).to_pylist()} if F.OUT.exists() else {}
+    told = {r["deal"]: (r["cutoff"], r["balance_stated"]) for r in pq.read_table(F.OUT, columns=["deal", "cutoff", "balance_stated"]).to_pylist()} if F.OUT.exists() else {}
     began, files, down, bad = time.time(), 0, 0, 0
-    for task, got, err in renewed(_loans, [(d, r, threads, cutoffs.get(d)) for d, r in todo.items()], workers):
+    for task, got, err in renewed(_loans, [(d, r, threads, *told.get(d, (None, None))) for d, r in todo.items()], workers):
         deal, n = got or (task[0], {"error": f"{type(err).__name__}: {str(err)[:200]}"})
         if "error" in n:
             bad += 1

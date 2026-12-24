@@ -29,13 +29,13 @@ NONE, CHARGED_OFF, PAID_OFF = 0, 1, 2
 
 QUERY = """
 select loan, rate / 1e6 rate, case when {score_ok} then score end score, amount / 100.0 amount, term, {cutoff_month} - made_month since_made,
-       opening_balance * 1.0 / nullif(amount, 0) left_share, case when pti between 1 and 1000000 then pti / 1e6 end pti,
+       coalesce(nullif(launch_balance, 0), opening_balance) * 1.0 / nullif(amount, 0) left_share, case when pti between 1 and 1000000 then pti / 1e6 end pti,
        case when vehicle_value > 0 then amount * 1.0 / vehicle_value end ltv, case when vehicle_value > 0 then vehicle_value / 100.0 end vehicle_value,
        nullif({used}, -1) used, case when model_year between 1980 and 2040 then made_month // 12 - model_year end vehicle_age, co_borrower,
-       income_check, job_check, upper(state) state, days_late_0 days_late, coalesce(months_left_0, term - ({cutoff_month} - made_month)) months_left,
+       income_check, job_check, upper(state) state, coalesce(launch_days_late, days_late_0) days_late, coalesce(months_left_0, term - ({cutoff_month} - made_month)) months_left,
        nullif({subsidized}, -1) subsidized, vehicle_type, opening_balance / 100.0 opening, ending, end_month, total_chargeoff / 100.0 lost,
        hash(made_month, amount, term, rate, score, vehicle_value, model_year) id
-from read_parquet('{path}') where opening_balance > 0 {some} order by loan"""
+from read_parquet('{path}') where opening_balance > 0 {listed} {some} order by loan"""
 
 
 @dataclass
@@ -65,7 +65,8 @@ def load(deal: str, at: int, first_months: int, cutoff: dt.date, sample: int | N
     """A deal's loans with a balance at cutoff, or the same number from every deal, drawn with a fixed seed."""
     some = "" if sample is None else f"qualify row_number() over (order by hash(loan * 7919 + {config.SEED})) <= {sample}"
     query = QUERY.format(path=str(R.LOANS / f"{deal}.parquet").replace("\\", "/"), score_ok=groups.SCORE_OK, used=groups.SQL["used"], subsidized=groups.SQL["subsidized"],
-                         cutoff_month=cutoff.year * 12 + cutoff.month - 1, some=some)
+                         cutoff_month=cutoff.year * 12 + cutoff.month - 1, some=some,
+                         listed="and in_launch_file" if R.notes_of(deal)["known_at_sale"] else "")          # a loan first seen after the sale was not known at it
     con = duckdb.connect(config={"threads": threads, "memory_limit": "1GB"})
     t = con.sql(query).df()
     x = np.full((len(t), len(FEATURES)), np.nan, np.float32)

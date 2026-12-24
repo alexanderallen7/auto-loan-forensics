@@ -38,9 +38,9 @@ def monthly(month: int, rows: list[dict], **more) -> L.File:
     return made_file(rows, dt.date(y, m + 1, 15 + more.get("late", 0)), more.get("accession", f"m{month}"))
 
 
-def assemble(deal: str, sale: dt.date, files: list[L.File], cutoff: dt.date | None = None):
+def assemble(deal: str, sale: dt.date, files: list[L.File], cutoff: dt.date | None = None, stated: float | None = None):
     """A deal's files through both steps: lined up as filed, then made alike."""
-    h, facts, listing, notes = L.line_up(deal, sale, files, cutoff)
+    h, facts, listing, notes = L.line_up(deal, sale, files, cutoff, stated)
     loans, months, pool, notes = R.work_out(h, facts, notes)
     totals = {r["period"]: {f"pool_{k}": v for k, v in r.items()} for r in pool.to_pylist()}
     return loans, months, [{**r, **(totals.get(r["period"], {}) if r["role"] == "month" else {})} for r in listing], notes
@@ -202,6 +202,29 @@ def test_a_file_with_new_numbers_is_read_again_with_its_facts():
     assert set(loans["ending"].to_pylist()) == {R.OPEN} and notes["renumbered"][0]["loans"] == 50
 
 
+def test_two_loans_filed_under_one_number_are_kept_apart():
+    """Exeter 2024-1 did this for three months, then gave one loan of each pair a new number."""
+    slim = lambda f: setattr(f.batch, "columns", {k: v for k, v in f.batch.columns.items() if k not in L.FACTS}) or f
+    many = lambda m: [varied(f"A{i}", m, 6000 - 100 * m, 5900 - 100 * m, i) for i in range(50)]
+    pair = lambda m, a, b: [varied(a, m, 9000 - 100 * m, 8900 - 100 * m, 70), varied(b, m, 4000 - 100 * m, 3900 - 100 * m, 71)]
+    whole = {m: monthly(m, [*many(m), *(pair(m, "SAME", "SAME") if m < 4 else pair(m, "SAME", "NEW"))]) for m in (1, 2, 3, 4, 5)}
+    files = [whole[1], whole[2], *(slim(monthly(m, [*many(m), *(pair(m, "SAME", "SAME") if m < 4 else pair(m, "SAME", "NEW"))])) for m in (3, 4, 5))]
+    asked = []
+    out = L.with_new_numbers(files, SALE, lambda f: asked.append(f.accession) or [whole[int(f.accession[1:])]])
+    assert asked == ["m3", "m4"]                                # month 3 repeats the shared number, month 4 brings a new one
+    loans, _, _, notes = assemble("made-up-2024-1", SALE, out)
+    assert loans.num_rows == 52 and set(loans["ending"].to_pylist()) == {R.OPEN} and notes["added_later"] == notes["repeated_loans"] == 0
+    twins = sorted((r["amount"], r["last_balance"], r["total_principal"]) for r in loans.to_pylist() if r["asset"] == "SAME")
+    assert twins == [(100 * (12_000 + 37 * 70), 840_000, 50_000), (100 * (12_000 + 37 * 71), 340_000, 50_000)]
+
+
+def test_a_row_for_a_new_loan_never_takes_the_place_of_a_loan_that_is_still_there():
+    rows = lambda m: [varied(f"A{i}", m, 6000 - 100 * m, 5900 - 100 * m, i) for i in range(20)]
+    files = [monthly(1, rows(1)), monthly(2, [*rows(2), varied("COPY", 2, 700, 600, 4)])]
+    loans, _, _, notes = assemble("made-up-2024-1", SALE, files)
+    assert loans.num_rows == 20 and by_name(loans)["A4"]["last_balance"] == 570_000 and notes["added_later"] == 1
+
+
 def test_a_recovery_shown_again_as_principal_is_not_counted_twice():
     files = [monthly(1, [*filler(1), off("R", 1, 7000, begin=7000)]),
              monthly(2, [*filler(2), row("R", 2, 0, 0, recoveredAmount="2500.00", actualPrincipalCollectedAmount="2500.00", actualInterestCollectedAmount="0.00", zeroBalanceCode="4")])]
@@ -259,6 +282,51 @@ def test_a_month_mostly_before_the_cutoff_belongs_to_the_lender():
     assert [f.accession for f in launch] == ["january"] and [f.accession for f in months] == ["february"]
     late = [pool_file(1, dt.date(2024, 3, 1), "january"), pool_file(2, dt.date(2024, 3, 15), "february")]
     assert [f.accession for f in L.sort_out(late, dt.date(2024, 2, 20), dt.date(2024, 1, 5))[1]] == ["january", "february"]
+
+
+def test_a_file_that_ends_at_the_balance_in_the_prospectus_is_the_pool_and_not_a_month():
+    """Drive 2017-3 labels its launch file with the whole of September, and its cutoff was September 10."""
+    files = [pool_file(1, dt.date(2024, 2, 8), "january"), pool_file(2, dt.date(2024, 3, 15), "february")]
+    sale, cutoff = dt.date(2024, 2, 20), dt.date(2024, 1, 10)
+    assert [f.accession for f in L.sort_out(files, sale, cutoff)[1]] == ["january", "february"]
+    launch, months = L.sort_out(files, sale, cutoff, stated=40 * 9_900.0)
+    assert [f.accession for f in launch] == ["january"] and [f.accession for f in months] == ["february"]
+
+
+def test_a_launch_file_that_shows_most_of_the_pool_describes_the_loans_it_lists():
+    """Exeter 2023-1 added 529 loans between the launch and the closing. A larger, earlier pool counts the same way."""
+    launch = made_file([row(f"F{i}", 0, 10_100, 10_000, obligorCreditScore="555") for i in range(45) if i >= 5], dt.date(2024, 1, 10), "launch")
+    first = monthly(1, [row(f"F{i}", 1, 10_000, 9_900, obligorCreditScore="600") for i in range(40)])
+    loans, _, _, notes = assemble("made-up-2024-1", SALE, [launch, first, monthly(2, filler(2))], ENDS)
+    got = by_name(loans)
+    assert loans.num_rows == 40 and "F44" not in got                              # not a loan that paid off early: it was never in the deal
+    assert not notes["launch_used"] and notes["known_at_sale"] == 35 / 40 and notes["known_filed"] == "2024-01-10"
+    told = lambda r: (r["in_launch_file"], r["score"], r["launch_balance"])
+    assert told(got["F0"]) == (False, 600, None) and told(got["F9"]) == (True, 555, 1_000_000)
+    few = made_file([row(f"F{i}", 0, 10_100, 10_000) for i in range(20)], dt.date(2024, 1, 10), "launch")
+    assert assemble("made-up-2024-1", SALE, [few, first, monthly(2, filler(2))], ENDS)[3]["known_at_sale"] == 0
+
+
+def test_what_was_known_at_the_sale_comes_from_the_file_public_by_then():
+    """Exeter 2023-2 filed its exact pool six weeks after the sale. A preliminary file with nearly all of it was out before."""
+    early = made_file([row(f"F{i}", 0, 10_200, 10_100, currentDelinquencyStatus="20") for i in range(38)], dt.date(2024, 1, 10), "early")
+    exact = made_file([row(f"F{i}", 0, 10_100, 10_000, currentDelinquencyStatus="5") for i in range(41)], dt.date(2024, 2, 20), "exact")
+    files = [early, exact, monthly(1, [row(f"F{i}", 1, 10_000, 9_900) for i in range(40)], late=10), monthly(2, filler(2))]
+    loans, _, _, notes = assemble("made-up-2024-1", SALE, files, ENDS)
+    got = by_name(loans)
+    assert notes["launch_used"] and notes["launch_file"]["filed"] == "2024-02-20" and notes["known_filed"] == "2024-01-10"
+    assert loans.num_rows == 41 and notes["known_at_sale"] == pytest.approx(38 / 41)            # the exact file's extra loan paid off before the first month
+    state = lambda r: (r["in_launch_file"], r["launch_balance"], r["launch_days_late"], r["opening_balance"], r["days_late_0"])
+    assert state(got["F3"]) == (True, 1_010_000, 20, 1_000_000, 5) and state(got["F39"]) == (False, None, None, 1_000_000, 5)
+
+
+def test_a_first_month_filed_by_the_sale_tells_the_facts_but_not_how_late_a_loan_was():
+    """AmeriCredit 2022-1's only file before the sale covers the first month of the deal."""
+    first = made_file([*filler(1), row("GONE", 1, 5000, 0, zeroBalanceCode="1", currentDelinquencyStatus="0")], dt.date(2024, 1, 15), "first")
+    loans, _, _, notes = assemble("made-up-2024-1", SALE, [first, monthly(2, filler(2)), monthly(3, filler(3))], ENDS)
+    gone = by_name(loans)["GONE"]
+    assert not notes["launch_used"] and notes["known_at_sale"] == 1
+    assert (gone["launch_balance"], gone["launch_days_late"], gone["ending"]) == (500_000, None, R.PAID_OFF)      # its opening balance, and not that it was gone a month later
 
 
 # One meaning for each money column -----------------------------------------------------------------
@@ -443,3 +511,51 @@ def test_a_payoff_that_bounced_is_not_the_end():
     paid_later = history(end_balance=[0, 5000_00, 0, 0], principal=[5000_00, -5000_00, 5000_00, 0])
     got = R.endings(paid_later, opening, np.array([0]))
     assert (got["ending"][0], got["end_month"][0]) == (R.PAID_OFF, 3)
+
+
+def test_a_loan_the_launch_file_left_out_takes_its_facts_from_the_first_month():
+    late = row("NEW", 1, 5_000, 4_900, originalInterestRatePercentage="0.2100", currentDelinquencyStatus="12")
+    launch = made_file([row(f"F{i}", 1, 10_100, 10_000, currentDelinquencyStatus="7") for i in range(1500)], SALE, "launch")
+    files = [launch, monthly(1, [*filler(1, 1500), late]), monthly(2, [*filler(2, 1500), row("NEW", 2, 4_900, 4_800)])]
+    loans, _, _, notes = assemble("made-up-2024-1", SALE, files)
+    got = by_name(loans)
+    assert notes["launch_used"] and notes["known_at_sale"] == pytest.approx(1500 / 1501) and len(got) == 1501
+    assert (got["NEW"]["rate"], got["NEW"]["opening_balance"], got["NEW"]["days_late_0"], got["NEW"]["in_launch_file"]) == (210_000, 500_000, 0, False)
+    assert (got["F3"]["rate"], got["F3"]["days_late_0"], got["F3"]["in_launch_file"]) == (180_000, 7, True)
+
+
+def test_a_pool_brought_in_as_an_adjustment_opens_at_that_balance():
+    """Exeter 2023-3 opened every loan at zero and added the pool as a negative adjustment."""
+    pool = [row(f"F{i}", 1, 0, 9_900, actualPrincipalCollectedAmount="100.00", otherPrincipalAdjustmentAmount="-10000.00") for i in range(40)]
+    gone = row("PAID", 1, 0, 0, actualPrincipalCollectedAmount="700.00", otherPrincipalAdjustmentAmount="-700.00", zeroBalanceCode="1")
+    files = [monthly(1, [*pool, gone, row("OLD", 1, 900, 800)]), monthly(2, [row(f"F{i}", 2, 9_900, 9_800) for i in range(40)] + [row("OLD", 2, 800, 700)])]
+    loans, _, pool_months, notes = R.work_out(*(lambda h, facts, listing, notes: (h, facts, notes))(*L.line_up("made-up-2024-1", SALE, files)))
+    got = by_name(loans)
+    assert notes["opening_balance"] == 40 * 1_000_000 + 70_000 + 90_000
+    assert notes["brought_in"] == 41 and (got["F1"]["opening_balance"], got["PAID"]["opening_balance"], got["OLD"]["opening_balance"]) == (1_000_000, 70_000, 90_000)
+    assert got["F1"]["total_adjustment"] == 0 and got["PAID"]["ending"] == R.PAID_OFF and abs(notes["unexplained_share"]) < 1e-9
+
+
+class Shelf:
+    """A made-up SEC server: some files are listed in a filing's folder and not served."""
+    def __init__(self, served: dict[str, bytes], listed: list[str]):
+        self.served, self.listed = served, listed
+
+    def get(self, path, byte_range=None, **_):
+        from types import SimpleNamespace
+        name = path.rsplit("/", 1)[1]
+        if name == "index.json":
+            return SimpleNamespace(json=lambda: {"directory": {"item": [{"name": n, "size": "9"} for n in self.listed]}})
+        if name not in self.served:
+            raise L.NotFound(path)
+        return SimpleNamespace(content=self.served[name], status_code=200, headers={})
+
+
+def test_a_loan_file_that_is_listed_but_not_served_is_read_from_the_filings_text():
+    xml = loan_xml(filler(1))
+    text = b"<SEC-DOCUMENT>\n<DOCUMENT>\n<TYPE>EX-102\n<FILENAME>loans.xml\n<TEXT>\n<XML>\n" + xml + b"\n</XML>\n</TEXT>\n</DOCUMENT>\n<DOCUMENT>\n<TYPE>EX-103\n<TEXT>words</TEXT>\n</DOCUMENT>\n"
+    filing = {"accession": "0000000001-26-000001", "form": "ABS-EE", "filed": SALE, "cik": 1}
+    got = L.fetch(Shelf({"0000000001-26-000001.txt": text}, ["loans.xml", "notes.xml"]), filing, facts=True)
+    assert [(f.how, f.name, f.batch.rows) for f in got] == [("text", "0000000001-26-000001.txt", 40)]
+    with pytest.raises(L.NotFound):
+        L.fetch(Shelf({}, ["loans.xml"]), filing, facts=True)

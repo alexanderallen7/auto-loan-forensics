@@ -89,6 +89,13 @@ def usual(rows: list[dict], name: str) -> float | None:
     return seen.most_common(1)[0][0] if seen else None
 
 
+def loan_count(ours: int, rows: list[dict], in_prospectus: int | None) -> float | None:
+    """The deal's own number of loans, for the check. Reports misprint it: Carvana 2022-P2 gives another count
+    from its second month on. So a match with the first report, with most of them or with the prospectus will do."""
+    told = [next((r["loans_original"] for r in rows if r["loans_original"]), None), usual(rows, "loans_original"), in_prospectus]
+    return min((float(n) for n in told if n), key=lambda n: abs(n - ours), default=None)
+
+
 def _own_net(row: dict) -> float | None:
     if row["charged_off"] is None or row["recovered"] is None:
         return None
@@ -162,7 +169,7 @@ def reconcile(deal: str, loans_in_prospectus: int | None = None) -> dict:
     rows = {r["period"]: r for r in pq.read_table(DEAL_MONTHS / f"{deal}.parquet").to_pylist()}
     shared = sorted(set(files) & set(rows))
     pool = usual(list(rows.values()), "pool_original") or notes["opening_balance"] / 100
-    count = usual(list(rows.values()), "loans_original") or loans_in_prospectus
+    count = loan_count(notes["loans"], [rows[p] for p in sorted(rows)], loans_in_prospectus)
     out = {"deal": deal, "pool": pool, "loans": notes["loans"], "months_shared": len(shared),
            "months_loans": len(files), "months_reports": len(rows), "last_shared": shared[-1] if shared else None}
     checks = [Check("loans", notes["loans"], count, None if count is None else 0.001 * count)]

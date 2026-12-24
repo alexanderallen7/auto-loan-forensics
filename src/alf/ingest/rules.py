@@ -19,7 +19,7 @@ from . import loans as L
 from .loans import FLOWS, History
 
 LOANS, MONTHS, POOL = config.LAKE / "loans", config.LAKE / "loan_months", config.LAKE / "pool_months"
-RULES = 5                                          # raised when a rule changes, so stored deals are worked out again
+RULES = 7                                          # raised when a rule changes, so stored deals are worked out again
 POOL_SUMS = ("chargeoff", "recovery", "end_balance", "interest", "principal", "repo_proceeds", "repurchase", "adjustment", "other")
 LEAST_CHARGEOFF = 10_000                           # $100: a smaller write-off is a leftover at payoff, not a default
 
@@ -46,6 +46,22 @@ def carried(h: History, opening: np.ndarray) -> np.ndarray:
         out[:, t] = balance
         balance = np.where(here[:, t], end[:, t], balance)
     return out
+
+
+def public(notes: dict) -> bool:
+    """Whether the launch file was filed by the sale and shows the pool the deal opened with."""
+    launch, opened = notes["launch_file"], notes["first_file"]["opened"]
+    return bool(launch and opened) and launch["filed"] <= notes["sale"] and min(abs(launch["closed"] / opened - 1), abs(launch["opened"] / opened - 1)) < 0.001
+
+
+def brought_in(h: History, opening: np.ndarray) -> int:
+    """Some first files open every loan at zero and bring its balance in as a negative adjustment. That
+    is the balance the deal bought. In place. Returns how many loans it was."""
+    a = h.values["adjustment"]
+    at = np.flatnonzero((opening == 0) & h.present[:, 0] & (a[:, 0] < 0))
+    opening[at] = -a[at, 0].astype(np.int64)
+    a[at, 0] = 0
+    return len(at)
 
 
 def alike(h: History, opening: np.ndarray, lender: str = "", first_period: int = 0) -> dict:
@@ -329,7 +345,15 @@ def work_out(h: History, facts: dict | pa.Table, notes: dict) -> tuple[pa.Table,
     facts = facts if isinstance(facts, pa.Table) else pa.table(facts)
     lender = notes["deal"].rsplit("-20", 1)[0]
     opening = facts["opening_balance"].to_numpy().astype(np.int64)
-    out = dict(notes, rules=RULES)
+    out = dict(notes, rules=RULES, brought_in=brought_in(h, opening), opening_balance=int(opening.sum(dtype=np.int64)))
+    facts = facts.set_column(facts.column_names.index("opening_balance"), "opening_balance", pa.array(opening))
+    if "launch_balance" not in facts.column_names:              # stored when the launch file was also the whole pool
+        known, launch = notes["launch_used"] and public(notes), facts.num_rows
+        out["known_at_sale"] = float(known)
+        facts = facts.drop_columns([c for c in ("in_launch_file",) if c in facts.column_names])
+        facts = facts.append_column("in_launch_file", pa.array(np.full(launch, known)))
+        facts = facts.append_column("launch_balance", pa.array(opening, mask=np.full(launch, not known)))
+        facts = facts.append_column("launch_days_late", pa.array(facts["days_late_0"].to_numpy(), mask=np.full(launch, not known)))
     out.update(alike(h, opening, lender, notes.get("first_period", 0)))
     out.update(never_left(h, opening))
     end = endings(h, opening, facts["last_due"].to_numpy())    # dated by the file's own first charge-off

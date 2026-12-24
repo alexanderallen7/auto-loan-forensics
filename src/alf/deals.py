@@ -43,16 +43,6 @@ def balances_as_of(notes: dict, cutoff: dt.date, stated: float | None) -> dt.dat
     return day if abs((day - cutoff).days) <= 45 and day < month_end(notes["first_period"]) else cutoff
 
 
-def public_at_sale(notes: dict, sold: dt.date) -> bool:
-    """Whether the file that describes the loans was public when the deal was sold, and shows the pool the
-    deal opened with. Only then can a model be tested on it."""
-    launch = notes["launch_file"]
-    if not launch or dt.date.fromisoformat(launch["filed"]) > sold:
-        return False
-    opened = notes["first_file"]["opened"]
-    return min(abs(launch["closed"] / opened - 1), abs(launch["opened"] / opened - 1)) < 0.001
-
-
 def months_between(start: dt.date, end: dt.date) -> float:
     return (end - start).days / MONTH_DAYS
 
@@ -61,12 +51,13 @@ def _pool(deal: str, con: duckdb.DuckDBPyConnection) -> dict:
     """The pool at the cutoff, weighted by balance."""
     path = str(R.LOANS / f"{deal}.parquet").replace("\\", "/")
     weigh = lambda value, where="true": f"sum(case when {where} then {value} * opening_balance end) / nullif(sum(case when {where} then opening_balance end), 0)"
-    share = lambda what: f"sum(case when {what} then opening_balance end) * 1.0 / nullif(sum(opening_balance), 0)"
+    share = lambda what: f"sum(case when {what} then opening_balance else 0 end) * 1.0 / nullif(sum(opening_balance), 0)"
+    stated = lambda name: f"case when max({SQL[name]}) >= 0 then {share(SQL[name] + ' = 1')} end"            # blank only when no loan says
     row = con.sql(f"""select count(*) loans_counted, sum(opening_balance) / 100.0 opening_balance,
         {weigh('score * 1.0', f'coalesce({SCORE_OK}, false)')} score, {share(f'not coalesce({SCORE_OK}, false)')} no_score_share,
         {weigh('rate / 1e6', 'rate is not null')} rate, {weigh('term * 1.0', 'term > 0')} term,
         {weigh(f'least({LTV}, 3)', 'coalesce(vehicle_value, 0) > 0')} ltv, {weigh('pti / 1e6', 'pti between 1 and 1000000')} pti,
-        {share(SQL['used'] + ' = 1')} used_share, {share(SQL['subsidized'] + ' = 1')} subsidized_share,
+        {stated('used')} used_share, {stated('subsidized')} subsidized_share,
         {weigh('(term - months_left_0) * 1.0', 'months_left_0 > 0 and term >= months_left_0')} age_at_cutoff,
         sum((ending = {R.CHARGED_OFF})::int) loans_charged_off, sum((ending = {R.PAID_OFF})::int) loans_paid_off,
         sum((ending = {R.UNEXPLAINED})::int) loans_unexplained, sum((ending = {R.REMOVED})::int) loans_removed
@@ -108,7 +99,7 @@ def _row(deal: str, prospectus: dict, check: dict, filings: list[dict], last_fil
             "keeps": prospectus.get("keeps"), "published_life": prospectus.get("life"), "published_to_call": prospectus.get("to_call"),
             "published_timing": prospectus.get("timing"), "prospectus": prospectus.get("link"),
             "unexplained_share": notes["unexplained_either_way"], "launch_used": notes["launch_used"],
-            "public_at_sale": public_at_sale(notes, L.sale_date(filings)),
+            "known_at_sale": notes["known_at_sale"], "public_at_sale": notes["known_at_sale"] >= L.MOST,
             "reconciles": bool(check.get("passes")), "files": sum(1 for r in filings if r["form"] in ix.LOAN_FORMS)}
 
 
