@@ -243,7 +243,7 @@ def prove(res: Results, some: list[Figure]) -> dict:
     for f in some:
         if f.ours:
             if f.value is not None:
-                res.add(f.key, f.value, SAY[f.key.split(".")[-1]](f.value), "powerbi.figures", f"{f.page} page of the Power BI report: {f.measure}, {f.about}")
+                res.add(f.key, f.value, SAY[f.key.split(".")[-1]](f.value), "powerbi.figures", f"{f.page} page of the Power BI report: {f.measure}")
                 added += 1
             continue
         have = res.entries.get(f.key)

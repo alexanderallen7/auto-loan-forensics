@@ -40,3 +40,70 @@ def test_the_study_and_the_weekly_numbers_never_share_a_key(tmp_path):
     live.save()
     with pytest.raises(ValueError, match="both registries"):
         R.load_all(study.path, live.path)
+
+
+def registry(tmp_path):
+    r = R.Results(tmp_path / "r.json")
+    for i, deal in enumerate(("ally-2017-1", "ford-2018-a", "ford-2018-b", "toyota-2020-a")):
+        r.add(f"deal.{deal}.loans", 1000 + i, f"1,00{i}", "overview.each_deal", "loans at cutoff")
+        if i != 2:
+            r.add(f"deal.{deal}.score", 700 + i, f"{700 + i}", "overview.each_deal", "average credit score")
+    r.add("pricing.all.return", 0.0773, "7.7%", "pricing.run", "yearly return after losses")
+    return r
+
+
+def test_numbers_that_repeat_for_every_deal_share_one_table(tmp_path):
+    lines = registry(tmp_path).to_markdown().splitlines()
+    top = lines.index("| `deal.` | `.loans` | `.score` |")
+    assert lines[top + 2:top + 6] == ["| ally-2017-1 | 1,000 | 700 |", "| ford-2018-a | 1,001 | 701 |", "| ford-2018-b | 1,002 |  |", "| toyota-2020-a | 1,003 | 703 |"]
+    assert lines.count("- `.loans`: loans at cutoff, from `overview.each_deal`") == 1
+
+
+def test_a_number_on_its_own_keeps_its_exact_value_and_its_source(tmp_path):
+    assert "| `pricing.all.return` | 7.7% | 0.0773 | `pricing.run` | yearly return after losses |" in registry(tmp_path).to_markdown()
+
+
+def test_a_column_that_means_different_things_is_written_out(tmp_path):
+    r = registry(tmp_path)
+    for name, note in (("a", "published number"), ("b", "corrected number"), ("c", "recent record"), ("d", "loan model")):
+        r.add(f"foresight.24.{name}.error", 0.01, "1.00 points", "foresight.compare", note)
+    assert "| `foresight.24.c.error` | 1.00 points | 0.01 | `foresight.compare` | recent record |" in r.to_markdown()
+
+
+def test_rate_bands_run_from_low_to_high():
+    names = ["10%_to_12%", "28%_and_up", "4%_to_6%", "under_4%"]
+    assert sorted(names, key=R.in_order) == ["under_4%", "4%_to_6%", "10%_to_12%", "28%_and_up"]
+
+
+def test_the_list_of_results_is_the_registry_and_github_can_draw_it():
+    page = R.config.RESULTS_MD
+    assert page.read_text(encoding="utf-8") == R.load_all().to_markdown(), "RESULTS.md is not what the registry holds: run python -m alf results"
+    assert page.stat().st_size < 500_000, "GitHub shows a Markdown file over 512 KB as plain text"
+
+
+def test_the_page_opens_with_what_each_family_of_numbers_is(tmp_path):
+    page = registry(tmp_path).to_markdown()
+    assert "- [deal](#deal): every deal. 7 numbers." in page and "- [pricing](#pricing): returns after losses. 1 number." in page
+    assert {key.split(".")[0] for key in R.load_all().entries} <= set(R.ABOUT)
+
+
+def read_back(page: str) -> dict[str, str]:
+    """Every key and its text, read from the page the way a person would."""
+    out, head, columns = {}, None, []
+    for line in page.splitlines():
+        cells = [c.strip() for c in line.strip("|").split("|")] if line.startswith("|") else None
+        if cells is None:
+            head = None
+        elif cells[0].startswith("`") and cells[0].endswith(".`"):
+            head, columns = cells[0].strip("`"), [c.strip("`") for c in cells[1:]]
+        elif head and not cells[0].startswith("---"):
+            out.update({f"{head}{cells[0]}{c}": text for c, text in zip(columns, cells[1:]) if text})
+        elif cells[0].startswith("`"):
+            out[cells[0].strip("`")] = cells[1]
+    return out
+
+
+def test_no_number_is_lost_on_the_page():
+    kept = {key: e["text"] for key, e in R.load_all().entries.items()}
+    page = read_back(R.config.RESULTS_MD.read_text(encoding="utf-8"))
+    assert {k: (v, page.get(k)) for k, v in kept.items() if page.get(k) != v} == {} and set(page) == set(kept)

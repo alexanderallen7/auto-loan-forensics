@@ -122,14 +122,14 @@ def register(res: Results, deals: pd.DataFrame, book: Book) -> None:
     add = lambda key, value, text, note: res.add(f"excel.{key}", value, text, "excel.register", note)
     good = in_model(deals)
 
-    def totals(prefix: str, part: pd.DataFrame, whose: str) -> None:
-        add(f"{prefix}deals", len(part), fmt_int(len(part)), f"{whose} deals in the Excel model"), add(f"{prefix}loans", int(part.loans.sum()), fmt_int(part.loans.sum()), f"loans in {whose} deals in the Excel model")
-        add(f"{prefix}pool", float(part.pool.sum()), fmt_big(part.pool.sum()), f"balance at cutoff of {whose} deals in the Excel model")
-        add(f"{prefix}net_loss", float(part.net_loss.sum()), fmt_big(part.net_loss.sum()), f"net loss so far on {whose} deals in the Excel model")
+    def totals(prefix: str, part: pd.DataFrame) -> None:
+        add(f"{prefix}deals", len(part), fmt_int(len(part)), "deals in the Excel model"), add(f"{prefix}loans", int(part.loans.sum()), fmt_int(part.loans.sum()), "loans in the Excel model's deals")
+        add(f"{prefix}pool", float(part.pool.sum()), fmt_big(part.pool.sum()), "balance at cutoff of the Excel model's deals")
+        add(f"{prefix}net_loss", float(part.net_loss.sum()), fmt_big(part.net_loss.sum()), "net loss so far on the Excel model's deals")
 
-    totals("", good, "all")
+    totals("", good)
     for lender, part in good.groupby("lender_name"):
-        totals(f"lender.{slug(lender)}.", part, lender)
+        totals(f"lender.{slug(lender)}.", part)
     scoreless = int((deals.reconciles & deals.credit_group.isna()).sum())
     add("without_scores", scoreless, fmt_int(scoreless), "deals left out of the Excel model because their loans come without credit scores")
     add("months", len(book.months), fmt_int(len(book.months)), "deal-months in the Excel model, reported and forecast")
