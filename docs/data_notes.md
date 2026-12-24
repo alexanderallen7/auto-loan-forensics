@@ -112,8 +112,8 @@ deals' documents set.
   months that have a figure there, it equals, to the dollar, the principal paid on bought-back loans
   less the bought-back loans that were still in the pool. The loan files mark those loans with the
   buyback code after their charge-off and leave the price blank. In the four deals checked, the price
-  runs 2% to 10% under what the loan file shows as still missing. The reports give no reason for the
-  purchases. On deals sold before 2020 they come to 0.7% to 1.7% of the pool, and to under 0.1% since.
+  runs 2% to 10% under what the loan file shows as still missing in most months, and up to 17% under in
+  a few. The reports give no reason for the purchases. On deals sold before 2020 they come to 0.7% to 1.7% of the pool, and to under 0.1% since.
   The check on net loss uses the sum of the monthly figures. Returns leave the money out, because it
   came from the lender and not from the loan, and are shown with it as well.
 - **Exeter** prints recoveries after costs and the loan file shows them before, so its net loss in the

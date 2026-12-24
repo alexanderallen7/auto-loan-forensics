@@ -78,6 +78,7 @@
   <h2>What this return leaves out</h2>
   <div class="prose">
     <p>Lenders buy many subprime loans from dealers for less than their face amount. The files don't show that discount, so the lender earned more than the loan's rate says. The servicing fee comes out too: after it, the {{ r('pricing.all.return') }} becomes {{ r('pricing.all.after_fee') }}. What a lender pays to borrow the money isn't counted.</p>
+    {% if has('pricing.buybacks.amount') %}<p>In {{ r('pricing.buybacks.deals') }} of these deals, Santander paid the trust {{ r('pricing.buybacks.amount') }} for loans that had already been charged off. That money came from the lender and not from borrowers, so it is left out. With it, the {{ r('pricing.all.return') }} would be {{ r('pricing.buybacks.return') }}.</p>{% endif %}
   </div>
   {% call details("How the return is worked out") %}
   <div class="prose">

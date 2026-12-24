@@ -57,6 +57,9 @@
   </figure>
 
   <h2>Actual losses against the published number, lender by lender</h2>
+  {% if has(pub + 'end.buybacks.deals') %}
+  <div class="prose"><p>In {{ r(pub + 'end.buybacks.deals') }} of the finished deals, Santander bought back loans it had already charged off, and that lowers the loss total its reports print. The reports don't say why. With those loans counted as losses, the middle deal would have lost {{ r(pub + 'end.buybacks.median_words') }} of the published assumption, and {{ r(pub + 'end.buybacks.above') }} deals would have ended above it.</p></div>
+  {% endif %}
   <figure>
     <p class="figure-title">Loss at the end of the deal, as a share of the published assumption at that age</p>
     <p class="figure-sub">Each bar is the lender's middle deal. At <span class="example">100%</span>, losses matched the published number.</p>

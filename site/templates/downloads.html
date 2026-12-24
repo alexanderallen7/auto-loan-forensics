@@ -9,7 +9,8 @@
   {% endcall %}
   {% if excel %}
   <h2>Excel deal model</h2>
-  <div class="prose"><p>One deal on one sheet: change the loss, prepayment and rate assumptions and watch what the pool and the bonds return. Every cell is a formula you can follow.</p>
+  <div class="prose"><p>Pick one of {{ r('excel.deals') }} deals from a list and the whole workbook follows: losses against the curve the lender published, the pool's cash month by month, a base case with two worse ones, and the loss at which each class of bonds stops being paid in full. The yellow cells are yours to change, and everything else is a formula you can follow.</p>
+  <p>I ran every deal through the same model in Python. {{ r('excel.proved.numbers') }} numbers were compared, and the widest gap was {{ r('excel.proved.worst') }}.</p>
   <p><a href="{{ excel }}" download>Download the workbook</a></p></div>
   {% endif %}
   {% if report %}
