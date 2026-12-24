@@ -59,6 +59,7 @@ def rules(res: Results) -> None:
     """The thresholds fixed in docs/plan.md, so a page can cite them like any other number."""
     for key, (value, note) in RULES.items():
         res.add(f"rule.{key}", value, fmt_int(value), "docs/plan.md", note)
+    res.add("rule.too_good_auc", config.TOO_GOOD_AUC, fmt_num(config.TOO_GOOD_AUC, 2), "docs/plan.md", "an AUC inside a deal above this is treated as a bug until it has been traced")
     for key, year in zip(("compared_first", "compared_last"), config.COMPARED_YEARS):
         res.add(f"rule.{key}", year, str(year), "docs/plan.md", "year of sale compared")
 
@@ -77,7 +78,10 @@ def changes(res: Results, plan: str | None = None) -> None:
     rows = [line.split("|") for line in text[text.index("## Amendment log"):].splitlines() if re.match(r"\| \d+ \|", line)]
     after = [r for r in rows if not r[4].strip().lower().startswith("before")]
     res.add("plan.changes", len(rows), fmt_int(len(rows)), "docs/plan.md", "changes to the plan")
+    full = [r for r in after if r[4].strip().lower().startswith("after the full result")]
     res.add("plan.changes_after", len(after), fmt_int(len(after)), "docs/plan.md", "changes made after a trial run or a result")
+    res.add("plan.changes_trial", len(after) - len(full), fmt_int(len(after) - len(full)), "docs/plan.md", "changes made after a trial run on part of the data, before the full result")
+    res.add("plan.changes_full", len(full), fmt_int(len(full)), "docs/plan.md", "changes made after the full result")
 
 
 def judged(deals: pd.DataFrame) -> pd.Series:
@@ -96,10 +100,10 @@ def sizes(res: Results, deals: pd.DataFrame, found: int, lenders: int) -> dict:
     files = pd.concat([pq.read_table(L.FILES / f"{d}.parquet", columns=["deal", "filed", "fetched_bytes", "xml_bytes"]).to_pandas() for d in deals.deal], ignore_index=True)
     reports = sum(pq.read_metadata(D.DEAL_MONTHS / f"{d}.parquet").num_rows for d in deals.deal)
     good = deals[deals.reconciles]
-    out = {"deals_found": found, "deals": len(deals), "deals_reconciled": len(good), "deals_left_out": len(deals) - len(good), "deals_judged": int(judged(deals).sum()), "deals_open": int((~deals.ended).sum()),
+    out = {"deals_found": found, "deals_too_new": found - len(deals), "deals": len(deals), "deals_reconciled": len(good), "deals_left_out": len(deals) - len(good), "deals_judged": int(judged(deals).sum()), "deals_open": int((~deals.ended).sum()),
            "lenders": lenders, "loans": int(deals.loans.sum()), "loan_months": rows, "loan_files": len(files), "reports": reports,
            "charged_off": int(deals.loans_charged_off.sum())}
-    notes = {"deals_found": "car loan deals in the SEC's index", "deals": "deals loaded", "deals_reconciled": "deals whose loan files match their own reports", "deals_left_out": "deals left out because they do not",
+    notes = {"deals_found": "car loan deals in the SEC's index", "deals_too_new": "deals that have not filed a month yet", "deals": "deals loaded", "deals_reconciled": "deals whose loan files match their own reports", "deals_left_out": "deals left out because they do not",
              "deals_judged": "deals old enough to judge", "deals_open": "deals still reporting", "lenders": "lender programs", "loans": "loans", "loan_months": "loan-month records",
              "loan_files": "monthly loan files read", "reports": "monthly deal reports read", "charged_off": "loans charged off"}
     for key, value in out.items():

@@ -50,6 +50,13 @@ def fmt_points(value: float, decimals: int = 1) -> str:
     return f"{_clean(value * 100, decimals):,.{decimals}f} points"
 
 
+def fmt_signed(value: float, decimals: int = 2) -> str:
+    """The same with a sign. A small difference that would print as zero gets more digits, so a reader sees which side of zero it is on."""
+    while decimals < 4 and value and not _clean(value * 100, decimals):
+        decimals += 1
+    return f"{_clean(value * 100, decimals):+,.{decimals}f} points"
+
+
 def fmt_big(value: float) -> str:
     """Dollars in words: $1.2 trillion, $345.6 billion, $12.3 million."""
     for size, name in ((1e12, "trillion"), (1e9, "billion"), (1e6, "million")):

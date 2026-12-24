@@ -7,6 +7,7 @@ from alf import results as R
 def test_numbers_print_the_way_a_browser_prints_them():
     assert R.fmt_pct(0.1225, 1) == "12.3%" and R.fmt_pct(-0.00001, 1) == "0.0%" and R.fmt_int(41259.0) == "41,259"
     assert R.fmt_usd(-2169022.895) == "-$2,169,022.90" and R.fmt_points(0.0525) == "5.3 points"
+    assert R.fmt_signed(0.0007) == "+0.07 points" and R.fmt_signed(-0.00004) == "-0.004 points" and R.fmt_signed(0.0) == "+0.00 points"
 
 
 @pytest.mark.parametrize("value, text", [(214_102_665.17, "$214.1 million"), (999_960_000, "$1.0 billion"), (1.24e12, "$1.2 trillion"), (-3.5e6, "-$3.5 million"), (950, "$950")])

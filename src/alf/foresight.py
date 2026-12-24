@@ -17,7 +17,7 @@ import pyarrow.parquet as pq
 from . import config, pricing
 from .ingest import deal_months as D
 from .ingest import forecasts as F
-from .results import Results, fmt_int, fmt_num, fmt_pct, fmt_points, slug
+from .results import Results, fmt_int, fmt_num, fmt_pct, fmt_points, fmt_signed, slug
 from .risk import study
 
 LONGEST = 96                                      # months a curve is carried for
@@ -237,7 +237,7 @@ def compare(res: Results, rows: pd.DataFrame, key: str, which: str = "abcd", dra
         g["model_worse"] = g["two_way_low"] > 0
         out["gaps"][other] = g
         for part in ("gap", "two_way_low", "two_way_high", "cells_low", "cells_high"):
-            add(f"d_less_{other}.{part}", g[part], f"{g[part] * 100:+.2f} points", f"the model's average miss less that of ({other})")
+            add(f"d_less_{other}.{part}", g[part], fmt_signed(g[part]), f"the model's average miss less that of ({other})")
     return out
 
 
@@ -318,6 +318,7 @@ def against_published(res: Results, book: dict[str, Deal], deals: pd.DataFrame) 
                 part = ratio[keys == k]
                 got[what][k] = {"deals": len(part), "median": float(np.median(part)), "above": int((part > 1).sum())}
                 res.add(f"{key}.{what}.{slug(k)}.median", got[what][k]["median"], fmt_num(got[what][k]["median"], 2), "foresight.against_published", "actual over published, middle deal")
+                res.add(f"{key}.{what}.{slug(k)}.median_words", got[what][k]["median"], fmt_pct(got[what][k]["median"], 0), "foresight.against_published", "the same as a share")
                 res.add(f"{key}.{what}.{slug(k)}.deals", len(part), fmt_int(len(part)), "foresight.against_published", "deals")
                 res.add(f"{key}.{what}.{slug(k)}.above", got[what][k]["above"], fmt_int(got[what][k]["above"]), "foresight.against_published", "deals above the published number")
         out[target] = got

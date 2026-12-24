@@ -23,7 +23,7 @@ import pyarrow.parquet as pq
 
 from . import config, cubes, foresight, pricing
 from .ingest.deal_months import period_of
-from .results import Results, fmt_int, fmt_num, fmt_pct, fmt_points
+from .results import Results, fmt_int, fmt_num, fmt_pct, fmt_points, fmt_signed
 
 ENDS = np.array((0, *cubes.STRETCHES))              # months ahead at which each stretch ends
 AGES = (12, 24, 36, 48)                             # deal ages, in months, that split the table
@@ -349,8 +349,8 @@ def run(res: Results, deals: pd.DataFrame, draws: int = config.FORECAST_DRAWS) -
         add(f"{key}.forecasts", got["forecasts"], fmt_int(got["forecasts"]), f"forecasts scored {words}"), add(f"{key}.deals", got["deals"], fmt_int(got["deals"]), "deals among them")
         add(f"{key}.miss", got["miss"], fmt_points(got["miss"], 2), f"average miss {words}, points of the pool"), add(f"{key}.benchmark", got["benchmark"], fmt_points(got["benchmark"], 2), "the development factor's average miss")
         for part in ("gap", "gap_low", "gap_high"):
-            add(f"{key}.{part}", got[part], f"{got[part] * 100:+.2f} points", "average miss less the benchmark's, with a 95% interval")
-        add(f"{key}.bias", got["bias"], f"{got['bias'] * 100:+.2f} points", "average forecast less actual"), add(f"{key}.actual", got["actual"], fmt_pct(got["actual"], 2), "average actual net loss")
+            add(f"{key}.{part}", got[part], fmt_signed(got[part]), "average miss less the benchmark's, with a 95% interval")
+        add(f"{key}.bias", got["bias"], fmt_signed(got["bias"]), "average forecast less actual"), add(f"{key}.actual", got["actual"], fmt_pct(got["actual"], 2), "average actual net loss")
         out["by_group"][str(months)] = {g: {"forecasts": len(p), "miss": float((p.forecast - p.actual).abs().mean()), "benchmark": float((p.benchmark - p.actual).abs().mean())} for g, p in some.groupby("group")}
     out["spread"] = {str(k): v for k, v in spread(pd.concat([early, late])).items()}
     for k, (low, high) in out["spread"].items():

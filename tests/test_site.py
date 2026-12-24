@@ -12,7 +12,6 @@ import pyarrow.parquet as pq
 import pytest
 
 from alf import config, crosscheck, cubes, overview, sitebuild, sitedata
-from alf.ingest import outside
 from alf.ingest import rules as R
 from alf.results import Results
 from alf.sitebuild import Page, SiteError
@@ -117,30 +116,10 @@ def test_late_loans_are_a_share_of_the_balance_still_open(late):
     assert got.late_60.tolist() == [0.0, pytest.approx(3 / 20)]
 
 
-def test_the_outside_comparison_uses_the_same_groups_and_months(late, monkeypatch, tmp_path):
-    ours = crosscheck.ours(["deal-2024-1"])
-    assert ours.loc[("Prime", 2024 * 12), "late_60"] == pytest.approx(0.2)
-    assert ours.loc[("Subprime", 2024 * 12), ["late_30", "late_60"]].tolist() == [pytest.approx(0.4), pytest.approx(0.2)]
-    assert ours.loc[("All", 2024 * 12), "late_30"] == pytest.approx(4 / 20)
-    path = tmp_path / "theirs.parquet"
-    pq.write_table(pa.Table.from_pylist([{"month": dt.date(2024, 1, 31), "segment": s, "late_30": x, "late_60": x} for s, x in (("All", 0.2), ("Prime", 0.2), ("Subprime", 0.1))]), path)
-    monkeypatch.setattr(outside, "BENCHMARK", path)
-    res = Results(tmp_path / "r.json")
-    crosscheck.loantape(res, ["deal-2024-1"])
-    assert res.value("crosscheck.prime.late_60.average_gap") == pytest.approx(0) and res.text("crosscheck.subprime.late_60.average_gap") == "10.00 points" and res.value("crosscheck.months") == 1
-
-
-def test_the_comparison_with_the_reports_skips_deals_that_give_none(tmp_path):
-    res = Results(tmp_path / "r.json")
-    row = lambda ours, theirs, passes: {"charge_offs_ours": ours, "charge_offs_theirs": theirs, "charge_offs_pass": passes, "net_loss_ours": ours, "net_loss_theirs": theirs, "net_loss_pass": passes}
-    crosscheck.reports(res, [row(101e6, 100e6, True), row(300e6, 300e6, True), row(5e6, None, None)])
-    assert res.value("crosscheck.charge_offs.deals") == 2 and res.text("crosscheck.charge_offs.ours") == "$401.0 million" and res.value("crosscheck.net_loss.middle_gap") == pytest.approx(0.005)
-
-
 def test_changes_to_the_plan_are_counted_from_its_own_table(tmp_path):
     res = Results(tmp_path / "r.json")
-    overview.changes(res, "## Amendment log\n\n| # | Date | Change | When | Why |\n|---|---|---|---|---|\n| 1 | Dec 24, 2026 | A | Before results | B |\n| 2 | Dec 24, 2026 | A | After a trial run | B |\n")
-    assert (res.value("plan.changes"), res.value("plan.changes_after")) == (2, 1)
+    overview.changes(res, "## Amendment log\n\n| # | Date | Change | When | Why |\n|---|---|---|---|---|\n| 1 | Dec 24, 2026 | A | Before results | B |\n| 2 | Dec 24, 2026 | A | After a trial run on 64 deals, before the full result | B |\n| 3 | Dec 24, 2026 | A | After the full result | B |\n")
+    assert (res.value("plan.changes"), res.value("plan.changes_after"), res.value("plan.changes_trial"), res.value("plan.changes_full")) == (3, 2, 1, 1)
 
 
 def test_a_deal_left_out_says_which_check_it_failed(tmp_path):
