@@ -134,6 +134,21 @@ def test_the_model_is_better_only_when_the_interval_says_so(tmp_path):
     assert res.text("x.d_less_b.gap") == f"{clear['gaps']['b']['gap'] * 100:+.2f} points"
 
 
+def test_deals_without_a_published_number_count_too_when_the_model_meets_the_lenders_record(tmp_path):
+    """The main test needs a published number. Lender l4 publishes none, and the model missed it by most."""
+    t = rows({"a": 0.05, "b": 0.03, "c": 0.02, "d": 0.01}).assign(target="36", lender_name=lambda x: x.lender.str.upper())
+    theirs = t.lender == "l4"
+    t["d"] = t.d.where(~theirs, t.actual - 0.08)
+    t["a"] = t.a.where(~theirs, np.nan).astype(object).where(lambda x: x.notna(), None)
+    t.loc[0, "c"] = np.nan                                                    # no earlier deals of the lender, so nothing to compare
+    res = Results(tmp_path / "r.json")
+    got = FS.every_deal(res, t.astype({"c": object}).where(lambda x: x.notna(), None), "36", draws=100)
+    assert got["deals"] == 39 and res.value("foresight.everyone.36.deals") == 39 and "a" not in got["forecasts"]
+    assert got["forecasts"]["d"]["error"] == pytest.approx((31 * 0.01 + 8 * 0.08) / 39, abs=5e-4) and got["forecasts"]["c"]["error"] == pytest.approx(0.02, abs=5e-4)
+    assert got["worst"] == "L4" and res.text("foresight.everyone.36.worst.name") == "L4" and res.value("foresight.everyone.36.worst.deals") == 8
+    assert res.value("foresight.everyone.36.worst.d.error") == pytest.approx(0.08) and res.value("foresight.everyone.36.worst.d.bias") == pytest.approx(-0.08) and res.value("foresight.everyone.36.worst.above") == 8
+
+
 def test_a_redraw_counts_a_deal_by_its_lender_and_its_quarter():
     w = FS.two_way(np.array(["a", "a", "b"]), np.array(["1", "2", "2"]), 4000, 1)
     assert w.mean(0) == pytest.approx([1, 1, 1], abs=0.06) and ((w[:, 0] == 0) | (w[:, 0] >= 1)).all()

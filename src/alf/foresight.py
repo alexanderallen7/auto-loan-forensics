@@ -245,11 +245,27 @@ def compare(res: Results, rows: pd.DataFrame, key: str, which: str = "abcd", dra
     return out
 
 
+def every_deal(res: Results, rows: pd.DataFrame, target: str, draws: int = config.FORECAST_DRAWS) -> dict:
+    """The model against the lender's recent deals wherever both forecasts exist. Lenders that publish no number are only
+    in this one, so it also names the lender the model missed by most."""
+    some = rows[(rows.target == target) & rows.c.notna() & rows.d.notna() & rows.actual.notna()].astype({"c": float, "d": float, "actual": float})
+    key = f"foresight.everyone.{target}"
+    out = compare(res, some, key, "cd", draws)
+    miss = pd.DataFrame({"lender": some.lender_name, "c": some.c - some.actual, "d": some.d - some.actual})
+    out["lenders_misses"] = {name: {"deals": len(m), **{f"{k}_error": float(m[k].abs().mean()) for k in "cd"}, **{f"{k}_bias": float(m[k].mean()) for k in "cd"}, "above": int((m.d < 0).sum())} for name, m in miss.groupby("lender")}
+    out["worst"] = worst = max(out["lenders_misses"], key=lambda name: out["lenders_misses"][name]["d_error"])
+    got, add = out["lenders_misses"][worst], lambda k, v, t, note: res.add(f"{key}.worst.{k}", v, t, "foresight.every_deal", note)
+    add("name", worst, worst, "the lender the model missed by most"), add("deals", got["deals"], fmt_int(got["deals"]), "its deals in this comparison"), add("above", got["above"], fmt_int(got["above"]), "how many of them lost more than the model expected")
+    for k in "cd":
+        add(f"{k}.error", got[f"{k}_error"], fmt_points(got[f"{k}_error"], 2), f"{NAMES[k]}: average miss there"), add(f"{k}.bias", got[f"{k}_bias"], fmt_points(got[f"{k}_bias"], 2), "average forecast less actual")
+    return out
+
+
 def run(res: Results, deals: pd.DataFrame, draws: int = config.FORECAST_DRAWS) -> tuple[dict, pd.DataFrame, dict[str, Deal]]:
     res.drop_prefix("foresight.")
     book = load(deals[deals.reconciles])
     rows = table(book, deals)
-    out: dict = {"targets": {}, "no_number": {}, "scorecard": {}}
+    out: dict = {"targets": {}, "no_number": {}, "everyone": {}, "scorecard": {}}
     beats = []
     card = table(book, deals, "scorecard").set_index(["deal", "target"])
     for target in TARGETS:
@@ -276,6 +292,7 @@ def run(res: Results, deals: pd.DataFrame, draws: int = config.FORECAST_DRAWS) -
         none = rows[(rows.target == target) & rows.no_number]
         if len(none) >= 5:
             out["no_number"][target] = compare(res, none, f"foresight.no_number.{target}", "cd", draws)
+        out["everyone"][target] = every_deal(res, rows, target, draws)
     out["model_adds"] = len(beats) == 2 and all(beats)
     res.add("foresight.model_adds", out["model_adds"], "yes" if out["model_adds"] else "no", "foresight.run",
             "the rule fixed in advance: a lower average miss than (b) and (c), with both intervals clear of zero, at both month 24 and month 36")
