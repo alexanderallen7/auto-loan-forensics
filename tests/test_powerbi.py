@@ -1,12 +1,14 @@
 """The Power BI report: its data, its model's text files, and that its own numbers match the study's."""
 from __future__ import annotations
 
+import json
 import re
 import zipfile
 
 import pandas as pd
 import pyarrow.parquet as pq
 import pytest
+from pypdf import PdfReader
 
 from alf import config, powerbi as P
 from alf.results import Results
@@ -36,6 +38,36 @@ def test_no_file_holds_the_name_of_a_computer_or_its_user():
             for name in z.namelist():
                 raw = z.read(name)
                 assert not folder.search(raw.decode("latin-1").replace("\0", "")), name
+
+
+def said(visual: dict) -> set[str]:
+    """A visual's titles, texts and fields. Power BI Desktop adds settings of its own when it saves, so those are left out."""
+    return set(re.findall(r'"(?:Property|queryRef|nativeQueryRef|displayName|Value|value)": "([^"]+)"', json.dumps(visual)))
+
+
+def test_the_saved_report_has_the_projects_pages():
+    """The .pbix is saved by hand, so it can fall behind the project. The data inside it can't be read here; the next test covers the PDF."""
+    folder = FOLDER / "Auto_Loan_Report.Report" / "definition"
+    project = {p.relative_to(folder).as_posix(): said(json.loads(p.read_text(encoding="utf-8"))) for p in folder.rglob("visual.json")}
+    with zipfile.ZipFile(FOLDER / "Auto_Loan_Report.pbix") as z:
+        saved = {n.removeprefix("Report/definition/"): said(json.loads(z.read(n).decode("utf-8-sig"))) for n in z.namelist() if n.endswith("visual.json")}
+    assert sorted(saved) == sorted(project)
+    assert not {k: project[k] - saved[k] for k in project if project[k] - saved[k]}
+
+
+def test_the_pdf_prints_the_lender_figures_the_engine_gave():
+    pages = [" ".join(p.extract_text().split()) for p in PdfReader(FOLDER / "Auto_Loan_Report.pdf").pages]
+    assert len(pages) == 4
+    shown = {"Return after losses": "{:.1%}", "Recovery rate": "{:.1%}", "Loss against published": "{:.1%}", "60+ days late": "{:.2%}"}
+    checked = pd.read_csv(FOLDER / "measures_checked.csv")
+    checked = checked[(checked.page == "Lenders") & (checked["for"] != "all deals") & checked.measure.isin(shown)]
+    assert len(checked) > 60
+    missing = []
+    for lender, measure, value in zip(checked["for"], checked.measure, checked.study):
+        rows = re.findall(re.escape(lender) + r" \d+ \$[\d.]+B(.*?)(?=\$|Total)", pages[1])
+        if not any(shown[measure].format(value) in row for row in rows):
+            missing.append((lender, measure, shown[measure].format(value)))
+    assert not missing
 
 
 def test_the_data_folder_is_one_setting():
