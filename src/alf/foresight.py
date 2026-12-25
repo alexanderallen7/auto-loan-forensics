@@ -18,7 +18,6 @@ from . import config, pricing
 from .ingest import deal_months as D
 from .ingest import forecasts as F
 from .results import Results, fmt_int, fmt_num, fmt_pct, fmt_points, fmt_signed, slug
-from .risk import study
 
 LONGEST = 96                                      # months a curve is carried for
 FROM_CLOSING = ("carmax", "carmax-select")        # their yearly timing starts at the closing date
@@ -146,6 +145,7 @@ def recovery_rate(book: dict[str, Deal], deal: Deal, day: dt.date) -> float:
 
 def model_curves(book: dict[str, Deal], model: str = "boosted") -> dict[str, np.ndarray]:
     """The model's cumulative net loss by age for each test deal."""
+    from .risk import study                       # here, so that the site and the weekly job load no model packages
     out = {}
     for path in sorted(study.OUT.glob("curves_*.parquet")):
         day = dt.date.fromisoformat(path.stem.split("_")[-1])

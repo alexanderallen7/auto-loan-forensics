@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import re
+import subprocess
+import sys
 
 import pytest
 import yaml
@@ -40,3 +42,10 @@ def test_the_versions_the_results_were_made_with_are_written_down():
     pinned = {line.split("==")[0].lower().replace("_", "-") for line in (config.ROOT / "constraints.txt").read_text(encoding="utf-8").splitlines() if "==" in line}
     needed = re.findall(r'"([A-Za-z0-9_.-]+)[^"]*"', re.search(r"dependencies = \[(.*?)\]\n", (config.ROOT / "pyproject.toml").read_text(encoding="utf-8"), re.S).group(1))
     assert {n.lower() for n in needed} <= pinned and all("-c constraints.txt" in FILES[f] for f in FILES)
+
+
+def test_the_site_and_the_weekly_job_load_no_model_packages():
+    """They only read stored results, so a problem with a model package can't stop them."""
+    look = "import sys, alf.update, alf.sitebuild; print([m for m in ('lightgbm', 'sklearn', 'statsmodels', 'matplotlib', 'xlsxwriter') if m in sys.modules])"
+    got = subprocess.run([sys.executable, "-c", look], capture_output=True, text=True, env=None, cwd=config.ROOT / "src")
+    assert got.stdout.strip() == "[]", got.stderr
