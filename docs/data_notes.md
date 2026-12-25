@@ -333,7 +333,7 @@ files in `live/`:
 | `state.csv` | Each open deal's balance in its newest month, by score band and days late. No group is smaller than 30 loans |
 | `files.csv` | Each open deal's last 12 monthly files: loans, balance, 60 or more days late, and the file's SHA-256 |
 | `starts.csv` | What the table expected a deal to lose, from every third month on. The deal's record against it scales its forecast |
-| `forecasts.csv` | Every forecast, with the day it was made. Rows are added and never changed |
+| `forecasts.csv` | Every forecast, with the day it was made. Rows are added and never changed. The ranges around the first set were redrawn once, on the day it was made ([plan](plan.md), change 38) |
 | `filings.csv` | Every filing looked at, and what became of it |
 
 **One file read alone.** The full study follows each loan from month to month. The job only adds up the newest
