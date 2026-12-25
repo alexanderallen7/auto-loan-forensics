@@ -16,7 +16,7 @@
       "queryLines": [
         "select name, sort_order, part, share\n",
         "from returns_after_losses\n",
-        "lateral view stack(2, 'Kept after losses', kept, 'Lost to charge-offs', lost) as part, share\n",
+        "lateral view stack(2, 'Kept after losses', kept, 'Lost to unpaid loans', lost) as part, share\n",
         "where grouped_by = 'Interest rate'\n",
         "order by sort_order, part"
       ]
@@ -27,7 +27,7 @@
       "queryLines": [
         "select name, sort_order, part, share\n",
         "from returns_after_losses\n",
-        "lateral view stack(2, 'Kept after losses', kept, 'Lost to charge-offs', lost) as part, share\n",
+        "lateral view stack(2, 'Kept after losses', kept, 'Lost to unpaid loans', lost) as part, share\n",
         "where grouped_by = 'Credit score'\n",
         "order by sort_order, part"
       ]
@@ -38,7 +38,7 @@
       "queryLines": [
         "select name, sort_order, part, share\n",
         "from returns_after_losses\n",
-        "lateral view stack(2, 'Kept after losses', kept, 'Lost to charge-offs', lost) as part, share\n",
+        "lateral view stack(2, 'Kept after losses', kept, 'Lost to unpaid loans', lost) as part, share\n",
         "where grouped_by = 'Year sold'\n",
         "order by sort_order, part"
       ]
@@ -423,7 +423,7 @@
                     "sort": {
                       "by": "custom-order",
                       "orderedValues": [
-                        "Lost to charge-offs",
+                        "Lost to unpaid loans",
                         "Kept after losses"
                       ]
                     },
@@ -433,7 +433,7 @@
                         "color": "#1F5FD1"
                       },
                       {
-                        "value": "Lost to charge-offs",
+                        "value": "Lost to unpaid loans",
                         "color": "#D2391F"
                       }
                     ]
@@ -532,7 +532,7 @@
                     "sort": {
                       "by": "custom-order",
                       "orderedValues": [
-                        "Lost to charge-offs",
+                        "Lost to unpaid loans",
                         "Kept after losses"
                       ]
                     },
@@ -542,7 +542,7 @@
                         "color": "#1F5FD1"
                       },
                       {
-                        "value": "Lost to charge-offs",
+                        "value": "Lost to unpaid loans",
                         "color": "#D2391F"
                       }
                     ]
@@ -559,7 +559,7 @@
                 "showTitle": true,
                 "title": "The same by credit score",
                 "showDescription": true,
-                "description": "Blue is what was kept, red what was lost to charge-offs."
+                "description": "Blue is what was kept, red what unpaid loans took out."
               }
             }
           },
@@ -642,7 +642,7 @@
                     "sort": {
                       "by": "custom-order",
                       "orderedValues": [
-                        "Lost to charge-offs",
+                        "Lost to unpaid loans",
                         "Kept after losses"
                       ]
                     },
@@ -652,7 +652,7 @@
                         "color": "#1F5FD1"
                       },
                       {
-                        "value": "Lost to charge-offs",
+                        "value": "Lost to unpaid loans",
                         "color": "#D2391F"
                       }
                     ]
@@ -1093,7 +1093,7 @@
                 "showTitle": true,
                 "title": "Loss against the published loss",
                 "showDescription": true,
-                "description": "1.00 would match the lenders' curves"
+                "description": "All dollars added up. 1.00 matches the lenders' curves"
               }
             }
           },
