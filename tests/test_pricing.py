@@ -69,6 +69,58 @@ def test_money_for_loans_bought_back_after_their_loss_counts_as_recovered():
     assert table.recovery_scale.tolist() == [1.0, 0.9]
 
 
+def test_loans_bought_back_late_can_be_valued_as_late_loans():
+    """The lender pays full price for a tenth of what is charged off elsewhere. The main return counts the money, because the deal got it.
+    The other one values those loans like a late loan that is still open: at what comes back on a loan written off."""
+    rows = pool(0.18, 48, loses=0.01, back=0.4)
+    for r in rows[1:]:
+        r["bought_late"], r["bought_late_loans"] = 0.25 * r["principal"], 3
+        r["repurchase"], r["principal"] = 0.25 * r["principal"], 0.75 * r["principal"]
+    cash = followed(deals({}), rows)
+    main, late = pricing.after_losses(cash)[0], pricing.after_losses(cash, late_buybacks=True)[0]
+    assert main == pytest.approx(0.18 - 0.072, abs=1e-4)
+    assert late == pytest.approx(0.18 - 0.072 - 12 * 0.25 * 0.03 * (1 - 0.4), abs=1e-4)      # 0.75% of the balance a month, and 40 cents on the dollar comes back
+    assert cash.bought_late.sum() == pytest.approx(sum(r["repurchase"] for r in rows))
+
+
+def test_other_money_adds_to_the_return_where_it_is_money():
+    """BMW's column shows the same few hundred dollars every month on loans that pay nothing."""
+    rows = [{**r, "other": 0.001 * r["balance"] if r["month"] else 0.0} for r in pool(0.18, 48)]
+    for lender, more in (("drive", 0.012 * 0.97), ("bmw", 0.0)):
+        cash = followed(deals(dict(lender=lender)), rows)
+        assert pricing.after_losses(cash, others=True)[0] - pricing.after_losses(cash)[0] == pytest.approx(more, abs=2e-4)
+        assert (cash.other.sum() > 0) == (lender == "drive")
+
+
+def test_an_interval_can_redraw_lenders_and_not_deals():
+    """Three deals of one lender move together. The draws give all of them the same weight."""
+    names = np.array(["a", "a", "a", "b", "c"])
+    w = pricing.redraw_lenders(names, 4000)
+    assert (w[:, 0] == w[:, 1]).all() and (w[:, 1] == w[:, 2]).all()
+    assert (w[:, 0] + w[:, 3] + w[:, 4] == 3).all() and w[:, 0].std() > 0.5
+    pools = [pool(0.10 if i < 3 else 0.20, 48, at=i) for i in range(5)]
+    t = pricing.table(followed(deals(*[{}] * 5), *pools), ["all"], pricing.redraws(np.zeros(5), 400), w).iloc[0]
+    assert t.by_lender_low == pytest.approx(0.10, abs=1e-3) and t.by_lender_high == pytest.approx(0.20, abs=1e-3)
+    assert t.return_low < t["return"] < t.return_high < t.by_lender_high - 0.01
+
+
+def test_a_band_is_compared_with_the_best_one_inside_a_lender_and_year():
+    """Lender B lends at the highest rates and does badly everywhere. Side by side the top band looks 6 points worse. Inside a lender it is 1.2."""
+    made, table = [], []
+    for i, (lender, extra) in enumerate([("a", 0.0), ("b", 0.01)] * 2):
+        for band, rate, loses, start in ((0, 0.10, 0.001, 9e6 if lender == "a" else 1e6), (1, 0.17, 0.001, 5e6), (2, 0.28, 0.0108, 1e6 if lender == "a" else 9e6)):
+            made.append(pool(rate, 48, loses=loses + extra, at=i, band=band, start=start))
+        table.append(dict(lender=lender, lender_name=lender.upper(), sale_year=2020 + i // 2))
+    t, cube = deals(*table), pd.DataFrame([r for p in made for r in p])
+    whole = pricing.after_losses(pricing.follow(t, cube, cube.rate_band.to_numpy(), [0, 1, 2]))
+    got = pricing.inside_lender_and_year(t, cube, cube.rate_band.to_numpy(), 3, best=1, draws=200)
+    assert whole[2] - whole[1] < -0.04
+    assert got["cells"].tolist() == [4, 4, 4] and got["gap"][1] == 0 and got["gap"][2] == pytest.approx(0.28 - 0.17 - 12 * 0.0098, abs=3e-4) and got["gap"][0] == pytest.approx(-0.07, abs=3e-4)
+    assert got["low"][2] <= got["gap"][2] <= got["high"][2]
+    small = cube.assign(loans=np.where((cube["at"] == 0) & (cube.rate_band == 2), 10, cube.loans))
+    assert pricing.inside_lender_and_year(t, small, small.rate_band.to_numpy(), 3, best=1, draws=20)["cells"].tolist() == [4, 4, 3]
+
+
 def test_the_three_ways_to_value_what_is_still_open():
     cash = followed(deals(dict(months=24)), pool(0.18, 24, loses=0.01, back=0.4, late_share=0.1))
     main, high, low = (pricing.after_losses(cash, how=h)[0] for h in ("main", "high", "low"))

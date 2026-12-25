@@ -11,7 +11,8 @@ into five small tables:
   paid              by month: principal from loans that were paid off in full that month
 
 Month 0 is the cutoff. A loan the lender takes back in a deal's last month is counted as still open then,
-because lenders code every loan that way when a deal is called.
+because lenders code every loan that way when a deal is called. The cash tables also hold what was paid for loans
+that were 60 or more days late the month before the lender bought them back, and the files' other money, mostly fees.
 """
 from __future__ import annotations
 
@@ -32,6 +33,7 @@ EVERY = 3                                          # months between the starting
 STRETCHES = (3, 6, 12, 18, 24, 36, 60)             # where each stretch of months ahead ends
 LATE = "(case when days_late < 1 then 0 when days_late < 30 then 1 when days_late < 60 then 2 when days_late < 90 then 3 else 4 end)"
 FIFTHS = 5
+SERIOUSLY_LATE = 60                                # days
 LATE_NAMES = ["on time", "1 to 29 days late", "30 to 59 days late", "60 to 89 days late", "90 or more days late"]
 
 
@@ -56,8 +58,10 @@ def _start(deal: str, threads: int, memory: str, extra: str = "", join: str = ""
                m.adjustment::bigint adjustment, m.other::bigint other,
                case when back then 0 else m.repurchase end::bigint repurchase,
                case when back then m.repurchase else greatest(m.balance, 0) end::bigint balance,
+               case when gone and not back and late_before >= {SERIOUSLY_LATE} then m.repurchase else 0 end::bigint bought_late,
                m.days_late, l.* exclude (loan)
-        from (select m.*, (l.ending = {R.REMOVED} and l.end_month = {last} and m.month = {last} and m.repurchase > 0) back
+        from (select m.*, (l.ending = {R.REMOVED} and m.month = l.end_month and m.repurchase > 0) gone, gone and m.month = {last} back,
+                     coalesce(lag(m.days_late) over (partition by m.loan order by m.month), l.days_late_0) late_before
               from {_path(R.MONTHS, deal)} m join l using (loan)) m join l using (loan)""")
     return con
 
@@ -68,12 +72,14 @@ def _cash(keys: tuple[str, ...]) -> str:
         select 0::smallint as "month", {by}, count(*)::int loans, sum(opening_balance)::bigint balance,
                sum(case when days_late_0 >= 60 then opening_balance else 0 end)::bigint late_balance, 0::bigint interest, 0::bigint principal,
                0::bigint recovery, 0::bigint repurchase, 0::bigint chargeoff, 0::bigint adjustment, 0::int charged_off_loans,
+               0::bigint bought_late, 0::int bought_late_loans, 0::bigint other,
                sum(opening_balance * coalesce(rate, 0) / 1e6)::bigint promised                            -- a year's interest at the loans' own rates
         from l where opening_balance > 0 group by all
         union all
         select "month", {by}, sum((balance > 0)::int)::int, sum(balance)::bigint, sum(case when days_late >= 60 then balance else 0 end)::bigint,
                sum(interest)::bigint, sum(principal)::bigint, sum(recovery)::bigint, sum(repurchase)::bigint, sum(chargeoff)::bigint, sum(adjustment)::bigint,
-               sum((ending = {R.CHARGED_OFF} and end_month = "month")::int)::int, 0::bigint
+               sum((ending = {R.CHARGED_OFF} and end_month = "month")::int)::int,
+               sum(bought_late)::bigint, sum((bought_late > 0)::int)::int, sum(other)::bigint, 0::bigint
         from m group by all"""
 
 

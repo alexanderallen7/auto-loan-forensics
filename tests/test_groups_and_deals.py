@@ -110,6 +110,27 @@ def test_monthly_tables_add_up_to_the_loans(tmp_path, monkeypatch):
     assert [(r["start"], r["bucket"], r["stretch"], r["chargeoff"], r["recovery"]) for r in ahead] == [(0, 3, 0, 2000_00, 700_00)]
 
 
+def test_loans_bought_back_while_late_are_added_up_by_themselves(tmp_path, monkeypatch):
+    """Four loans go back to the lender: one 65 days late the month before, one that was late at the cutoff, one on time, and one
+    65 days late as the deal is called. The last one is put back as open, and the third says nothing about losses."""
+    for module, name in ((R, "LOANS"), (R, "MONTHS"), (cubes, "OUT")):
+        monkeypatch.setattr(module, name, tmp_path / name.lower())
+        (tmp_path / name.lower()).mkdir()
+    monkeypatch.setattr(R, "notes_of", lambda deal: {"months": 3})
+    n = 4
+    pq.write_table(pa.table({"loan": pa.array(range(n), pa.int32()), "rate": [180_000] * n, "score": [600] * n, "amount": [10_000_00] * n, "vehicle_value": [9_000_00] * n, "new_used": [2] * n, "subvented": [1] * n,
+                             "opening_balance": [1000_00] * n, "days_late_0": [0, 70, 0, 0], "ending": [R.REMOVED] * n, "end_month": [2, 1, 2, 3], "last_month": [2, 1, 2, 3]}), tmp_path / "loans" / "d.parquet")
+    zero = dict.fromkeys(("interest", "principal", "other", "adjustment", "chargeoff", "recovery", "repo_proceeds", "repurchase"), 0)
+    gone = lambda loan, month, late: dict(zero, loan=loan, month=month, balance=0, repurchase=1000_00, days_late=late)
+    stays = lambda loan, month, late, **more: dict(zero, loan=loan, month=month, balance=1000_00, days_late=late, **more)
+    pq.write_table(pa.Table.from_pylist([stays(0, 1, 65), gone(0, 2, 95), gone(1, 1, 0), stays(2, 1, 5), gone(2, 2, 0), stays(3, 1, 0) | {"other": 25_00}, stays(3, 2, 65), gone(3, 3, 95)]), tmp_path / "months" / "d.parquet")
+    cubes.build("d", threads=1)
+    for table in ("cash_rate_score", "cash_rate_ltv"):
+        got = pq.read_table(tmp_path / "out" / table / "d.parquet").to_pandas().groupby("month")[["repurchase", "bought_late", "bought_late_loans", "other"]].sum()
+        assert got.bought_late.tolist() == [0, 1000_00, 1000_00, 0] and got.bought_late_loans.tolist() == [0, 1, 1, 0]
+        assert got.repurchase.tolist() == [0, 1000_00, 2000_00, 0] and got.other.tolist() == [0, 25_00, 0, 0]
+
+
 def test_fifths_of_risk_are_taken_among_loans_whose_rate_was_set_the_same_way(tmp_path, monkeypatch):
     """Ten loans at one rate have a subsidy and are the safest. Counted together, they would fill the lower fifths."""
     for module, name in ((R, "LOANS"), (R, "MONTHS"), (cubes, "OUT")):

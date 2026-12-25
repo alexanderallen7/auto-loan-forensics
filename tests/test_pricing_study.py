@@ -55,6 +55,43 @@ def test_buybacks_are_shown_beside_the_main_result(world, tmp_path):
     assert out["buybacks"]["deals"] == 1 and out["buybacks"]["more"] == 0 and list(out["buybacks"]["lenders"]) == ["Lender A"]
 
 
+def test_loans_bought_back_late_are_counted_both_ways(world, tmp_path):
+    """Lender A buys back a fifth of what its loans at 27% write off, at full price and while they are 60 days late, in months 4 to 6."""
+    mine = world[:8][world[:8].lender == "a"]
+    for r in mine.itertuples():
+        for t in ("cash_rate_score", "cash_rate_ltv"):
+            cube = pd.read_parquet(tmp_path / t / f"{r.deal}.parquet")
+            some = cube.rate_band.eq(12) & cube.month.between(4, 6)
+            cube["bought_late"], cube["bought_late_loans"], cube["other"] = np.where(some, cube.chargeoff * 2, 0.0), np.where(some, 7, 0), np.where(cube.month > 0, cube.balance * 0.0005, 0.0)
+            cube["repurchase"] += cube.bought_late
+            cube.to_parquet(tmp_path / t / f"{r.deal}.parquet")
+    res = Results(tmp_path / "results.json")
+    out = pricing.run(res, world, draws=40)
+    say, value = res.text, res.value
+    paid = sum(pd.read_parquet(tmp_path / "cash_rate_score" / f"{d}.parquet").query("subsidized == 0").bought_late.sum() for d in mine.deal) / 100
+    assert value("pricing.late_buybacks.amount") == pytest.approx(paid) and value("pricing.late_buybacks.deals") == 4 and value("pricing.late_buybacks.loans") == 4 * 3 * 2 * 7
+    assert value("pricing.late_buybacks.share") == pytest.approx(1.0) and value("pricing.late_buybacks.early") == pytest.approx(1.0) and value("pricing.late_buybacks.lenders") == 1
+    top, best = (f"pricing.rate.{pricing.slug(RATE_NAMES[i])}" for i in (12, 6))
+    assert value(f"{top}.late_valued") < value(f"{top}.return") and value(f"{best}.late_valued") == pytest.approx(value(f"{best}.return"), abs=1e-9)
+    assert value("pricing.lender.Lender_A.late_valued") < value("pricing.lender.Lender_A.return") and value("pricing.lender.Lender_B.late_valued") == pytest.approx(value("pricing.lender.Lender_B.return"))
+    assert value("pricing.year_points.late_valued.after_fee.2018.break_even") <= value("pricing.year_points.after_fee.2018.break_even") and "pricing.moved.late_valued.after_fee.break_even.answer" in res.entries
+    # Late fees and the like are money the returns leave out.
+    assert value("pricing.other_money.return") > value("pricing.all.return") and value("pricing.other_money.more") == pytest.approx(value("pricing.other_money.return") - value("pricing.all.return"))
+    assert out["late_buybacks"]["return"][12] < out["cuts"]["rate"][-1]["return"]
+
+
+def test_bands_are_compared_inside_a_lender_and_year_too(world, tmp_path):
+    """Every lender here lends at every rate, so the gaps inside one are the same as side by side in its year."""
+    res = Results(tmp_path / "results.json")
+    out = pricing.run(res, world, draws=40)
+    key = lambda i: f"pricing.inside.{pricing.slug(RATE_NAMES[i])}"
+    best = RATE_NAMES.index(out["best_band"])
+    assert best == 6 and res.value(f"{key(12)}.cells") == 4 and f"{key(best)}.gap" not in res.entries
+    assert res.value(f"{key(12)}.gap") == pytest.approx(0.27 - 12 * (0.008 + 0.021) / 2 - 0.114, abs=1e-3)
+    assert res.value(f"{key(12)}.low") <= res.value(f"{key(12)}.gap") <= res.value(f"{key(12)}.high") and res.value(f"{key(12)}.late_gap") == pytest.approx(res.value(f"{key(12)}.gap"))
+    assert res.value("pricing.rate.14%_to_16%.by_lender_low") <= res.value("pricing.rate.14%_to_16%.return")
+
+
 def test_the_whole_pricing_step(world, tmp_path):
     res = Results(tmp_path / "results.json")
     out = pricing.run(res, world, draws=50)
@@ -67,8 +104,16 @@ def test_the_whole_pricing_step(world, tmp_path):
     assert res.text("pricing.moved.peak.answer") == "yes" and res.text("pricing.moved.peak.change") == "-12 points"
     assert res.value("pricing.used.used.loans") + res.value("pricing.used.new.loans") == 8 * 6 * 4000
     assert out["same_lenders"] == ["Lender A", "Lender B"]
+    assert res.value("pricing.lender.Lender_A.share") == pytest.approx(0.5) and res.text("pricing.lender.Lender_B.share") == "50%" and "pricing.Santander.share" not in res.entries
     assert res.value("pricing.all.cost") == pytest.approx(res.value("pricing.all.charged") - res.value("pricing.all.return"))
     assert res.text("pricing.all.cost").endswith("points")
+
+
+def test_santanders_two_programs_are_added_together(world, tmp_path):
+    world["lender_name"] = world.lender.map({"a": "Santander Drive", "b": "Drive"})
+    res = Results(tmp_path / "results.json")
+    pricing.run(res, world, draws=20)
+    assert res.value("pricing.Santander.share") == pytest.approx(1.0) and res.value("pricing.lender.Drive.share") == pytest.approx(0.5)
 
 
 def test_the_picker_says_what_the_study_says(world, tmp_path):
@@ -94,6 +139,8 @@ def test_what_a_better_score_was_worth_at_the_same_rate(monkeypatch):
     got = pricing.same_rate(sample, cube, pricing.redraws(np.zeros(3), 20))
     assert got["bands"] == 2 and got["gap"] == pytest.approx((0.012 - 0.006) / 2, abs=2e-4) and got["low"] == pytest.approx(got["high"], abs=1e-9)
     assert got["loans"] == 3 * 5 * 4000
+    # Band 6 has 12,000 good and 24,000 low scores and band 1 has 12,000 of each, so by loans the first counts for more.
+    assert got["by_loans"] == pytest.approx((36 * 0.012 - 24 * 0.006) / 60, abs=2e-4)
     assert pricing.same_rate(sample, cube[cube.rate_band.eq(12)], pricing.redraws(np.zeros(3), 5)) is None
 
 
