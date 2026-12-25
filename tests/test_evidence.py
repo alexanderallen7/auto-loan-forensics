@@ -95,6 +95,7 @@ def test_the_rate_is_judged_against_the_score_without_subsidized_loans(stored, t
     prime, sub = list(deals.deal[:4]), list(deals.deal[4:])
     mean = lambda m, some: np.mean([plain[m, d] for d in some])
     key = "model.unsubsidized.24"
+    assert all(res.text(f"{key}.{group}{m}.auc_words") == f"{res.value(f'{key}.{group}{m}.auc'):.0%}" for m in ("score", "rate", "boosted") for group in ("", "subprime."))
     assert res.value(f"{key}.rate_vs_score") == pytest.approx(mean("rate", prime + sub) - mean("score", prime + sub)) and res.value(f"{key}.rate.auc") == pytest.approx(mean("rate", prime + sub))
     assert res.value(f"{key}.prime.rate_vs_score") == pytest.approx(mean("rate", prime) - mean("score", prime)) and res.value(f"{key}.subprime.rate_vs_score") == pytest.approx(mean("rate", sub) - mean("score", sub))
     assert res.value(f"{key}.prime.all_loans.rate_vs_score") < 0 < res.value(f"{key}.prime.rate_vs_score")

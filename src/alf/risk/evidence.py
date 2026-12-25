@@ -190,7 +190,7 @@ def unsubsidized(res: Results, deals: pd.DataFrame, draws: int = config.RETURN_D
             add(f"{key}{k}", row[k], signed(row[k]), note)
         for m in plain.models:
             row[m] = float(np.nanmean(plain.auc[plain.models.index(m)][at]))
-            add(f"{key}{m}.auc", row[m], fmt_num(row[m], 3), f"AUC inside a deal, {MODELS[m].lower()}")
+            add(f"{key}{m}.auc", row[m], fmt_num(row[m], 3), f"AUC inside a deal, {MODELS[m].lower()}"), add(f"{key}{m}.auc_words", row[m], fmt_pct(row[m], 0), "the same in words: how often it picks the loan that went bad out of two from one deal")
         there = np.isfinite(whole.auc[i]) & np.isfinite(whole.auc[j]) & ((whole.deals.credit_group == name).to_numpy() if name else True)
         row["all_loans"] = gap(whole, there)
         add(f"{key}all_loans.rate_vs_score", row["all_loans"], signed(row["all_loans"]), f"{words}, on all loans")
