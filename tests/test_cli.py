@@ -19,6 +19,14 @@ def test_a_step_comes_after_the_one_whose_files_it_reads(first, then):
     assert order.index(first) < order.index(then)
 
 
+def test_the_help_says_what_every_step_does(capsys):
+    with pytest.raises(SystemExit):
+        cli.main(["--help"])
+    said = {line.split()[0]: line.split(maxsplit=1)[1] for line in capsys.readouterr().out.split("steps:")[1].splitlines() if line.strip()}
+    assert list(said) == list(cli.STEPS)
+    assert min(len(words.split()) for words in said.values()) >= 3
+
+
 def test_the_build_runs_the_steps_in_order(monkeypatch):
     seen = []
     monkeypatch.setattr(build, "STEPS", {name: lambda args, name=name: seen.append(name) for name in ("deals", "cubes", "site")})
