@@ -36,6 +36,16 @@ def test_every_report_says_what_came_in():
     assert all(len(v) == 1 for v in kinds.values())
 
 
+def test_every_report_but_allys_says_how_much_principal_was_paid():
+    assert {s["lender"] for s in SAMPLES if not read(s)["principal"]} == {"ally"}
+
+
+def test_principal_paid_adds_up_payments_and_payoffs_where_a_report_keeps_them_apart():
+    assert R.read("ford", "Principal Collections | 100.25\nPrepayments in Full | 50.50\nLiquidation Proceeds | 7.00")["principal"] == 150.75
+    assert R.read("gm-financial", "{2} | Collections on Receivables outstanding at end of period | {2} | 80\n{3} | Collections on Receivables paid off during period | {3} | 20")["principal"] == 100.0
+    assert R.read("honda", "Principal Collections | 100.25\nPrepayments in Full | 50.50\nTotal Principal Collections | 171.00")["principal"] == 150.75        # the total holds bought-back loans too
+
+
 def test_interest_is_read_past_an_empty_column_and_without_its_sign():
     assert R.read("exeter", "{3} | Less amounts allocable to interest and fees | {3} | 0.00 | -$5,017.97")["interest"] == 5_017.97
     assert R.read("exeter", "{3} | Less amounts allocable to interest and fees | {3} | 0.00")["interest"] == 0.0

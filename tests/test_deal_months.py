@@ -212,5 +212,14 @@ def test_what_came_in_is_held_against_the_reports(stored):
     assert stored(loans, [told(1), told(2)])["came_in"] is None
 
 
+def test_principal_is_held_against_the_reports_as_well(stored):
+    """A balance can fall by the right amount while part of the money sits in a column nothing counts. CarMax's files did that."""
+    paid = lambda n, principal: {"period": MARCH + n, "chargeoff": 0, "written_off": 0, "recovery": 0, "end_balance": 0, "interest": 0, "principal": principal * 100, "repurchase": 10_00}
+    told = lambda n, **line: reports([0] * (n + 1), [0] * (n + 1))[n] | line
+    got = stored([paid(0, 700), paid(1, 600), paid(2, 500), paid(3, 400)], [told(1, principal=1350.0), told(2, principal=None), told(3, principal=400.0)])
+    assert (got["principal_ours"], got["principal_theirs"]) == (1700, 1750) and got["passes"]
+    assert stored([paid(0, 700)], [told(0)])["principal_theirs"] == 0
+
+
 def test_the_share_of_a_pool_with_nothing_to_show_for_it_is_passed_on(stored):
     assert stored(files([0], [0]), reports([0], [0]))["money_missing"] == 0.004

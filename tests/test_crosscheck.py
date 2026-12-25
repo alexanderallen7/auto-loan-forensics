@@ -66,10 +66,12 @@ def test_the_comparison_with_the_reports_skips_deals_that_give_none(tmp_path):
 def test_interest_everything_collected_and_missing_money_are_added_up(tmp_path):
     res = Results(tmp_path / "r.json")
     row = lambda kind, ours, theirs, missing: {"charge_offs_ours": 1.0, "charge_offs_theirs": 1.0, "charge_offs_pass": True, "net_loss_ours": 1.0, "net_loss_theirs": 1.0, "net_loss_pass": True,
-                                               "came_in": kind, "came_in_ours": ours, "came_in_theirs": theirs, "money_missing": missing, "pool": 500e6}
+                                               "came_in": kind, "came_in_ours": ours, "came_in_theirs": theirs, "money_missing": missing, "pool": 500e6,
+                                               "principal_ours": 10 * ours, "principal_theirs": 0.0 if kind is None else 10 * theirs}
     X.reports(res, [row("interest", 101e6, 100e6, 0.001), row("interest", 303e6, 300e6, 0.0), row("collected", 95e6, 100e6, 0.002), row(None, 0.0, 0.0, 0.0)])
     assert [res.text(f"crosscheck.interest.{k}") for k in ("ours", "theirs", "deals", "gap")] == ["$404.0 million", "$400.0 million", "2", "1.0%"]
     assert res.text("crosscheck.collected.deals") == "1" and res.value("crosscheck.collected.gap") == pytest.approx(0.05)
+    assert res.text("crosscheck.principal.deals") == "3" and res.text("crosscheck.principal.theirs") == "$5.0 billion" and res.value("crosscheck.principal.gap") == pytest.approx(1 / 500)
     assert res.value("crosscheck.missing.share") == pytest.approx(0.00075) and res.text("crosscheck.missing.worst") == "0.20%"
 
 

@@ -35,7 +35,8 @@
    "late_91": 9438.55,
    "late_121": 0.0,
    "interest": null,
-   "collected": 40055618.28
+   "collected": 40055618.28,
+   "principal": null
   }
  },
  {
@@ -74,7 +75,8 @@
    "late_91": 412935.97,
    "late_121": 1166.97,
    "interest": null,
-   "collected": 17499583.03
+   "collected": 17499583.03,
+   "principal": null
   }
  },
  {
@@ -96,7 +98,9 @@
    "{119} 31-60 days | {119} | 2,098 | 39,788,386 | 4.05%",
    "{120} 61-90 days | {120} | 301 | 5,242,626 | 0.53%",
    "{121} 91-120 days | {121} | 71 | 1,316,061 | 0.13%",
-   "{48} Interest Collections on Receivables during period (net of Liquidation Proceeds and Fees) | {48} | 10,212,616"
+   "{48} Interest Collections on Receivables during period (net of Liquidation Proceeds and Fees) | {48} | 10,212,616",
+   "{2} Collections on Receivables outstanding at end of period | {2} | 15,853,365",
+   "{3} Collections on Receivables paid off during period | {3} | 7,121,920"
   ],
   "expected": {
    "period_start": "2017-03-01",
@@ -118,7 +122,8 @@
    "late_91": 1316061.0,
    "late_121": null,
    "interest": 10212616.0,
-   "collected": null
+   "collected": null,
+   "principal": 22975285.0
   }
  },
  {
@@ -140,7 +145,9 @@
    "{119} | 31-60 days | {119} | 2,372 | 40,028,107 | 14.07%",
    "{120} | 61-90 days | {120} | 574 | 9,791,468 | 3.44%",
    "{121} | 91-120 days | {121} | 137 | 2,066,513 | 0.73%",
-   "{48} | Interest Collections on Receivables during period (net of Liquidation Proceeds and Fees) | {48} | 3,155,667"
+   "{48} | Interest Collections on Receivables during period (net of Liquidation Proceeds and Fees) | {48} | 3,155,667",
+   "{2} | Collections on Receivables outstanding at end of period | {2} | 8,570,213",
+   "{3} | Collections on Receivables paid off during period | {3} | 3,618,522"
   ],
   "expected": {
    "period_start": "2026-10-01",
@@ -162,7 +169,8 @@
    "late_91": 2066513.0,
    "late_121": null,
    "interest": 3155667.0,
-   "collected": null
+   "collected": null,
+   "principal": 12188735.0
   }
  },
  {
@@ -181,7 +189,9 @@
    "Recoveries | 2 | 8,408.69",
    "Net Write-Offs | 37,471.87",
    "Cumulative Net Write-offs | 3 | 28,224.06",
-   "Interest Collected on Receivables | 2,599,246.58"
+   "Interest Collected on Receivables | 2,599,246.58",
+   "Regular Principal Received | 30,672,998.46",
+   "Prepaid Principal Received | 13,271,380.86"
   ],
   "expected": {
    "period_start": "2018-02-01",
@@ -203,7 +213,8 @@
    "late_91": 233321.56,
    "late_121": 0.0,
    "interest": 2599246.58,
-   "collected": null
+   "collected": null,
+   "principal": 43944379.32
   }
  },
  {
@@ -222,7 +233,9 @@
    "Recoveries | 12 | 18,294.59",
    "Net Write-Offs | 180,365.90",
    "Cumulative Net Write-offs | 184 | 3,210,118.05",
-   "Interest Collected on Receivables | 2,086,380.87"
+   "Interest Collected on Receivables | 2,086,380.87",
+   "Regular Principal Received | 20,011,567.34",
+   "Prepaid Principal Received | 8,445,341.77"
   ],
   "expected": {
    "period_start": "2026-10-01",
@@ -244,7 +257,8 @@
    "late_91": 221993.63,
    "late_121": 299401.45,
    "interest": 2086380.87,
-   "collected": null
+   "collected": null,
+   "principal": 28456909.11
   }
  },
  {
@@ -265,7 +279,9 @@
    "(62) | Aggregate Realized Losses {(50)} | (62) | $0.00 | $497,384.77 | $1,416,111.28",
    "(63) | Aggregate Realized Loss percentage {(62)/(14)} | (63) | 0.00% | 0.07% | 0.20%",
    "(64) | Number of Receivables at End of Collection Period | (64) | 29,697 | 29,494 | 29,271",
-   "(10) | Collections allocable to interest | (10) | 11,968,191.74"
+   "(10) | Collections allocable to interest | (10) | 11,968,191.74",
+   "(5) | Total collections allocable to principal & Units Paid in Full | (5) | 91 | 6,915,369.62",
+   "(71) | Collections allocable to principal {(5)} | (71) | $6,915,369.62"
   ],
   "expected": {
    "period_start": "2023-11-01",
@@ -287,7 +303,8 @@
    "late_91": 77528.83,
    "late_121": null,
    "interest": 11968191.74,
-   "collected": null
+   "collected": null,
+   "principal": 6915369.62
   }
  },
  {
@@ -308,7 +325,9 @@
    "(62) | Aggregate Realized Losses {(50)} | (62) | 0.00 | 57,571,041.37 | 63,220,478.18",
    "(63) | Aggregate Realized Loss percentage {(62)/(14)} | (63) | 0.00% | 8.22% | 9.03%",
    "(64) | Number of Receivables at End of Collection Period | (64) | 30,066 | 24,279 | 23,774",
-   "(10) | Collections allocable to interest | (10) | 8,000,807.80"
+   "(10) | Collections allocable to interest | (10) | 8,000,807.80",
+   "(5) | Total collections allocable to principal & Units Paid in Full | (5) | 98 | 6,137,231.83",
+   "(71) | Collections allocable to principal {(5)} | (71) | 6,137,231.83"
   ],
   "expected": {
    "period_start": "2026-11-01",
@@ -330,7 +349,8 @@
    "late_91": 15349011.15,
    "late_121": null,
    "interest": 8000807.8,
-   "collected": null
+   "collected": null,
+   "principal": 6137231.83
   }
  },
  {
@@ -348,7 +368,8 @@
    "Recoveries | - | -",
    "Net Losses | 1.00 | 1.00",
    "Cumulative Net Loss Percentage | 0.00%",
-   "Interest Collections | 2,465,300.98"
+   "Interest Collections | 2,465,300.98",
+   "Principal Collections | 11,449,284.14"
   ],
   "expected": {
    "period_start": "2017-03-01",
@@ -370,7 +391,8 @@
    "late_91": 0.0,
    "late_121": null,
    "interest": 2465300.98,
-   "collected": null
+   "collected": null,
+   "principal": 11449284.14
   }
  },
  {
@@ -388,7 +410,8 @@
    "Recoveries | (145,332.64) | (13,092,322.91)",
    "Net Losses | 61,915.94 | 10,806,549.63",
    "Cumulative Net Loss Percentage | 2.59%",
-   "Interest Collections | 276,525.56"
+   "Interest Collections | 276,525.56",
+   "Principal Collections | 2,931,856.85"
   ],
   "expected": {
    "period_start": "2022-09-01",
@@ -410,7 +433,8 @@
    "late_91": 265432.47,
    "late_121": null,
    "interest": 276525.56,
-   "collected": null
+   "collected": null,
+   "principal": 2931856.85
   }
  },
  {
@@ -432,7 +456,8 @@
    "60-89 Days Delinquent | 0.01% | 6 | 95,607.88",
    "90-119 Days Delinquent | 0.00% | 0 | —",
    "120+ Days Delinquent | 0.00% | 0 | —",
-   "Interest Collections | 4,377,529.85"
+   "Interest Collections | 4,377,529.85",
+   "Principal Collections | 36,138,921.06"
   ],
   "expected": {
    "period_start": "2019-06-01",
@@ -454,7 +479,8 @@
    "late_91": 0.0,
    "late_121": 0.0,
    "interest": 4377529.85,
-   "collected": null
+   "collected": null,
+   "principal": 36138921.06
   }
  },
  {
@@ -476,7 +502,8 @@
    "60-89 Days Delinquent | 0.30% | 33 | 419,343.10",
    "90-119 Days Delinquent | 0.03% | 5 | 44,225.69",
    "120+ Days Delinquent | 0.00% | 0 | —",
-   "Interest Collections | 516,229.83"
+   "Interest Collections | 516,229.83",
+   "Principal Collections | 13,743,434.69"
   ],
   "expected": {
    "period_start": "2026-11-01",
@@ -498,7 +525,8 @@
    "late_91": 44225.69,
    "late_121": 0.0,
    "interest": 516229.83,
-   "collected": null
+   "collected": null,
+   "principal": 13743434.69
   }
  },
  {
@@ -519,7 +547,9 @@
    "81. | Cumulative Net Losses (Ln 80 - Ln 81) | 124,392.31",
    "82. | Ratio of Cumulative Net Losses to Initial Pool Balance (Ln 82 / Ln 7) | 0.0187%",
    "85. | Pool Balance on the close of the last day of the preceding Collection Period | 653,793,493.01",
-   "a. Collections allocable to Finance Charge | 8,406,734.10"
+   "a. Collections allocable to Finance Charge | 8,406,734.10",
+   "2. | Collections allocable to Principal | 14,214,086.03",
+   "a. Collections allocable to Principal | 14,214,086.03"
   ],
   "expected": {
    "period_start": "2024-07-01",
@@ -541,7 +571,8 @@
    "late_91": 269379.33,
    "late_121": 15855.08,
    "interest": 8406734.1,
-   "collected": null
+   "collected": null,
+   "principal": 14214086.03
   }
  },
  {
@@ -562,7 +593,9 @@
    "81. | Cumulative Net Losses (Ln 79 - Ln 80) | 6,584,532.45",
    "82. | Ratio of Cumulative Net Losses to Initial Pool Balance (Ln 81 / Ln 7) | 1.0590%",
    "85. | Pool Balance on the close of the last day of the preceding Collection Period | 538,357,624.47",
-   "a. Collections allocable to Finance Charge | 7,008,967.45"
+   "a. Collections allocable to Finance Charge | 7,008,967.45",
+   "2. | Collections allocable to Principal | 12,826,330.93",
+   "a. Collections allocable to Principal | 12,826,330.93"
   ],
   "expected": {
    "period_start": "2026-11-01",
@@ -584,7 +617,8 @@
    "late_91": 3286725.88,
    "late_121": 0.0,
    "interest": 7008967.45,
-   "collected": null
+   "collected": null,
+   "principal": 12826330.93
   }
  },
  {
@@ -605,7 +639,9 @@
    "79. | Liquidation Proceeds (recoveries) | 10 | 142,498.51",
    "80. | Cumulative Net Losses (Ln 77 - Ln 78) | 97,133.69",
    "81. | Ratio of Cumulative Net Losses to Initial Pool Balance (Ln 79 / Ln 7)% | 0.0074%",
-   "a. Collections allocable to Finance Charge | 7,659,919.91"
+   "a. Collections allocable to Finance Charge | 7,659,919.91",
+   "2. | Collections allocable to Principal | 35,268,811.00",
+   "a. Collections allocable to Principal | 35,268,811.00"
   ],
   "expected": {
    "period_start": "2017-02-01",
@@ -627,7 +663,8 @@
    "late_91": 24808.77,
    "late_121": 0.0,
    "interest": 7659919.91,
-   "collected": null
+   "collected": null,
+   "principal": 35268811.0
   }
  },
  {
@@ -648,7 +685,9 @@
    "82. | Cumulative Net Losses (Ln 80 - Ln 81) | 54,144,222.84",
    "83. | Ratio of Cumulative Net Losses to Initial Pool Balance (Ln 82 / Ln 7) | 3.6314%",
    "86. | Pool Balance on the close of the last day of the preceding Collection Period | 194,105,962.93",
-   "a. Collections allocable to Finance Charge | 1,585,437.75"
+   "a. Collections allocable to Finance Charge | 1,585,437.75",
+   "2. | Collections allocable to Principal | 12,728,500.17",
+   "a. Collections allocable to Principal | 12,728,500.17"
   ],
   "expected": {
    "period_start": "2026-11-01",
@@ -670,7 +709,8 @@
    "late_91": 1393719.2,
    "late_121": 0.0,
    "interest": 1585437.75,
-   "collected": null
+   "collected": null,
+   "principal": 12728500.17
   }
  },
  {
@@ -691,7 +731,10 @@
    "Aggregate Realized Losses {(98)} | (110) | 0.00 | 42,143.89 | 134,474.18",
    "Aggregate Realized Loss percentage {(98)/(14)} | (111) | 0.00% | 0.01% | 0.03%",
    "Number of Receivables at End of Collection Period | (112) | 20,351 | 19,941 | 19,684",
-   "Collections allocable to interest | (10) | 2,688,285.93"
+   "Collections allocable to interest | (10) | 2,688,285.93",
+   "Principal Collections | (4)",
+   "Total collections allocable to principal & Units Paid in Full | (5) | 234 | 10,294,774.01",
+   "Collections allocable to principal {(5)} | (119) | 10,294,774.01"
   ],
   "expected": {
    "period_start": "2021-01-01",
@@ -713,7 +756,8 @@
    "late_91": 78467.15,
    "late_121": null,
    "interest": 2688285.93,
-   "collected": null
+   "collected": null,
+   "principal": 10294774.01
   }
  },
  {
@@ -722,7 +766,9 @@
   "lines": [
    "CRVNA 2025-P3 Servicer Report Distribution Date: 12/10/2026 Collection Period: 11/1/2026 Through 11/30/2026 Accrual Period: 11/10/2026 Through 12/9/2026 Principal Balance Rollforward of Receivables and Additional Collection Activity Unit Principal Principal Reconciliation Reconciliation (1) Beginning Pool Balance (1) 30,113 658,276,130.80 (2) Collateral Pledged (Subsequent Receivables Acquired in Collection Period) (2) 0 0.00 (3) Collateral Takeout & Unwinds (3) 0 0.00 (4) Principal Collections (4) (5) Total collections allocable to principal & Units Paid in Full (5) 358 16,024,156.47 (6) Purchased Receivables & receivables purchased pursuant to section 6.1 (6) 0 0.00 (7) Charged-Off Losses (Gross) (7) (8) Charged-off Losses (system current period) (8) 57 1,051,909.96 (9) Ending Pool Balance (9) 29,698 641,200,064.37 Interest, Fees and Recoveries (10) Collections allocable to interest (10) 6,527,657.54 (11) Collections from Recoveries (prior charge-offs) (11) 313,756.67 (12) All other amounts and fees received and not allocable to principal (12) 22,254.35 (13) Total non-Principal Collections (13) 6,863,668.56 Principal Balance Roll-Forward of Notes (14) Original Pool Balance as of Cutoff Date (14) 1,011,676,949.27 (15) The Pool Factor as of the close of business on the last day set forth above {(9)/(14)} (15) 63.38% (16) Original Class A-1 Note Balance (16) 112,000,000.00 (17) Beginning Class A-1 Note Balance (17) 0.00 (18) Class A-1 Monthly Parity Deficit Amount (18) 0.00 (19) Class A-1 Regular Principal Payment Amount (19) 0.00 (20) Class A-1 Note Balance after Class A-1 Monthly Principal Payment (20) 0.00 (21) Class A-1 Pool Factor {(20)/(16)} (21) 0.00% (22) Original Class A-2 Note Balance (22) 321,830,000.00 (23) Beginning Class A-2 Note Balance (23) 78,412,776.90 (24) Class A-2 Monthly Parity Deficit Amount (24) 15,052,712.53 (25) Class A-2 Regular Principal Payment Amount (25) 2,023,353.90 (26) Class A-2 Note Balance after Class A-2 Monthly Principal Payment (26) 61,336,710.47 (27) Class A-2 Pool Factor {(26)/(22)} (27) 19.06% (28) Original Class A-3 Note Balance (28) 321,830,000.00 (29) Beginning Class A-3 Note Balance (29) 321,830,000.00 (30) Class A-3 Monthly Parity Deficit Amount (30) 0.00 (31) Class A-3 Regular Principal Payment Amount (31) 0.00 (32) Class A-3 Note Balance after Class A-3 Monthly Principal Payment (32) 321,830,000.00 (33) Class A-3 Pool Factor {(32)/(28)} (33) 100.00% (34) Original Class A-4 Note Balance (34) 160,910,000.00 (35) Beginning Class A-4 Note Balance (35) 160,910,000.00 (36) Class A-4 Monthly Parity Deficit Amount (36) 0.00 (37) Class A-4 Regular Principal Payment Amount (37) 0.00 (38) Class A-4 Note Balance after Class A-4 Monthly Principal Payment (38) 160,910,000.00 (39) Class A-4 Pool Factor {(38)/(34)} (39) 100.00% (40) Original Class B Note Balance (40) 34,400,000.00 (41) Beginning Class B Note Balance (41) 34,400,000.00 (42) Class B Monthly Parity Deficit Amount (42) 0.00 (43) Class B Regular Principal Payment Amount (43) 0.00 (44) Class B Note Balance after Class B Monthly Principal Payment (44) 34,400,000.00 (45) Class B Pool Factor {(44)/(40)} (45) 100.00% (46) Original Class C Note Balance (46) 35,410,000.00 (47) Beginning Class C Note Balance (47) 35,410,000.00 (48) Class C Monthly Parity Deficit Amount (48) 0.00 (49) Class C Regular Principal Payment Amount (49) 0.00 (50) Class C Note Balance after Class C Monthly Principal Payment (50) 35,410,000.00 (51) Class C Pool Factor {(50)/(46)} (51) 100.00% (52) Original Class D Note Balance (52) 25,290,000.00 (53) Beginning Class D Note Balance (53) 25,290,000.00 (54) Class D Monthly Parity Deficit Amount (54) 0.00 (55) Class D Regular Principal Payment Amount (55) 0.00 (56) Class D Note Balance after Class D Monthly Principal Payment (56) 25,290,000.00 (57) Class D Pool Factor {(56)/(52)} (57) 100.00% (58) Original Class N Note Balance (58) 29,800,000.00 (59) Beginning Class N Note Balance (59) 0.00 (60) Class N Regular Principal Payment Amount (60) 0.00 (61) Class N Note Balance after Class N Monthly Principal Payment (61) 0.00 (62) Class N Pool Factor {(61)/(58)} (62) 0.00% Overcollateralization & Principal Payment Calculation (63) Overcollateralization in Dollars (63) 2,023,353.90 (64) Overcollateralization Target Amount (64) 2,023,353.90 (65) Total Available Cash (65) 22,887,825.03 (66) Distributions in priority to Regular PDA (66) (17,977,522.58) (67) Cash available to principal (67) 4,910,302.45 (68) Beginning of Period AAA through BBB Note Balance {sum of (17,23,29,35,41, 47, 53)} (68) 656,252,776.90 (69) Ending Collateral Balance {(9)} (69) 641,200,064.37 (70) OC Target Amount {(64)} (70) 2,023,353.90 (71) Required ProForma Note Balance (71) 639,176,710.47 (72) Excess (72) 17,076,066.43 (73) Regular PDA {lesser of (67) and (72)} (73) 2,023,353.90",
    "Reserve Account & Class N Reserve Account Reconciliation (a) Reserve Account Rollforward (74) Specified Reserve Account Amount {(14) * 0.50%} (74) 5,058,384.75 (75) Aggregate Note Balance after all distributions {sum of (20,26,32,38,44,50,56)} (75) 639,176,710.47 (76) Specified Reserve Amount {Lesser of (74),(75)} (76) 5,058,384.75 (77) Beginning of Period Reserve Account Balance (77) 5,058,384.75 (78) Amount withdrawn from the Reserve Account (78) 0.00 (79) Amount deposited to the Reserve Account (79) 0.00 (80) Ending Reserve Account Balance (80) 5,058,384.75 (b) Class N Reserve Account Rollforward (81) Specified Class N Reserve Account Amount (81) 2,529,192.37 (82) Aggregate Class N Note Balance after all distributions (82) 0.00 (83) Specified Class N Reserve Amount (83) 0.00 (84) Beginning of Period Class N Reserve Account Balance (84) 0.00 (85) Amount withdrawn from the Reserve Account (85) 0.00 (86) Amount deposited to the Reserve Account (86) 0.00 (87) Ending Class N Reserve Account Balance (87) 0.00 Performance Data for the Collection Period Loss Data (a) Gross Losses (88) Aggregate Gross Charged-Off Receivables losses as of the last day of the previous Collection Period (88) 9,412,260 (89) Gross Charged-Off Receivables losses occurring in current Collection Period {(7)} (89) 1,051,910 (90) Aggregate Gross Charged-Off Receivables losses as of the last day of the current Collection Period (90) 10,464,170 (b) Liquidation Proceeds (91) The aggregate amount of Liquidation Proceeds as of the last day of the previous Collection Period (91) 3,265,847 (92) Gross Liquidation Proceeds occurring in the current Collection Period {(11)} (92) 313,757 (93) Less Net Liquidation Expenses incurred in the current Collection Period (93) (38,804) (94) The aggregate amount of Liquidation Proceeds as of the last day of the current Collection Period (94) 3,540,800 (c) Net Losses (95) The aggregate amount of Net Charged-Off Receivables losses as of the last day of the previous Collection Period (95) 6,146,413 (96) Net Charged-Off Receivables losses occurring in current Collection Period {(7)-(11)-(93)} (96) 776,957 (97) The aggregate amount of Net Charged-Off Receivables losses as of the last day of the current Collection Period (97) 6,923,370 (d) Historical Net Loss Data Average Principal Balance Net Loss Amount Net Loss Percentage Net Losses in Third Preceding Collection Period 712,099,051 594,605 0.08% Net Losses in Second Preceding Collection Period 689,674,046 568,914 0.08% Net Losses in First Preceding Collection Period 668,338,042 943,104 0.14% Net Losses in Current Collection Period 649,738,098 776,957 0.12% Delinquency Data (d) The number of Receivables and the aggregate principal balance for which Obligors are delinquent as of the last day of the Collection Period Current Collection Period 15 Delinquency Bucket No. of Receivables Principal Balance (98) (98) 31-60 497 12,340,580.22 (99) (99) 61-90 255 6,350,848.99 (100) (100) 91-120 67 1,272,203.82 (101) (101) Total Delinquencies 819 19,963,633.03 (102) Receivables greater than 60 days delinquent at end of Collection Period (102) 1.19% (103) Delinquency Trigger Level (based on Current Collection Period) (103) 3.25% Statistical Data (e) Pool Statistics in the Collection Period Original Prev. Month Current (104) Weighted Average APR of the Receivables (104) 12.11% 12.22% 12.22% (105) Weighted Average Remaining Term of the Receivables (105) 72.00 59.69 58.72 (106) Weighted Average Original Term of the Receivables (106) 73.00 73.33 73.35 (107) Average Principal Balance (107) $26,073 $21,860 $21,591 (108) Net Losses in Period {(96)} (108) 0.00 943,104.02 776,957.24 (109) Aggregate Realized Losses {(97)} (109) 0.00 6,146,412.62 6,923,369.86 (110) Aggregate Realized Loss percentage {(97)/(14)} (110) 0.00% 0.61% 0.68% (111) Number of Receivables at End of Collection Period (111) 38,802 30,113 29,698 Extension Data (f) Collection Period Extension Data (112) Number of receivables extended in Collection Period (A) (112) 128 (113) Principal Balance of receivables extended in Collection Period (B) (113) 3,158,787.60 (114) Total number of receivables in Grantor Trust at beginning of Collection Period (C) (114) 30,113 (115) Pool Balance as of the beginning of the Collection Period (D) (115) 658,276,130.80 (116) Ratio of (A) over (C) (116) 0.43% (117) Ratio of (B) over (D) (117) 0.48% Amounts Deposited into the Collection Account Available Principal (118) Collections allocable to principal {(5)} (118) 16,024,156.47 (119) Current Period Liquidation Proceeds Gross of Servicer Liquidation Reimbursements {(11)} (119) 313,756.67 (120) Purchase Amount of Receivables (Purchased Receivables & receivables purchased pursuant to section 6.1) (120) 0.00 (121) Purchase Amount for Collateral Takeout & Unwinds (121) 0.00 (122) Total Collected Principal (122) 16,337,913.14 Collected Interest and Supplemental Servicing Fees (123) Collections allocable to interest {(10)} (123) 6,527,657.54 (124) Collections allocable to Supplemental Servicing Fees {(12)} (124) 22,254.35 (125) Total Collected Interest and Supplemental Servicing Fees (125) 6,549,911.89 (126) Excess amount withdrawn from Reserve Account {(78)} (126) 0.00 (127) Amount deposited to Collection Account (127) 22,887,825.03",
-   "(10) | Collections allocable to interest | (10) | 6,527,657.54"
+   "(10) | Collections allocable to interest | (10) | 6,527,657.54",
+   "(5) | Total collections allocable to principal & Units Paid in Full | (5) | 358 | 16,024,156.47",
+   "(118) | Collections allocable to principal {(5)} | (118) | 16,024,156.47"
   ],
   "expected": {
    "period_start": "2026-11-01",
@@ -744,7 +790,8 @@
    "late_91": 1272203.82,
    "late_121": null,
    "interest": 6527657.54,
-   "collected": null
+   "collected": null,
+   "principal": 16024156.47
   }
  },
  {
@@ -764,7 +811,9 @@
    "{106} Net losses during period | {106} | 147,267.46",
    "{108} Cumulative Net losses since Cut-off Date (end of period) | {108} | 147,267.46",
    "{109} Cumulative Net Loss Ratio (Net losses since the Cut-off Date / Pool Balance as of the Cut-off Date) | {109} | 0.01%",
-   "{27} Interest collected on Receivables | {27} | 17,070,194.32"
+   "{27} Interest collected on Receivables | {27} | 17,070,194.32",
+   "{23} Scheduled principal payments received | {23} | 5,495,862.52",
+   "{24} Partial and full prepayments received | {24} | 7,587,694.31"
   ],
   "expected": {
    "period_start": "2017-07-01",
@@ -786,7 +835,8 @@
    "late_91": 110766.36,
    "late_121": null,
    "interest": 17070194.32,
-   "collected": null
+   "collected": null,
+   "principal": 13083556.829999998
   }
  },
  {
@@ -807,7 +857,8 @@
    "{91} Net losses during period | {91} | 6,843,900.60",
    "{100} Cumulative Net losses since Cut-off Date (end of period) | {100} | 120,861,079.57",
    "{101} Cumulative Net Loss Ratio (Net losses since the Cut-off Date / Pool Balance as of the Cut-off Date) | {101} | 7.94%",
-   "{25} Interest collected on Receivables | {25} | 12,423,610.51"
+   "{25} Interest collected on Receivables | {25} | 12,423,610.51",
+   "{21} Principal Payments Received | {21} | 19,301,029.47"
   ],
   "expected": {
    "period_start": "2026-11-01",
@@ -829,7 +880,8 @@
    "late_91": 18760598.09,
    "late_121": 0.0,
    "interest": 12423610.51,
-   "collected": null
+   "collected": null,
+   "principal": 19301029.47
   }
  },
  {
@@ -851,7 +903,8 @@
    "{98} | 61-90 days | {98} | 104 | $2,427,301.26 | 0.75%",
    "{99} | 91-120 days | {99} | 11 | $265,035.00 | 0.08%",
    "{100} | over 120 days | {100} | 0 | $0.00 | 0.00%",
-   "{3} | Less amounts allocable to interest and fees | {3} | -$5,017,177.97"
+   "{3} | Less amounts allocable to interest and fees | {3} | -$5,017,177.97",
+   "{4} | Total cash principal amounts | {4} | $6,754,531.24"
   ],
   "expected": {
    "period_start": "2025-05-01",
@@ -873,7 +926,8 @@
    "late_91": 265035.0,
    "late_121": 0.0,
    "interest": 5017177.97,
-   "collected": null
+   "collected": null,
+   "principal": 6754531.24
   }
  },
  {
@@ -895,7 +949,8 @@
    "{99} | 61-90 days | {99} | 216 | $5,098,300.17 | 2.80%",
    "{100} | 91-120 days | {100} | 115 | $2,396,704.36 | 1.32%",
    "{101} | over 120 days | {101} | 42 | $1,127,925.58 | 0.62%",
-   "{3} | Less amounts allocable to interest and fees | {3} | -$2,725,689.07"
+   "{3} | Less amounts allocable to interest and fees | {3} | -$2,725,689.07",
+   "{4} | Total cash principal amounts | {4} | $4,546,235.30"
   ],
   "expected": {
    "period_start": "2026-10-01",
@@ -917,7 +972,8 @@
    "late_91": 2396704.36,
    "late_121": 1127925.58,
    "interest": 2725689.07,
-   "collected": null
+   "collected": null,
+   "principal": 4546235.3
   }
  },
  {
@@ -938,7 +994,8 @@
    "{101} | 61-90 days | {101} | 481 | $7,370,024.43 | 1.08%",
    "{102} | over 90 days | {102} | 12 | $190,541.01 | 0.03%",
    "{109} | Beginning of Period Aggregate Principal Balance | {109} | $695,558,389.75",
-   "{3} | Less amounts allocable to interest and fees | {3} | -$12,286,908.64"
+   "{3} | Less amounts allocable to interest and fees | {3} | -$12,286,908.64",
+   "{4} | Total cash principal amounts | {4} | $12,210,006.41"
   ],
   "expected": {
    "period_start": "2020-10-01",
@@ -960,7 +1017,8 @@
    "late_91": 190541.01,
    "late_121": null,
    "interest": 12286908.64,
-   "collected": null
+   "collected": null,
+   "principal": 12210006.41
   }
  },
  {
@@ -982,7 +1040,8 @@
    "{116} | 61-90 days | {116} | 1,387 | $32,828,425.36 | 3.73%",
    "{117} | 91-120 days | {117} | 697 | $15,409,380.95 | 1.75%",
    "{118} | over 120 days | {118} | 303 | $7,478,654.62 | 0.85%",
-   "{3} | Less amounts allocable to interest and fees | {3} | -$14,842,699.71"
+   "{3} | Less amounts allocable to interest and fees | {3} | -$14,842,699.71",
+   "{4} | Total cash principal amounts | {4} | $15,602,397.01"
   ],
   "expected": {
    "period_start": "2026-10-01",
@@ -1004,7 +1063,8 @@
    "late_91": 15409380.95,
    "late_121": 7478654.62,
    "interest": 14842699.71,
-   "collected": null
+   "collected": null,
+   "principal": 15602397.01
   }
  },
  {
@@ -1024,7 +1084,8 @@
    "Receivables 6089 Days Delinquent | 53 | 883,022",
    "Receivables 90119 Days Delinquent | 25 | 420,512",
    "Receivables 120150 Days Delinquent | 2 | 20,216",
-   "Interest Collections | 3,625,754.72"
+   "Interest Collections | 3,625,754.72",
+   "Principal Collections | 33,995,794.66"
   ],
   "expected": {
    "period_start": "2017-10-01",
@@ -1046,7 +1107,8 @@
    "late_91": 420512.0,
    "late_121": 20216.0,
    "interest": 3625754.72,
-   "collected": null
+   "collected": null,
+   "principal": 33995794.66
   }
  },
  {
@@ -1067,7 +1129,8 @@
    "Receivables 90 - 119 Days Delinquent | 28 | $337,037.11",
    "Receivables 120 - 150 Days Delinquent | 5 | $73,830.95",
    "Receivables 150+ Days Delinquent | 10 | $119,508.10",
-   "Interest Collections | $1,348,417.17"
+   "Interest Collections | $1,348,417.17",
+   "Principal Collections | $18,412,820.75"
   ],
   "expected": {
    "period_start": "2026-11-01",
@@ -1089,7 +1152,8 @@
    "late_91": 337037.11,
    "late_121": 193339.05,
    "interest": 1348417.17,
-   "collected": null
+   "collected": null,
+   "principal": 18412820.75
   }
  },
  {
@@ -1109,7 +1173,9 @@
    "61-90 Days Delinquent | 0.05% | 29 | 746,225.28",
    "91-120 Days Delinquent | 0.00% | 0 | 0.00",
    "Over 120 Days Delinquent | 0.00% | 0 | 0.00",
-   "Interest Collections | 3,453,404.92"
+   "Interest Collections | 3,453,404.92",
+   "Principal Collections | 33,923,801.73",
+   "Prepayments in Full | 17,255,391.17"
   ],
   "expected": {
    "period_start": "2017-02-01",
@@ -1131,7 +1197,8 @@
    "late_91": 0.0,
    "late_121": 0.0,
    "interest": 3453404.92,
-   "collected": null
+   "collected": null,
+   "principal": 51179192.9
   }
  },
  {
@@ -1151,7 +1218,9 @@
    "61-90 Days Delinquent | 0.26% | 44 | 1,685,598.47",
    "91-120 Days Delinquent | 0.02% | 4 | 124,088.16",
    "Over 120 Days Delinquent | 0.13% | 21 | 830,255.17",
-   "Interest Collections | 2,727,121.98"
+   "Interest Collections | 2,727,121.98",
+   "Principal Collections | 20,256,266.87",
+   "Prepayments in Full | 9,179,808.74"
   ],
   "expected": {
    "period_start": "2026-11-01",
@@ -1173,7 +1242,8 @@
    "late_91": 124088.16,
    "late_121": 830255.17,
    "interest": 2727121.98,
-   "collected": null
+   "collected": null,
+   "principal": 29436075.61
   }
  },
  {
@@ -1195,7 +1265,9 @@
    "{113} 31-60 days | {113} | 209 | 6,079,189 | 0.49%",
    "{114} 61-90 days | {114} | 44 | 1,153,912 | 0.09%",
    "{115} 91-120 days | {115} | 11 | 268,293 | 0.02%",
-   "{37} Interest Collections on Receivables during period (net of Liquidation Proceeds and Fees) | {37} | 2,798,359"
+   "{37} Interest Collections on Receivables during period (net of Liquidation Proceeds and Fees) | {37} | 2,798,359",
+   "{2} Collections on Receivables outstanding at end of period | {2} | 25,403,021",
+   "{3} Collections on Receivables paid off during period | {3} | 11,470,269"
   ],
   "expected": {
    "period_start": "2018-02-01",
@@ -1217,7 +1289,8 @@
    "late_91": 268293.0,
    "late_121": null,
    "interest": 2798359.0,
-   "collected": null
+   "collected": null,
+   "principal": 36873290.0
   }
  },
  {
@@ -1239,7 +1312,9 @@
    "{109} | 31-60 days | {109} | 202 | 9,156,748 | 0.89%",
    "{110} | 61-90 days | {110} | 42 | 1,251,341 | 0.12%",
    "{111} | 91-120 days | {111} | 15 | 562,120 | 0.05%",
-   "{36} | Interest Collections on Receivables during period (net of Liquidation Proceeds and Fees) | {36} | 6,136,417"
+   "{36} | Interest Collections on Receivables during period (net of Liquidation Proceeds and Fees) | {36} | 6,136,417",
+   "{2} | Collections on Receivables outstanding at end of period | {2} | 21,163,088",
+   "{3} | Collections on Receivables paid off during period | {3} | 12,427,835"
   ],
   "expected": {
    "period_start": "2026-10-01",
@@ -1261,7 +1336,8 @@
    "late_91": 562120.0,
    "late_121": null,
    "interest": 6136417.0,
-   "collected": null
+   "collected": null,
+   "principal": 33590923.0
   }
  },
  {
@@ -1279,7 +1355,10 @@
    "91-120 Days Delinquent | 0 | 0.00% | 0.00 | 0.00%",
    "121 Days or More Delinquent | 0 | 0.00% | 0.00 | 0.00%",
    "Collection Period: April 1, 2017 through April 30, 2017",
-   "Simple Interest Collections | 2,332,661.84"
+   "Simple Interest Collections | 2,332,661.84",
+   "Principal Collections",
+   "Principal Collections | 30,757,666.26",
+   "Prepayments in Full | 10,301,939.92"
   ],
   "expected": {
    "period_start": "2017-04-01",
@@ -1301,7 +1380,8 @@
    "late_91": 0.0,
    "late_121": 0.0,
    "interest": 2332661.84,
-   "collected": null
+   "collected": null,
+   "principal": 41059606.18
   }
  },
  {
@@ -1320,7 +1400,10 @@
    "91-120 Days Delinquent | 20 | 0.08% | 248,031.81 | 0.13%",
    "121 Days or More Delinquent | 0 | 0.00% | 0.00 | 0.00%",
    "Collection Period: November 1, 2026 through November 30, 2026",
-   "Simple Interest Collections | 821,247.33"
+   "Simple Interest Collections | 821,247.33",
+   "Principal Collections",
+   "Principal Collections | 14,664,358.37",
+   "Prepayments in Full | 3,289,672.57"
   ],
   "expected": {
    "period_start": "2026-11-01",
@@ -1342,7 +1425,8 @@
    "late_91": 248031.81,
    "late_121": 0.0,
    "interest": 821247.33,
-   "collected": null
+   "collected": null,
+   "principal": 17954030.939999998
   }
  },
  {
@@ -1364,7 +1448,8 @@
    "Cumulative Charge-Offs | Change in units from prior period | Cumulative Units | Cumulative Amount",
    "Net Loss | 403,830.32",
    "Cumulative Net Loss as a % of Initial Pool Balance | 0.03%",
-   "Interest Collections | 3,278,570.39"
+   "Interest Collections | 3,278,570.39",
+   "Principal Collections | 38,725,753.96"
   ],
   "expected": {
    "period_start": "2017-04-01",
@@ -1386,7 +1471,8 @@
    "late_91": 282251.56,
    "late_121": 0.0,
    "interest": 3278570.39,
-   "collected": null
+   "collected": null,
+   "principal": 38725753.96
   }
  },
  {
@@ -1408,7 +1494,8 @@
    "Net Loss | 18,025,304.59",
    "Cumulative Net Loss as a % of Initial Pool Balance | 0.94%",
    "Collection Period | November 2026",
-   "Interest Collections | 3,047,492.92"
+   "Interest Collections | 3,047,492.92",
+   "Principal Collections | 28,210,129.13"
   ],
   "expected": {
    "period_start": "2026-11-01",
@@ -1430,7 +1517,8 @@
    "late_91": 423548.51,
    "late_121": 0.0,
    "interest": 3047492.92,
-   "collected": null
+   "collected": null,
+   "principal": 28210129.13
   }
  },
  {
@@ -1450,7 +1538,10 @@
    "Principal Recoveries | 34,436.07 | 34,436.07",
    "Principal Net Loss / (Gain) | 439,201.38 | 735,167.32",
    "Cumulative Principal Net Loss / (Gain) as % of Cutoff Date Pool Balance | 0.049%",
-   "Interest Collections | 4,092,929.56 | Nonrecoverable Advances to the Servicer | 0.00"
+   "Interest Collections | 4,092,929.56 | Nonrecoverable Advances to the Servicer | 0.00",
+   "Principal Collections | 48,645,285.49 | (1) Total Servicing Fee | 1,176,940.74",
+   "Principal Collections | 31,672,419.29",
+   "Principal Collections attributable to Full Pay-offs | 16,972,866.20"
   ],
   "expected": {
    "period_start": "2018-08-01",
@@ -1472,7 +1563,8 @@
    "late_91": 0.0,
    "late_121": null,
    "interest": 4092929.56,
-   "collected": null
+   "collected": null,
+   "principal": 48645285.49
   }
  },
  {
@@ -1492,7 +1584,10 @@
    "Principal Recoveries | 344,249.45 | 33,608,569.11",
    "Principal Net Loss / (Gain) | (69,185.47) | 29,481,735.05",
    "Cumulative Principal Net Loss / (Gain) as % of Cutoff Date Pool Balance | 1.380%",
-   "Interest Collections | 478,326.47 | Nonrecoverable Advances to the Servicer | 0.00"
+   "Interest Collections | 478,326.47 | Nonrecoverable Advances to the Servicer | 0.00",
+   "Principal Collections | 11,460,901.07 | (1) Total Servicing Fee | 94,082.22",
+   "Principal Collections | 8,747,242.79",
+   "Principal Collections attributable to Full Pay-offs | 2,713,658.28"
   ],
   "expected": {
    "period_start": "2026-11-01",
@@ -1514,7 +1609,8 @@
    "late_91": 347935.95,
    "late_121": null,
    "interest": 478326.47,
-   "collected": null
+   "collected": null,
+   "principal": 11460901.07
   }
  },
  {
@@ -1534,7 +1630,8 @@
    "61-90 Days Delinquent | 412,285.51 | 20 | 0.04%",
    "91-120 Days Delinquent | 0.00 | 0 | 0.00%",
    "More than 120 Days | 0.00 | 0 | 0.00%",
-   "Interest Collections | 1,720,640.40"
+   "Interest Collections | 1,720,640.40",
+   "Principal Collections | 31,701,729.30"
   ],
   "expected": {
    "period_start": "2017-04-01",
@@ -1556,7 +1653,8 @@
    "late_91": 0.0,
    "late_121": 0.0,
    "interest": 1720640.4,
-   "collected": null
+   "collected": null,
+   "principal": 31701729.3
   }
  },
  {
@@ -1576,7 +1674,8 @@
    "61-90 Days Delinquent | 431,465.77 | 24 | 0.03%",
    "91-120 Days Delinquent | 88,035.56 | 5 | 0.01%",
    "More than 120 Days | 0.00 | 0 | 0.00%",
-   "Interest Collections | 4,575,606.13"
+   "Interest Collections | 4,575,606.13",
+   "Principal Collections | 40,856,879.33"
   ],
   "expected": {
    "period_start": "2026-11-01",
@@ -1598,7 +1697,8 @@
    "late_91": 88035.56,
    "late_121": 0.0,
    "interest": 4575606.13,
-   "collected": null
+   "collected": null,
+   "principal": 40856879.33
   }
  },
  {
@@ -1616,7 +1716,9 @@
    "31-60 Days Delinquent | 0.23% | 13 | 1,899,739.99",
    "61-90 Days Delinquent | 0.04% | 2 | 308,623.81",
    "91-120 Days Delinquent | 0.00% | - | -",
-   "Interest Payments Received | 5,393,892.39"
+   "Interest Payments Received | 5,393,892.39",
+   "Principal Payments Received | 11,642,325.81",
+   "Prepayments of Principal Received | 30,706,236.89"
   ],
   "expected": {
    "period_start": "2026-11-01",
@@ -1638,7 +1740,8 @@
    "late_91": 0.0,
    "late_121": null,
    "interest": 5393892.39,
-   "collected": null
+   "collected": null,
+   "principal": 42348562.7
   }
  },
  {
@@ -1656,7 +1759,9 @@
    "31-60 Days Delinquent | 0.23% | 13 | 1,899,739.99",
    "61-90 Days Delinquent | 0.04% | 2 | 308,623.81",
    "91-120 Days Delinquent | 0.00% | - | -",
-   "Interest Payments Received | 5,393,892.39"
+   "Interest Payments Received | 5,393,892.39",
+   "Principal Payments Received | 11,642,325.81",
+   "Prepayments of Principal Received | 30,706,236.89"
   ],
   "expected": {
    "period_start": "2026-11-01",
@@ -1678,7 +1783,8 @@
    "late_91": 0.0,
    "late_121": null,
    "interest": 5393892.39,
-   "collected": null
+   "collected": null,
+   "principal": 42348562.7
   }
  },
  {
@@ -1698,7 +1804,9 @@
    "{99} Net losses during period | {99} | 457,043.21",
    "{108} Cumulative Net losses since Cut-off Date (end of period) | {108} | 534,403.08",
    "{109} Cumulative Net Loss Ratio (Net losses since the Cut-off Date / Pool Balance as of the Cut-off Date) | {109} | 0.04%",
-   "{27} Interest collected on Receivables | {27} | 15,941,630.89"
+   "{27} Interest collected on Receivables | {27} | 15,941,630.89",
+   "{23} Scheduled principal payments received | {23} | 14,344,094.60",
+   "{24} Partial and full prepayments received | {24} | 12,116,702.34"
   ],
   "expected": {
    "period_start": "2017-03-01",
@@ -1720,7 +1828,8 @@
    "late_91": 100448.7,
    "late_121": null,
    "interest": 15941630.89,
-   "collected": null
+   "collected": null,
+   "principal": 26460796.939999998
   }
  },
  {
@@ -1741,7 +1850,8 @@
    "{104} Net losses during period | {104} | 8,323,592.86",
    "{106} Cumulative Net losses since Cut-off Date (end of period) | {106} | 84,476,034.07",
    "{107} Cumulative Net Loss Ratio (Net losses since the Cut-off Date / Pool Balance as of the Cut-off Date) | {107} | 4.40%",
-   "{26} Interest collected on Receivables | {26} | 17,562,114.54"
+   "{26} Interest collected on Receivables | {26} | 17,562,114.54",
+   "{22} Principal Payments Received | {22} | 30,958,632.13"
   ],
   "expected": {
    "period_start": "2026-11-01",
@@ -1763,7 +1873,8 @@
    "late_91": 17551304.14,
    "late_121": 0.0,
    "interest": 17562114.54,
-   "collected": null
+   "collected": null,
+   "principal": 30958632.13
   }
  },
  {
@@ -1782,7 +1893,9 @@
    "60-89 Days Delinquent | 0.09% | 77 | 0.10% | $1,487,342.65",
    "90-119 Days Delinquent | 0.02% | 20 | 0.03% | $387,149.70",
    "120 or more Days Delinquent | 0.00% | 0 | 0.00% | $0.00",
-   "Interest Payments Received | $2,588,516.24"
+   "Interest Payments Received | $2,588,516.24",
+   "Principal Payments Received | $37,027,012.20",
+   "Prepayments in Full | $13,593,181.55"
   ],
   "expected": {
    "period_start": "2017-04-01",
@@ -1804,7 +1917,8 @@
    "late_91": 387149.7,
    "late_121": 0.0,
    "interest": 2588516.24,
-   "collected": null
+   "collected": null,
+   "principal": 50620193.75
   }
  },
  {
@@ -1823,7 +1937,9 @@
    "90-119 Days Delinquent | 0.06% | 20 | 0.10% | $363,159.00",
    "120 or more Days Delinquent | 0.00% | 0 | 0.00% | $0.00",
    "for the Collection Period November 01, 2026 through November 30, 2026",
-   "Interest Payments Received | $1,806,985.07"
+   "Interest Payments Received | $1,806,985.07",
+   "Principal Payments Received | $18,236,805.01",
+   "Prepayments in Full | $5,315,570.55"
   ],
   "expected": {
    "period_start": "2026-11-01",
@@ -1845,7 +1961,8 @@
    "late_91": 363159.0,
    "late_121": 0.0,
    "interest": 1806985.07,
-   "collected": null
+   "collected": null,
+   "principal": 23552375.560000002
   }
  },
  {
@@ -1863,7 +1980,9 @@
    "Principal Recoveries | 0.00 | 0.00",
    "Cumulative Net Loss Ratio (Based on initial Cut-Off Date balance) | 0.01% | 0.00%",
    "Net Charge-Offs as a $ amount of EOP Outstanding | 34,512.76 | 0.00",
-   "Interest Collections | 1,464,078.45"
+   "Interest Collections | 1,464,078.45",
+   "Principal Collections | 10,835,496.83",
+   "Prepayments in Full | 8,531,273.97"
   ],
   "expected": {
    "period_start": "2017-10-01",
@@ -1885,7 +2004,8 @@
    "late_91": 13771.2,
    "late_121": null,
    "interest": 1464078.45,
-   "collected": null
+   "collected": null,
+   "principal": 19366770.8
   }
  },
  {
@@ -1903,7 +2023,9 @@
    "Principal Recoveries | $27,576.22 | $12,765.60 | $33,722.19 | $38,979.35",
    "Cumulative Net Loss Ratio (Based on initial Cut-Off Date balance) | 0.16% | 0.16% | 0.16% | 0.16%",
    "Net Charge-Offs as a $ amount of EOP Outstanding | -$7,286.43 | -$2,796.89 | -$15,925.37 | $4,730.37",
-   "Interest Collections | $220,027.76"
+   "Interest Collections | $220,027.76",
+   "Principal Collections | $2,753,002.44",
+   "Prepayments in Full | $1,577,787.37"
   ],
   "expected": {
    "period_start": "2022-08-01",
@@ -1925,7 +2047,8 @@
    "late_91": 2152.85,
    "late_121": null,
    "interest": 220027.76,
-   "collected": null
+   "collected": null,
+   "principal": 4330789.8100000005
   }
  },
  {
@@ -1943,7 +2066,9 @@
    "109 | Cumulative Net Loss Ratio (Cumulative Net Principal Losses divided by $1,444,931,385.44) | 0.09%",
    "111 | 31 - 60 Days Delinquent | 0.42% | 250 | 5,521,318.78",
    "112 | 61 - 90 Days Delinquent | 0.06% | 34 | 782,964.75",
-   "23 | Scheduled Interest Payments Received | 3,861,780.17"
+   "23 | Scheduled Interest Payments Received | 3,861,780.17",
+   "22 | Scheduled Principal Payments Received | 24,774,735.98",
+   "24 | Prepayments of Principal Received | 20,111,426.27"
   ],
   "expected": {
    "period_start": "2018-08-01",
@@ -1965,7 +2090,8 @@
    "late_91": null,
    "late_121": null,
    "interest": 3861780.17,
-   "collected": null
+   "collected": null,
+   "principal": 44886162.25
   }
  },
  {
@@ -1984,7 +2110,9 @@
    "112 | 31 - 60 Days Delinquent | 2.23% | 278 | 4,328,837.06",
    "113 | 61 - 90 Days Delinquent | 0.49% | 64 | 955,428.92",
    "114 | 91-120 Days Delinquent1 | 0.00% | - | -",
-   "24 | Scheduled Interest Payments Received | 894,753.52"
+   "24 | Scheduled Interest Payments Received | 894,753.52",
+   "Scheduled Principal Payments Received | 12,739,671.87",
+   "25 | Prepayments of Principal Received | 3,871,246.18"
   ],
   "expected": {
    "period_start": "2026-10-31",
@@ -2006,7 +2134,8 @@
    "late_91": 0.0,
    "late_121": null,
    "interest": 894753.52,
-   "collected": null
+   "collected": null,
+   "principal": 16610918.049999999
   }
  },
  {
@@ -2025,7 +2154,8 @@
    "Recoveries | 186,356.93",
    "Aggregate Net Losses/(Gains) - November 2019 | 319,665.99",
    "Cumulative Net Loss as a % of Aggregate Starting Principal Balance | 0.06%",
-   "Collections | 20,951,607.27"
+   "Collections | 20,951,607.27",
+   "Principal Payments | 15,542,649.06 | 335"
   ],
   "expected": {
    "period_start": "2019-11-01",
@@ -2047,7 +2177,8 @@
    "late_91": 1078809.33,
    "late_121": 0.0,
    "interest": null,
-   "collected": 20951607.27
+   "collected": 20951607.27,
+   "principal": 15542649.06
   }
  },
  {
@@ -2066,7 +2197,8 @@
    "Recoveries | 1,874,645.38",
    "Aggregate Net Losses/(Gains) - October 2026 | 1,909,792.98",
    "Cumulative Net Loss as a % of Aggregate Starting Principal Balance | 0.34%",
-   "Collections | 25,864,094.11"
+   "Collections | 25,864,094.11",
+   "Principal Payments | 18,907,300.79 | 525"
   ],
   "expected": {
    "period_start": "2026-10-01",
@@ -2088,7 +2220,8 @@
    "late_91": 2968259.86,
    "late_121": 0.0,
    "interest": null,
-   "collected": 25864094.11
+   "collected": 25864094.11,
+   "principal": 18907300.79
   }
  },
  {
@@ -2109,7 +2242,8 @@
    "Recoveries | 435,058.40",
    "Aggregate Net Losses/(Gains) - May 2017 | 259,654.88",
    "Cumulative Net Loss as a % of Aggregate Starting Principal Balance | 0.03%",
-   "Collections | 44,291,721.77"
+   "Collections | 44,291,721.77",
+   "Principal Payments | 39,048,054.80 | 981"
   ],
   "expected": {
    "period_start": "2017-05-01",
@@ -2131,7 +2265,8 @@
    "late_91": 523812.15,
    "late_121": 0.0,
    "interest": null,
-   "collected": 44291721.77
+   "collected": 44291721.77,
+   "principal": 39048054.8
   }
  },
  {
@@ -2152,7 +2287,8 @@
    "Recoveries | 618,258.90",
    "Aggregate Net Losses/(Gains) - October 2026 | 311,633.21",
    "Cumulative Net Loss as a % of Aggregate Starting Principal Balance | 0.88%",
-   "Collections | 26,829,694.39"
+   "Collections | 26,829,694.39",
+   "Principal Payments | 23,230,208.83 | 512"
   ],
   "expected": {
    "period_start": "2026-10-01",
@@ -2174,7 +2310,8 @@
    "late_91": 1146453.83,
    "late_121": 0.0,
    "interest": null,
-   "collected": 26829694.39
+   "collected": 26829694.39,
+   "principal": 23230208.83
   }
  }
 ]

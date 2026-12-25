@@ -102,6 +102,10 @@ def reports(res: Results, checks: list[dict]) -> None:
         add(f"{kind}.ours", ours, fmt_big(ours), f"{words}, loan files"), add(f"{kind}.theirs", theirs, fmt_big(theirs), f"{words}, monthly reports, same months")
         add(f"{kind}.deals", len(g), fmt_int(len(g)), f"deals compared on {words}")
         add(f"{kind}.gap", abs(ours / theirs - 1), fmt_pct(abs(ours / theirs - 1), 1), f"difference in {words}, share of the reports' total")
+    g = t[t.principal_theirs > 0]
+    ours, theirs = float(g.principal_ours.sum()), float(g.principal_theirs.sum())
+    add("principal.ours", ours, fmt_big(ours), "principal borrowers paid, loan files"), add("principal.theirs", theirs, fmt_big(theirs), "principal borrowers paid, monthly reports, same months")
+    add("principal.deals", len(g), fmt_int(len(g)), "deals compared on the principal borrowers paid"), add("principal.gap", abs(ours / theirs - 1), fmt_pct(abs(ours / theirs - 1), 2), "difference in the principal paid, share of the reports' total")
     share = float((t.money_missing * t.pool).sum() / t.pool.sum())
     add("missing.share", share, fmt_pct(share, 3), "loan balances with no payment, loss or buyback to show for them, share of every pool")
     add("missing.worst", float(t.money_missing.max()), fmt_pct(t.money_missing.max(), 2), "the same on the deal where it is largest, share of its pool")

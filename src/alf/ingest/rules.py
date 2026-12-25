@@ -19,7 +19,7 @@ from . import loans as L
 from .loans import FLOWS, History
 
 LOANS, MONTHS, POOL = config.LAKE / "loans", config.LAKE / "loan_months", config.LAKE / "pool_months"
-RULES = 11                                         # raised when a rule changes, so stored deals are worked out again
+RULES = 12                                         # raised when a rule changes, so stored deals are worked out again
 POOL_SUMS = ("chargeoff", "recovery", "end_balance", "interest", "principal", "repo_proceeds", "repurchase", "adjustment", "other")
 LEAST_CHARGEOFF = 10_000                           # $100: a smaller write-off is a leftover at payoff, not a default
 
@@ -27,6 +27,8 @@ LEAST_CHARGEOFF = 10_000                           # $100: a smaller write-off i
 ADJUSTMENT_IS_PRINCIPAL = ("world-omni", "world-omni-select", "hyundai", "mercedes-benz", "capital-one")
 ADJUSTMENT_IS_LOSS = ("volkswagen",)
 ADJUSTMENT_REPEATS = ("bmw",)                      # the part of the principal that was paid early, shown a second time
+ADJUSTMENT_HOLDS_PRINCIPAL = ("carmax",)           # until September 2021 part of a payment sits there, mostly at payoff
+CANCELLED_WAS_NOT_PAID = ("carvana",)              # principal on a written-off loan with an adjustment that takes it away
 PRINCIPAL_IS_THE_DROP = ("bmw",)                   # files principal a few dollars off, and 0.4% of the pool too much in month 1
 PAID_BEFORE_CUTOFF = 0.001                         # the share of a pool that has to be missing in month 1 before it means that
 # Lenders whose recovery column leaves out what repossessed cars sold for, which has a column of its own.
@@ -83,7 +85,10 @@ def alike(h: History, opening: np.ndarray, lender: str = "", first_period: int =
        negative proceeds only. That cost comes off recoveries, unless the recovery column shows it too.
        Carvana's files up to December 2021 hold each sale twice in the recovery column, so one comes off.
     4. The adjustment column holds payments that were reversed or refunded. They come off principal. On a
-       loan already charged off the column means something else, and settle() deals with it.
+       loan already charged off the column means something else, and settle() deals with it. At CarMax it
+       also holds part of what was paid, which its reports count as principal collected, so it is added. When
+       Carvana sells a loan it has written off, the file shows the whole balance as principal and cancels it.
+       Its reports count neither, so both are dropped.
     5. An adjustment the balance never followed changed nothing, so it is dropped. Drive 2020-1 files the
        whole balance of 198 loans that way in one month, and the loans carry on as before.
     6. California Republic shows a recovery a second time as principal.
@@ -118,10 +123,19 @@ def alike(h: History, opening: np.ndarray, lender: str = "", first_period: int =
     written = np.zeros(here.shape, np.int64)
     written[:, 1:] = np.cumsum(np.maximum(off, 0), axis=1, dtype=np.int64)[:, :-1]
     finished = (written > 0) & (before <= 0)
+    followed = np.abs(left - prin - off - adj) <= 100                       # the balance moved by the adjustment too
+    held = here & (adj > 0) & followed & (lender in ADJUSTMENT_HOLDS_PRINCIPAL)
+    notes["principal_in_adjustments_cents"] = int(adj[held].sum(dtype=np.int64))
+    prin[held] += adj[held]
+    adj[held] = 0
+    never = np.where(here & finished & (adj < 0) & (prin > 0) & (lender in CANCELLED_WAS_NOT_PAID), np.minimum(prin, -adj), 0)
+    notes["principal_cancelled_cents"] = int(never.sum(dtype=np.int64))
+    prin -= never
+    adj += never
     if lender in ADJUSTMENT_IS_PRINCIPAL:
         wrong = here & (adj != 0)
     else:
-        wrong = here & ~finished & (adj < 0) & (np.abs(left - prin - off - adj) <= 100)
+        wrong = here & ~finished & (adj < 0) & followed
     notes["payments_taken_back_cents"] = int(adj[wrong].sum(dtype=np.int64))
     prin[wrong] += adj[wrong]
     adj[wrong] = 0

@@ -17,7 +17,7 @@ DEAL_MONTHS = config.LAKE / "deal_months"
 SCHEMA = pa.schema([("deal", pa.string()), ("period", pa.int32()), ("period_start", pa.date32()), ("period_end", pa.date32()),
                     ("accession", pa.string()), ("form", pa.string()), ("filed", pa.date32()), ("accepted", pa.timestamp("ms")),
                     ("cik", pa.int64()), ("times_filed", pa.int16()),
-                    *[(name, pa.float64()) for name in (*reports.FIELDS, *reports.CAME_IN)], ("servicing_fee", pa.float64()), ("cum_basis", pa.string())])
+                    *[(name, pa.float64()) for name in (*reports.FIELDS, *reports.MONEY_IN)], ("servicing_fee", pa.float64()), ("cum_basis", pa.string())])
 
 
 # The loan files of these lenders leave out what repossessed cars sold for, so their net loss cannot be
@@ -110,6 +110,17 @@ def yearly_fee(rows: list[dict]) -> float | None:
     return round(round(first["servicing_fee"] / covers / reports.FEE_STEP) * reports.FEE_STEP, 4)
 
 
+def running_scale(told: list[float | None], ours: list[float]) -> list[float | None]:
+    """Recoveries in the reports over recoveries in the loan files, both added up as far as each month. Nothing until
+    both have some, or while the reports leave them out in more than one month in ten."""
+    top, bottom, said, out = 0.0, 0.0, 0, []
+    for n, (t, o) in enumerate(zip(told, ours, strict=True), 1):
+        if t is not None and t == t:
+            top, bottom, said = top + t, bottom + o, said + 1
+        out.append(top / bottom if top > 0 and bottom > 0 and said >= 0.9 * n else None)
+    return out
+
+
 def loan_count(ours: int, rows: list[dict], in_prospectus: int | None) -> float | None:
     """The deal's own number of loans, for the check. Reports misprint it: Carvana 2022-P2 gives another count
     from its second month on. So a match with the first report, with most of them or with the prospectus will do."""
@@ -196,18 +207,22 @@ def _loan_totals(deal: str) -> tuple[dict[int, dict], dict]:
 
 
 def came_in(files: dict[int, dict], rows: dict[int, dict]) -> dict:
-    """What came in, by the loan files and by the reports, over the same months: interest where the reports have a line
-    for it, and otherwise everything collected. A report covers every month since the one before it, which matters for
-    a first report on two months. This is for looking and not a check a deal has to pass, because lenders differ on
-    what they count here: extension fees, or a first report that starts halfway through a month."""
+    """What came in, by the loan files and by the reports, over the same months: principal, and interest where the
+    reports have a line for it or else everything collected. A report covers every month since the one before it, which
+    matters for a first report on two months. This is for looking and not a check a deal has to pass, because lenders
+    differ on what they count here: extension fees, or a first report that starts halfway through a month."""
     kind = next((k for k in reports.CAME_IN if any(r.get(k) is not None for r in rows.values())), None)
     ours, theirs, before = 0.0, 0.0, min(files, default=0) - 1
+    paid, said = 0.0, 0.0
     for p in sorted(rows):
         got, before = [files[q] for q in range(before + 1, p + 1) if q in files], p
         if kind and got and rows[p].get(kind) is not None:
             ours += sum(f["interest"] if kind == "interest" else f["interest"] + f["principal"] + f["recovery"] + f["repurchase"] for f in got) / 100
             theirs += rows[p][kind]
-    return {"came_in": kind, "came_in_ours": ours, "came_in_theirs": theirs}
+        if got and rows[p].get(reports.PAID_DOWN) is not None:
+            paid += sum(f["principal"] for f in got) / 100
+            said += rows[p][reports.PAID_DOWN]
+    return {"came_in": kind, "came_in_ours": ours, "came_in_theirs": theirs, "principal_ours": paid, "principal_theirs": said}
 
 
 def reconcile(deal: str, loans_in_prospectus: int | None = None, balance_in_prospectus: float | None = None) -> dict:
