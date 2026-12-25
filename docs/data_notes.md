@@ -109,7 +109,16 @@ accession number.
 
 **Small write-offs.** Lenders write off a few dollars on many loans that pay off. In 26 test deals,
 98.8% of 10,694 write-offs under $25 carry the code for a payoff, and 99.2% of 108,463 write-offs of
-$1,000 or more carry the code for a charge-off. A charge-off here is $100 or more.
+$1,000 or more carry the code for a charge-off. A charge-off here is $100 or more. Even so, 13,091 of 2,198,765 charge-offs
+are for less than a tenth of what the loan owed: 17.9% of Capital One's, 12.7% of BMW's, 12.2% of Ford's, 7.7% of Ally's and at
+most 5.4% at any other lender. They count like the rest.
+
+**Cars sold before the charge-off.** Some lenders sell the repossessed car first, book what it brought as principal, and write
+off only what is left. Their charge-offs and recoveries both look small, and dividing one by the other says little came back.
+So wherever a recovery rate is shown, principal booked in the month a loan was charged off, $665 million in all, is added to
+both. That moves Ford's from 21.9% to 61.6%, BMW's from 11.1% to 67.3%, Capital One's from 63.6% to 77.2%, Fifth Third's from
+39.8% to 52.6% and Hyundai's from 51.8% to 56.8%. Other lenders move by three points or less. Net losses and returns are the
+same either way, because the money is counted once in both. Ally's reports print no charge-offs, so it has no rate.
 
 **Loans that come back.** When a written-off loan returns with a balance, its charge-off is taken back
 in that month. A payoff that bounced is not the end of a loan: 8 to 79 loans a deal.
@@ -180,6 +189,14 @@ most to one lender's (World Omni Select).
 - **Exeter's own money in five deals.** Exeter's affiliate EFCAR, LLC paid $120.5 million in cash into Exeter 2022-2 to 2022-6 in
   March 2023, August and October 2025, and September and October 2026, and Exeter gave up $14.2 million of servicing fees on 2022-1 to
   2022-4. The reports print each payment. It went to the bonds. It isn't part of any loan's return or of a deal's losses.
+- **Honda's supplement accounts.** Many Honda loans carry a subsidized rate too low to pay the bonds' interest and the fee, so all 37 Honda
+  deals were sold with cash in a yield supplement account, and part of it is paid out every month: $3.6 billion so far. Other lenders sell fewer bonds against such loans
+  and need no account. The workbook counts this cash in the month it was paid. The first version left it out, and showed bonds unpaid on
+  finished Honda deals that had been paid in full.
+- **Cash from before the first file.** On 152 deals the balances in the first loan file differ from the pool at the cutoff by more than
+  0.02%, by 0.4% on average and 1.9% at most, because the deal was cut off in the middle of a month or some days before the file begins.
+  The workbook's first month covers everything from the cutoff on, with the principal that brings the pool at cutoff down to the month's
+  closing balance and the interest printed in the first report. Returns start from the loan files' own opening balances and need no such step.
 - **Principal.** 481 deals' reports have a line for the principal borrowers paid, $460.6 billion in all, and their loan
   files hold $461.4 billion. Only Ally has no such line. Most of the $774 million between them has a reason. AmeriCredit's,
   GM Financial's, Hyundai's and World Omni's first reports start at a cutoff in the middle of a month and the files cover all of
