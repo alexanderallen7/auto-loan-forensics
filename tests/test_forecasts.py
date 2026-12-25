@@ -36,9 +36,25 @@ def test_the_five_numbers_known_before_the_reader_was_written(deal, life, to_cal
 def test_a_curve_never_goes_down_and_ends_at_the_total():
     for case in CHECKED:
         got = F.find("\n".join(case["passage"]))
-        assert all(b >= a - 1e-9 for a, b in zip(got.curve, got.curve[1:])), case["deal"]
+        rising = got.curve[:-3] if got.timing == "years of defaults" else got.curve          # the last recoveries come after the last defaults
+        assert all(b >= a - 1e-9 for a, b in zip(rising, rising[1:])), case["deal"]
         ends = [x for x in (got.life, got.to_call) if x]          # some tables run to the call, others to the last loan
         assert min(abs(got.curve[-1] / x - 1) for x in ends) < 0.012, case["deal"]
+
+
+def test_a_timetable_of_defaults_is_turned_into_net_losses():
+    """CarMax says when loans default, and that half of each comes back three months later. Early on its net loss runs ahead of the timetable."""
+    lines = ["an assumed cumulative net loss rate as a percentage of the Pool Balance as of the Cutoff Date of 2.00%;",
+             "a default timing curve that assumes that 50% of defaults occur in the first year after the Closing Date and 50% of defaults occur in the second year after the Closing Date;",
+             "a recovery rate on defaulted Receivables of 50% of the outstanding principal balance thereof, with a lag time between default and recovery of three months;"]
+    got = F.find("\n".join(lines))
+    share = lambda month: got.curve[month - 1] / 0.02
+    assert [share(m) for m in (3, 12, 24, 27)] == pytest.approx([0.25, 0.625, 1.125, 1.0]) and len(got.curve) == 27         # by month 3 nothing has come back yet
+    assert max(got.curve) == got.curve[23] and got.life == 0.02
+    as_losses = F.find("\n".join([lines[0], lines[1].replace("default", "loss").replace("losss", "losses"), lines[2]]))                   # its first prospectus timed losses
+    assert as_losses.timing == "years" and as_losses.curve[11] == pytest.approx(0.01)
+    no_recoveries = F.find("\n".join(lines[:2]))                                      # Nissan gives no recovery rate, so its timetable is used as it stands
+    assert no_recoveries.timing == "years" and no_recoveries.curve[11] == pytest.approx(0.01)
 
 
 def test_no_number_is_made_up_where_the_lender_gives_none():

@@ -44,7 +44,7 @@ class Forecast:
     basis: str                               # what the lender's number covers: "life", "to call" or "table only"
     life: float                              # share of the pool lost, start to finish
     to_call: float | None                    # share lost by the date the deal is expected to be called
-    timing: str                              # "monthly table", "ranges of months", "years" or "none"
+    timing: str                              # "monthly table", "ranges of months", "years", "years of defaults" or "none"
     curve: list[float]                       # share of the pool lost by the end of month 1, 2, 3...
     sentence: str
     line: int
@@ -112,6 +112,18 @@ def _years(text: str) -> list[float]:
     return [shares[y] / 12 for y in sorted(shares) for _ in range(12)]
 
 
+DEFAULTS = re.compile(rf"{PCT} of (?:the )?defaults(?: will)? occur", re.I)
+LAG = re.compile(r"lag time between default and recovery of (\w+) months", re.I)
+
+
+def _net_of_recoveries(defaults: list[float], back: float, lag: int) -> list[float]:
+    """Running defaults, as shares of all of them, turned into running net losses as shares of the final net loss.
+    `back` is recovered on each one, `lag` months later. The last recoveries come after the last defaults, so
+    the net loss is at its highest just before they do."""
+    by = lambda month: 0.0 if month <= 0 else defaults[min(month, len(defaults)) - 1]
+    return [(by(m) - back * by(m - lag)) / (1 - back) for m in range(1, len(defaults) + lag + 1)]
+
+
 def _running(parts: list[float]) -> list[float]:
     out, total = [], 0.0
     for p in parts:
@@ -171,14 +183,20 @@ def _read(kind: str, hit: re.Match, lines: list[str], i: int) -> Forecast:
         parts, timing = _ranges(after), "ranges of months"
         if not parts:
             # only sentences about these losses: the paragraph itself and the one after it
-            parts, timing = _years(" ".join([lines[i][hit.start():], *lines[i + 1:i + 3]])), "years"
+            words = " ".join([lines[i][hit.start():], *lines[i + 1:i + 3]])
+            parts, timing = _years(words), "years"
         if parts:
             if abs(sum(parts) - 1) > 0.011:
                 raise ValueError(f"the timing adds up to {sum(parts):.4f}")
-            curve = [round(s * life, 8) for s in _running(parts)]
+            shares = _running(parts)
+            near = " ".join(lines[i:i + 5])
+            back, lag = _terms(near).get("recovery_rate"), LAG.search(near)
+            if timing == "years" and DEFAULTS.search(words) and back and lag:          # CarMax says when loans default, and when the money comes back
+                shares, timing = _net_of_recoveries(shares, back, COUNT[lag[1].lower()]), "years of defaults"
+            curve = [round(s * life, 8) for s in shares]
         else:
             timing = "none"
-    if curve and any(b < a - 1e-9 for a, b in zip(curve, curve[1:])):
+    if curve and timing != "years of defaults" and any(b < a - 1e-9 for a, b in zip(curve, curve[1:])):
         raise ValueError("the loss curve goes down")
     context = "\n".join(lines[max(0, i - 25):i + NEAR])
     return Forecast(kind, life, to_call, timing, curve, _sentence(lines[i], hit), i, _terms(context))
