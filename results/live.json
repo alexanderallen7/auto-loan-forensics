@@ -23,6 +23,24 @@
   "text": "247",
   "value": 247
  },
+ "live.published.above": {
+  "note": "how many of them have already lost more than that",
+  "source": "update.publish",
+  "text": "16",
+  "value": 16
+ },
+ "live.published.above_end": {
+  "note": "how many are forecast to by the end",
+  "source": "update.publish",
+  "text": "28",
+  "value": 28
+ },
+ "live.published.deals": {
+  "note": "deals still reporting that have a forecast and a loss their lender published for their whole life",
+  "source": "update.publish",
+  "text": "152",
+  "value": 152
+ },
  "live.scored": {
   "note": "stored forecasts that have come due",
   "source": "update.publish",

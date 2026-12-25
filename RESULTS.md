@@ -9,23 +9,23 @@ The exact value behind every number is in [results/results.json](results/results
 Keys that start with `live.` are recomputed by the weekly job and change from week to week.
 Every other key is a study number and changes only when the study is rerun.
 
-- [case](#case): the two deals the case studies follow. 37 numbers.
-- [crosscheck](#crosscheck): late payments counted here against LoanTape's published rates. 68 numbers.
-- [data](#data): what was found, downloaded and checked. 27 numbers.
+- [case](#case): the two deals the case studies follow. 45 numbers.
+- [crosscheck](#crosscheck): late payments counted here against LoanTape's published rates. 72 numbers.
+- [data](#data): what was found, downloaded and checked. 47 numbers.
 - [databricks](#databricks): the same tables on Databricks. 7 numbers.
 - [deal](#deal): every deal. 4,926 numbers.
-- [excel](#excel): the Excel model. 125 numbers.
-- [foresight](#foresight): forecasts of a deal's losses made on the day it was sold. 604 numbers.
-- [lender](#lender): every lender program. 387 numbers.
-- [live](#live): the weekly update. 5 numbers.
-- [model](#model): models of which loans would be charged off. 1,187 numbers.
-- [open](#open): forecasts for deals that are still running. 57 numbers.
+- [excel](#excel): the Excel model. 161 numbers.
+- [foresight](#foresight): forecasts of a deal's losses made on the day it was sold. 718 numbers.
+- [lender](#lender): every lender program. 391 numbers.
+- [live](#live): the weekly update. 8 numbers.
+- [model](#model): models of which loans would be charged off. 2,080 numbers.
+- [open](#open): forecasts for deals that are still running. 75 numbers.
 - [plan](#plan): changes to the analysis plan. 4 numbers.
-- [powerbi](#powerbi): the Power BI report. 1,272 numbers.
-- [pricing](#pricing): returns after losses. 2,390 numbers.
+- [powerbi](#powerbi): the Power BI report. 1,260 numbers.
+- [pricing](#pricing): returns after losses. 3,141 numbers.
 - [rule](#rule): limits fixed in the plan or the code. 14 numbers.
 - [stress](#stress): how far the answers move without one lender, or with a part of the loss forecast off. 69 numbers.
-- [trace](#trace): the search for information from after the sale. 43 numbers.
+- [trace](#trace): the search for information from after the sale. 44 numbers.
 - [validation](#validation): the same work done again in R. 20 numbers.
 
 
@@ -40,13 +40,17 @@ The two deals the case studies follow.
 | `case.exeter.best_band` | 14% to 16% | 14% to 16% | `cases.one` | exeter-2022-1: rate band with the highest return |
 | `case.exeter.best_return` | 8.2% | 0.0823143 | `cases.one` | exeter-2022-1: yearly return after losses in the rate band with the highest return |
 | `case.exeter.charged_off` | 44 | 0.44383 | `cases.one` | exeter-2022-1: loans charged off, of every 100 |
+| `case.exeter.fees` | $2.9 million | 2.94101e+06 | `cases.one` | exeter-2022-1: servicing fees the lender gave up |
 | `case.exeter.gone` | 36 | 0.358228 | `cases.one` | exeter-2022-1: loans paid off or bought back, of every 100 |
 | `case.exeter.last_month` | October 2026 | 24321 | `cases.one` | exeter-2022-1: month of the last report |
+| `case.exeter.late_loans` | 68 | 68 | `cases.one` | exeter-2022-1: loans the lender bought back while they were 60 or more days late |
+| `case.exeter.late_paid` | $1.4 million | 1.38989e+06 | `cases.one` | exeter-2022-1: what it paid for them |
+| `case.exeter.late_share` | 0.2% | 0.00159426 | `cases.one` | exeter-2022-1: the same as a share of the balance at cutoff |
 | `case.exeter.month3` | 0.20% | 0.0020244 | `cases.one` | exeter-2022-1: net loss by month 3, share of the balance at cutoff |
 | `case.exeter.month12` | 7.17% | 0.0716958 | `cases.one` | exeter-2022-1: net loss by month 12, share of the balance at cutoff |
 | `case.exeter.month24` | 14.02% | 0.140249 | `cases.one` | exeter-2022-1: net loss by month 24, share of the balance at cutoff |
 | `case.exeter.month36` | 18.76% | 0.187551 | `cases.one` | exeter-2022-1: net loss by month 36, share of the balance at cutoff |
-| `case.exeter.recovery_rate` | 32% | 0.323031 | `cases.one` | exeter-2022-1: recoveries over charge-offs in the monthly reports |
+| `case.exeter.recovery_rate` | 33% | 0.331146 | `cases.one` | exeter-2022-1: share of the charged-off balances that came back |
 | `case.exeter.return` | 5.0% | 0.0495494 | `cases.one` | exeter-2022-1: yearly return after losses, loans with no subsidized rate |
 | `case.exeter.top_band` | 28% and up | 28% and up | `cases.one` | exeter-2022-1: highest rate band drawn |
 | `case.exeter.top_return` | -3.9% | -0.0392859 | `cases.one` | exeter-2022-1: yearly return after losses in the highest rate band drawn |
@@ -56,9 +60,13 @@ The two deals the case studies follow.
 | `case.santander.best_band` | 16% to 18% | 16% to 18% | `cases.one` | santander-drive-2022-1: rate band with the highest return |
 | `case.santander.best_return` | 9.3% | 0.0934607 | `cases.one` | santander-drive-2022-1: yearly return after losses in the rate band with the highest return |
 | `case.santander.charged_off` | 22 | 0.224644 | `cases.one` | santander-drive-2022-1: loans charged off, of every 100 |
-| `case.santander.corrected` | 6.08% | 0.0608068 | `cases.one` | santander-drive-2022-1: the published life assumption times actual over published losses on 4 earlier deals |
+| `case.santander.corrected` | 6.65% | 0.0664555 | `cases.one` | santander-drive-2022-1: the published assumption for the life of the loans times that factor |
+| `case.santander.factor` | 0.37 | 0.369197 | `cases.one` | santander-drive-2022-1: actual over published losses on the lender's 4 earlier deals |
 | `case.santander.gone` | 51 | 0.508712 | `cases.one` | santander-drive-2022-1: loans paid off or bought back, of every 100 |
 | `case.santander.last_month` | September 2025 | 24308 | `cases.one` | santander-drive-2022-1: month of the last report |
+| `case.santander.late_loans` | 427 | 427 | `cases.one` | santander-drive-2022-1: loans the lender bought back while they were 60 or more days late |
+| `case.santander.late_paid` | $10.9 million | 1.09141e+07 | `cases.one` | santander-drive-2022-1: what it paid for them |
+| `case.santander.late_share` | 0.6% | 0.00601817 | `cases.one` | santander-drive-2022-1: the same as a share of the balance at cutoff |
 | `case.santander.month3` | 0.07% | 0.000737446 | `cases.one` | santander-drive-2022-1: net loss by month 3, share of the balance at cutoff |
 | `case.santander.month12` | 4.14% | 0.0413574 | `cases.one` | santander-drive-2022-1: net loss by month 12, share of the balance at cutoff |
 | `case.santander.month24` | 7.42% | 0.0742273 | `cases.one` | santander-drive-2022-1: net loss by month 24, share of the balance at cutoff |
@@ -67,7 +75,7 @@ The two deals the case studies follow.
 | `case.santander.published12` | 3.97% | 0.0397 | `cases.one` | santander-drive-2022-1: the lender's published loss by month 12 |
 | `case.santander.published24` | 10.03% | 0.1003 | `cases.one` | santander-drive-2022-1: the lender's published loss by month 24 |
 | `case.santander.published36` | 14.35% | 0.1435 | `cases.one` | santander-drive-2022-1: the lender's published loss by month 36 |
-| `case.santander.recovery_rate` | 46% | 0.455173 | `cases.one` | santander-drive-2022-1: recoveries over charge-offs in the monthly reports |
+| `case.santander.recovery_rate` | 45% | 0.454947 | `cases.one` | santander-drive-2022-1: share of the charged-off balances that came back |
 | `case.santander.return` | 7.8% | 0.0780685 | `cases.one` | santander-drive-2022-1: yearly return after losses, loans with no subsidized rate |
 | `case.santander.top_band` | 26% to 28% | 26% to 28% | `cases.one` | santander-drive-2022-1: highest rate band drawn |
 | `case.santander.top_return` | 3.2% | 0.0316948 | `cases.one` | santander-drive-2022-1: yearly return after losses in the highest rate band drawn |
@@ -81,18 +89,18 @@ Late payments counted here against LoanTape's published rates.
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
 | `crosscheck.all.balance` | 92.3% | 0.923292 | `crosscheck.loantape` | this project's balance over theirs, all loans, average month |
-| `crosscheck.all.balance_their_way` | 98.8% | 0.987572 | `crosscheck.loantape` | the same with the files put up at each sale, all loans, average month |
+| `crosscheck.all.balance_their_way` | 98.7% | 0.987233 | `crosscheck.loantape` | the same with the files put up at each sale, all loans, average month |
 | `crosscheck.all.late_30.average_gap` | 0.31 points | 0.00306074 | `crosscheck.loantape` | average difference from LoanTape's rate, all loans, over 117 months |
 | `crosscheck.all.late_30.widest_year` | 0.40 points | 0.0040083 | `crosscheck.loantape` | widest yearly average difference, in 2017 |
-| `crosscheck.all.late_30_their_way.average_gap` | 0.07 points | 0.000690809 | `crosscheck.loantape` | average difference from LoanTape's rate, all loans, over 117 months, counting the files put up at each sale as they appear to |
-| `crosscheck.all.late_30_their_way.widest_year` | 0.12 points | 0.00118954 | `crosscheck.loantape` | widest yearly average difference, in 2025, counting the files put up at each sale as they appear to |
+| `crosscheck.all.late_30_their_way.average_gap` | 0.07 points | 0.000692837 | `crosscheck.loantape` | average difference from LoanTape's rate, all loans, over 117 months, counting the files put up at each sale as they appear to |
+| `crosscheck.all.late_30_their_way.widest_year` | 0.12 points | 0.00118949 | `crosscheck.loantape` | widest yearly average difference, in 2025, counting the files put up at each sale as they appear to |
 | `crosscheck.all.late_60.average_gap` | 0.10 points | 0.00102964 | `crosscheck.loantape` | average difference from LoanTape's rate, all loans, over 117 months |
 | `crosscheck.all.late_60.widest_year` | 0.15 points | 0.0015413 | `crosscheck.loantape` | widest yearly average difference, in 2025 |
-| `crosscheck.all.late_60_their_way.average_gap` | 0.02 points | 0.000247656 | `crosscheck.loantape` | average difference from LoanTape's rate, all loans, over 117 months, counting the files put up at each sale as they appear to |
-| `crosscheck.all.late_60_their_way.widest_year` | 0.05 points | 0.00048023 | `crosscheck.loantape` | widest yearly average difference, in 2025, counting the files put up at each sale as they appear to |
+| `crosscheck.all.late_60_their_way.average_gap` | 0.02 points | 0.00024947 | `crosscheck.loantape` | average difference from LoanTape's rate, all loans, over 117 months, counting the files put up at each sale as they appear to |
+| `crosscheck.all.late_60_their_way.widest_year` | 0.05 points | 0.000480211 | `crosscheck.loantape` | widest yearly average difference, in 2025, counting the files put up at each sale as they appear to |
 | `crosscheck.charge_offs.deals` | 481 | 481 | `crosscheck.reports` | deals whose charge-offs could be checked |
-| `crosscheck.charge_offs.middle_gap` | 0.02% | 0.000246048 | `crosscheck.reports` | middle deal's difference in charge-offs between loan files and reports |
-| `crosscheck.charge_offs.ours` | $38.8 billion | 3.87818e+10 | `crosscheck.reports` | charge-offs in the loan files, deals checked |
+| `crosscheck.charge_offs.middle_gap` | 0.02% | 0.00021976 | `crosscheck.reports` | middle deal's difference in charge-offs between loan files and reports |
+| `crosscheck.charge_offs.ours` | $38.8 billion | 3.87796e+10 | `crosscheck.reports` | charge-offs in the loan files, deals checked |
 | `crosscheck.charge_offs.theirs` | $38.8 billion | 3.87926e+10 | `crosscheck.reports` | charge-offs in the monthly reports, same deals and months |
 | `crosscheck.collected.deals` | 61 | 61 | `crosscheck.reports` | deals compared on everything collected, on deals whose reports print no line for interest |
 | `crosscheck.collected.gap` | 2.6% | 0.0256419 | `crosscheck.reports` | difference in everything collected, on deals whose reports print no line for interest, share of the reports' total |
@@ -102,32 +110,36 @@ Late payments counted here against LoanTape's published rates.
 | `crosscheck.interest.gap` | 0.3% | 0.00330781 | `crosscheck.reports` | difference in interest collected, share of the reports' total |
 | `crosscheck.interest.ours` | $80.9 billion | 8.09264e+10 | `crosscheck.reports` | interest collected, loan files |
 | `crosscheck.interest.theirs` | $80.7 billion | 8.06596e+10 | `crosscheck.reports` | interest collected, monthly reports, same months |
-| `crosscheck.missing.share` | 0.005% | 4.56782e-05 | `crosscheck.reports` | loan balances with no payment, loss or buyback to show for them, share of every pool |
+| `crosscheck.missing.share` | 0.005% | 4.56794e-05 | `crosscheck.reports` | loan balances with no payment, loss or buyback to show for them, share of every pool |
 | `crosscheck.missing.worst` | 0.23% | 0.00230242 | `crosscheck.reports` | the same on the deal where it is largest, share of its pool |
 | `crosscheck.months` | 117 | 117 | `crosscheck.loantape` | months compared with LoanTape |
 | `crosscheck.net_loss.deals` | 491 | 491 | `crosscheck.reports` | deals whose net loss could be checked |
-| `crosscheck.net_loss.middle_gap` | 0.37% | 0.00369943 | `crosscheck.reports` | middle deal's difference in net loss between loan files and reports |
-| `crosscheck.net_loss.ours` | $20.7 billion | 2.07265e+10 | `crosscheck.reports` | net loss in the loan files, deals checked |
+| `crosscheck.net_loss.middle_gap` | 0.39% | 0.00393959 | `crosscheck.reports` | middle deal's difference in net loss between loan files and reports |
+| `crosscheck.net_loss.ours` | $20.7 billion | 2.07399e+10 | `crosscheck.reports` | net loss in the loan files, deals checked |
 | `crosscheck.net_loss.theirs` | $20.8 billion | 2.08481e+10 | `crosscheck.reports` | net loss in the monthly reports, same deals and months |
 | `crosscheck.prime.balance` | 91.5% | 0.914811 | `crosscheck.loantape` | this project's balance over theirs, prime loans, average month |
-| `crosscheck.prime.balance_their_way` | 98.1% | 0.98106 | `crosscheck.loantape` | the same with the files put up at each sale, prime loans, average month |
+| `crosscheck.prime.balance_their_way` | 98.1% | 0.980672 | `crosscheck.loantape` | the same with the files put up at each sale, prime loans, average month |
 | `crosscheck.prime.late_30.average_gap` | 0.08 points | 0.000760421 | `crosscheck.loantape` | average difference from LoanTape's rate, prime loans, over 117 months |
 | `crosscheck.prime.late_30.widest_year` | 0.12 points | 0.00116853 | `crosscheck.loantape` | widest yearly average difference, in 2017 |
-| `crosscheck.prime.late_30_their_way.average_gap` | 0.02 points | 0.000180338 | `crosscheck.loantape` | average difference from LoanTape's rate, prime loans, over 117 months, counting the files put up at each sale as they appear to |
-| `crosscheck.prime.late_30_their_way.widest_year` | 0.02 points | 0.000224035 | `crosscheck.loantape` | widest yearly average difference, in 2025, counting the files put up at each sale as they appear to |
+| `crosscheck.prime.late_30_their_way.average_gap` | 0.02 points | 0.000181396 | `crosscheck.loantape` | average difference from LoanTape's rate, prime loans, over 117 months, counting the files put up at each sale as they appear to |
+| `crosscheck.prime.late_30_their_way.widest_year` | 0.02 points | 0.000224018 | `crosscheck.loantape` | widest yearly average difference, in 2025, counting the files put up at each sale as they appear to |
 | `crosscheck.prime.late_60.average_gap` | 0.02 points | 0.000228647 | `crosscheck.loantape` | average difference from LoanTape's rate, prime loans, over 117 months |
 | `crosscheck.prime.late_60.widest_year` | 0.03 points | 0.00032908 | `crosscheck.loantape` | widest yearly average difference, in 2025 |
-| `crosscheck.prime.late_60_their_way.average_gap` | 0.01 points | 6.13651e-05 | `crosscheck.loantape` | average difference from LoanTape's rate, prime loans, over 117 months, counting the files put up at each sale as they appear to |
-| `crosscheck.prime.late_60_their_way.widest_year` | 0.01 points | 7.99977e-05 | `crosscheck.loantape` | widest yearly average difference, in 2025, counting the files put up at each sale as they appear to |
+| `crosscheck.prime.late_60_their_way.average_gap` | 0.01 points | 6.21898e-05 | `crosscheck.loantape` | average difference from LoanTape's rate, prime loans, over 117 months, counting the files put up at each sale as they appear to |
+| `crosscheck.prime.late_60_their_way.widest_year` | 0.01 points | 7.9992e-05 | `crosscheck.loantape` | widest yearly average difference, in 2025, counting the files put up at each sale as they appear to |
+| `crosscheck.principal.deals` | 481 | 481 | `crosscheck.reports` | deals compared on the principal borrowers paid |
+| `crosscheck.principal.gap` | 0.17% | 0.00167965 | `crosscheck.reports` | difference in the principal paid, share of the reports' total |
+| `crosscheck.principal.ours` | $461.4 billion | 4.61365e+11 | `crosscheck.reports` | principal borrowers paid, loan files |
+| `crosscheck.principal.theirs` | $460.6 billion | 4.60592e+11 | `crosscheck.reports` | principal borrowers paid, monthly reports, same months |
 | `crosscheck.subprime.balance` | 95.4% | 0.954301 | `crosscheck.loantape` | this project's balance over theirs, subprime loans, average month |
-| `crosscheck.subprime.balance_their_way` | 101.4% | 1.01443 | `crosscheck.loantape` | the same with the files put up at each sale, subprime loans, average month |
+| `crosscheck.subprime.balance_their_way` | 101.4% | 1.01416 | `crosscheck.loantape` | the same with the files put up at each sale, subprime loans, average month |
 | `crosscheck.subprime.late_30.average_gap` | 0.47 points | 0.00466906 | `crosscheck.loantape` | average difference from LoanTape's rate, subprime loans, over 117 months |
 | `crosscheck.subprime.late_30.widest_year` | 0.63 points | 0.00634099 | `crosscheck.loantape` | widest yearly average difference, in 2017 |
-| `crosscheck.subprime.late_30_their_way.average_gap` | 0.13 points | 0.00129633 | `crosscheck.loantape` | average difference from LoanTape's rate, subprime loans, over 117 months, counting the files put up at each sale as they appear to |
+| `crosscheck.subprime.late_30_their_way.average_gap` | 0.13 points | 0.00127263 | `crosscheck.loantape` | average difference from LoanTape's rate, subprime loans, over 117 months, counting the files put up at each sale as they appear to |
 | `crosscheck.subprime.late_30_their_way.widest_year` | 0.25 points | 0.00252041 | `crosscheck.loantape` | widest yearly average difference, in 2026, counting the files put up at each sale as they appear to |
 | `crosscheck.subprime.late_60.average_gap` | 0.16 points | 0.00156406 | `crosscheck.loantape` | average difference from LoanTape's rate, subprime loans, over 117 months |
 | `crosscheck.subprime.late_60.widest_year` | 0.18 points | 0.00182869 | `crosscheck.loantape` | widest yearly average difference, in 2024 |
-| `crosscheck.subprime.late_60_their_way.average_gap` | 0.04 points | 0.000409719 | `crosscheck.loantape` | average difference from LoanTape's rate, subprime loans, over 117 months, counting the files put up at each sale as they appear to |
+| `crosscheck.subprime.late_60_their_way.average_gap` | 0.04 points | 0.000397578 | `crosscheck.loantape` | average difference from LoanTape's rate, subprime loans, over 117 months, counting the files put up at each sale as they appear to |
 | `crosscheck.subprime.late_60_their_way.widest_year` | 0.09 points | 0.000948824 | `crosscheck.loantape` | widest yearly average difference, in 2026, counting the files put up at each sale as they appear to |
 | `crosscheck.taken_back.ally.late_60` | 0.43% | 0.00430067 | `crosscheck.taken_back` | Ally: balance shown 60 or more days late, share of balances over all months |
 | `crosscheck.taken_back.ally.uncounted` | 0.14% | 0.00135232 | `crosscheck.taken_back` | Ally: balance of loans whose car has been taken back and that show no days late, share of balances over all months |
@@ -164,8 +176,26 @@ What was found, downloaded and checked.
 | `data.deals_open` | 247 | 247 | `overview.sizes` | deals still reporting |
 | `data.deals_reconciled` | 501 | 501 | `overview.sizes` | deals whose loan files match their own reports |
 | `data.deals_too_new` | 2 | 2 | `overview.sizes` | deals that have not filed a month yet |
-| `data.downloaded` | 126 GB | 125716458410 | `overview.sizes` | packed loan files downloaded from the SEC |
+| `data.downloaded` | 126 GB | 125735029812 | `overview.sizes` | packed loan files downloaded from the SEC |
 | `data.first_sale` | January 20, 2017 | 2017-01-20 | `overview.sizes` | first deal in the data was sold |
+| `data.judged.loans_again` | 225,337 | 225337 | `overview.before_the_deal` | loans the returns are taken from that had been in an earlier deal, found by facts that never change |
+| `data.judged.loans_different` | 11,557,365 | 11557365 | `overview.before_the_deal` | loans the returns are taken from, each counted once |
+| `data.judged.months_old` | 7.2 | 7.2307 | `overview.before_the_deal` | average age of those loans on their deal's cutoff date, months, weighted by balance |
+| `data.judged.months_old.4%_to_6%` | 10.1 | 10.0971 | `overview.before_the_deal` | average age on the cutoff date, by interest rate |
+| `data.judged.months_old.6%_to_8%` | 8.3 | 8.30681 | `overview.before_the_deal` | average age on the cutoff date, by interest rate |
+| `data.judged.months_old.8%_to_10%` | 6.7 | 6.7068 | `overview.before_the_deal` | average age on the cutoff date, by interest rate |
+| `data.judged.months_old.10%_to_12%` | 6.0 | 6.02397 | `overview.before_the_deal` | average age on the cutoff date, by interest rate |
+| `data.judged.months_old.12%_to_14%` | 5.5 | 5.48017 | `overview.before_the_deal` | average age on the cutoff date, by interest rate |
+| `data.judged.months_old.14%_to_16%` | 5.0 | 4.96617 | `overview.before_the_deal` | average age on the cutoff date, by interest rate |
+| `data.judged.months_old.16%_to_18%` | 5.0 | 4.95344 | `overview.before_the_deal` | average age on the cutoff date, by interest rate |
+| `data.judged.months_old.18%_to_20%` | 5.0 | 5.02275 | `overview.before_the_deal` | average age on the cutoff date, by interest rate |
+| `data.judged.months_old.20%_to_22%` | 4.5 | 4.52531 | `overview.before_the_deal` | average age on the cutoff date, by interest rate |
+| `data.judged.months_old.22%_to_24%` | 4.0 | 3.97422 | `overview.before_the_deal` | average age on the cutoff date, by interest rate |
+| `data.judged.months_old.24%_to_26%` | 4.2 | 4.22122 | `overview.before_the_deal` | average age on the cutoff date, by interest rate |
+| `data.judged.months_old.26%_to_28%` | 3.5 | 3.54221 | `overview.before_the_deal` | average age on the cutoff date, by interest rate |
+| `data.judged.months_old.28%_and_up` | 2.8 | 2.79217 | `overview.before_the_deal` | average age on the cutoff date, by interest rate |
+| `data.judged.months_old.under_4%` | 11.1 | 11.0956 | `overview.before_the_deal` | average age on the cutoff date, by interest rate |
+| `data.judged.six_months_share` | 35% | 0.352739 | `overview.before_the_deal` | share of their balance that was six months old or more |
 | `data.last_filing` | December 23, 2026 | 2026-12-23 | `overview.sizes` | newest filing in the data |
 | `data.last_sale` | November 23, 2026 | 2026-11-23 | `overview.sizes` | last deal in the data was sold |
 | `data.left.leases` | 124 | 124 | `overview.not_deals` | companies left out: leases |
@@ -174,15 +204,17 @@ What was found, downloaded and checked.
 | `data.left.set_up` | 2 | 2 | `overview.not_deals` | companies left out: companies that set up trusts |
 | `data.lenders` | 26 | 26 | `overview.sizes` | lender programs |
 | `data.loan_files` | 20,013 | 20013 | `overview.sizes` | monthly loan files read |
-| `data.loan_months` | 739,232,337 | 739232337 | `overview.sizes` | loan-month records |
-| `data.loan_months_words` | 739.2 million | 739232337 | `overview.sizes` | loan-month records |
+| `data.loan_months` | 739,214,102 | 739214102 | `overview.sizes` | loan-month records |
+| `data.loan_months_words` | 739.2 million | 739214102 | `overview.sizes` | loan-month records |
 | `data.loans` | 29,891,783 | 29891783 | `overview.sizes` | loans |
+| `data.loans_again` | 745,837 | 745837 | `overview.before_the_deal` | loans that had been in an earlier deal, found by facts that never change |
+| `data.loans_different` | 29,145,946 | 29145946 | `overview.before_the_deal` | loans, each counted once |
 | `data.loans_words` | 29.9 million | 29891783 | `overview.sizes` | loans |
 | `data.net_loss` | $20.6 billion | 2.06442e+10 | `overview.sizes` | net loss so far on every deal, from the deals' own reports |
 | `data.notes_read` | 499 | 499 | `overview.notes_read` | deals whose lender's notes on its loan file were read |
 | `data.pool` | $690.3 billion | 6.90281e+11 | `overview.sizes` | balance of every loan at its deal's cutoff |
 | `data.reports` | 18,923 | 18923 | `overview.sizes` | monthly deal reports read |
-| `data.unpacked` | 3.4 TB | 3359543877046 | `overview.sizes` | the same files unpacked |
+| `data.unpacked` | 3.4 TB | 3359553196996 | `overview.sizes` | the same files unpacked |
 
 
 ## databricks
@@ -194,7 +226,7 @@ The same tables on Databricks.
 | `databricks.loans` | 29,891,783 | 29891783 | `databricks.prove` | loans loaded on Databricks |
 | `databricks.models` | 28 | 28 | `databricks.project` | dbt models that run on both databases |
 | `databricks.returns` | 33 | 33 | `databricks.prove` | yearly returns solved in SQL on Databricks that match the study's |
-| `databricks.rows` | 367,395 | 367395 | `databricks.prove` | rows in those tables |
+| `databricks.rows` | 367,391 | 367391 | `databricks.prove` | rows in those tables |
 | `databricks.rows_apart` | 0 | 0 | `databricks.prove` | rows that only one of the two databases has |
 | `databricks.tables` | 11 | 11 | `databricks.prove` | final tables built on Databricks that are the same as DuckDB's, row by row |
 | `databricks.tests` | 53 | 53 | `databricks.project` | dbt data tests that run on both databases |
@@ -729,15 +761,51 @@ The Excel model.
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
+| `excel.cushion.deals` | 498 | 498 | `excel.measure` | deals whose lowest class's break-even was also worked out with cash let go at the deal's own reported cushion |
+| `excel.cushion.middle` | 0.1 | 0.00109553 | `excel.measure` | points of the pool that takes off the lowest class's break-even, middle deal |
+| `excel.cushion.most` | 5.2 | 0.0521189 | `excel.measure` | points it takes off where it takes off the most |
+| `excel.cushion.one_in_twenty` | 2.8 | 0.0275553 | `excel.measure` | points it takes off in the deal that nineteen in twenty stay under |
 | `excel.deals` | 501 | 501 | `excel.register` | deals in the Excel model |
+| `excel.exact.close` | 99.4% | 0.993728 | `excel.measure` | share of them within a quarter of a point of the pool |
+| `excel.exact.compared` | 1,435 | 1435 | `excel.measure` | break-evens compared with exact ones, in all three scenarios |
+| `excel.exact.deals` | 101 | 101 | `excel.measure` | deals whose break-evens were also searched for exactly |
+| `excel.exact.worst` | 0.9 | 0.00907136 | `excel.measure` | points of the pool the farthest of them was off |
 | `excel.lenders_with_bonds` | 26 | 26 | `excel.register` | lender programs among them |
 | `excel.loans` | 29,891,783 | 29891783 | `excel.register` | loans in the Excel model's deals |
-| `excel.months` | 27,398 | 27398 | `excel.register` | deal-months in the Excel model, reported and forecast |
+| `excel.months` | 27,401 | 27401 | `excel.register` | deal-months in the Excel model, reported and forecast |
 | `excel.net_loss` | $20.6 billion | 2.06442e+10 | `excel.register` | net loss so far on the Excel model's deals |
+| `excel.owed.12.near-prime.ahead` | 3.5 | 0.0350746 | `excel.measure` | points of the pool by which the Excel model has paid the bonds down further than the trust's report after 12 months, middle near-prime deal |
+| `excel.owed.12.near-prime.deals` | 9 | 9 | `excel.measure` | near-prime deals whose report for month 12 says what the bonds are owed |
+| `excel.owed.12.prime.ahead` | 2.5 | 0.0250825 | `excel.measure` | points of the pool by which the Excel model has paid the bonds down further than the trust's report after 12 months, middle prime deal |
+| `excel.owed.12.prime.deals` | 312 | 312 | `excel.measure` | prime deals whose report for month 12 says what the bonds are owed |
+| `excel.owed.12.subprime.ahead` | 2.8 | 0.0277137 | `excel.measure` | points of the pool by which the Excel model has paid the bonds down further than the trust's report after 12 months, middle subprime deal |
+| `excel.owed.12.subprime.deals` | 124 | 124 | `excel.measure` | subprime deals whose report for month 12 says what the bonds are owed |
+| `excel.owed.24.near-prime.ahead` | 8.4 | 0.0837227 | `excel.measure` | points of the pool by which the Excel model has paid the bonds down further than the trust's report after 24 months, middle near-prime deal |
+| `excel.owed.24.near-prime.deals` | 5 | 5 | `excel.measure` | near-prime deals whose report for month 24 says what the bonds are owed |
+| `excel.owed.24.prime.ahead` | 4.2 | 0.0419857 | `excel.measure` | points of the pool by which the Excel model has paid the bonds down further than the trust's report after 24 months, middle prime deal |
+| `excel.owed.24.prime.deals` | 275 | 275 | `excel.measure` | prime deals whose report for month 24 says what the bonds are owed |
+| `excel.owed.24.subprime.ahead` | 9.2 | 0.0921519 | `excel.measure` | points of the pool by which the Excel model has paid the bonds down further than the trust's report after 24 months, middle subprime deal |
+| `excel.owed.24.subprime.deals` | 107 | 107 | `excel.measure` | subprime deals whose report for month 24 says what the bonds are owed |
+| `excel.owed.36.near-prime.ahead` | 12.1 | 0.121376 | `excel.measure` | points of the pool by which the Excel model has paid the bonds down further than the trust's report after 36 months, middle near-prime deal |
+| `excel.owed.36.near-prime.deals` | 5 | 5 | `excel.measure` | near-prime deals whose report for month 36 says what the bonds are owed |
+| `excel.owed.36.prime.ahead` | 5.2 | 0.0521733 | `excel.measure` | points of the pool by which the Excel model has paid the bonds down further than the trust's report after 36 months, middle prime deal |
+| `excel.owed.36.prime.deals` | 237 | 237 | `excel.measure` | prime deals whose report for month 36 says what the bonds are owed |
+| `excel.owed.36.subprime.ahead` | 13.3 | 0.132655 | `excel.measure` | points of the pool by which the Excel model has paid the bonds down further than the trust's report after 36 months, middle subprime deal |
+| `excel.owed.36.subprime.deals` | 89 | 89 | `excel.measure` | subprime deals whose report for month 36 says what the bonds are owed |
+| `excel.paid_in.account` | $3.6 billion | 3.59751e+09 | `excel.register` | of it from Honda's yield supplement accounts |
+| `excel.paid_in.account_deals` | 37 | 37 | `excel.register` | deals: of it from Honda's yield supplement accounts |
+| `excel.paid_in.all` | $3.7 billion | 3.73226e+09 | `excel.register` | cash that reached the trusts from outside their loans |
+| `excel.paid_in.all_deals` | 43 | 43 | `excel.register` | deals: cash that reached the trusts from outside their loans |
+| `excel.paid_in.lender` | $134.7 million | 1.34742e+08 | `excel.register` | of it from the lender's own affiliate, fees it gave up included |
+| `excel.paid_in.lender_cash` | $120.5 million | 1.205e+08 | `excel.register` | of it in cash |
+| `excel.paid_in.lender_cash_deals` | 5 | 5 | `excel.register` | deals: of it in cash |
+| `excel.paid_in.lender_deals` | 6 | 6 | `excel.register` | deals: of it from the lender's own affiliate, fees it gave up included |
+| `excel.paid_in.lender_fees` | $14.2 million | 1.42424e+07 | `excel.register` | of it in servicing fees given up |
+| `excel.paid_in.lender_fees_deals` | 4 | 4 | `excel.register` | deals: of it in servicing fees given up |
 | `excel.pool` | $690.3 billion | 6.90281e+11 | `excel.register` | balance at cutoff of the Excel model's deals |
 | `excel.proved.deals` | 501 | 501 | `exceltools.prove` | deals picked one by one in Excel, in all three scenarios |
-| `excel.proved.numbers` | 34,545 | 34545 | `exceltools.prove` | numbers compared with the Python version |
-| `excel.proved.worst` | less than a cent | 3.33786e-06 | `exceltools.prove` | the widest gap between the two, in dollars |
+| `excel.proved.numbers` | 36,344 | 36344 | `exceltools.prove` | numbers compared with the Python version |
+| `excel.proved.worst` | less than a cent | 3.09944e-06 | `exceltools.prove` | the widest gap between the two, in dollars |
 | `excel.scenario.base.haircut` | 0% | 0 | `excel.register` | Base: share of recoveries that does not come in |
 | `excel.scenario.base.losses` | 1 | 1 | `excel.register` | Base: losses, times the base case |
 | `excel.scenario.base.payoffs` | 1 | 1 | `excel.register` | Base: early payoffs, times the base case |
@@ -747,7 +815,7 @@ The Excel model.
 | `excel.scenario.severe.haircut` | 25% | 0.25 | `excel.register` | Severe: share of recoveries that does not come in |
 | `excel.scenario.severe.losses` | 2.5 | 2.5 | `excel.register` | Severe: losses, times the base case |
 | `excel.scenario.severe.payoffs` | 0.75 | 0.75 | `excel.register` | Severe: early payoffs, times the base case |
-| `excel.with_bonds` | 494 | 494 | `excel.register` | deals with their bond classes in the Excel model |
+| `excel.with_bonds` | 501 | 501 | `excel.register` | deals with their bond classes in the Excel model |
 | `excel.with_plan` | 323 | 323 | `excel.register` | deals with a published loss curve in the Excel model |
 | `excel.without_scores` | 0 | 0 | `excel.register` | deals left out of the Excel model because their loans come without credit scores |
 
@@ -794,102 +862,98 @@ Forecasts of a deal's losses made on the day it was sold.
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `foresight.24.a.error` | 1.40 points | 0.0139791 | `foresight.compare` | The lender's published number: average miss, points of the pool |
-| `foresight.24.actual` | 2.29% | 0.0228559 | `foresight.compare` | average actual net loss, share of the pool |
-| `foresight.24.b.error` | 1.21 points | 0.0121225 | `foresight.compare` | That number, corrected: average miss, points of the pool |
+| `foresight.24.a.error` | 1.39 points | 0.0139148 | `foresight.compare` | The lender's published number: average miss, points of the pool |
+| `foresight.24.b.error` | 1.21 points | 0.0121091 | `foresight.compare` | That number, corrected: average miss, points of the pool |
 | `foresight.24.c.error` | 1.12 points | 0.0111779 | `foresight.compare` | The lender's recent deals: average miss, points of the pool |
-| `foresight.24.d.error` | 0.93 points | 0.00931277 | `foresight.compare` | The loan model: average miss, points of the pool |
-| `foresight.24.d_less_a.cells_high` | -0.24 points | -0.00236491 | `foresight.compare` | the model's average miss less that of (a) |
-| `foresight.24.d_less_a.cells_low` | -0.69 points | -0.0069028 | `foresight.compare` | the model's average miss less that of (a) |
-| `foresight.24.d_less_a.gap` | -0.47 points | -0.00466633 | `foresight.compare` | the model's average miss less that of (a) |
-| `foresight.24.d_less_a.two_way_high` | -0.08 points | -0.000789911 | `foresight.compare` | the model's average miss less that of (a) |
-| `foresight.24.d_less_a.two_way_low` | -1.03 points | -0.0103076 | `foresight.compare` | the model's average miss less that of (a) |
-| `foresight.24.d_less_b.cells_high` | -0.13 points | -0.00134332 | `foresight.compare` | the model's average miss less that of (b) |
-| `foresight.24.d_less_b.cells_low` | -0.43 points | -0.00431907 | `foresight.compare` | the model's average miss less that of (b) |
-| `foresight.24.d_less_b.gap` | -0.28 points | -0.00280969 | `foresight.compare` | the model's average miss less that of (b) |
-| `foresight.24.d_less_b.two_way_high` | -0.08 points | -0.000776813 | `foresight.compare` | the model's average miss less that of (b) |
-| `foresight.24.d_less_b.two_way_low` | -0.60 points | -0.00595811 | `foresight.compare` | the model's average miss less that of (b) |
-| `foresight.24.d_less_c.cells_high` | -0.01 points | -0.000135923 | `foresight.compare` | the model's average miss less that of (c) |
-| `foresight.24.d_less_c.cells_low` | -0.35 points | -0.0034749 | `foresight.compare` | the model's average miss less that of (c) |
-| `foresight.24.d_less_c.gap` | -0.19 points | -0.00186515 | `foresight.compare` | the model's average miss less that of (c) |
-| `foresight.24.d_less_c.two_way_high` | +0.06 points | 0.000597317 | `foresight.compare` | the model's average miss less that of (c) |
-| `foresight.24.d_less_c.two_way_low` | -0.45 points | -0.00452656 | `foresight.compare` | the model's average miss less that of (c) |
+| `foresight.24.d.error` | 0.93 points | 0.00929546 | `foresight.compare` | The loan model: average miss, points of the pool |
+| `foresight.24.d_less_a.cells_high` | -0.23 points | -0.00230557 | `foresight.compare` | the model's average miss less that of (a) |
+| `foresight.24.d_less_a.cells_low` | -0.68 points | -0.00684709 | `foresight.compare` | the model's average miss less that of (a) |
+| `foresight.24.d_less_a.gap` | -0.46 points | -0.00461932 | `foresight.compare` | the model's average miss less that of (a) |
+| `foresight.24.d_less_a.two_way_high` | -0.07 points | -0.00066125 | `foresight.compare` | the model's average miss less that of (a) |
+| `foresight.24.d_less_a.two_way_low` | -1.03 points | -0.0102544 | `foresight.compare` | the model's average miss less that of (a) |
+| `foresight.24.d_less_b.cells_high` | -0.13 points | -0.00134427 | `foresight.compare` | the model's average miss less that of (b) |
+| `foresight.24.d_less_b.cells_low` | -0.43 points | -0.00433596 | `foresight.compare` | the model's average miss less that of (b) |
+| `foresight.24.d_less_b.gap` | -0.28 points | -0.00281362 | `foresight.compare` | the model's average miss less that of (b) |
+| `foresight.24.d_less_b.two_way_high` | -0.08 points | -0.000806304 | `foresight.compare` | the model's average miss less that of (b) |
+| `foresight.24.d_less_b.two_way_low` | -0.60 points | -0.00601364 | `foresight.compare` | the model's average miss less that of (b) |
+| `foresight.24.d_less_c.cells_high` | -0.02 points | -0.00016399 | `foresight.compare` | the model's average miss less that of (c) |
+| `foresight.24.d_less_c.cells_low` | -0.35 points | -0.00351336 | `foresight.compare` | the model's average miss less that of (c) |
+| `foresight.24.d_less_c.gap` | -0.19 points | -0.00188247 | `foresight.compare` | the model's average miss less that of (c) |
+| `foresight.24.d_less_c.two_way_high` | +0.07 points | 0.000667334 | `foresight.compare` | the model's average miss less that of (c) |
+| `foresight.24.d_less_c.two_way_low` | -0.46 points | -0.00456625 | `foresight.compare` | the model's average miss less that of (c) |
 | `foresight.24.deals` | 156 | 156 | `foresight.compare` | deals scored |
-| `foresight.24.lenders` | 14 | 14 | `foresight.compare` | lenders among them |
-| `foresight.24.scorecard.error` | 0.94 points | 0.00944478 | `foresight.run` | average miss with the scorecard in place of gradient boosting |
-| `foresight.24.year.2020.a.error` | 2.67 points | 0.0266623 | `foresight.run` | The lender's published number: average miss on deals sold in 2020 |
-| `foresight.24.year.2020.b.error` | 2.02 points | 0.0202129 | `foresight.run` | That number, corrected: average miss on deals sold in 2020 |
+| `foresight.24.scorecard.error` | 0.94 points | 0.00940829 | `foresight.run` | average miss with the scorecard in place of gradient boosting |
+| `foresight.24.year.2020.a.error` | 2.70 points | 0.026983 | `foresight.run` | The lender's published number: average miss on deals sold in 2020 |
+| `foresight.24.year.2020.b.error` | 2.01 points | 0.0200684 | `foresight.run` | That number, corrected: average miss on deals sold in 2020 |
 | `foresight.24.year.2020.c.error` | 1.56 points | 0.0155966 | `foresight.run` | The lender's recent deals: average miss on deals sold in 2020 |
-| `foresight.24.year.2020.d.error` | 1.78 points | 0.0177926 | `foresight.run` | The loan model: average miss on deals sold in 2020 |
-| `foresight.24.year.2021.a.error` | 2.30 points | 0.0230128 | `foresight.run` | The lender's published number: average miss on deals sold in 2021 |
-| `foresight.24.year.2021.b.error` | 0.97 points | 0.00971682 | `foresight.run` | That number, corrected: average miss on deals sold in 2021 |
+| `foresight.24.year.2020.d.error` | 1.79 points | 0.0179167 | `foresight.run` | The loan model: average miss on deals sold in 2020 |
+| `foresight.24.year.2021.a.error` | 2.31 points | 0.0231095 | `foresight.run` | The lender's published number: average miss on deals sold in 2021 |
+| `foresight.24.year.2021.b.error` | 0.97 points | 0.0096901 | `foresight.run` | That number, corrected: average miss on deals sold in 2021 |
 | `foresight.24.year.2021.c.error` | 0.89 points | 0.00887683 | `foresight.run` | The lender's recent deals: average miss on deals sold in 2021 |
-| `foresight.24.year.2021.d.error` | 0.81 points | 0.00812386 | `foresight.run` | The loan model: average miss on deals sold in 2021 |
-| `foresight.24.year.2022.a.error` | 0.78 points | 0.00780576 | `foresight.run` | The lender's published number: average miss on deals sold in 2022 |
-| `foresight.24.year.2022.b.error` | 1.34 points | 0.0133796 | `foresight.run` | That number, corrected: average miss on deals sold in 2022 |
+| `foresight.24.year.2021.d.error` | 0.82 points | 0.00815435 | `foresight.run` | The loan model: average miss on deals sold in 2021 |
+| `foresight.24.year.2022.a.error` | 0.76 points | 0.00755596 | `foresight.run` | The lender's published number: average miss on deals sold in 2022 |
+| `foresight.24.year.2022.b.error` | 1.34 points | 0.0134315 | `foresight.run` | That number, corrected: average miss on deals sold in 2022 |
 | `foresight.24.year.2022.c.error` | 1.12 points | 0.0111542 | `foresight.run` | The lender's recent deals: average miss on deals sold in 2022 |
-| `foresight.24.year.2022.d.error` | 0.79 points | 0.00786786 | `foresight.run` | The loan model: average miss on deals sold in 2022 |
-| `foresight.24.year.2023.a.error` | 0.79 points | 0.0079395 | `foresight.run` | The lender's published number: average miss on deals sold in 2023 |
-| `foresight.24.year.2023.b.error` | 0.85 points | 0.00846524 | `foresight.run` | That number, corrected: average miss on deals sold in 2023 |
+| `foresight.24.year.2022.d.error` | 0.76 points | 0.00763927 | `foresight.run` | The loan model: average miss on deals sold in 2022 |
+| `foresight.24.year.2023.a.error` | 0.77 points | 0.00770273 | `foresight.run` | The lender's published number: average miss on deals sold in 2023 |
+| `foresight.24.year.2023.b.error` | 0.86 points | 0.00858259 | `foresight.run` | That number, corrected: average miss on deals sold in 2023 |
 | `foresight.24.year.2023.c.error` | 1.23 points | 0.0123456 | `foresight.run` | The lender's recent deals: average miss on deals sold in 2023 |
-| `foresight.24.year.2023.d.error` | 0.53 points | 0.00531457 | `foresight.run` | The loan model: average miss on deals sold in 2023 |
-| `foresight.24.year.2024.a.error` | 0.69 points | 0.00691635 | `foresight.run` | The lender's published number: average miss on deals sold in 2024 |
-| `foresight.24.year.2024.b.error` | 0.97 points | 0.00971378 | `foresight.run` | That number, corrected: average miss on deals sold in 2024 |
+| `foresight.24.year.2023.d.error` | 0.53 points | 0.00533699 | `foresight.run` | The loan model: average miss on deals sold in 2023 |
+| `foresight.24.year.2024.a.error` | 0.67 points | 0.00672411 | `foresight.run` | The lender's published number: average miss on deals sold in 2024 |
+| `foresight.24.year.2024.b.error` | 0.96 points | 0.00963135 | `foresight.run` | That number, corrected: average miss on deals sold in 2024 |
 | `foresight.24.year.2024.c.error` | 0.81 points | 0.00813619 | `foresight.run` | The lender's recent deals: average miss on deals sold in 2024 |
-| `foresight.24.year.2024.d.error` | 0.84 points | 0.00838229 | `foresight.run` | The loan model: average miss on deals sold in 2024 |
-| `foresight.36.a.error` | 2.42 points | 0.0242013 | `foresight.compare` | The lender's published number: average miss, points of the pool |
-| `foresight.36.actual` | 2.71% | 0.0270762 | `foresight.compare` | average actual net loss, share of the pool |
-| `foresight.36.b.error` | 1.75 points | 0.0174954 | `foresight.compare` | That number, corrected: average miss, points of the pool |
-| `foresight.36.c.error` | 1.73 points | 0.017323 | `foresight.compare` | The lender's recent deals: average miss, points of the pool |
-| `foresight.36.d.error` | 1.28 points | 0.0127952 | `foresight.compare` | The loan model: average miss, points of the pool |
-| `foresight.36.d_less_a.cells_high` | -0.80 points | -0.00795839 | `foresight.compare` | the model's average miss less that of (a) |
-| `foresight.36.d_less_a.cells_low` | -1.54 points | -0.0154279 | `foresight.compare` | the model's average miss less that of (a) |
-| `foresight.36.d_less_a.gap` | -1.14 points | -0.0114062 | `foresight.compare` | the model's average miss less that of (a) |
-| `foresight.36.d_less_a.two_way_high` | -0.40 points | -0.00404095 | `foresight.compare` | the model's average miss less that of (a) |
-| `foresight.36.d_less_a.two_way_low` | -2.21 points | -0.0221108 | `foresight.compare` | the model's average miss less that of (a) |
-| `foresight.36.d_less_b.cells_high` | -0.29 points | -0.00291963 | `foresight.compare` | the model's average miss less that of (b) |
-| `foresight.36.d_less_b.cells_low` | -0.66 points | -0.00660213 | `foresight.compare` | the model's average miss less that of (b) |
-| `foresight.36.d_less_b.gap` | -0.47 points | -0.00470022 | `foresight.compare` | the model's average miss less that of (b) |
-| `foresight.36.d_less_b.two_way_high` | -0.15 points | -0.00152042 | `foresight.compare` | the model's average miss less that of (b) |
-| `foresight.36.d_less_b.two_way_low` | -0.90 points | -0.00903142 | `foresight.compare` | the model's average miss less that of (b) |
-| `foresight.36.d_less_c.cells_high` | -0.23 points | -0.00231482 | `foresight.compare` | the model's average miss less that of (c) |
-| `foresight.36.d_less_c.cells_low` | -0.71 points | -0.00712544 | `foresight.compare` | the model's average miss less that of (c) |
-| `foresight.36.d_less_c.gap` | -0.45 points | -0.00452784 | `foresight.compare` | the model's average miss less that of (c) |
-| `foresight.36.d_less_c.two_way_high` | -0.10 points | -0.00103915 | `foresight.compare` | the model's average miss less that of (c) |
-| `foresight.36.d_less_c.two_way_low` | -1.00 points | -0.00995264 | `foresight.compare` | the model's average miss less that of (c) |
+| `foresight.24.year.2024.d.error` | 0.84 points | 0.00835621 | `foresight.run` | The loan model: average miss on deals sold in 2024 |
+| `foresight.36.a.error` | 2.42 points | 0.0241899 | `foresight.compare` | The lender's published number: average miss, points of the pool |
+| `foresight.36.b.error` | 1.75 points | 0.0175169 | `foresight.compare` | That number, corrected: average miss, points of the pool |
+| `foresight.36.c.error` | 1.73 points | 0.0172998 | `foresight.compare` | The lender's recent deals: average miss, points of the pool |
+| `foresight.36.d.error` | 1.28 points | 0.0127618 | `foresight.compare` | The loan model: average miss, points of the pool |
+| `foresight.36.d_less_a.cells_high` | -0.80 points | -0.00799759 | `foresight.compare` | the model's average miss less that of (a) |
+| `foresight.36.d_less_a.cells_low` | -1.54 points | -0.0154097 | `foresight.compare` | the model's average miss less that of (a) |
+| `foresight.36.d_less_a.gap` | -1.14 points | -0.0114281 | `foresight.compare` | the model's average miss less that of (a) |
+| `foresight.36.d_less_a.two_way_high` | -0.40 points | -0.00396059 | `foresight.compare` | the model's average miss less that of (a) |
+| `foresight.36.d_less_a.two_way_low` | -2.22 points | -0.0221753 | `foresight.compare` | the model's average miss less that of (a) |
+| `foresight.36.d_less_b.cells_high` | -0.29 points | -0.00292487 | `foresight.compare` | the model's average miss less that of (b) |
+| `foresight.36.d_less_b.cells_low` | -0.67 points | -0.00666332 | `foresight.compare` | the model's average miss less that of (b) |
+| `foresight.36.d_less_b.gap` | -0.48 points | -0.00475508 | `foresight.compare` | the model's average miss less that of (b) |
+| `foresight.36.d_less_b.two_way_high` | -0.15 points | -0.00148655 | `foresight.compare` | the model's average miss less that of (b) |
+| `foresight.36.d_less_b.two_way_low` | -0.92 points | -0.00917357 | `foresight.compare` | the model's average miss less that of (b) |
+| `foresight.36.d_less_c.cells_high` | -0.23 points | -0.00231592 | `foresight.compare` | the model's average miss less that of (c) |
+| `foresight.36.d_less_c.cells_low` | -0.72 points | -0.00718818 | `foresight.compare` | the model's average miss less that of (c) |
+| `foresight.36.d_less_c.gap` | -0.45 points | -0.00453807 | `foresight.compare` | the model's average miss less that of (c) |
+| `foresight.36.d_less_c.two_way_high` | -0.10 points | -0.000985963 | `foresight.compare` | the model's average miss less that of (c) |
+| `foresight.36.d_less_c.two_way_low` | -1.01 points | -0.0100583 | `foresight.compare` | the model's average miss less that of (c) |
 | `foresight.36.deals` | 124 | 124 | `foresight.compare` | deals scored |
-| `foresight.36.lenders` | 13 | 13 | `foresight.compare` | lenders among them |
-| `foresight.36.scorecard.error` | 1.31 points | 0.0130658 | `foresight.run` | average miss with the scorecard in place of gradient boosting |
-| `foresight.36.year.2020.a.error` | 3.95 points | 0.0395458 | `foresight.run` | The lender's published number: average miss on deals sold in 2020 |
-| `foresight.36.year.2020.b.error` | 3.05 points | 0.0304729 | `foresight.run` | That number, corrected: average miss on deals sold in 2020 |
-| `foresight.36.year.2020.c.error` | 2.73 points | 0.0272569 | `foresight.run` | The lender's recent deals: average miss on deals sold in 2020 |
-| `foresight.36.year.2020.d.error` | 2.41 points | 0.0241457 | `foresight.run` | The loan model: average miss on deals sold in 2020 |
-| `foresight.36.year.2021.a.error` | 3.55 points | 0.0354551 | `foresight.run` | The lender's published number: average miss on deals sold in 2021 |
-| `foresight.36.year.2021.b.error` | 1.26 points | 0.0125603 | `foresight.run` | That number, corrected: average miss on deals sold in 2021 |
+| `foresight.36.scorecard.error` | 1.30 points | 0.0130169 | `foresight.run` | average miss with the scorecard in place of gradient boosting |
+| `foresight.36.year.2020.a.error` | 3.98 points | 0.0397748 | `foresight.run` | The lender's published number: average miss on deals sold in 2020 |
+| `foresight.36.year.2020.b.error` | 3.00 points | 0.0300371 | `foresight.run` | That number, corrected: average miss on deals sold in 2020 |
+| `foresight.36.year.2020.c.error` | 2.72 points | 0.0271578 | `foresight.run` | The lender's recent deals: average miss on deals sold in 2020 |
+| `foresight.36.year.2020.d.error` | 2.43 points | 0.0243411 | `foresight.run` | The loan model: average miss on deals sold in 2020 |
+| `foresight.36.year.2021.a.error` | 3.56 points | 0.0355661 | `foresight.run` | The lender's published number: average miss on deals sold in 2021 |
+| `foresight.36.year.2021.b.error` | 1.25 points | 0.0124855 | `foresight.run` | That number, corrected: average miss on deals sold in 2021 |
 | `foresight.36.year.2021.c.error` | 1.36 points | 0.013585 | `foresight.run` | The lender's recent deals: average miss on deals sold in 2021 |
-| `foresight.36.year.2021.d.error` | 1.09 points | 0.0108805 | `foresight.run` | The loan model: average miss on deals sold in 2021 |
-| `foresight.36.year.2022.a.error` | 1.32 points | 0.0131539 | `foresight.run` | The lender's published number: average miss on deals sold in 2022 |
-| `foresight.36.year.2022.b.error` | 1.63 points | 0.0163125 | `foresight.run` | That number, corrected: average miss on deals sold in 2022 |
+| `foresight.36.year.2021.d.error` | 1.09 points | 0.0108852 | `foresight.run` | The loan model: average miss on deals sold in 2021 |
+| `foresight.36.year.2022.a.error` | 1.30 points | 0.0129754 | `foresight.run` | The lender's published number: average miss on deals sold in 2022 |
+| `foresight.36.year.2022.b.error` | 1.65 points | 0.0164811 | `foresight.run` | That number, corrected: average miss on deals sold in 2022 |
 | `foresight.36.year.2022.c.error` | 1.19 points | 0.0118693 | `foresight.run` | The lender's recent deals: average miss on deals sold in 2022 |
-| `foresight.36.year.2022.d.error` | 1.08 points | 0.0108362 | `foresight.run` | The loan model: average miss on deals sold in 2022 |
-| `foresight.36.year.2023.a.error` | 1.20 points | 0.0119577 | `foresight.run` | The lender's published number: average miss on deals sold in 2023 |
-| `foresight.36.year.2023.b.error` | 1.19 points | 0.0119423 | `foresight.run` | That number, corrected: average miss on deals sold in 2023 |
+| `foresight.36.year.2022.d.error` | 1.06 points | 0.0105876 | `foresight.run` | The loan model: average miss on deals sold in 2022 |
+| `foresight.36.year.2023.a.error` | 1.18 points | 0.0117886 | `foresight.run` | The lender's published number: average miss on deals sold in 2023 |
+| `foresight.36.year.2023.b.error` | 1.23 points | 0.0123025 | `foresight.run` | That number, corrected: average miss on deals sold in 2023 |
 | `foresight.36.year.2023.c.error` | 1.71 points | 0.017126 | `foresight.run` | The lender's recent deals: average miss on deals sold in 2023 |
-| `foresight.36.year.2023.d.error` | 0.68 points | 0.00684791 | `foresight.run` | The loan model: average miss on deals sold in 2023 |
+| `foresight.36.year.2023.d.error` | 0.68 points | 0.00680293 | `foresight.run` | The loan model: average miss on deals sold in 2023 |
 | `foresight.36.year.2024.a.error` | 1.16 points | 0.0116095 | `foresight.run` | The lender's published number: average miss on deals sold in 2024 |
 | `foresight.36.year.2024.b.error` | 0.97 points | 0.00973553 | `foresight.run` | That number, corrected: average miss on deals sold in 2024 |
 | `foresight.36.year.2024.c.error` | 1.34 points | 0.013403 | `foresight.run` | The lender's recent deals: average miss on deals sold in 2024 |
-| `foresight.36.year.2024.d.error` | 0.21 points | 0.0020873 | `foresight.run` | The loan model: average miss on deals sold in 2024 |
-| `foresight.actual_over_published.24.above` | 53 | 53 | `foresight.against_published` | deals where losses ran above the published assumption |
-| `foresight.actual_over_published.24.above_share` | 21% | 0.207031 | `foresight.against_published` | their share |
+| `foresight.36.year.2024.d.error` | 0.14 points | 0.00137989 | `foresight.run` | The loan model: average miss on deals sold in 2024 |
+| `foresight.actual_over_published.24.above` | 48 | 48 | `foresight.against_published` | deals where losses ran above the published assumption |
+| `foresight.actual_over_published.24.above_share` | 19% | 0.1875 | `foresight.against_published` | their share |
 | `foresight.actual_over_published.24.deals` | 256 | 256 | `foresight.against_published` | deals with a published number that reached this age |
-| `foresight.actual_over_published.24.median` | 0.73 | 0.727807 | `foresight.against_published` | actual net loss over the published assumption at the same age, middle deal |
-| `foresight.actual_over_published.24.median_words` | 73% | 0.727807 | `foresight.against_published` | the same as a share |
-| `foresight.actual_over_published.36.above` | 27 | 27 | `foresight.against_published` | deals where losses ran above the published assumption |
-| `foresight.actual_over_published.36.above_share` | 12% | 0.123288 | `foresight.against_published` | their share |
+| `foresight.actual_over_published.24.median` | 0.73 | 0.725652 | `foresight.against_published` | actual net loss over the published assumption at the same age, middle deal |
+| `foresight.actual_over_published.24.median_words` | 73% | 0.725652 | `foresight.against_published` | the same as a share |
+| `foresight.actual_over_published.36.above` | 26 | 26 | `foresight.against_published` | deals where losses ran above the published assumption |
+| `foresight.actual_over_published.36.above_share` | 12% | 0.118721 | `foresight.against_published` | their share |
 | `foresight.actual_over_published.36.deals` | 219 | 219 | `foresight.against_published` | deals with a published number that reached this age |
-| `foresight.actual_over_published.36.median` | 0.57 | 0.56549 | `foresight.against_published` | actual net loss over the published assumption at the same age, middle deal |
-| `foresight.actual_over_published.36.median_words` | 57% | 0.56549 | `foresight.against_published` | the same as a share |
+| `foresight.actual_over_published.36.median` | 0.56 | 0.562904 | `foresight.against_published` | actual net loss over the published assumption at the same age, middle deal |
+| `foresight.actual_over_published.36.median_words` | 56% | 0.562904 | `foresight.against_published` | the same as a share |
 | `foresight.actual_over_published.end.above` | 6 | 6 | `foresight.against_published` | deals where losses ran above the published assumption |
 | `foresight.actual_over_published.end.above_share` | 4% | 0.0350877 | `foresight.against_published` | their share |
 | `foresight.actual_over_published.end.buybacks.above` | 6 | 6 | `foresight.against_published` | deals above the published assumption with those loans counted as losses |
@@ -899,123 +963,214 @@ Forecasts of a deal's losses made on the day it was sold.
 | `foresight.actual_over_published.end.deals` | 171 | 171 | `foresight.against_published` | deals with a published number that reached this age |
 | `foresight.actual_over_published.end.median` | 0.50 | 0.503867 | `foresight.against_published` | actual net loss over the published assumption at the same age, middle deal |
 | `foresight.actual_over_published.end.median_words` | 50% | 0.503867 | `foresight.against_published` | the same as a share |
-| `foresight.end.a.error` | 3.61 points | 0.0360506 | `foresight.compare` | The lender's published number: average miss, points of the pool |
-| `foresight.end.actual` | 2.33% | 0.023313 | `foresight.compare` | average actual net loss, share of the pool |
-| `foresight.end.b.error` | 2.21 points | 0.0221361 | `foresight.compare` | That number, corrected: average miss, points of the pool |
-| `foresight.end.c.error` | 1.88 points | 0.0187721 | `foresight.compare` | The lender's recent deals: average miss, points of the pool |
-| `foresight.end.d.error` | 1.73 points | 0.0172679 | `foresight.compare` | The loan model: average miss, points of the pool |
-| `foresight.end.d_less_a.cells_high` | -1.28 points | -0.0128478 | `foresight.compare` | the model's average miss less that of (a) |
-| `foresight.end.d_less_a.cells_low` | -2.58 points | -0.0257884 | `foresight.compare` | the model's average miss less that of (a) |
-| `foresight.end.d_less_a.gap` | -1.88 points | -0.0187827 | `foresight.compare` | the model's average miss less that of (a) |
-| `foresight.end.d_less_a.two_way_high` | -0.48 points | -0.00476758 | `foresight.compare` | the model's average miss less that of (a) |
-| `foresight.end.d_less_a.two_way_low` | -3.66 points | -0.0365962 | `foresight.compare` | the model's average miss less that of (a) |
-| `foresight.end.d_less_b.cells_high` | -0.25 points | -0.00252661 | `foresight.compare` | the model's average miss less that of (b) |
-| `foresight.end.d_less_b.cells_low` | -0.73 points | -0.00733501 | `foresight.compare` | the model's average miss less that of (b) |
-| `foresight.end.d_less_b.gap` | -0.49 points | -0.00486818 | `foresight.compare` | the model's average miss less that of (b) |
-| `foresight.end.d_less_b.two_way_high` | -0.08 points | -0.000808411 | `foresight.compare` | the model's average miss less that of (b) |
-| `foresight.end.d_less_b.two_way_low` | -1.05 points | -0.0105386 | `foresight.compare` | the model's average miss less that of (b) |
-| `foresight.end.d_less_c.cells_high` | +0.08 points | 0.000752416 | `foresight.compare` | the model's average miss less that of (c) |
-| `foresight.end.d_less_c.cells_low` | -0.39 points | -0.00391997 | `foresight.compare` | the model's average miss less that of (c) |
-| `foresight.end.d_less_c.gap` | -0.15 points | -0.00150422 | `foresight.compare` | the model's average miss less that of (c) |
-| `foresight.end.d_less_c.two_way_high` | +0.24 points | 0.00238279 | `foresight.compare` | the model's average miss less that of (c) |
-| `foresight.end.d_less_c.two_way_low` | -0.62 points | -0.00615521 | `foresight.compare` | the model's average miss less that of (c) |
+| `foresight.end.a.error` | 3.61 points | 0.0360983 | `foresight.compare` | The lender's published number: average miss, points of the pool |
+| `foresight.end.b.error` | 2.19 points | 0.02192 | `foresight.compare` | That number, corrected: average miss, points of the pool |
+| `foresight.end.c.error` | 1.85 points | 0.0185052 | `foresight.compare` | The lender's recent deals: average miss, points of the pool |
+| `foresight.end.d.error` | 1.73 points | 0.0172868 | `foresight.compare` | The loan model: average miss, points of the pool |
+| `foresight.end.d_less_a.cells_high` | -1.29 points | -0.0128791 | `foresight.compare` | the model's average miss less that of (a) |
+| `foresight.end.d_less_a.cells_low` | -2.58 points | -0.0257823 | `foresight.compare` | the model's average miss less that of (a) |
+| `foresight.end.d_less_a.gap` | -1.88 points | -0.0188115 | `foresight.compare` | the model's average miss less that of (a) |
+| `foresight.end.d_less_a.two_way_high` | -0.48 points | -0.0047514 | `foresight.compare` | the model's average miss less that of (a) |
+| `foresight.end.d_less_a.two_way_low` | -3.65 points | -0.0364976 | `foresight.compare` | the model's average miss less that of (a) |
+| `foresight.end.d_less_b.cells_high` | -0.23 points | -0.00231211 | `foresight.compare` | the model's average miss less that of (b) |
+| `foresight.end.d_less_b.cells_low` | -0.71 points | -0.00710081 | `foresight.compare` | the model's average miss less that of (b) |
+| `foresight.end.d_less_b.gap` | -0.46 points | -0.00463313 | `foresight.compare` | the model's average miss less that of (b) |
+| `foresight.end.d_less_b.two_way_high` | -0.07 points | -0.000748787 | `foresight.compare` | the model's average miss less that of (b) |
+| `foresight.end.d_less_b.two_way_low` | -1.02 points | -0.0102323 | `foresight.compare` | the model's average miss less that of (b) |
+| `foresight.end.d_less_c.cells_high` | +0.10 points | 0.00102223 | `foresight.compare` | the model's average miss less that of (c) |
+| `foresight.end.d_less_c.cells_low` | -0.36 points | -0.00360449 | `foresight.compare` | the model's average miss less that of (c) |
+| `foresight.end.d_less_c.gap` | -0.12 points | -0.00121841 | `foresight.compare` | the model's average miss less that of (c) |
+| `foresight.end.d_less_c.two_way_high` | +0.24 points | 0.00235611 | `foresight.compare` | the model's average miss less that of (c) |
+| `foresight.end.d_less_c.two_way_low` | -0.58 points | -0.00575056 | `foresight.compare` | the model's average miss less that of (c) |
 | `foresight.end.deals` | 77 | 77 | `foresight.compare` | deals scored |
-| `foresight.end.lenders` | 13 | 13 | `foresight.compare` | lenders among them |
-| `foresight.end.scorecard.error` | 1.76 points | 0.0175584 | `foresight.run` | average miss with the scorecard in place of gradient boosting |
-| `foresight.end.year.2020.a.error` | 4.70 points | 0.0469943 | `foresight.run` | The lender's published number: average miss on deals sold in 2020 |
-| `foresight.end.year.2020.b.error` | 3.64 points | 0.0363927 | `foresight.run` | That number, corrected: average miss on deals sold in 2020 |
-| `foresight.end.year.2020.c.error` | 3.28 points | 0.0328186 | `foresight.run` | The lender's recent deals: average miss on deals sold in 2020 |
-| `foresight.end.year.2020.d.error` | 2.78 points | 0.0278229 | `foresight.run` | The loan model: average miss on deals sold in 2020 |
+| `foresight.end.scorecard.error` | 1.75 points | 0.017485 | `foresight.run` | average miss with the scorecard in place of gradient boosting |
+| `foresight.end.year.2020.a.error` | 4.71 points | 0.0471216 | `foresight.run` | The lender's published number: average miss on deals sold in 2020 |
+| `foresight.end.year.2020.b.error` | 3.57 points | 0.0357352 | `foresight.run` | That number, corrected: average miss on deals sold in 2020 |
+| `foresight.end.year.2020.c.error` | 3.22 points | 0.0322303 | `foresight.run` | The lender's recent deals: average miss on deals sold in 2020 |
+| `foresight.end.year.2020.d.error` | 2.81 points | 0.028086 | `foresight.run` | The loan model: average miss on deals sold in 2020 |
 | `foresight.end.year.2020.deals` | 29 | 29 | `foresight.run` | deals scored |
-| `foresight.end.year.2021.a.error` | 4.00 points | 0.040035 | `foresight.run` | The lender's published number: average miss on deals sold in 2021 |
-| `foresight.end.year.2021.b.error` | 1.32 points | 0.0131913 | `foresight.run` | That number, corrected: average miss on deals sold in 2021 |
-| `foresight.end.year.2021.c.error` | 1.25 points | 0.0125257 | `foresight.run` | The lender's recent deals: average miss on deals sold in 2021 |
-| `foresight.end.year.2021.d.error` | 1.21 points | 0.0120964 | `foresight.run` | The loan model: average miss on deals sold in 2021 |
+| `foresight.end.year.2021.a.error` | 4.01 points | 0.0401029 | `foresight.run` | The lender's published number: average miss on deals sold in 2021 |
+| `foresight.end.year.2021.b.error` | 1.31 points | 0.0130876 | `foresight.run` | That number, corrected: average miss on deals sold in 2021 |
+| `foresight.end.year.2021.c.error` | 1.24 points | 0.0124012 | `foresight.run` | The lender's recent deals: average miss on deals sold in 2021 |
+| `foresight.end.year.2021.d.error` | 1.21 points | 0.0120782 | `foresight.run` | The loan model: average miss on deals sold in 2021 |
 | `foresight.end.year.2021.deals` | 28 | 28 | `foresight.run` | deals scored |
-| `foresight.end.year.2022.a.error` | 1.46 points | 0.0146041 | `foresight.run` | The lender's published number: average miss on deals sold in 2022 |
-| `foresight.end.year.2022.b.error` | 1.40 points | 0.0139866 | `foresight.run` | That number, corrected: average miss on deals sold in 2022 |
+| `foresight.end.year.2022.a.error` | 1.45 points | 0.0145082 | `foresight.run` | The lender's published number: average miss on deals sold in 2022 |
+| `foresight.end.year.2022.b.error` | 1.43 points | 0.0142531 | `foresight.run` | That number, corrected: average miss on deals sold in 2022 |
 | `foresight.end.year.2022.c.error` | 0.71 points | 0.00714952 | `foresight.run` | The lender's recent deals: average miss on deals sold in 2022 |
-| `foresight.end.year.2022.d.error` | 0.92 points | 0.00920311 | `foresight.run` | The loan model: average miss on deals sold in 2022 |
+| `foresight.end.year.2022.d.error` | 0.89 points | 0.00892007 | `foresight.run` | The loan model: average miss on deals sold in 2022 |
 | `foresight.end.year.2022.deals` | 20 | 20 | `foresight.run` | deals scored |
+| `foresight.everyone.24.actual` | 2.67% | 0.0267438 | `foresight.compare` | average actual net loss, share of the pool |
+| `foresight.everyone.24.c.bias` | -0.42 points | -0.00421119 | `foresight.compare` | average forecast less actual |
+| `foresight.everyone.24.c.error` | 1.26 points | 0.0126464 | `foresight.compare` | The lender's recent deals: average miss, points of the pool |
+| `foresight.everyone.24.c.error_high` | 2.27 points | 0.0227481 | `foresight.compare` | upper end |
+| `foresight.everyone.24.c.error_low` | 0.44 points | 0.00441888 | `foresight.compare` | lower end of the 95% interval |
+| `foresight.everyone.24.c.median` | 0.35 points | 0.00345309 | `foresight.compare` | middle miss |
+| `foresight.everyone.24.d.bias` | 0.12 points | 0.00122771 | `foresight.compare` | average forecast less actual |
+| `foresight.everyone.24.d.error` | 1.11 points | 0.0110974 | `foresight.compare` | The loan model: average miss, points of the pool |
+| `foresight.everyone.24.d.error_high` | 2.13 points | 0.0213028 | `foresight.compare` | upper end |
+| `foresight.everyone.24.d.error_low` | 0.31 points | 0.00309764 | `foresight.compare` | lower end of the 95% interval |
+| `foresight.everyone.24.d.median` | 0.24 points | 0.00244621 | `foresight.compare` | middle miss |
+| `foresight.everyone.24.d_less_c.cells_high` | +0.01 points | 0.000108559 | `foresight.compare` | the model's average miss less that of (c) |
+| `foresight.everyone.24.d_less_c.cells_low` | -0.31 points | -0.0031233 | `foresight.compare` | the model's average miss less that of (c) |
+| `foresight.everyone.24.d_less_c.gap` | -0.15 points | -0.00154896 | `foresight.compare` | the model's average miss less that of (c) |
+| `foresight.everyone.24.d_less_c.two_way_high` | +0.12 points | 0.00122852 | `foresight.compare` | the model's average miss less that of (c) |
+| `foresight.everyone.24.d_less_c.two_way_low` | -0.44 points | -0.00435333 | `foresight.compare` | the model's average miss less that of (c) |
+| `foresight.everyone.24.deals` | 234 | 234 | `foresight.compare` | deals scored |
+| `foresight.everyone.24.lenders` | 21 | 21 | `foresight.compare` | lenders among them |
+| `foresight.everyone.24.worst.above` | 10 | 10 | `foresight.every_deal` | how many of them lost more than the model expected |
+| `foresight.everyone.24.worst.c.error` | 6.06 points | 0.0606162 | `foresight.every_deal` | The lender's recent deals: average miss there |
+| `foresight.everyone.24.worst.d.error` | 5.92 points | 0.0592463 | `foresight.every_deal` | The loan model: average miss there |
+| `foresight.everyone.24.worst.deals` | 17 | 17 | `foresight.every_deal` | its deals in this comparison |
+| `foresight.everyone.24.worst.name` | Exeter | Exeter | `foresight.every_deal` | the lender the model missed by most |
+| `foresight.everyone.36.actual` | 3.34% | 0.0333544 | `foresight.compare` | average actual net loss, share of the pool |
+| `foresight.everyone.36.c.bias` | -0.12 points | -0.00124898 | `foresight.compare` | average forecast less actual |
+| `foresight.everyone.36.c.error` | 1.75 points | 0.0174946 | `foresight.compare` | The lender's recent deals: average miss, points of the pool |
+| `foresight.everyone.36.c.error_high` | 3.04 points | 0.0304095 | `foresight.compare` | upper end |
+| `foresight.everyone.36.c.error_low` | 0.66 points | 0.0065596 | `foresight.compare` | lower end of the 95% interval |
+| `foresight.everyone.36.c.median` | 0.45 points | 0.00450733 | `foresight.compare` | middle miss |
+| `foresight.everyone.36.d.bias` | -0.30 points | -0.00302396 | `foresight.compare` | average forecast less actual |
+| `foresight.everyone.36.d.error` | 1.53 points | 0.0153127 | `foresight.compare` | The loan model: average miss, points of the pool |
+| `foresight.everyone.36.d.error_high` | 3.10 points | 0.0309743 | `foresight.compare` | upper end |
+| `foresight.everyone.36.d.error_low` | 0.47 points | 0.00474956 | `foresight.compare` | lower end of the 95% interval |
+| `foresight.everyone.36.d.median` | 0.35 points | 0.00353493 | `foresight.compare` | middle miss |
+| `foresight.everyone.36.d_less_c.cells_high` | +0.03 points | 0.000298348 | `foresight.compare` | the model's average miss less that of (c) |
+| `foresight.everyone.36.d_less_c.cells_low` | -0.46 points | -0.00463615 | `foresight.compare` | the model's average miss less that of (c) |
+| `foresight.everyone.36.d_less_c.gap` | -0.22 points | -0.00218187 | `foresight.compare` | the model's average miss less that of (c) |
+| `foresight.everyone.36.d_less_c.two_way_high` | +0.35 points | 0.00347357 | `foresight.compare` | the model's average miss less that of (c) |
+| `foresight.everyone.36.d_less_c.two_way_low` | -0.72 points | -0.00716652 | `foresight.compare` | the model's average miss less that of (c) |
+| `foresight.everyone.36.deals` | 184 | 184 | `foresight.compare` | deals scored |
+| `foresight.everyone.36.lenders` | 20 | 20 | `foresight.compare` | lenders among them |
+| `foresight.everyone.36.worst.above` | 12 | 12 | `foresight.every_deal` | how many of them lost more than the model expected |
+| `foresight.everyone.36.worst.c.error` | 7.68 points | 0.0768343 | `foresight.every_deal` | The lender's recent deals: average miss there |
+| `foresight.everyone.36.worst.d.error` | 9.40 points | 0.0939585 | `foresight.every_deal` | The loan model: average miss there |
+| `foresight.everyone.36.worst.deals` | 12 | 12 | `foresight.every_deal` | its deals in this comparison |
+| `foresight.everyone.36.worst.name` | Exeter | Exeter | `foresight.every_deal` | the lender the model missed by most |
+| `foresight.everyone.end.actual` | 1.95% | 0.0195367 | `foresight.compare` | average actual net loss, share of the pool |
+| `foresight.everyone.end.c.bias` | 1.04 points | 0.0104112 | `foresight.compare` | average forecast less actual |
+| `foresight.everyone.end.c.error` | 1.47 points | 0.0147034 | `foresight.compare` | The lender's recent deals: average miss, points of the pool |
+| `foresight.everyone.end.c.error_high` | 3.01 points | 0.0300722 | `foresight.compare` | upper end |
+| `foresight.everyone.end.c.error_low` | 0.51 points | 0.00507887 | `foresight.compare` | lower end of the 95% interval |
+| `foresight.everyone.end.c.median` | 0.43 points | 0.00433818 | `foresight.compare` | middle miss |
+| `foresight.everyone.end.d.bias` | 0.82 points | 0.00821761 | `foresight.compare` | average forecast less actual |
+| `foresight.everyone.end.d.error` | 1.39 points | 0.0138758 | `foresight.compare` | The loan model: average miss, points of the pool |
+| `foresight.everyone.end.d.error_high` | 2.70 points | 0.0270459 | `foresight.compare` | upper end |
+| `foresight.everyone.end.d.error_low` | 0.49 points | 0.00493039 | `foresight.compare` | lower end of the 95% interval |
+| `foresight.everyone.end.d.median` | 0.44 points | 0.00436778 | `foresight.compare` | middle miss |
+| `foresight.everyone.end.d_less_c.cells_high` | +0.07 points | 0.000745631 | `foresight.compare` | the model's average miss less that of (c) |
+| `foresight.everyone.end.d_less_c.cells_low` | -0.27 points | -0.00267142 | `foresight.compare` | the model's average miss less that of (c) |
+| `foresight.everyone.end.d_less_c.gap` | -0.08 points | -0.000827597 | `foresight.compare` | the model's average miss less that of (c) |
+| `foresight.everyone.end.d_less_c.two_way_high` | +0.16 points | 0.00163647 | `foresight.compare` | the model's average miss less that of (c) |
+| `foresight.everyone.end.d_less_c.two_way_low` | -0.45 points | -0.0044736 | `foresight.compare` | the model's average miss less that of (c) |
+| `foresight.everyone.end.deals` | 109 | 109 | `foresight.compare` | deals scored |
+| `foresight.everyone.end.lenders` | 18 | 18 | `foresight.compare` | lenders among them |
+| `foresight.everyone.end.worst.above` | 1 | 1 | `foresight.every_deal` | how many of them lost more than the model expected |
+| `foresight.everyone.end.worst.c.error` | 11.62 points | 0.11616 | `foresight.every_deal` | The lender's recent deals: average miss there |
+| `foresight.everyone.end.worst.d.error` | 11.72 points | 0.117171 | `foresight.every_deal` | The loan model: average miss there |
+| `foresight.everyone.end.worst.deals` | 1 | 1 | `foresight.every_deal` | its deals in this comparison |
+| `foresight.everyone.end.worst.name` | Exeter | Exeter | `foresight.every_deal` | the lender the model missed by most |
 | `foresight.model_adds` | no | False | `foresight.run` | the rule fixed in advance: a lower average miss than (b) and (c), with both intervals clear of zero, at both month 24 and month 36 |
 | `foresight.no_number.24.actual` | 3.45% | 0.0345198 | `foresight.compare` | average actual net loss, share of the pool |
-| `foresight.no_number.24.c.bias` | -0.97 points | -0.00970012 | `foresight.compare` | average forecast less actual |
-| `foresight.no_number.24.c.error` | 1.56 points | 0.0156 | `foresight.compare` | The lender's recent deals: average miss, points of the pool |
-| `foresight.no_number.24.c.error_high` | 4.00 points | 0.0399991 | `foresight.compare` | upper end |
+| `foresight.no_number.24.c.bias` | -0.97 points | -0.00971948 | `foresight.compare` | average forecast less actual |
+| `foresight.no_number.24.c.error` | 1.56 points | 0.0155832 | `foresight.compare` | The lender's recent deals: average miss, points of the pool |
+| `foresight.no_number.24.c.error_high` | 4.00 points | 0.0399987 | `foresight.compare` | upper end |
 | `foresight.no_number.24.c.error_low` | 0.13 points | 0.0012603 | `foresight.compare` | lower end of the 95% interval |
 | `foresight.no_number.24.c.median` | 0.18 points | 0.00184204 | `foresight.compare` | middle miss |
-| `foresight.no_number.24.d.bias` | -0.54 points | -0.00536555 | `foresight.compare` | average forecast less actual |
-| `foresight.no_number.24.d.error` | 1.44 points | 0.0143856 | `foresight.compare` | The loan model: average miss, points of the pool |
-| `foresight.no_number.24.d.error_high` | 3.88 points | 0.0388289 | `foresight.compare` | upper end |
-| `foresight.no_number.24.d.error_low` | 0.09 points | 0.000902274 | `foresight.compare` | lower end of the 95% interval |
-| `foresight.no_number.24.d.median` | 0.14 points | 0.00137883 | `foresight.compare` | middle miss |
-| `foresight.no_number.24.d_less_c.cells_high` | +0.23 points | 0.00229314 | `foresight.compare` | the model's average miss less that of (c) |
-| `foresight.no_number.24.d_less_c.cells_low` | -0.49 points | -0.00494302 | `foresight.compare` | the model's average miss less that of (c) |
-| `foresight.no_number.24.d_less_c.gap` | -0.12 points | -0.00121444 | `foresight.compare` | the model's average miss less that of (c) |
-| `foresight.no_number.24.d_less_c.two_way_high` | +0.35 points | 0.00353045 | `foresight.compare` | the model's average miss less that of (c) |
-| `foresight.no_number.24.d_less_c.two_way_low` | -0.72 points | -0.00715152 | `foresight.compare` | the model's average miss less that of (c) |
+| `foresight.no_number.24.d.bias` | -0.45 points | -0.00449317 | `foresight.compare` | average forecast less actual |
+| `foresight.no_number.24.d.error` | 1.47 points | 0.0147013 | `foresight.compare` | The loan model: average miss, points of the pool |
+| `foresight.no_number.24.d.error_high` | 3.91 points | 0.0391407 | `foresight.compare` | upper end |
+| `foresight.no_number.24.d.error_low` | 0.09 points | 0.000905332 | `foresight.compare` | lower end of the 95% interval |
+| `foresight.no_number.24.d.median` | 0.14 points | 0.00137849 | `foresight.compare` | middle miss |
+| `foresight.no_number.24.d_less_c.cells_high` | +0.26 points | 0.00259155 | `foresight.compare` | the model's average miss less that of (c) |
+| `foresight.no_number.24.d_less_c.cells_low` | -0.45 points | -0.00454731 | `foresight.compare` | the model's average miss less that of (c) |
+| `foresight.no_number.24.d_less_c.gap` | -0.09 points | -0.000881955 | `foresight.compare` | the model's average miss less that of (c) |
+| `foresight.no_number.24.d_less_c.two_way_high` | +0.38 points | 0.00380379 | `foresight.compare` | the model's average miss less that of (c) |
+| `foresight.no_number.24.d_less_c.two_way_low` | -0.67 points | -0.00672043 | `foresight.compare` | the model's average miss less that of (c) |
 | `foresight.no_number.24.deals` | 78 | 78 | `foresight.compare` | deals scored |
 | `foresight.no_number.24.lenders` | 8 | 8 | `foresight.compare` | lenders among them |
 | `foresight.no_number.36.actual` | 4.63% | 0.0463294 | `foresight.compare` | average actual net loss, share of the pool |
-| `foresight.no_number.36.c.bias` | -0.85 points | -0.00845952 | `foresight.compare` | average forecast less actual |
-| `foresight.no_number.36.c.error` | 1.80 points | 0.0179599 | `foresight.compare` | The lender's recent deals: average miss, points of the pool |
-| `foresight.no_number.36.c.error_high` | 5.10 points | 0.0509623 | `foresight.compare` | upper end |
-| `foresight.no_number.36.c.error_low` | 0.15 points | 0.00154564 | `foresight.compare` | lower end of the 95% interval |
+| `foresight.no_number.36.c.bias` | -0.85 points | -0.00853117 | `foresight.compare` | average forecast less actual |
+| `foresight.no_number.36.c.error` | 1.79 points | 0.017897 | `foresight.compare` | The lender's recent deals: average miss, points of the pool |
+| `foresight.no_number.36.c.error_high` | 5.08 points | 0.0507704 | `foresight.compare` | upper end |
+| `foresight.no_number.36.c.error_low` | 0.15 points | 0.00152614 | `foresight.compare` | lower end of the 95% interval |
 | `foresight.no_number.36.c.median` | 0.22 points | 0.00215606 | `foresight.compare` | middle miss |
-| `foresight.no_number.36.d.bias` | -1.90 points | -0.019017 | `foresight.compare` | average forecast less actual |
-| `foresight.no_number.36.d.error` | 2.08 points | 0.0207561 | `foresight.compare` | The loan model: average miss, points of the pool |
-| `foresight.no_number.36.d.error_high` | 6.37 points | 0.063688 | `foresight.compare` | upper end |
-| `foresight.no_number.36.d.error_low` | 0.11 points | 0.0011201 | `foresight.compare` | lower end of the 95% interval |
-| `foresight.no_number.36.d.median` | 0.17 points | 0.00170183 | `foresight.compare` | middle miss |
-| `foresight.no_number.36.d_less_c.cells_high` | +0.80 points | 0.00800235 | `foresight.compare` | the model's average miss less that of (c) |
-| `foresight.no_number.36.d_less_c.cells_low` | -0.20 points | -0.001982 | `foresight.compare` | the model's average miss less that of (c) |
-| `foresight.no_number.36.d_less_c.gap` | +0.28 points | 0.00279626 | `foresight.compare` | the model's average miss less that of (c) |
-| `foresight.no_number.36.d_less_c.two_way_high` | +1.40 points | 0.0140026 | `foresight.compare` | the model's average miss less that of (c) |
-| `foresight.no_number.36.d_less_c.two_way_low` | -0.27 points | -0.00271129 | `foresight.compare` | the model's average miss less that of (c) |
+| `foresight.no_number.36.d.bias` | -1.89 points | -0.0189153 | `foresight.compare` | average forecast less actual |
+| `foresight.no_number.36.d.error` | 2.06 points | 0.0205846 | `foresight.compare` | The loan model: average miss, points of the pool |
+| `foresight.no_number.36.d.error_high` | 6.33 points | 0.0632883 | `foresight.compare` | upper end |
+| `foresight.no_number.36.d.error_low` | 0.11 points | 0.00111647 | `foresight.compare` | lower end of the 95% interval |
+| `foresight.no_number.36.d.median` | 0.17 points | 0.0016879 | `foresight.compare` | middle miss |
+| `foresight.no_number.36.d_less_c.cells_high` | +0.79 points | 0.00787545 | `foresight.compare` | the model's average miss less that of (c) |
+| `foresight.no_number.36.d_less_c.cells_low` | -0.21 points | -0.00205901 | `foresight.compare` | the model's average miss less that of (c) |
+| `foresight.no_number.36.d_less_c.gap` | +0.27 points | 0.0026876 | `foresight.compare` | the model's average miss less that of (c) |
+| `foresight.no_number.36.d_less_c.two_way_high` | +1.38 points | 0.0138076 | `foresight.compare` | the model's average miss less that of (c) |
+| `foresight.no_number.36.d_less_c.two_way_low` | -0.27 points | -0.00265188 | `foresight.compare` | the model's average miss less that of (c) |
 | `foresight.no_number.36.deals` | 60 | 60 | `foresight.compare` | deals scored |
 | `foresight.no_number.36.lenders` | 8 | 8 | `foresight.compare` | lenders among them |
 | `foresight.no_number.end.actual` | 1.05% | 0.0104501 | `foresight.compare` | average actual net loss, share of the pool |
-| `foresight.no_number.end.c.bias` | -0.20 points | -0.00202052 | `foresight.compare` | average forecast less actual |
-| `foresight.no_number.end.c.error` | 0.56 points | 0.00562162 | `foresight.compare` | The lender's recent deals: average miss, points of the pool |
-| `foresight.no_number.end.c.error_high` | 3.04 points | 0.0303619 | `foresight.compare` | upper end |
-| `foresight.no_number.end.c.error_low` | 0.11 points | 0.00108694 | `foresight.compare` | lower end of the 95% interval |
-| `foresight.no_number.end.c.median` | 0.15 points | 0.00146106 | `foresight.compare` | middle miss |
-| `foresight.no_number.end.d.bias` | -0.21 points | -0.00208041 | `foresight.compare` | average forecast less actual |
-| `foresight.no_number.end.d.error` | 0.58 points | 0.00584848 | `foresight.compare` | The loan model: average miss, points of the pool |
-| `foresight.no_number.end.d.error_high` | 3.20 points | 0.0319914 | `foresight.compare` | upper end |
-| `foresight.no_number.end.d.error_low` | 0.11 points | 0.00108674 | `foresight.compare` | lower end of the 95% interval |
-| `foresight.no_number.end.d.median` | 0.18 points | 0.00184082 | `foresight.compare` | middle miss |
-| `foresight.no_number.end.d_less_c.cells_high` | +0.07 points | 0.000712542 | `foresight.compare` | the model's average miss less that of (c) |
-| `foresight.no_number.end.d_less_c.cells_low` | -0.02 points | -0.000220598 | `foresight.compare` | the model's average miss less that of (c) |
-| `foresight.no_number.end.d_less_c.gap` | +0.02 points | 0.000226861 | `foresight.compare` | the model's average miss less that of (c) |
-| `foresight.no_number.end.d_less_c.two_way_high` | +0.15 points | 0.00145906 | `foresight.compare` | the model's average miss less that of (c) |
-| `foresight.no_number.end.d_less_c.two_way_low` | -0.04 points | -0.000415963 | `foresight.compare` | the model's average miss less that of (c) |
+| `foresight.no_number.end.c.bias` | -0.21 points | -0.00208841 | `foresight.compare` | average forecast less actual |
+| `foresight.no_number.end.c.error` | 0.56 points | 0.00555509 | `foresight.compare` | The lender's recent deals: average miss, points of the pool |
+| `foresight.no_number.end.c.error_high` | 3.03 points | 0.0303237 | `foresight.compare` | upper end |
+| `foresight.no_number.end.c.error_low` | 0.11 points | 0.00108242 | `foresight.compare` | lower end of the 95% interval |
+| `foresight.no_number.end.c.median` | 0.14 points | 0.00142601 | `foresight.compare` | middle miss |
+| `foresight.no_number.end.d.bias` | -0.20 points | -0.00203312 | `foresight.compare` | average forecast less actual |
+| `foresight.no_number.end.d.error` | 0.57 points | 0.00566789 | `foresight.compare` | The loan model: average miss, points of the pool |
+| `foresight.no_number.end.d.error_high` | 3.10 points | 0.0310452 | `foresight.compare` | upper end |
+| `foresight.no_number.end.d.error_low` | 0.11 points | 0.00106145 | `foresight.compare` | lower end of the 95% interval |
+| `foresight.no_number.end.d.median` | 0.18 points | 0.00183329 | `foresight.compare` | middle miss |
+| `foresight.no_number.end.d_less_c.cells_high` | +0.05 points | 0.000511924 | `foresight.compare` | the model's average miss less that of (c) |
+| `foresight.no_number.end.d_less_c.cells_low` | -0.03 points | -0.000253026 | `foresight.compare` | the model's average miss less that of (c) |
+| `foresight.no_number.end.d_less_c.gap` | +0.01 points | 0.000112801 | `foresight.compare` | the model's average miss less that of (c) |
+| `foresight.no_number.end.d_less_c.two_way_high` | +0.09 points | 0.000884997 | `foresight.compare` | the model's average miss less that of (c) |
+| `foresight.no_number.end.d_less_c.two_way_low` | -0.05 points | -0.000464588 | `foresight.compare` | the model's average miss less that of (c) |
 | `foresight.no_number.end.deals` | 32 | 32 | `foresight.compare` | deals scored |
 | `foresight.no_number.end.lenders` | 6 | 6 | `foresight.compare` | lenders among them |
-| `foresight.updates.24.a.month0` | 1.40 points | 0.0139791 | `foresight.updates` | The lender's published number: average miss at month 24, forecast made with 0 months of results |
-| `foresight.updates.24.a.month6` | 0.71 points | 0.00711985 | `foresight.updates` | The lender's published number: average miss at month 24, forecast made with 6 months of results |
-| `foresight.updates.24.a.month12` | 0.60 points | 0.0060193 | `foresight.updates` | The lender's published number: average miss at month 24, forecast made with 12 months of results |
-| `foresight.updates.24.b.month0` | 1.21 points | 0.0121225 | `foresight.updates` | That number, corrected: average miss at month 24, forecast made with 0 months of results |
-| `foresight.updates.24.b.month6` | 0.61 points | 0.00606917 | `foresight.updates` | That number, corrected: average miss at month 24, forecast made with 6 months of results |
-| `foresight.updates.24.b.month12` | 0.58 points | 0.00576535 | `foresight.updates` | That number, corrected: average miss at month 24, forecast made with 12 months of results |
+| `foresight.now.deals` | 292 | 292 | `foresight.at_the_latest_report` | deals with a published number and that many months |
+| `foresight.now.years.2017.deals` | 21 | 21 | `foresight.at_the_latest_report` | deals sold in 2017 |
+| `foresight.now.years.2018.deals` | 36 | 36 | `foresight.at_the_latest_report` | deals sold in 2018 |
+| `foresight.now.years.2019.deals` | 32 | 32 | `foresight.at_the_latest_report` | deals sold in 2019 |
+| `foresight.now.years.2020.deals` | 31 | 31 | `foresight.at_the_latest_report` | deals sold in 2020 |
+| `foresight.now.years.2021.deals` | 32 | 32 | `foresight.at_the_latest_report` | deals sold in 2021 |
+| `foresight.now.years.2022.deals` | 31 | 31 | `foresight.at_the_latest_report` | deals sold in 2022 |
+| `foresight.now.years.2023.deals` | 35 | 35 | `foresight.at_the_latest_report` | deals sold in 2023 |
+| `foresight.now.years.2024.deals` | 37 | 37 | `foresight.at_the_latest_report` | deals sold in 2024 |
+| `foresight.now.years.2025.deals` | 37 | 37 | `foresight.at_the_latest_report` | deals sold in 2025 |
+| `foresight.updates.24.a.month0` | 1.39 points | 0.0139148 | `foresight.updates` | The lender's published number: average miss at month 24, forecast made with 0 months of results |
+| `foresight.updates.24.a.month6` | 0.77 points | 0.00766704 | `foresight.updates` | The lender's published number: average miss at month 24, forecast made with 6 months of results |
+| `foresight.updates.24.a.month12` | 0.58 points | 0.00583065 | `foresight.updates` | The lender's published number: average miss at month 24, forecast made with 12 months of results |
+| `foresight.updates.24.b.month0` | 1.21 points | 0.0121091 | `foresight.updates` | That number, corrected: average miss at month 24, forecast made with 0 months of results |
+| `foresight.updates.24.b.month6` | 0.64 points | 0.00636927 | `foresight.updates` | That number, corrected: average miss at month 24, forecast made with 6 months of results |
+| `foresight.updates.24.b.month12` | 0.56 points | 0.0055745 | `foresight.updates` | That number, corrected: average miss at month 24, forecast made with 12 months of results |
 | `foresight.updates.24.c.month0` | 1.12 points | 0.0111779 | `foresight.updates` | The lender's recent deals: average miss at month 24, forecast made with 0 months of results |
-| `foresight.updates.24.c.month6` | 0.86 points | 0.00862081 | `foresight.updates` | The lender's recent deals: average miss at month 24, forecast made with 6 months of results |
+| `foresight.updates.24.c.month6` | 0.87 points | 0.00866745 | `foresight.updates` | The lender's recent deals: average miss at month 24, forecast made with 6 months of results |
 | `foresight.updates.24.c.month12` | 0.64 points | 0.00637403 | `foresight.updates` | The lender's recent deals: average miss at month 24, forecast made with 12 months of results |
-| `foresight.updates.24.d.month0` | 0.93 points | 0.00931277 | `foresight.updates` | The loan model: average miss at month 24, forecast made with 0 months of results |
-| `foresight.updates.24.d.month6` | 0.65 points | 0.00649004 | `foresight.updates` | The loan model: average miss at month 24, forecast made with 6 months of results |
-| `foresight.updates.24.d.month12` | 0.25 points | 0.00248273 | `foresight.updates` | The loan model: average miss at month 24, forecast made with 12 months of results |
-| `foresight.updates.36.a.month0` | 2.42 points | 0.0242013 | `foresight.updates` | The lender's published number: average miss at month 36, forecast made with 0 months of results |
-| `foresight.updates.36.a.month6` | 1.14 points | 0.0113723 | `foresight.updates` | The lender's published number: average miss at month 36, forecast made with 6 months of results |
-| `foresight.updates.36.a.month12` | 1.13 points | 0.011257 | `foresight.updates` | The lender's published number: average miss at month 36, forecast made with 12 months of results |
-| `foresight.updates.36.b.month0` | 1.75 points | 0.0174954 | `foresight.updates` | That number, corrected: average miss at month 36, forecast made with 0 months of results |
-| `foresight.updates.36.b.month6` | 1.09 points | 0.0108894 | `foresight.updates` | That number, corrected: average miss at month 36, forecast made with 6 months of results |
-| `foresight.updates.36.b.month12` | 1.13 points | 0.011257 | `foresight.updates` | That number, corrected: average miss at month 36, forecast made with 12 months of results |
-| `foresight.updates.36.c.month0` | 1.73 points | 0.017323 | `foresight.updates` | The lender's recent deals: average miss at month 36, forecast made with 0 months of results |
-| `foresight.updates.36.c.month6` | 1.56 points | 0.0155545 | `foresight.updates` | The lender's recent deals: average miss at month 36, forecast made with 6 months of results |
-| `foresight.updates.36.c.month12` | 1.17 points | 0.0116728 | `foresight.updates` | The lender's recent deals: average miss at month 36, forecast made with 12 months of results |
-| `foresight.updates.36.d.month0` | 1.28 points | 0.0127952 | `foresight.updates` | The loan model: average miss at month 36, forecast made with 0 months of results |
-| `foresight.updates.36.d.month6` | 0.82 points | 0.00824033 | `foresight.updates` | The loan model: average miss at month 36, forecast made with 6 months of results |
-| `foresight.updates.36.d.month12` | 0.43 points | 0.00428492 | `foresight.updates` | The loan model: average miss at month 36, forecast made with 12 months of results |
+| `foresight.updates.24.d.month0` | 0.93 points | 0.00929546 | `foresight.updates` | The loan model: average miss at month 24, forecast made with 0 months of results |
+| `foresight.updates.24.d.month6` | 0.65 points | 0.00651638 | `foresight.updates` | The loan model: average miss at month 24, forecast made with 6 months of results |
+| `foresight.updates.24.d.month12` | 0.24 points | 0.00244723 | `foresight.updates` | The loan model: average miss at month 24, forecast made with 12 months of results |
+| `foresight.updates.36.a.month0` | 2.42 points | 0.0241899 | `foresight.updates` | The lender's published number: average miss at month 36, forecast made with 0 months of results |
+| `foresight.updates.36.a.month6` | 1.19 points | 0.0118673 | `foresight.updates` | The lender's published number: average miss at month 36, forecast made with 6 months of results |
+| `foresight.updates.36.a.month12` | 1.08 points | 0.0108113 | `foresight.updates` | The lender's published number: average miss at month 36, forecast made with 12 months of results |
+| `foresight.updates.36.b.month0` | 1.75 points | 0.0175169 | `foresight.updates` | That number, corrected: average miss at month 36, forecast made with 0 months of results |
+| `foresight.updates.36.b.month6` | 1.13 points | 0.0113344 | `foresight.updates` | That number, corrected: average miss at month 36, forecast made with 6 months of results |
+| `foresight.updates.36.b.month12` | 1.08 points | 0.0108113 | `foresight.updates` | That number, corrected: average miss at month 36, forecast made with 12 months of results |
+| `foresight.updates.36.c.month0` | 1.73 points | 0.0172998 | `foresight.updates` | The lender's recent deals: average miss at month 36, forecast made with 0 months of results |
+| `foresight.updates.36.c.month6` | 1.55 points | 0.015527 | `foresight.updates` | The lender's recent deals: average miss at month 36, forecast made with 6 months of results |
+| `foresight.updates.36.c.month12` | 1.17 points | 0.0116555 | `foresight.updates` | The lender's recent deals: average miss at month 36, forecast made with 12 months of results |
+| `foresight.updates.36.d.month0` | 1.28 points | 0.0127618 | `foresight.updates` | The loan model: average miss at month 36, forecast made with 0 months of results |
+| `foresight.updates.36.d.month6` | 0.82 points | 0.00815642 | `foresight.updates` | The loan model: average miss at month 36, forecast made with 6 months of results |
+| `foresight.updates.36.d.month12` | 0.43 points | 0.00429147 | `foresight.updates` | The loan model: average miss at month 36, forecast made with 12 months of results |
+
+### foresight
+
+- `.above`: how many had lost more than the number for their age at their latest report, from `foresight.at_the_latest_report`
+- `.actual`: average actual net loss, share of the pool, from `foresight.compare`
+- `.least_months`: months of reports a deal needs to be set against its number, from `foresight.at_the_latest_report`
+- `.lenders`: lenders among them, from `foresight.compare`
+
+| `foresight.` | `.above` | `.actual` | `.least_months` | `.lenders` |
+|---|---|---|---|---|
+| 24 |  | 2.29% |  | 14 |
+| 36 |  | 2.71% |  | 13 |
+| end |  | 2.33% |  | 13 |
+| now | 48 |  | 12 |  |
 
 ### foresight.24
 
@@ -1026,10 +1181,10 @@ Forecasts of a deal's losses made on the day it was sold.
 
 | `foresight.24.` | `.bias` | `.error_high` | `.error_low` | `.median` |
 |---|---|---|---|---|
-| a | 1.21 points | 2.51 points | 0.57 points | 0.69 points |
-| b | 0.08 points | 2.08 points | 0.47 points | 0.45 points |
+| a | 1.24 points | 2.51 points | 0.56 points | 0.68 points |
+| b | 0.07 points | 2.08 points | 0.48 points | 0.46 points |
 | c | -0.15 points | 1.94 points | 0.44 points | 0.44 points |
-| d | 0.41 points | 1.71 points | 0.31 points | 0.35 points |
+| d | 0.41 points | 1.71 points | 0.31 points | 0.37 points |
 
 ### foresight.24
 
@@ -1049,26 +1204,26 @@ Forecasts of a deal's losses made on the day it was sold.
 
 | `foresight.24.` | `.bias` |
 |---|---|
-| year.2020.a | 2.67 points |
-| year.2020.b | 2.02 points |
+| year.2020.a | 2.70 points |
+| year.2020.b | 2.01 points |
 | year.2020.c | 1.56 points |
-| year.2020.d | 1.78 points |
-| year.2021.a | 2.28 points |
+| year.2020.d | 1.79 points |
+| year.2021.a | 2.31 points |
 | year.2021.b | 0.19 points |
 | year.2021.c | 0.62 points |
 | year.2021.d | 0.77 points |
-| year.2022.a | 0.59 points |
+| year.2022.a | 0.61 points |
 | year.2022.b | -1.31 points |
 | year.2022.c | -0.95 points |
-| year.2022.d | -0.74 points |
-| year.2023.a | 0.35 points |
-| year.2023.b | -0.27 points |
+| year.2022.d | -0.72 points |
+| year.2023.a | 0.37 points |
+| year.2023.b | -0.28 points |
 | year.2023.c | -1.22 points |
-| year.2023.d | -0.11 points |
-| year.2024.a | 0.46 points |
-| year.2024.b | -0.05 points |
+| year.2023.d | -0.12 points |
+| year.2024.a | 0.48 points |
+| year.2024.b | -0.06 points |
 | year.2024.c | -0.46 points |
-| year.2024.d | 0.51 points |
+| year.2024.d | 0.48 points |
 
 ### foresight.36
 
@@ -1079,10 +1234,10 @@ Forecasts of a deal's losses made on the day it was sold.
 
 | `foresight.36.` | `.bias` | `.error_high` | `.error_low` | `.median` |
 |---|---|---|---|---|
-| a | 2.19 points | 4.25 points | 0.87 points | 1.00 points |
-| b | 0.39 points | 2.95 points | 0.67 points | 0.75 points |
+| a | 2.21 points | 4.25 points | 0.86 points | 0.98 points |
+| b | 0.36 points | 2.95 points | 0.68 points | 0.80 points |
 | c | 0.23 points | 2.98 points | 0.61 points | 0.61 points |
-| d | 0.46 points | 2.19 points | 0.46 points | 0.51 points |
+| d | 0.47 points | 2.19 points | 0.46 points | 0.51 points |
 
 ### foresight.36
 
@@ -1102,26 +1257,26 @@ Forecasts of a deal's losses made on the day it was sold.
 
 | `foresight.36.` | `.bias` |
 |---|---|
-| year.2020.a | 3.95 points |
-| year.2020.b | 3.05 points |
-| year.2020.c | 2.73 points |
-| year.2020.d | 2.41 points |
-| year.2021.a | 3.53 points |
-| year.2021.b | 0.57 points |
+| year.2020.a | 3.98 points |
+| year.2020.b | 3.00 points |
+| year.2020.c | 2.72 points |
+| year.2020.d | 2.43 points |
+| year.2021.a | 3.55 points |
+| year.2021.b | 0.55 points |
 | year.2021.c | 1.25 points |
 | year.2021.d | 1.06 points |
-| year.2022.a | 1.09 points |
-| year.2022.b | -1.58 points |
+| year.2022.a | 1.11 points |
+| year.2022.b | -1.60 points |
 | year.2022.c | -0.96 points |
-| year.2022.d | -1.05 points |
-| year.2023.a | 0.66 points |
-| year.2023.b | -0.18 points |
+| year.2022.d | -1.02 points |
+| year.2023.a | 0.68 points |
+| year.2023.b | -0.21 points |
 | year.2023.c | -1.64 points |
-| year.2023.d | -0.34 points |
+| year.2023.d | -0.35 points |
 | year.2024.a | -1.16 points |
 | year.2024.b | -0.97 points |
 | year.2024.c | -1.34 points |
-| year.2024.d | 0.21 points |
+| year.2024.d | 0.14 points |
 
 ### foresight.actual_over_published
 
@@ -1135,7 +1290,7 @@ Forecasts of a deal's losses made on the day it was sold.
 | 24.lenders.AmeriCredit | 0 | 21 | 0.60 | 60% |
 | 24.lenders.BMW | 0 | 6 | 0.12 | 12% |
 | 24.lenders.Bridgecrest | 5 | 5 | 1.09 | 109% |
-| 24.lenders.CarMax | 19 | 32 | 1.06 | 106% |
+| 24.lenders.CarMax | 14 | 32 | 0.93 | 93% |
 | 24.lenders.CarMax_Select | 1 | 1 | 1.34 | 134% |
 | 24.lenders.Drive | 0 | 19 | 0.70 | 70% |
 | 24.lenders.Exeter | 1 | 4 | 0.69 | 69% |
@@ -1148,11 +1303,11 @@ Forecasts of a deal's losses made on the day it was sold.
 | 24.lenders.Volkswagen | 5 | 7 | 1.03 | 103% |
 | 24.lenders.World_Omni | 2 | 27 | 0.66 | 66% |
 | 24.lenders.World_Omni_Select | 0 | 5 | 0.52 | 52% |
-| 24.years.2017 | 7 | 21 | 0.80 | 80% |
-| 24.years.2018 | 9 | 36 | 0.76 | 76% |
+| 24.years.2017 | 6 | 21 | 0.80 | 80% |
+| 24.years.2018 | 6 | 36 | 0.76 | 76% |
 | 24.years.2019 | 4 | 32 | 0.59 | 59% |
 | 24.years.2020 | 0 | 31 | 0.28 | 28% |
-| 24.years.2021 | 4 | 32 | 0.43 | 43% |
+| 24.years.2021 | 3 | 32 | 0.43 | 43% |
 | 24.years.2022 | 5 | 31 | 0.73 | 73% |
 | 24.years.2023 | 10 | 35 | 0.82 | 82% |
 | 24.years.2024 | 13 | 37 | 0.85 | 85% |
@@ -1160,7 +1315,7 @@ Forecasts of a deal's losses made on the day it was sold.
 | 36.lenders.AmeriCredit | 0 | 20 | 0.49 | 49% |
 | 36.lenders.BMW | 0 | 5 | 0.10 | 10% |
 | 36.lenders.Bridgecrest | 1 | 1 | 1.31 | 131% |
-| 36.lenders.CarMax | 11 | 28 | 0.87 | 87% |
+| 36.lenders.CarMax | 10 | 28 | 0.84 | 84% |
 | 36.lenders.Drive | 0 | 17 | 0.52 | 52% |
 | 36.lenders.Exeter | 1 | 4 | 0.71 | 71% |
 | 36.lenders.Ford_Credit | 0 | 19 | 0.67 | 67% |
@@ -1172,7 +1327,7 @@ Forecasts of a deal's losses made on the day it was sold.
 | 36.lenders.Volkswagen | 2 | 6 | 0.77 | 77% |
 | 36.lenders.World_Omni | 2 | 24 | 0.55 | 55% |
 | 36.lenders.World_Omni_Select | 0 | 4 | 0.36 | 36% |
-| 36.years.2017 | 5 | 21 | 0.78 | 78% |
+| 36.years.2017 | 4 | 21 | 0.78 | 78% |
 | 36.years.2018 | 3 | 36 | 0.59 | 59% |
 | 36.years.2019 | 1 | 32 | 0.46 | 46% |
 | 36.years.2020 | 0 | 31 | 0.27 | 27% |
@@ -1182,7 +1337,7 @@ Forecasts of a deal's losses made on the day it was sold.
 | 36.years.2024 | 1 | 1 | 3.32 | 332% |
 | end.lenders.AmeriCredit | 0 | 17 | 0.46 | 46% |
 | end.lenders.BMW | 0 | 4 | 0.10 | 10% |
-| end.lenders.CarMax | 4 | 23 | 0.74 | 74% |
+| end.lenders.CarMax | 4 | 23 | 0.72 | 72% |
 | end.lenders.Drive | 0 | 16 | 0.48 | 48% |
 | end.lenders.Exeter | 1 | 4 | 0.74 | 74% |
 | end.lenders.Ford_Credit | 0 | 16 | 0.59 | 59% |
@@ -1210,10 +1365,10 @@ Forecasts of a deal's losses made on the day it was sold.
 
 | `foresight.end.` | `.bias` | `.error_high` | `.error_low` | `.median` |
 |---|---|---|---|---|
-| a | 3.54 points | 6.74 points | 1.01 points | 1.15 points |
-| b | 1.35 points | 4.17 points | 0.79 points | 0.89 points |
-| c | 1.59 points | 3.77 points | 0.62 points | 0.77 points |
-| d | 1.23 points | 3.34 points | 0.56 points | 0.59 points |
+| a | 3.55 points | 6.74 points | 1.02 points | 1.15 points |
+| b | 1.30 points | 4.12 points | 0.76 points | 0.89 points |
+| c | 1.56 points | 3.72 points | 0.61 points | 0.77 points |
+| d | 1.25 points | 3.36 points | 0.56 points | 0.59 points |
 
 ### foresight.end
 
@@ -1221,23 +1376,61 @@ Forecasts of a deal's losses made on the day it was sold.
 
 | `foresight.end.` | `.bias` |
 |---|---|
-| year.2020.a | 4.70 points |
-| year.2020.b | 3.64 points |
-| year.2020.c | 3.28 points |
-| year.2020.d | 2.78 points |
-| year.2021.a | 3.98 points |
-| year.2021.b | 0.88 points |
-| year.2021.c | 1.08 points |
-| year.2021.d | 1.11 points |
+| year.2020.a | 4.71 points |
+| year.2020.b | 3.57 points |
+| year.2020.c | 3.22 points |
+| year.2020.d | 2.81 points |
+| year.2021.a | 3.99 points |
+| year.2021.b | 0.84 points |
+| year.2021.c | 1.06 points |
+| year.2021.d | 1.10 points |
 | year.2022.a | 1.25 points |
-| year.2022.b | -1.32 points |
+| year.2022.b | -1.35 points |
 | year.2022.c | -0.16 points |
-| year.2022.d | -0.84 points |
+| year.2022.d | -0.81 points |
+
+### foresight.everyone
+
+- `.bias`: average forecast less actual, from `foresight.every_deal`
+
+| `foresight.everyone.` | `.bias` |
+|---|---|
+| 24.worst.c | -4.87 points |
+| 24.worst.d | -2.48 points |
+| 36.worst.c | -4.65 points |
+| 36.worst.d | -9.40 points |
+| end.worst.c | -11.62 points |
+| end.worst.d | -11.72 points |
+
+### foresight.now
+
+- `.above`: how many had lost more than the number for their age, from `foresight.at_the_latest_report`
+- `.median`: losses to date over the number for the same age, middle deal, from `foresight.at_the_latest_report`
+- `.median_words`: the same as a share, from `foresight.at_the_latest_report`
+
+| `foresight.now.` | `.above` | `.median` | `.median_words` |
+|---|---|---|---|
+| years.2017 | 0 | 0.73 | 73% |
+| years.2018 | 0 | 0.52 | 52% |
+| years.2019 | 0 | 0.46 | 46% |
+| years.2020 | 0 | 0.27 | 27% |
+| years.2021 | 3 | 0.38 | 38% |
+| years.2022 | 5 | 0.61 | 61% |
+| years.2023 | 9 | 0.78 | 78% |
+| years.2024 | 13 | 0.83 | 83% |
+| years.2025 | 18 | 0.99 | 99% |
 
 
 ## lender
 
 Every lender program.
+
+| Key | Shown as | Exact value | Produced by | Note |
+|---|---|---|---|---|
+| `lender.exeter.gave.cash` | $120.5 million | 1.205e+08 | `overview.lenders` | cash its affiliate put into its deals after they were sold |
+| `lender.exeter.gave.cash_deals` | 5 | 5 | `overview.lenders` | deals: cash its affiliate put into its deals after they were sold |
+| `lender.exeter.gave.fees` | $14.2 million | 1.42424e+07 | `overview.lenders` | servicing fees it gave up |
+| `lender.exeter.gave.fees_deals` | 4 | 4 | `overview.lenders` | deals: servicing fees it gave up |
 
 ### lender
 
@@ -1297,6 +1490,9 @@ The weekly update.
 | `live.data.deals_open` | 247 | 247 | `update.publish` | deals still reporting |
 | `live.filings` | 0 | 0 | `update.publish` | filings read since the study was last run in full |
 | `live.followed` | 247 | 247 | `update.publish` | deals still reporting that have a forecast. A deal whose files give no credit scores has none |
+| `live.published.above` | 16 | 16 | `update.publish` | how many of them have already lost more than that |
+| `live.published.above_end` | 28 | 28 | `update.publish` | how many are forecast to by the end |
+| `live.published.deals` | 152 | 152 | `update.publish` | deals still reporting that have a forecast and a loss their lender published for their whole life |
 | `live.scored` | 0 | 0 | `update.publish` | stored forecasts that have come due |
 
 
@@ -1306,391 +1502,722 @@ Models of which loans would be charged off.
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `model.24.actual` | 5.58% | 0.0558273 | `risk.evidence.compare` | share of test loans charged off |
-| `model.24.boosted.auc` | 0.811 | 0.810999 | `risk.evidence.compare` | AUC inside each deal, averaged over deals |
-| `model.24.boosted.auc_high` | 0.821 | 0.820963 | `risk.evidence.compare` | AUC inside each deal, averaged over deals, upper end |
-| `model.24.boosted.auc_low` | 0.801 | 0.800971 | `risk.evidence.compare` | AUC inside each deal, averaged over deals, lower end of the 95% interval |
-| `model.24.boosted.brier` | 0.0445 | 0.044493 | `risk.evidence.compare` | Brier score |
-| `model.24.boosted.brier_high` | 0.0511 | 0.0511239 | `risk.evidence.compare` | Brier score, upper end |
-| `model.24.boosted.brier_low` | 0.0380 | 0.0380306 | `risk.evidence.compare` | Brier score, lower end of the 95% interval |
-| `model.24.boosted.log_loss` | 0.1545 | 0.154488 | `risk.evidence.compare` | log loss |
-| `model.24.boosted.log_loss_high` | 0.1750 | 0.174996 | `risk.evidence.compare` | log loss, upper end |
-| `model.24.boosted.log_loss_low` | 0.1343 | 0.134303 | `risk.evidence.compare` | log loss, lower end of the 95% interval |
-| `model.24.boosted.tenth1.actual` | 0.0% | 0.000195892 | `risk.evidence.compare` | share that were charged off |
-| `model.24.boosted.tenth2.actual` | 0.1% | 0.000627232 | `risk.evidence.compare` | share that were charged off |
-| `model.24.boosted.tenth3.actual` | 0.1% | 0.00134686 | `risk.evidence.compare` | share that were charged off |
-| `model.24.boosted.tenth4.actual` | 0.3% | 0.0028714 | `risk.evidence.compare` | share that were charged off |
-| `model.24.boosted.tenth5.actual` | 0.6% | 0.00637371 | `risk.evidence.compare` | share that were charged off |
-| `model.24.boosted.tenth6.actual` | 1.4% | 0.0143989 | `risk.evidence.compare` | share that were charged off |
-| `model.24.boosted.tenth7.actual` | 3.3% | 0.0328685 | `risk.evidence.compare` | share that were charged off |
-| `model.24.boosted.tenth8.actual` | 7.1% | 0.0710207 | `risk.evidence.compare` | share that were charged off |
-| `model.24.boosted.tenth9.actual` | 14.5% | 0.145345 | `risk.evidence.compare` | share that were charged off |
-| `model.24.boosted.tenth10.actual` | 28.3% | 0.282892 | `risk.evidence.compare` | share that were charged off |
-| `model.24.boosted_no_rate.auc` | 0.802 | 0.802287 | `risk.evidence.compare` | AUC inside each deal, averaged over deals |
-| `model.24.boosted_no_rate.auc_high` | 0.813 | 0.812934 | `risk.evidence.compare` | AUC inside each deal, averaged over deals, upper end |
-| `model.24.boosted_no_rate.auc_low` | 0.792 | 0.791533 | `risk.evidence.compare` | AUC inside each deal, averaged over deals, lower end of the 95% interval |
-| `model.24.boosted_no_rate.brier` | 0.0456 | 0.0456174 | `risk.evidence.compare` | Brier score |
-| `model.24.boosted_no_rate.brier_high` | 0.0526 | 0.0525812 | `risk.evidence.compare` | Brier score, upper end |
-| `model.24.boosted_no_rate.brier_low` | 0.0389 | 0.0388678 | `risk.evidence.compare` | Brier score, lower end of the 95% interval |
-| `model.24.boosted_no_rate.log_loss` | 0.1594 | 0.15945 | `risk.evidence.compare` | log loss |
-| `model.24.boosted_no_rate.log_loss_high` | 0.1806 | 0.180583 | `risk.evidence.compare` | log loss, upper end |
-| `model.24.boosted_no_rate.log_loss_low` | 0.1383 | 0.138326 | `risk.evidence.compare` | log loss, lower end of the 95% interval |
-| `model.24.boosted_no_rate_vs_rate.auc` | +0.096 | 0.0960818 | `risk.evidence.compare` | Gradient boosting without the rate less the lender's rate alone, AUC inside each deal, averaged over deals |
-| `model.24.boosted_no_rate_vs_rate.auc_high` | +0.106 | 0.105636 | `risk.evidence.compare` | Gradient boosting without the rate less the lender's rate alone, AUC inside each deal, averaged over deals |
-| `model.24.boosted_no_rate_vs_rate.auc_low` | +0.087 | 0.0870348 | `risk.evidence.compare` | Gradient boosting without the rate less the lender's rate alone, AUC inside each deal, averaged over deals |
-| `model.24.boosted_no_rate_vs_rate.brier` | -0.0002 | -0.000247837 | `risk.evidence.compare` | Gradient boosting without the rate less the lender's rate alone, Brier score |
-| `model.24.boosted_no_rate_vs_rate.brier_high` | +0.0002 | 0.000180533 | `risk.evidence.compare` | Gradient boosting without the rate less the lender's rate alone, Brier score |
-| `model.24.boosted_no_rate_vs_rate.brier_low` | -0.0007 | -0.000650149 | `risk.evidence.compare` | Gradient boosting without the rate less the lender's rate alone, Brier score |
-| `model.24.boosted_no_rate_vs_rate.log_loss` | -0.0051 | -0.00513935 | `risk.evidence.compare` | Gradient boosting without the rate less the lender's rate alone, log loss |
-| `model.24.boosted_no_rate_vs_rate.log_loss_high` | -0.0032 | -0.00320592 | `risk.evidence.compare` | Gradient boosting without the rate less the lender's rate alone, log loss |
-| `model.24.boosted_no_rate_vs_rate.log_loss_low` | -0.0069 | -0.00686168 | `risk.evidence.compare` | Gradient boosting without the rate less the lender's rate alone, log loss |
-| `model.24.boosted_vs_boosted_no_rate.auc` | +0.009 | 0.00871243 | `risk.evidence.compare` | Gradient boosting less gradient boosting without the rate, AUC inside each deal, averaged over deals |
-| `model.24.boosted_vs_boosted_no_rate.auc_high` | +0.010 | 0.010022 | `risk.evidence.compare` | Gradient boosting less gradient boosting without the rate, AUC inside each deal, averaged over deals |
-| `model.24.boosted_vs_boosted_no_rate.auc_low` | +0.007 | 0.00731613 | `risk.evidence.compare` | Gradient boosting less gradient boosting without the rate, AUC inside each deal, averaged over deals |
-| `model.24.boosted_vs_boosted_no_rate.brier` | -0.0011 | -0.00112446 | `risk.evidence.compare` | Gradient boosting less gradient boosting without the rate, Brier score |
-| `model.24.boosted_vs_boosted_no_rate.brier_high` | -0.0007 | -0.000727518 | `risk.evidence.compare` | Gradient boosting less gradient boosting without the rate, Brier score |
-| `model.24.boosted_vs_boosted_no_rate.brier_low` | -0.0016 | -0.00156071 | `risk.evidence.compare` | Gradient boosting less gradient boosting without the rate, Brier score |
-| `model.24.boosted_vs_boosted_no_rate.log_loss` | -0.0050 | -0.00496186 | `risk.evidence.compare` | Gradient boosting less gradient boosting without the rate, log loss |
-| `model.24.boosted_vs_boosted_no_rate.log_loss_high` | -0.0035 | -0.00345234 | `risk.evidence.compare` | Gradient boosting less gradient boosting without the rate, log loss |
-| `model.24.boosted_vs_boosted_no_rate.log_loss_low` | -0.0067 | -0.00670205 | `risk.evidence.compare` | Gradient boosting less gradient boosting without the rate, log loss |
-| `model.24.boosted_vs_rate.auc` | +0.105 | 0.104794 | `risk.evidence.compare` | Gradient boosting less the lender's rate alone, AUC inside each deal, averaged over deals |
-| `model.24.boosted_vs_rate.auc_high` | +0.114 | 0.113527 | `risk.evidence.compare` | Gradient boosting less the lender's rate alone, AUC inside each deal, averaged over deals |
-| `model.24.boosted_vs_rate.auc_low` | +0.097 | 0.096705 | `risk.evidence.compare` | Gradient boosting less the lender's rate alone, AUC inside each deal, averaged over deals |
-| `model.24.boosted_vs_rate.brier` | -0.0014 | -0.0013723 | `risk.evidence.compare` | Gradient boosting less the lender's rate alone, Brier score |
-| `model.24.boosted_vs_rate.brier_high` | -0.0011 | -0.00112391 | `risk.evidence.compare` | Gradient boosting less the lender's rate alone, Brier score |
-| `model.24.boosted_vs_rate.brier_low` | -0.0016 | -0.00162618 | `risk.evidence.compare` | Gradient boosting less the lender's rate alone, Brier score |
-| `model.24.boosted_vs_rate.log_loss` | -0.0101 | -0.0101012 | `risk.evidence.compare` | Gradient boosting less the lender's rate alone, log loss |
-| `model.24.boosted_vs_rate.log_loss_high` | -0.0092 | -0.00923788 | `risk.evidence.compare` | Gradient boosting less the lender's rate alone, log loss |
-| `model.24.boosted_vs_rate.log_loss_low` | -0.0109 | -0.0109386 | `risk.evidence.compare` | Gradient boosting less the lender's rate alone, log loss |
-| `model.24.boosted_vs_scorecard.auc` | +0.013 | 0.0128489 | `risk.evidence.compare` | Gradient boosting less scorecard, AUC inside each deal, averaged over deals |
-| `model.24.boosted_vs_scorecard.auc_high` | +0.014 | 0.0137539 | `risk.evidence.compare` | Gradient boosting less scorecard, AUC inside each deal, averaged over deals |
-| `model.24.boosted_vs_scorecard.auc_low` | +0.012 | 0.0119785 | `risk.evidence.compare` | Gradient boosting less scorecard, AUC inside each deal, averaged over deals |
-| `model.24.boosted_vs_scorecard.brier` | -0.0004 | -0.000438139 | `risk.evidence.compare` | Gradient boosting less scorecard, Brier score |
-| `model.24.boosted_vs_scorecard.brier_high` | -0.0003 | -0.000274142 | `risk.evidence.compare` | Gradient boosting less scorecard, Brier score |
-| `model.24.boosted_vs_scorecard.brier_low` | -0.0007 | -0.000658708 | `risk.evidence.compare` | Gradient boosting less scorecard, Brier score |
-| `model.24.boosted_vs_scorecard.log_loss` | -0.0025 | -0.00251717 | `risk.evidence.compare` | Gradient boosting less scorecard, log loss |
-| `model.24.boosted_vs_scorecard.log_loss_high` | -0.0020 | -0.00204088 | `risk.evidence.compare` | Gradient boosting less scorecard, log loss |
-| `model.24.boosted_vs_scorecard.log_loss_low` | -0.0031 | -0.00308374 | `risk.evidence.compare` | Gradient boosting less scorecard, log loss |
-| `model.24.charge_offs` | 805,755 | 805755 | `risk.evidence.compare` | charged off by then |
+| `model.24.actual` | 5.59% | 0.0558924 | `risk.evidence.compare` | share of test loans charged off |
+| `model.24.boosted.auc` | 0.811 | 0.811244 | `risk.evidence.compare` | AUC inside each deal, averaged over deals |
+| `model.24.boosted.auc_by_bad` | 0.732 | 0.732252 | `risk.evidence.compare` | the same, with each deal counted by its charge-offs: for a bad loan picked at random |
+| `model.24.boosted.auc_high` | 0.821 | 0.821144 | `risk.evidence.compare` | AUC inside each deal, averaged over deals, upper end |
+| `model.24.boosted.auc_low` | 0.801 | 0.801189 | `risk.evidence.compare` | AUC inside each deal, averaged over deals, lower end of the 95% interval |
+| `model.24.boosted.auc_words` | 81% | 0.811244 | `risk.evidence.compare` | the same AUC in words: how often the model picks the loan that went bad out of two from one deal |
+| `model.24.boosted.brier` | 0.0445 | 0.0445335 | `risk.evidence.compare` | Brier score |
+| `model.24.boosted.brier_high` | 0.0512 | 0.0511536 | `risk.evidence.compare` | Brier score, upper end |
+| `model.24.boosted.brier_low` | 0.0380 | 0.0380316 | `risk.evidence.compare` | Brier score, lower end of the 95% interval |
+| `model.24.boosted.expected` | 5.80% | 0.0580007 | `risk.evidence.compare` | share predicted to be charged off |
+| `model.24.boosted.expected_high` | 6.71% | 0.0670532 | `risk.evidence.compare` | share predicted to be charged off, upper end |
+| `model.24.boosted.expected_low` | 4.97% | 0.0496736 | `risk.evidence.compare` | share predicted to be charged off, lower end of the 95% interval |
+| `model.24.boosted.log_loss` | 0.1546 | 0.154624 | `risk.evidence.compare` | log loss |
+| `model.24.boosted.log_loss_high` | 0.1751 | 0.175061 | `risk.evidence.compare` | log loss, upper end |
+| `model.24.boosted.log_loss_low` | 0.1345 | 0.134488 | `risk.evidence.compare` | log loss, lower end of the 95% interval |
+| `model.24.boosted.pooled_auc` | 0.887 | 0.886963 | `risk.evidence.compare` | AUC over all test loans together |
+| `model.24.boosted.pooled_auc_high` | 0.897 | 0.897386 | `risk.evidence.compare` | AUC over all test loans together, upper end |
+| `model.24.boosted.pooled_auc_low` | 0.875 | 0.874794 | `risk.evidence.compare` | AUC over all test loans together, lower end of the 95% interval |
+| `model.24.boosted.tenth1.actual` | 0.0% | 0.000190083 | `risk.evidence.compare` | share that were charged off |
+| `model.24.boosted.tenth1.predicted` | 0.0% | 0.000382272 | `risk.evidence.compare` | average predicted chance in this tenth of loans |
+| `model.24.boosted.tenth2.actual` | 0.1% | 0.000624242 | `risk.evidence.compare` | share that were charged off |
+| `model.24.boosted.tenth2.predicted` | 0.1% | 0.000827484 | `risk.evidence.compare` | average predicted chance in this tenth of loans |
+| `model.24.boosted.tenth3.actual` | 0.1% | 0.00134819 | `risk.evidence.compare` | share that were charged off |
+| `model.24.boosted.tenth3.predicted` | 0.2% | 0.00163302 | `risk.evidence.compare` | average predicted chance in this tenth of loans |
+| `model.24.boosted.tenth4.actual` | 0.3% | 0.00290169 | `risk.evidence.compare` | share that were charged off |
+| `model.24.boosted.tenth4.predicted` | 0.3% | 0.00338962 | `risk.evidence.compare` | average predicted chance in this tenth of loans |
+| `model.24.boosted.tenth5.actual` | 0.6% | 0.00636285 | `risk.evidence.compare` | share that were charged off |
+| `model.24.boosted.tenth5.predicted` | 0.7% | 0.00731289 | `risk.evidence.compare` | average predicted chance in this tenth of loans |
+| `model.24.boosted.tenth6.actual` | 1.4% | 0.0143794 | `risk.evidence.compare` | share that were charged off |
+| `model.24.boosted.tenth6.predicted` | 1.6% | 0.0159038 | `risk.evidence.compare` | average predicted chance in this tenth of loans |
+| `model.24.boosted.tenth7.actual` | 3.3% | 0.0328532 | `risk.evidence.compare` | share that were charged off |
+| `model.24.boosted.tenth7.predicted` | 3.4% | 0.0342258 | `risk.evidence.compare` | average predicted chance in this tenth of loans |
+| `model.24.boosted.tenth8.actual` | 7.1% | 0.0711349 | `risk.evidence.compare` | share that were charged off |
+| `model.24.boosted.tenth8.predicted` | 7.1% | 0.0706255 | `risk.evidence.compare` | average predicted chance in this tenth of loans |
+| `model.24.boosted.tenth9.actual` | 14.6% | 0.14612 | `risk.evidence.compare` | share that were charged off |
+| `model.24.boosted.tenth9.predicted` | 14.1% | 0.140974 | `risk.evidence.compare` | average predicted chance in this tenth of loans |
+| `model.24.boosted.tenth10.actual` | 28.3% | 0.283481 | `risk.evidence.compare` | share that were charged off |
+| `model.24.boosted.tenth10.predicted` | 30.5% | 0.305289 | `risk.evidence.compare` | average predicted chance in this tenth of loans |
+| `model.24.boosted_no_rate.auc` | 0.802 | 0.802426 | `risk.evidence.compare` | AUC inside each deal, averaged over deals |
+| `model.24.boosted_no_rate.auc_by_bad` | 0.712 | 0.711658 | `risk.evidence.compare` | the same, with each deal counted by its charge-offs: for a bad loan picked at random |
+| `model.24.boosted_no_rate.auc_high` | 0.813 | 0.81303 | `risk.evidence.compare` | AUC inside each deal, averaged over deals, upper end |
+| `model.24.boosted_no_rate.auc_low` | 0.792 | 0.791594 | `risk.evidence.compare` | AUC inside each deal, averaged over deals, lower end of the 95% interval |
+| `model.24.boosted_no_rate.auc_words` | 80% | 0.802426 | `risk.evidence.compare` | the same AUC in words: how often the model picks the loan that went bad out of two from one deal |
+| `model.24.boosted_no_rate.brier` | 0.0456 | 0.0456428 | `risk.evidence.compare` | Brier score |
+| `model.24.boosted_no_rate.brier_high` | 0.0526 | 0.0525717 | `risk.evidence.compare` | Brier score, upper end |
+| `model.24.boosted_no_rate.brier_low` | 0.0389 | 0.0389455 | `risk.evidence.compare` | Brier score, lower end of the 95% interval |
+| `model.24.boosted_no_rate.expected` | 4.96% | 0.049585 | `risk.evidence.compare` | share predicted to be charged off |
+| `model.24.boosted_no_rate.expected_high` | 5.74% | 0.0574427 | `risk.evidence.compare` | share predicted to be charged off, upper end |
+| `model.24.boosted_no_rate.expected_low` | 4.23% | 0.0423342 | `risk.evidence.compare` | share predicted to be charged off, lower end of the 95% interval |
+| `model.24.boosted_no_rate.log_loss` | 0.1595 | 0.159519 | `risk.evidence.compare` | log loss |
+| `model.24.boosted_no_rate.log_loss_high` | 0.1805 | 0.180538 | `risk.evidence.compare` | log loss, upper end |
+| `model.24.boosted_no_rate.log_loss_low` | 0.1384 | 0.138432 | `risk.evidence.compare` | log loss, lower end of the 95% interval |
+| `model.24.boosted_no_rate.pooled_auc` | 0.876 | 0.876228 | `risk.evidence.compare` | AUC over all test loans together |
+| `model.24.boosted_no_rate.pooled_auc_high` | 0.889 | 0.888516 | `risk.evidence.compare` | AUC over all test loans together, upper end |
+| `model.24.boosted_no_rate.pooled_auc_low` | 0.862 | 0.861739 | `risk.evidence.compare` | AUC over all test loans together, lower end of the 95% interval |
+| `model.24.boosted_no_rate_vs_rate.auc` | +0.096 | 0.0962254 | `risk.evidence.compare` | Gradient boosting without the rate less the lender's rate alone, AUC inside each deal, averaged over deals |
+| `model.24.boosted_no_rate_vs_rate.auc_by_lender_high` | +0.134 | 0.134354 | `risk.evidence.compare` | upper end of the 95% interval with whole lenders redrawn |
+| `model.24.boosted_no_rate_vs_rate.auc_by_lender_low` | +0.063 | 0.0625326 | `risk.evidence.compare` | lower end of the 95% interval with whole lenders redrawn |
+| `model.24.boosted_no_rate_vs_rate.auc_high` | +0.106 | 0.105798 | `risk.evidence.compare` | Gradient boosting without the rate less the lender's rate alone, AUC inside each deal, averaged over deals |
+| `model.24.boosted_no_rate_vs_rate.auc_low` | +0.087 | 0.0872558 | `risk.evidence.compare` | Gradient boosting without the rate less the lender's rate alone, AUC inside each deal, averaged over deals |
+| `model.24.boosted_no_rate_vs_rate.brier` | -0.0003 | -0.000278379 | `risk.evidence.compare` | Gradient boosting without the rate less the lender's rate alone, Brier score |
+| `model.24.boosted_no_rate_vs_rate.brier_high` | +0.0001 | 0.00014415 | `risk.evidence.compare` | Gradient boosting without the rate less the lender's rate alone, Brier score |
+| `model.24.boosted_no_rate_vs_rate.brier_low` | -0.0007 | -0.000671351 | `risk.evidence.compare` | Gradient boosting without the rate less the lender's rate alone, Brier score |
+| `model.24.boosted_no_rate_vs_rate.log_loss` | -0.0053 | -0.00525259 | `risk.evidence.compare` | Gradient boosting without the rate less the lender's rate alone, log loss |
+| `model.24.boosted_no_rate_vs_rate.log_loss_high` | -0.0034 | -0.00336485 | `risk.evidence.compare` | Gradient boosting without the rate less the lender's rate alone, log loss |
+| `model.24.boosted_no_rate_vs_rate.log_loss_low` | -0.0070 | -0.00697144 | `risk.evidence.compare` | Gradient boosting without the rate less the lender's rate alone, log loss |
+| `model.24.boosted_vs_boosted_no_rate.auc` | +0.009 | 0.00881789 | `risk.evidence.compare` | Gradient boosting less gradient boosting without the rate, AUC inside each deal, averaged over deals |
+| `model.24.boosted_vs_boosted_no_rate.auc_by_lender_high` | +0.014 | 0.0143067 | `risk.evidence.compare` | upper end of the 95% interval with whole lenders redrawn |
+| `model.24.boosted_vs_boosted_no_rate.auc_by_lender_low` | +0.004 | 0.00365657 | `risk.evidence.compare` | lower end of the 95% interval with whole lenders redrawn |
+| `model.24.boosted_vs_boosted_no_rate.auc_high` | +0.010 | 0.0101775 | `risk.evidence.compare` | Gradient boosting less gradient boosting without the rate, AUC inside each deal, averaged over deals |
+| `model.24.boosted_vs_boosted_no_rate.auc_low` | +0.007 | 0.00745616 | `risk.evidence.compare` | Gradient boosting less gradient boosting without the rate, AUC inside each deal, averaged over deals |
+| `model.24.boosted_vs_boosted_no_rate.brier` | -0.0011 | -0.00110929 | `risk.evidence.compare` | Gradient boosting less gradient boosting without the rate, Brier score |
+| `model.24.boosted_vs_boosted_no_rate.brier_high` | -0.0007 | -0.000711274 | `risk.evidence.compare` | Gradient boosting less gradient boosting without the rate, Brier score |
+| `model.24.boosted_vs_boosted_no_rate.brier_low` | -0.0016 | -0.00155179 | `risk.evidence.compare` | Gradient boosting less gradient boosting without the rate, Brier score |
+| `model.24.boosted_vs_boosted_no_rate.log_loss` | -0.0049 | -0.0048949 | `risk.evidence.compare` | Gradient boosting less gradient boosting without the rate, log loss |
+| `model.24.boosted_vs_boosted_no_rate.log_loss_high` | -0.0034 | -0.00340365 | `risk.evidence.compare` | Gradient boosting less gradient boosting without the rate, log loss |
+| `model.24.boosted_vs_boosted_no_rate.log_loss_low` | -0.0066 | -0.00659081 | `risk.evidence.compare` | Gradient boosting less gradient boosting without the rate, log loss |
+| `model.24.boosted_vs_rate.auc` | +0.105 | 0.105043 | `risk.evidence.compare` | Gradient boosting less the lender's rate alone, AUC inside each deal, averaged over deals |
+| `model.24.boosted_vs_rate.auc_by_lender_high` | +0.139 | 0.139053 | `risk.evidence.compare` | upper end of the 95% interval with whole lenders redrawn |
+| `model.24.boosted_vs_rate.auc_by_lender_low` | +0.077 | 0.0767916 | `risk.evidence.compare` | lower end of the 95% interval with whole lenders redrawn |
+| `model.24.boosted_vs_rate.auc_high` | +0.114 | 0.113699 | `risk.evidence.compare` | Gradient boosting less the lender's rate alone, AUC inside each deal, averaged over deals |
+| `model.24.boosted_vs_rate.auc_low` | +0.097 | 0.0969682 | `risk.evidence.compare` | Gradient boosting less the lender's rate alone, AUC inside each deal, averaged over deals |
+| `model.24.boosted_vs_rate.brier` | -0.0014 | -0.00138767 | `risk.evidence.compare` | Gradient boosting less the lender's rate alone, Brier score |
+| `model.24.boosted_vs_rate.brier_high` | -0.0011 | -0.00114159 | `risk.evidence.compare` | Gradient boosting less the lender's rate alone, Brier score |
+| `model.24.boosted_vs_rate.brier_low` | -0.0016 | -0.00163537 | `risk.evidence.compare` | Gradient boosting less the lender's rate alone, Brier score |
+| `model.24.boosted_vs_rate.log_loss` | -0.0101 | -0.0101475 | `risk.evidence.compare` | Gradient boosting less the lender's rate alone, log loss |
+| `model.24.boosted_vs_rate.log_loss_high` | -0.0093 | -0.00930079 | `risk.evidence.compare` | Gradient boosting less the lender's rate alone, log loss |
+| `model.24.boosted_vs_rate.log_loss_low` | -0.0110 | -0.0109837 | `risk.evidence.compare` | Gradient boosting less the lender's rate alone, log loss |
+| `model.24.boosted_vs_scorecard.auc` | +0.013 | 0.012842 | `risk.evidence.compare` | Gradient boosting less scorecard, AUC inside each deal, averaged over deals |
+| `model.24.boosted_vs_scorecard.auc_by_lender_high` | +0.015 | 0.0151053 | `risk.evidence.compare` | upper end of the 95% interval with whole lenders redrawn |
+| `model.24.boosted_vs_scorecard.auc_by_lender_low` | +0.011 | 0.0109088 | `risk.evidence.compare` | lower end of the 95% interval with whole lenders redrawn |
+| `model.24.boosted_vs_scorecard.auc_high` | +0.014 | 0.0137101 | `risk.evidence.compare` | Gradient boosting less scorecard, AUC inside each deal, averaged over deals |
+| `model.24.boosted_vs_scorecard.auc_low` | +0.012 | 0.0119811 | `risk.evidence.compare` | Gradient boosting less scorecard, AUC inside each deal, averaged over deals |
+| `model.24.boosted_vs_scorecard.brier` | -0.0004 | -0.000441577 | `risk.evidence.compare` | Gradient boosting less scorecard, Brier score |
+| `model.24.boosted_vs_scorecard.brier_high` | -0.0003 | -0.000275941 | `risk.evidence.compare` | Gradient boosting less scorecard, Brier score |
+| `model.24.boosted_vs_scorecard.brier_low` | -0.0007 | -0.000664768 | `risk.evidence.compare` | Gradient boosting less scorecard, Brier score |
+| `model.24.boosted_vs_scorecard.log_loss` | -0.0025 | -0.00250846 | `risk.evidence.compare` | Gradient boosting less scorecard, log loss |
+| `model.24.boosted_vs_scorecard.log_loss_high` | -0.0020 | -0.00202936 | `risk.evidence.compare` | Gradient boosting less scorecard, log loss |
+| `model.24.boosted_vs_scorecard.log_loss_low` | -0.0031 | -0.00309116 | `risk.evidence.compare` | Gradient boosting less scorecard, log loss |
+| `model.24.charge_offs` | 807,416 | 807416 | `risk.evidence.compare` | charged off by then |
 | `model.24.deals` | 253 | 253 | `risk.evidence.compare` | test deals |
 | `model.24.group.near-prime.actual` | 6.07% | 0.060687 | `risk.evidence.compare` | share charged off |
-| `model.24.group.prime.actual` | 1.36% | 0.0135884 | `risk.evidence.compare` | share charged off |
-| `model.24.group.subprime.actual` | 15.96% | 0.159587 | `risk.evidence.compare` | share charged off |
-| `model.24.loans` | 14,432,990 | 14432990 | `risk.evidence.compare` | test loans |
-| `model.24.rate.auc` | 0.706 | 0.706205 | `risk.evidence.compare` | AUC inside each deal, averaged over deals |
+| `model.24.group.near-prime.deals` | 3 | 3 | `risk.evidence.compare` | test deals |
+| `model.24.group.near-prime.share_of_bad` | 1% | 0.00813583 | `risk.evidence.compare` | share of all the test loans charged off |
+| `model.24.group.prime.actual` | 1.36% | 0.0135915 | `risk.evidence.compare` | share charged off |
+| `model.24.group.prime.deals` | 175 | 175 | `risk.evidence.compare` | test deals |
+| `model.24.group.prime.share_of_bad` | 17% | 0.171436 | `risk.evidence.compare` | share of all the test loans charged off |
+| `model.24.group.subprime.actual` | 15.95% | 0.159493 | `risk.evidence.compare` | share charged off |
+| `model.24.group.subprime.deals` | 75 | 75 | `risk.evidence.compare` | test deals |
+| `model.24.group.subprime.share_of_bad` | 82% | 0.820428 | `risk.evidence.compare` | share of all the test loans charged off |
+| `model.24.left_out` | 44,638 | 44638 | `risk.evidence.compare` | loans of those deals bought back before then, which have no answer and are left out |
+| `model.24.left_out_late` | 26,827 | 26827 | `risk.evidence.compare` | how many of them were 60 or more days late the month before |
+| `model.24.left_out_share` | 5.5% | 0.055285 | `risk.evidence.compare` | loans left out that way for every loan charged off |
+| `model.24.lender.Ally.actual` | 1.38% | 0.0138114 | `risk.evidence.compare` | share charged off |
+| `model.24.lender.Ally.deals` | 6 | 6 | `risk.evidence.compare` | test deals |
+| `model.24.lender.Ally.share_of_bad` | 1% | 0.00585324 | `risk.evidence.compare` | share of all the test loans charged off |
+| `model.24.lender.AmeriCredit.actual` | 7.43% | 0.0742627 | `risk.evidence.compare` | share charged off |
+| `model.24.lender.AmeriCredit.deals` | 11 | 11 | `risk.evidence.compare` | test deals |
+| `model.24.lender.AmeriCredit.share_of_bad` | 5% | 0.0549296 | `risk.evidence.compare` | share of all the test loans charged off |
+| `model.24.lender.BMW.actual` | 0.19% | 0.00188262 | `risk.evidence.compare` | share charged off |
+| `model.24.lender.BMW.deals` | 4 | 4 | `risk.evidence.compare` | test deals |
+| `model.24.lender.BMW.share_of_bad` | 0% | 0.000431005 | `risk.evidence.compare` | share of all the test loans charged off |
+| `model.24.lender.Bridgecrest.actual` | 30.70% | 0.306951 | `risk.evidence.compare` | share charged off |
+| `model.24.lender.Bridgecrest.deals` | 5 | 5 | `risk.evidence.compare` | test deals |
+| `model.24.lender.Bridgecrest.share_of_bad` | 6% | 0.0626876 | `risk.evidence.compare` | share of all the test loans charged off |
+| `model.24.lender.Capital_One_Prime.actual` | 0.76% | 0.00761097 | `risk.evidence.compare` | share charged off |
+| `model.24.lender.Capital_One_Prime.deals` | 7 | 7 | `risk.evidence.compare` | test deals |
+| `model.24.lender.Capital_One_Prime.share_of_bad` | 0% | 0.00441037 | `risk.evidence.compare` | share of all the test loans charged off |
+| `model.24.lender.CarMax.actual` | 2.63% | 0.0263157 | `risk.evidence.compare` | share charged off |
+| `model.24.lender.CarMax.deals` | 20 | 20 | `risk.evidence.compare` | test deals |
+| `model.24.lender.CarMax.share_of_bad` | 5% | 0.0518258 | `risk.evidence.compare` | share of all the test loans charged off |
+| `model.24.lender.CarMax_Select.actual` | 12.06% | 0.120612 | `risk.evidence.compare` | share charged off |
+| `model.24.lender.CarMax_Select.deals` | 1 | 1 | `risk.evidence.compare` | test deals |
+| `model.24.lender.CarMax_Select.share_of_bad` | 0% | 0.00490206 | `risk.evidence.compare` | share of all the test loans charged off |
+| `model.24.lender.Carvana.actual` | 5.82% | 0.0581849 | `risk.evidence.compare` | share charged off |
+| `model.24.lender.Carvana.deals` | 15 | 15 | `risk.evidence.compare` | test deals |
+| `model.24.lender.Carvana.share_of_bad` | 3% | 0.0286829 | `risk.evidence.compare` | share of all the test loans charged off |
+| `model.24.lender.Drive.actual` | 17.36% | 0.173594 | `risk.evidence.compare` | share charged off |
+| `model.24.lender.Drive.deals` | 7 | 7 | `risk.evidence.compare` | test deals |
+| `model.24.lender.Drive.share_of_bad` | 11% | 0.113006 | `risk.evidence.compare` | share of all the test loans charged off |
+| `model.24.lender.Exeter.actual` | 23.20% | 0.231963 | `risk.evidence.compare` | share charged off |
+| `model.24.lender.Exeter.deals` | 21 | 21 | `risk.evidence.compare` | test deals |
+| `model.24.lender.Exeter.share_of_bad` | 26% | 0.256787 | `risk.evidence.compare` | share of all the test loans charged off |
+| `model.24.lender.Fifth_Third.actual` | 1.01% | 0.0101137 | `risk.evidence.compare` | share charged off |
+| `model.24.lender.Fifth_Third.deals` | 1 | 1 | `risk.evidence.compare` | test deals |
+| `model.24.lender.Fifth_Third.share_of_bad` | 0% | 0.000909073 | `risk.evidence.compare` | share of all the test loans charged off |
+| `model.24.lender.Ford_Credit.actual` | 0.98% | 0.0098397 | `risk.evidence.compare` | share charged off |
+| `model.24.lender.Ford_Credit.deals` | 15 | 15 | `risk.evidence.compare` | test deals |
+| `model.24.lender.Ford_Credit.share_of_bad` | 1% | 0.00819404 | `risk.evidence.compare` | share of all the test loans charged off |
+| `model.24.lender.GM_Financial.actual` | 0.87% | 0.00874137 | `risk.evidence.compare` | share charged off |
+| `model.24.lender.GM_Financial.deals` | 20 | 20 | `risk.evidence.compare` | test deals |
+| `model.24.lender.GM_Financial.share_of_bad` | 1% | 0.00991434 | `risk.evidence.compare` | share of all the test loans charged off |
+| `model.24.lender.Honda.actual` | 0.49% | 0.00489902 | `risk.evidence.compare` | share charged off |
+| `model.24.lender.Honda.deals` | 17 | 17 | `risk.evidence.compare` | test deals |
+| `model.24.lender.Honda.share_of_bad` | 1% | 0.00863248 | `risk.evidence.compare` | share of all the test loans charged off |
+| `model.24.lender.Hyundai.actual` | 1.70% | 0.016978 | `risk.evidence.compare` | share charged off |
+| `model.24.lender.Hyundai.deals` | 15 | 15 | `risk.evidence.compare` | test deals |
+| `model.24.lender.Hyundai.share_of_bad` | 2% | 0.0205545 | `risk.evidence.compare` | share of all the test loans charged off |
+| `model.24.lender.Mercedes-Benz.actual` | 2.94% | 0.0294228 | `risk.evidence.compare` | share charged off |
+| `model.24.lender.Mercedes-Benz.deals` | 6 | 6 | `risk.evidence.compare` | test deals |
+| `model.24.lender.Mercedes-Benz.share_of_bad` | 1% | 0.00877615 | `risk.evidence.compare` | share of all the test loans charged off |
+| `model.24.lender.Nissan.actual` | 0.66% | 0.00661398 | `risk.evidence.compare` | share charged off |
+| `model.24.lender.Nissan.deals` | 9 | 9 | `risk.evidence.compare` | test deals |
+| `model.24.lender.Nissan.share_of_bad` | 0% | 0.00455899 | `risk.evidence.compare` | share of all the test loans charged off |
+| `model.24.lender.Santander_Drive.actual` | 13.49% | 0.134907 | `risk.evidence.compare` | share charged off |
+| `model.24.lender.Santander_Drive.deals` | 26 | 26 | `risk.evidence.compare` | test deals |
+| `model.24.lender.Santander_Drive.share_of_bad` | 31% | 0.309912 | `risk.evidence.compare` | share of all the test loans charged off |
+| `model.24.lender.Toyota.actual` | 0.73% | 0.00725375 | `risk.evidence.compare` | share charged off |
+| `model.24.lender.Toyota.deals` | 20 | 20 | `risk.evidence.compare` | test deals |
+| `model.24.lender.Toyota.share_of_bad` | 1% | 0.0131481 | `risk.evidence.compare` | share of all the test loans charged off |
+| `model.24.lender.Volkswagen.actual` | 2.18% | 0.0217642 | `risk.evidence.compare` | share charged off |
+| `model.24.lender.Volkswagen.deals` | 5 | 5 | `risk.evidence.compare` | test deals |
+| `model.24.lender.Volkswagen.share_of_bad` | 1% | 0.00760574 | `risk.evidence.compare` | share of all the test loans charged off |
+| `model.24.lender.World_Omni.actual` | 1.65% | 0.0165102 | `risk.evidence.compare` | share charged off |
+| `model.24.lender.World_Omni.deals` | 18 | 18 | `risk.evidence.compare` | test deals |
+| `model.24.lender.World_Omni.share_of_bad` | 1% | 0.0134838 | `risk.evidence.compare` | share of all the test loans charged off |
+| `model.24.lender.World_Omni_Select.actual` | 6.69% | 0.0669092 | `risk.evidence.compare` | share charged off |
+| `model.24.lender.World_Omni_Select.deals` | 4 | 4 | `risk.evidence.compare` | test deals |
+| `model.24.lender.World_Omni_Select.share_of_bad` | 1% | 0.0107949 | `risk.evidence.compare` | share of all the test loans charged off |
+| `model.24.loans` | 14,445,911 | 14445911 | `risk.evidence.compare` | test loans |
+| `model.24.new_lenders.actual` | 16.68% | 0.16677 | `risk.evidence.newcomers` | share of their loans charged off |
+| `model.24.new_lenders.boosted.auc` | 0.692 | 0.692409 | `risk.evidence.newcomers` | AUC inside each deal, averaged over deals |
+| `model.24.new_lenders.boosted.expected` | 15.10% | 0.151007 | `risk.evidence.newcomers` | share predicted to be charged off |
+| `model.24.new_lenders.boosted_no_rate.auc` | 0.683 | 0.682518 | `risk.evidence.newcomers` | AUC inside each deal, averaged over deals |
+| `model.24.new_lenders.boosted_no_rate.expected` | 7.45% | 0.0745051 | `risk.evidence.newcomers` | share predicted to be charged off |
+| `model.24.new_lenders.deals` | 10 | 10 | `risk.evidence.newcomers` | test deals of lenders the models had learned nothing about |
+| `model.24.new_lenders.lenders` | 4 | 4 | `risk.evidence.newcomers` | those lenders, counted |
+| `model.24.new_lenders.names` | Bridgecrest, CarMax Select, Carvana and Exeter | Bridgecrest, CarMax Select, Carvana and Exeter | `risk.evidence.newcomers` | those lenders |
+| `model.24.new_lenders.rate.auc` | 0.649 | 0.648941 | `risk.evidence.newcomers` | AUC inside each deal, averaged over deals |
+| `model.24.new_lenders.rate.expected` | 17.27% | 0.172685 | `risk.evidence.newcomers` | share predicted to be charged off |
+| `model.24.new_lenders.score.auc` | 0.588 | 0.587617 | `risk.evidence.newcomers` | AUC inside each deal, averaged over deals |
+| `model.24.new_lenders.score.expected` | 11.20% | 0.112027 | `risk.evidence.newcomers` | share predicted to be charged off |
+| `model.24.new_lenders.scorecard.auc` | 0.680 | 0.680019 | `risk.evidence.newcomers` | AUC inside each deal, averaged over deals |
+| `model.24.new_lenders.scorecard.expected` | 18.39% | 0.183899 | `risk.evidence.newcomers` | share predicted to be charged off |
+| `model.24.new_lenders.scorecard_no_rate.auc` | 0.666 | 0.665897 | `risk.evidence.newcomers` | AUC inside each deal, averaged over deals |
+| `model.24.new_lenders.scorecard_no_rate.expected` | 11.03% | 0.110271 | `risk.evidence.newcomers` | share predicted to be charged off |
+| `model.24.rate.auc` | 0.706 | 0.706201 | `risk.evidence.compare` | AUC inside each deal, averaged over deals |
+| `model.24.rate.auc_by_bad` | 0.678 | 0.678027 | `risk.evidence.compare` | the same, with each deal counted by its charge-offs: for a bad loan picked at random |
 | `model.24.rate.auc_high` | 0.714 | 0.714188 | `risk.evidence.compare` | AUC inside each deal, averaged over deals, upper end |
-| `model.24.rate.auc_low` | 0.698 | 0.697652 | `risk.evidence.compare` | AUC inside each deal, averaged over deals, lower end of the 95% interval |
-| `model.24.rate.brier` | 0.0459 | 0.0458653 | `risk.evidence.compare` | Brier score |
-| `model.24.rate.brier_high` | 0.0527 | 0.0526677 | `risk.evidence.compare` | Brier score, upper end |
-| `model.24.rate.brier_low` | 0.0392 | 0.0391785 | `risk.evidence.compare` | Brier score, lower end of the 95% interval |
-| `model.24.rate.log_loss` | 0.1646 | 0.164589 | `risk.evidence.compare` | log loss |
-| `model.24.rate.log_loss_high` | 0.1853 | 0.185318 | `risk.evidence.compare` | log loss, upper end |
-| `model.24.rate.log_loss_low` | 0.1441 | 0.144099 | `risk.evidence.compare` | log loss, lower end of the 95% interval |
-| `model.24.rate_vs_score.auc` | +0.015 | 0.0152485 | `risk.evidence.compare` | The lender's rate alone less credit score alone, AUC inside each deal, averaged over deals |
-| `model.24.rate_vs_score.auc_high` | +0.025 | 0.0245726 | `risk.evidence.compare` | The lender's rate alone less credit score alone, AUC inside each deal, averaged over deals |
-| `model.24.rate_vs_score.auc_low` | +0.004 | 0.00427538 | `risk.evidence.compare` | The lender's rate alone less credit score alone, AUC inside each deal, averaged over deals |
-| `model.24.rate_vs_score.brier` | -0.0030 | -0.0030176 | `risk.evidence.compare` | The lender's rate alone less credit score alone, Brier score |
-| `model.24.rate_vs_score.brier_high` | -0.0023 | -0.00233073 | `risk.evidence.compare` | The lender's rate alone less credit score alone, Brier score |
-| `model.24.rate_vs_score.brier_low` | -0.0038 | -0.00383973 | `risk.evidence.compare` | The lender's rate alone less credit score alone, Brier score |
-| `model.24.rate_vs_score.log_loss` | -0.0139 | -0.0139072 | `risk.evidence.compare` | The lender's rate alone less credit score alone, log loss |
-| `model.24.rate_vs_score.log_loss_high` | -0.0111 | -0.0110714 | `risk.evidence.compare` | The lender's rate alone less credit score alone, log loss |
-| `model.24.rate_vs_score.log_loss_low` | -0.0171 | -0.0171236 | `risk.evidence.compare` | The lender's rate alone less credit score alone, log loss |
-| `model.24.score.auc` | 0.691 | 0.690956 | `risk.evidence.compare` | AUC inside each deal, averaged over deals |
-| `model.24.score.auc_high` | 0.704 | 0.70377 | `risk.evidence.compare` | AUC inside each deal, averaged over deals, upper end |
-| `model.24.score.auc_low` | 0.679 | 0.678673 | `risk.evidence.compare` | AUC inside each deal, averaged over deals, lower end of the 95% interval |
-| `model.24.score.brier` | 0.0489 | 0.0488829 | `risk.evidence.compare` | Brier score |
-| `model.24.score.brier_high` | 0.0565 | 0.0564768 | `risk.evidence.compare` | Brier score, upper end |
-| `model.24.score.brier_low` | 0.0417 | 0.0416913 | `risk.evidence.compare` | Brier score, lower end of the 95% interval |
-| `model.24.score.log_loss` | 0.1785 | 0.178496 | `risk.evidence.compare` | log loss |
-| `model.24.score.log_loss_high` | 0.2014 | 0.201399 | `risk.evidence.compare` | log loss, upper end |
-| `model.24.score.log_loss_low` | 0.1555 | 0.155548 | `risk.evidence.compare` | log loss, lower end of the 95% interval |
-| `model.24.scorecard.auc` | 0.798 | 0.79815 | `risk.evidence.compare` | AUC inside each deal, averaged over deals |
-| `model.24.scorecard.auc_high` | 0.808 | 0.807838 | `risk.evidence.compare` | AUC inside each deal, averaged over deals, upper end |
-| `model.24.scorecard.auc_low` | 0.788 | 0.788321 | `risk.evidence.compare` | AUC inside each deal, averaged over deals, lower end of the 95% interval |
-| `model.24.scorecard.brier` | 0.0449 | 0.0449311 | `risk.evidence.compare` | Brier score |
-| `model.24.scorecard.brier_high` | 0.0517 | 0.0516751 | `risk.evidence.compare` | Brier score, upper end |
-| `model.24.scorecard.brier_low` | 0.0384 | 0.0384141 | `risk.evidence.compare` | Brier score, lower end of the 95% interval |
-| `model.24.scorecard.log_loss` | 0.1570 | 0.157005 | `risk.evidence.compare` | log loss |
-| `model.24.scorecard.log_loss_high` | 0.1779 | 0.177877 | `risk.evidence.compare` | log loss, upper end |
-| `model.24.scorecard.log_loss_low` | 0.1367 | 0.136671 | `risk.evidence.compare` | log loss, lower end of the 95% interval |
-| `model.24.scorecard.tenth1.actual` | 0.0% | 0.000375083 | `risk.evidence.compare` | share that were charged off |
-| `model.24.scorecard.tenth2.actual` | 0.1% | 0.000832779 | `risk.evidence.compare` | share that were charged off |
-| `model.24.scorecard.tenth3.actual` | 0.2% | 0.00177843 | `risk.evidence.compare` | share that were charged off |
-| `model.24.scorecard.tenth4.actual` | 0.4% | 0.00358981 | `risk.evidence.compare` | share that were charged off |
-| `model.24.scorecard.tenth5.actual` | 0.7% | 0.00740848 | `risk.evidence.compare` | share that were charged off |
-| `model.24.scorecard.tenth6.actual` | 1.6% | 0.0159115 | `risk.evidence.compare` | share that were charged off |
-| `model.24.scorecard.tenth7.actual` | 3.4% | 0.0343569 | `risk.evidence.compare` | share that were charged off |
-| `model.24.scorecard.tenth8.actual` | 7.1% | 0.0713277 | `risk.evidence.compare` | share that were charged off |
-| `model.24.scorecard.tenth9.actual` | 14.3% | 0.142555 | `risk.evidence.compare` | share that were charged off |
-| `model.24.scorecard.tenth10.actual` | 28.0% | 0.280303 | `risk.evidence.compare` | share that were charged off |
-| `model.24.scorecard_no_rate.auc` | 0.786 | 0.786104 | `risk.evidence.compare` | AUC inside each deal, averaged over deals |
-| `model.24.scorecard_no_rate.auc_high` | 0.797 | 0.796994 | `risk.evidence.compare` | AUC inside each deal, averaged over deals, upper end |
-| `model.24.scorecard_no_rate.auc_low` | 0.775 | 0.775202 | `risk.evidence.compare` | AUC inside each deal, averaged over deals, lower end of the 95% interval |
-| `model.24.scorecard_no_rate.brier` | 0.0458 | 0.0457886 | `risk.evidence.compare` | Brier score |
-| `model.24.scorecard_no_rate.brier_high` | 0.0526 | 0.0526137 | `risk.evidence.compare` | Brier score, upper end |
-| `model.24.scorecard_no_rate.brier_low` | 0.0390 | 0.0390499 | `risk.evidence.compare` | Brier score, lower end of the 95% interval |
-| `model.24.scorecard_no_rate.log_loss` | 0.1608 | 0.160776 | `risk.evidence.compare` | log loss |
-| `model.24.scorecard_no_rate.log_loss_high` | 0.1820 | 0.182008 | `risk.evidence.compare` | log loss, upper end |
-| `model.24.scorecard_no_rate.log_loss_low` | 0.1398 | 0.13975 | `risk.evidence.compare` | log loss, lower end of the 95% interval |
-| `model.24.scorecard_vs_rate.auc` | +0.092 | 0.0919454 | `risk.evidence.compare` | Scorecard less the lender's rate alone, AUC inside each deal, averaged over deals |
-| `model.24.scorecard_vs_rate.auc_high` | +0.100 | 0.100397 | `risk.evidence.compare` | Scorecard less the lender's rate alone, AUC inside each deal, averaged over deals |
-| `model.24.scorecard_vs_rate.auc_low` | +0.084 | 0.0838962 | `risk.evidence.compare` | Scorecard less the lender's rate alone, AUC inside each deal, averaged over deals |
-| `model.24.scorecard_vs_rate.brier` | -0.0009 | -0.000934157 | `risk.evidence.compare` | Scorecard less the lender's rate alone, Brier score |
-| `model.24.scorecard_vs_rate.brier_high` | -0.0007 | -0.000684745 | `risk.evidence.compare` | Scorecard less the lender's rate alone, Brier score |
-| `model.24.scorecard_vs_rate.brier_low` | -0.0012 | -0.00118541 | `risk.evidence.compare` | Scorecard less the lender's rate alone, Brier score |
-| `model.24.scorecard_vs_rate.log_loss` | -0.0076 | -0.00758403 | `risk.evidence.compare` | Scorecard less the lender's rate alone, log loss |
-| `model.24.scorecard_vs_rate.log_loss_high` | -0.0068 | -0.00677872 | `risk.evidence.compare` | Scorecard less the lender's rate alone, log loss |
-| `model.24.scorecard_vs_rate.log_loss_low` | -0.0084 | -0.00836941 | `risk.evidence.compare` | Scorecard less the lender's rate alone, log loss |
-| `model.24.scorecard_vs_score.auc` | +0.107 | 0.107194 | `risk.evidence.compare` | Scorecard less credit score alone, AUC inside each deal, averaged over deals |
-| `model.24.scorecard_vs_score.auc_high` | +0.112 | 0.111678 | `risk.evidence.compare` | Scorecard less credit score alone, AUC inside each deal, averaged over deals |
-| `model.24.scorecard_vs_score.auc_low` | +0.102 | 0.102485 | `risk.evidence.compare` | Scorecard less credit score alone, AUC inside each deal, averaged over deals |
-| `model.24.scorecard_vs_score.brier` | -0.0040 | -0.00395175 | `risk.evidence.compare` | Scorecard less credit score alone, Brier score |
-| `model.24.scorecard_vs_score.brier_high` | -0.0032 | -0.00317041 | `risk.evidence.compare` | Scorecard less credit score alone, Brier score |
-| `model.24.scorecard_vs_score.brier_low` | -0.0049 | -0.00485447 | `risk.evidence.compare` | Scorecard less credit score alone, Brier score |
-| `model.24.scorecard_vs_score.log_loss` | -0.0215 | -0.0214913 | `risk.evidence.compare` | Scorecard less credit score alone, log loss |
-| `model.24.scorecard_vs_score.log_loss_high` | -0.0186 | -0.0185738 | `risk.evidence.compare` | Scorecard less credit score alone, log loss |
-| `model.24.scorecard_vs_score.log_loss_low` | -0.0249 | -0.0249134 | `risk.evidence.compare` | Scorecard less credit score alone, log loss |
-| `model.24.scorecard_vs_scorecard_no_rate.auc` | +0.012 | 0.0120462 | `risk.evidence.compare` | Scorecard less scorecard without the rate, AUC inside each deal, averaged over deals |
-| `model.24.scorecard_vs_scorecard_no_rate.auc_high` | +0.014 | 0.013688 | `risk.evidence.compare` | Scorecard less scorecard without the rate, AUC inside each deal, averaged over deals |
-| `model.24.scorecard_vs_scorecard_no_rate.auc_low` | +0.010 | 0.010429 | `risk.evidence.compare` | Scorecard less scorecard without the rate, AUC inside each deal, averaged over deals |
-| `model.24.scorecard_vs_scorecard_no_rate.brier` | -0.0009 | -0.000857469 | `risk.evidence.compare` | Scorecard less scorecard without the rate, Brier score |
-| `model.24.scorecard_vs_scorecard_no_rate.brier_high` | -0.0006 | -0.000612864 | `risk.evidence.compare` | Scorecard less scorecard without the rate, Brier score |
-| `model.24.scorecard_vs_scorecard_no_rate.brier_low` | -0.0011 | -0.00110394 | `risk.evidence.compare` | Scorecard less scorecard without the rate, Brier score |
-| `model.24.scorecard_vs_scorecard_no_rate.log_loss` | -0.0038 | -0.00377091 | `risk.evidence.compare` | Scorecard less scorecard without the rate, log loss |
-| `model.24.scorecard_vs_scorecard_no_rate.log_loss_high` | -0.0029 | -0.0029284 | `risk.evidence.compare` | Scorecard less scorecard without the rate, log loss |
-| `model.24.scorecard_vs_scorecard_no_rate.log_loss_low` | -0.0046 | -0.00463357 | `risk.evidence.compare` | Scorecard less scorecard without the rate, log loss |
+| `model.24.rate.auc_low` | 0.698 | 0.697656 | `risk.evidence.compare` | AUC inside each deal, averaged over deals, lower end of the 95% interval |
+| `model.24.rate.auc_words` | 71% | 0.706201 | `risk.evidence.compare` | the same AUC in words: how often the model picks the loan that went bad out of two from one deal |
+| `model.24.rate.brier` | 0.0459 | 0.0459212 | `risk.evidence.compare` | Brier score |
+| `model.24.rate.brier_high` | 0.0527 | 0.0527121 | `risk.evidence.compare` | Brier score, upper end |
+| `model.24.rate.brier_low` | 0.0392 | 0.0391988 | `risk.evidence.compare` | Brier score, lower end of the 95% interval |
+| `model.24.rate.expected` | 6.20% | 0.0620207 | `risk.evidence.compare` | share predicted to be charged off |
+| `model.24.rate.expected_high` | 7.12% | 0.0711687 | `risk.evidence.compare` | share predicted to be charged off, upper end |
+| `model.24.rate.expected_low` | 5.36% | 0.0535839 | `risk.evidence.compare` | share predicted to be charged off, lower end of the 95% interval |
+| `model.24.rate.log_loss` | 0.1648 | 0.164772 | `risk.evidence.compare` | log loss |
+| `model.24.rate.log_loss_high` | 0.1856 | 0.185597 | `risk.evidence.compare` | log loss, upper end |
+| `model.24.rate.log_loss_low` | 0.1442 | 0.144244 | `risk.evidence.compare` | log loss, lower end of the 95% interval |
+| `model.24.rate.pooled_auc` | 0.861 | 0.860939 | `risk.evidence.compare` | AUC over all test loans together |
+| `model.24.rate.pooled_auc_high` | 0.871 | 0.87109 | `risk.evidence.compare` | AUC over all test loans together, upper end |
+| `model.24.rate.pooled_auc_low` | 0.849 | 0.848708 | `risk.evidence.compare` | AUC over all test loans together, lower end of the 95% interval |
+| `model.24.rate_vs_score.auc` | +0.015 | 0.0152724 | `risk.evidence.compare` | The lender's rate alone less credit score alone, AUC inside each deal, averaged over deals |
+| `model.24.rate_vs_score.auc_by_lender_high` | +0.055 | 0.055089 | `risk.evidence.compare` | upper end of the 95% interval with whole lenders redrawn |
+| `model.24.rate_vs_score.auc_by_lender_low` | -0.031 | -0.0313139 | `risk.evidence.compare` | lower end of the 95% interval with whole lenders redrawn |
+| `model.24.rate_vs_score.auc_high` | +0.025 | 0.0246023 | `risk.evidence.compare` | The lender's rate alone less credit score alone, AUC inside each deal, averaged over deals |
+| `model.24.rate_vs_score.auc_low` | +0.004 | 0.0043057 | `risk.evidence.compare` | The lender's rate alone less credit score alone, AUC inside each deal, averaged over deals |
+| `model.24.rate_vs_score.brier` | -0.0030 | -0.00301891 | `risk.evidence.compare` | The lender's rate alone less credit score alone, Brier score |
+| `model.24.rate_vs_score.brier_high` | -0.0023 | -0.00233307 | `risk.evidence.compare` | The lender's rate alone less credit score alone, Brier score |
+| `model.24.rate_vs_score.brier_low` | -0.0038 | -0.00384165 | `risk.evidence.compare` | The lender's rate alone less credit score alone, Brier score |
+| `model.24.rate_vs_score.log_loss` | -0.0139 | -0.0139175 | `risk.evidence.compare` | The lender's rate alone less credit score alone, log loss |
+| `model.24.rate_vs_score.log_loss_high` | -0.0111 | -0.0110894 | `risk.evidence.compare` | The lender's rate alone less credit score alone, log loss |
+| `model.24.rate_vs_score.log_loss_low` | -0.0171 | -0.0171185 | `risk.evidence.compare` | The lender's rate alone less credit score alone, log loss |
+| `model.24.score.auc` | 0.691 | 0.690929 | `risk.evidence.compare` | AUC inside each deal, averaged over deals |
+| `model.24.score.auc_by_bad` | 0.586 | 0.586118 | `risk.evidence.compare` | the same, with each deal counted by its charge-offs: for a bad loan picked at random |
+| `model.24.score.auc_high` | 0.704 | 0.703728 | `risk.evidence.compare` | AUC inside each deal, averaged over deals, upper end |
+| `model.24.score.auc_low` | 0.679 | 0.678642 | `risk.evidence.compare` | AUC inside each deal, averaged over deals, lower end of the 95% interval |
+| `model.24.score.auc_words` | 69% | 0.690929 | `risk.evidence.compare` | the same AUC in words: how often the model picks the loan that went bad out of two from one deal |
+| `model.24.score.brier` | 0.0489 | 0.0489401 | `risk.evidence.compare` | Brier score |
+| `model.24.score.brier_high` | 0.0566 | 0.0566045 | `risk.evidence.compare` | Brier score, upper end |
+| `model.24.score.brier_low` | 0.0418 | 0.0418052 | `risk.evidence.compare` | Brier score, lower end of the 95% interval |
+| `model.24.score.expected` | 5.00% | 0.0500063 | `risk.evidence.compare` | share predicted to be charged off |
+| `model.24.score.expected_high` | 5.61% | 0.0561249 | `risk.evidence.compare` | share predicted to be charged off, upper end |
+| `model.24.score.expected_low` | 4.42% | 0.0442288 | `risk.evidence.compare` | share predicted to be charged off, lower end of the 95% interval |
+| `model.24.score.log_loss` | 0.1787 | 0.178689 | `risk.evidence.compare` | log loss |
+| `model.24.score.log_loss_high` | 0.2017 | 0.201651 | `risk.evidence.compare` | log loss, upper end |
+| `model.24.score.log_loss_low` | 0.1558 | 0.155817 | `risk.evidence.compare` | log loss, lower end of the 95% interval |
+| `model.24.score.pooled_auc` | 0.813 | 0.812796 | `risk.evidence.compare` | AUC over all test loans together |
+| `model.24.score.pooled_auc_high` | 0.829 | 0.829158 | `risk.evidence.compare` | AUC over all test loans together, upper end |
+| `model.24.score.pooled_auc_low` | 0.794 | 0.79362 | `risk.evidence.compare` | AUC over all test loans together, lower end of the 95% interval |
+| `model.24.scorecard.auc` | 0.798 | 0.798402 | `risk.evidence.compare` | AUC inside each deal, averaged over deals |
+| `model.24.scorecard.auc_by_bad` | 0.723 | 0.722807 | `risk.evidence.compare` | the same, with each deal counted by its charge-offs: for a bad loan picked at random |
+| `model.24.scorecard.auc_high` | 0.808 | 0.808064 | `risk.evidence.compare` | AUC inside each deal, averaged over deals, upper end |
+| `model.24.scorecard.auc_low` | 0.789 | 0.788618 | `risk.evidence.compare` | AUC inside each deal, averaged over deals, lower end of the 95% interval |
+| `model.24.scorecard.auc_words` | 80% | 0.798402 | `risk.evidence.compare` | the same AUC in words: how often the model picks the loan that went bad out of two from one deal |
+| `model.24.scorecard.brier` | 0.0450 | 0.0449751 | `risk.evidence.compare` | Brier score |
+| `model.24.scorecard.brier_high` | 0.0517 | 0.0516793 | `risk.evidence.compare` | Brier score, upper end |
+| `model.24.scorecard.brier_low` | 0.0384 | 0.038399 | `risk.evidence.compare` | Brier score, lower end of the 95% interval |
+| `model.24.scorecard.expected` | 6.15% | 0.0615421 | `risk.evidence.compare` | share predicted to be charged off |
+| `model.24.scorecard.expected_high` | 7.13% | 0.071323 | `risk.evidence.compare` | share predicted to be charged off, upper end |
+| `model.24.scorecard.expected_low` | 5.25% | 0.0525417 | `risk.evidence.compare` | share predicted to be charged off, lower end of the 95% interval |
+| `model.24.scorecard.log_loss` | 0.1571 | 0.157133 | `risk.evidence.compare` | log loss |
+| `model.24.scorecard.log_loss_high` | 0.1780 | 0.177979 | `risk.evidence.compare` | log loss, upper end |
+| `model.24.scorecard.log_loss_low` | 0.1369 | 0.136884 | `risk.evidence.compare` | log loss, lower end of the 95% interval |
+| `model.24.scorecard.pooled_auc` | 0.882 | 0.882442 | `risk.evidence.compare` | AUC over all test loans together |
+| `model.24.scorecard.pooled_auc_high` | 0.893 | 0.892811 | `risk.evidence.compare` | AUC over all test loans together, upper end |
+| `model.24.scorecard.pooled_auc_low` | 0.870 | 0.87015 | `risk.evidence.compare` | AUC over all test loans together, lower end of the 95% interval |
+| `model.24.scorecard.tenth1.actual` | 0.0% | 0.000374032 | `risk.evidence.compare` | share that were charged off |
+| `model.24.scorecard.tenth1.predicted` | 0.1% | 0.000666248 | `risk.evidence.compare` | average predicted chance in this tenth of loans |
+| `model.24.scorecard.tenth2.actual` | 0.1% | 0.00083112 | `risk.evidence.compare` | share that were charged off |
+| `model.24.scorecard.tenth2.predicted` | 0.2% | 0.00163744 | `risk.evidence.compare` | average predicted chance in this tenth of loans |
+| `model.24.scorecard.tenth3.actual` | 0.2% | 0.00176546 | `risk.evidence.compare` | share that were charged off |
+| `model.24.scorecard.tenth3.predicted` | 0.3% | 0.00304079 | `risk.evidence.compare` | average predicted chance in this tenth of loans |
+| `model.24.scorecard.tenth4.actual` | 0.4% | 0.00360139 | `risk.evidence.compare` | share that were charged off |
+| `model.24.scorecard.tenth4.predicted` | 0.5% | 0.00537204 | `risk.evidence.compare` | average predicted chance in this tenth of loans |
+| `model.24.scorecard.tenth5.actual` | 0.7% | 0.00741981 | `risk.evidence.compare` | share that were charged off |
+| `model.24.scorecard.tenth5.predicted` | 1.0% | 0.00966022 | `risk.evidence.compare` | average predicted chance in this tenth of loans |
+| `model.24.scorecard.tenth6.actual` | 1.6% | 0.0159395 | `risk.evidence.compare` | share that were charged off |
+| `model.24.scorecard.tenth6.predicted` | 1.8% | 0.0183809 | `risk.evidence.compare` | average predicted chance in this tenth of loans |
+| `model.24.scorecard.tenth7.actual` | 3.4% | 0.0344501 | `risk.evidence.compare` | share that were charged off |
+| `model.24.scorecard.tenth7.predicted` | 3.7% | 0.0372235 | `risk.evidence.compare` | average predicted chance in this tenth of loans |
+| `model.24.scorecard.tenth8.actual` | 7.2% | 0.0716733 | `risk.evidence.compare` | share that were charged off |
+| `model.24.scorecard.tenth8.predicted` | 7.4% | 0.074261 | `risk.evidence.compare` | average predicted chance in this tenth of loans |
+| `model.24.scorecard.tenth9.actual` | 14.3% | 0.143122 | `risk.evidence.compare` | share that were charged off |
+| `model.24.scorecard.tenth9.predicted` | 14.6% | 0.146011 | `risk.evidence.compare` | average predicted chance in this tenth of loans |
+| `model.24.scorecard.tenth10.actual` | 28.0% | 0.280345 | `risk.evidence.compare` | share that were charged off |
+| `model.24.scorecard.tenth10.predicted` | 32.0% | 0.319795 | `risk.evidence.compare` | average predicted chance in this tenth of loans |
+| `model.24.scorecard_no_rate.auc` | 0.786 | 0.786407 | `risk.evidence.compare` | AUC inside each deal, averaged over deals |
+| `model.24.scorecard_no_rate.auc_by_bad` | 0.696 | 0.695898 | `risk.evidence.compare` | the same, with each deal counted by its charge-offs: for a bad loan picked at random |
+| `model.24.scorecard_no_rate.auc_high` | 0.797 | 0.797178 | `risk.evidence.compare` | AUC inside each deal, averaged over deals, upper end |
+| `model.24.scorecard_no_rate.auc_low` | 0.776 | 0.775525 | `risk.evidence.compare` | AUC inside each deal, averaged over deals, lower end of the 95% interval |
+| `model.24.scorecard_no_rate.auc_words` | 79% | 0.786407 | `risk.evidence.compare` | the same AUC in words: how often the model picks the loan that went bad out of two from one deal |
+| `model.24.scorecard_no_rate.brier` | 0.0458 | 0.045837 | `risk.evidence.compare` | Brier score |
+| `model.24.scorecard_no_rate.brier_high` | 0.0527 | 0.0526751 | `risk.evidence.compare` | Brier score, upper end |
+| `model.24.scorecard_no_rate.brier_low` | 0.0391 | 0.039108 | `risk.evidence.compare` | Brier score, lower end of the 95% interval |
+| `model.24.scorecard_no_rate.expected` | 5.50% | 0.0549671 | `risk.evidence.compare` | share predicted to be charged off |
+| `model.24.scorecard_no_rate.expected_high` | 6.39% | 0.0638617 | `risk.evidence.compare` | share predicted to be charged off, upper end |
+| `model.24.scorecard_no_rate.expected_low` | 4.69% | 0.0468771 | `risk.evidence.compare` | share predicted to be charged off, lower end of the 95% interval |
+| `model.24.scorecard_no_rate.log_loss` | 0.1609 | 0.160922 | `risk.evidence.compare` | log loss |
+| `model.24.scorecard_no_rate.log_loss_high` | 0.1824 | 0.182391 | `risk.evidence.compare` | log loss, upper end |
+| `model.24.scorecard_no_rate.log_loss_low` | 0.1398 | 0.139829 | `risk.evidence.compare` | log loss, lower end of the 95% interval |
+| `model.24.scorecard_no_rate.pooled_auc` | 0.872 | 0.872319 | `risk.evidence.compare` | AUC over all test loans together |
+| `model.24.scorecard_no_rate.pooled_auc_high` | 0.884 | 0.884452 | `risk.evidence.compare` | AUC over all test loans together, upper end |
+| `model.24.scorecard_no_rate.pooled_auc_low` | 0.858 | 0.858073 | `risk.evidence.compare` | AUC over all test loans together, lower end of the 95% interval |
+| `model.24.scorecard_vs_rate.auc` | +0.092 | 0.0922013 | `risk.evidence.compare` | Scorecard less the lender's rate alone, AUC inside each deal, averaged over deals |
+| `model.24.scorecard_vs_rate.auc_by_lender_high` | +0.126 | 0.126119 | `risk.evidence.compare` | upper end of the 95% interval with whole lenders redrawn |
+| `model.24.scorecard_vs_rate.auc_by_lender_low` | +0.064 | 0.0639915 | `risk.evidence.compare` | lower end of the 95% interval with whole lenders redrawn |
+| `model.24.scorecard_vs_rate.auc_high` | +0.101 | 0.100553 | `risk.evidence.compare` | Scorecard less the lender's rate alone, AUC inside each deal, averaged over deals |
+| `model.24.scorecard_vs_rate.auc_low` | +0.084 | 0.084255 | `risk.evidence.compare` | Scorecard less the lender's rate alone, AUC inside each deal, averaged over deals |
+| `model.24.scorecard_vs_rate.brier` | -0.0009 | -0.00094609 | `risk.evidence.compare` | Scorecard less the lender's rate alone, Brier score |
+| `model.24.scorecard_vs_rate.brier_high` | -0.0007 | -0.000696116 | `risk.evidence.compare` | Scorecard less the lender's rate alone, Brier score |
+| `model.24.scorecard_vs_rate.brier_low` | -0.0012 | -0.00119606 | `risk.evidence.compare` | Scorecard less the lender's rate alone, Brier score |
+| `model.24.scorecard_vs_rate.log_loss` | -0.0076 | -0.00763903 | `risk.evidence.compare` | Scorecard less the lender's rate alone, log loss |
+| `model.24.scorecard_vs_rate.log_loss_high` | -0.0068 | -0.00683154 | `risk.evidence.compare` | Scorecard less the lender's rate alone, log loss |
+| `model.24.scorecard_vs_rate.log_loss_low` | -0.0084 | -0.00842939 | `risk.evidence.compare` | Scorecard less the lender's rate alone, log loss |
+| `model.24.scorecard_vs_score.auc` | +0.107 | 0.107474 | `risk.evidence.compare` | Scorecard less credit score alone, AUC inside each deal, averaged over deals |
+| `model.24.scorecard_vs_score.auc_by_lender_high` | +0.125 | 0.124941 | `risk.evidence.compare` | upper end of the 95% interval with whole lenders redrawn |
+| `model.24.scorecard_vs_score.auc_by_lender_low` | +0.090 | 0.0904738 | `risk.evidence.compare` | lower end of the 95% interval with whole lenders redrawn |
+| `model.24.scorecard_vs_score.auc_high` | +0.112 | 0.112016 | `risk.evidence.compare` | Scorecard less credit score alone, AUC inside each deal, averaged over deals |
+| `model.24.scorecard_vs_score.auc_low` | +0.103 | 0.102755 | `risk.evidence.compare` | Scorecard less credit score alone, AUC inside each deal, averaged over deals |
+| `model.24.scorecard_vs_score.brier` | -0.0040 | -0.003965 | `risk.evidence.compare` | Scorecard less credit score alone, Brier score |
+| `model.24.scorecard_vs_score.brier_high` | -0.0032 | -0.00317884 | `risk.evidence.compare` | Scorecard less credit score alone, Brier score |
+| `model.24.scorecard_vs_score.brier_low` | -0.0049 | -0.00486792 | `risk.evidence.compare` | Scorecard less credit score alone, Brier score |
+| `model.24.scorecard_vs_score.log_loss` | -0.0216 | -0.0215565 | `risk.evidence.compare` | Scorecard less credit score alone, log loss |
+| `model.24.scorecard_vs_score.log_loss_high` | -0.0186 | -0.0186161 | `risk.evidence.compare` | Scorecard less credit score alone, log loss |
+| `model.24.scorecard_vs_score.log_loss_low` | -0.0250 | -0.0249692 | `risk.evidence.compare` | Scorecard less credit score alone, log loss |
+| `model.24.scorecard_vs_scorecard_no_rate.auc` | +0.012 | 0.0119951 | `risk.evidence.compare` | Scorecard less scorecard without the rate, AUC inside each deal, averaged over deals |
+| `model.24.scorecard_vs_scorecard_no_rate.auc_by_lender_high` | +0.019 | 0.0189067 | `risk.evidence.compare` | upper end of the 95% interval with whole lenders redrawn |
+| `model.24.scorecard_vs_scorecard_no_rate.auc_by_lender_low` | +0.005 | 0.00530798 | `risk.evidence.compare` | lower end of the 95% interval with whole lenders redrawn |
+| `model.24.scorecard_vs_scorecard_no_rate.auc_high` | +0.014 | 0.0136211 | `risk.evidence.compare` | Scorecard less scorecard without the rate, AUC inside each deal, averaged over deals |
+| `model.24.scorecard_vs_scorecard_no_rate.auc_low` | +0.010 | 0.010402 | `risk.evidence.compare` | Scorecard less scorecard without the rate, AUC inside each deal, averaged over deals |
+| `model.24.scorecard_vs_scorecard_no_rate.brier` | -0.0009 | -0.000861895 | `risk.evidence.compare` | Scorecard less scorecard without the rate, Brier score |
+| `model.24.scorecard_vs_scorecard_no_rate.brier_high` | -0.0006 | -0.000616142 | `risk.evidence.compare` | Scorecard less scorecard without the rate, Brier score |
+| `model.24.scorecard_vs_scorecard_no_rate.brier_low` | -0.0011 | -0.00111015 | `risk.evidence.compare` | Scorecard less scorecard without the rate, Brier score |
+| `model.24.scorecard_vs_scorecard_no_rate.log_loss` | -0.0038 | -0.00378902 | `risk.evidence.compare` | Scorecard less scorecard without the rate, log loss |
+| `model.24.scorecard_vs_scorecard_no_rate.log_loss_high` | -0.0029 | -0.0029446 | `risk.evidence.compare` | Scorecard less scorecard without the rate, log loss |
+| `model.24.scorecard_vs_scorecard_no_rate.log_loss_low` | -0.0047 | -0.00465025 | `risk.evidence.compare` | Scorecard less scorecard without the rate, log loss |
 | `model.24.year.2020.actual` | 2.98% | 0.0298305 | `risk.evidence.compare` | share charged off |
+| `model.24.year.2020.deals` | 42 | 42 | `risk.evidence.compare` | test deals |
+| `model.24.year.2020.share_of_bad` | 10% | 0.0963308 | `risk.evidence.compare` | share of all the test loans charged off |
 | `model.24.year.2021.actual` | 6.10% | 0.0609753 | `risk.evidence.compare` | share charged off |
-| `model.24.year.2022.actual` | 6.26% | 0.0626381 | `risk.evidence.compare` | share charged off |
-| `model.24.year.2023.actual` | 5.23% | 0.052294 | `risk.evidence.compare` | share charged off |
-| `model.24.year.2024.actual` | 6.97% | 0.0696984 | `risk.evidence.compare` | share charged off |
-| `model.36.actual` | 7.35% | 0.0735114 | `risk.evidence.compare` | share of test loans charged off |
-| `model.36.boosted.auc` | 0.811 | 0.811117 | `risk.evidence.compare` | AUC inside each deal, averaged over deals |
-| `model.36.boosted.auc_high` | 0.822 | 0.821863 | `risk.evidence.compare` | AUC inside each deal, averaged over deals, upper end |
-| `model.36.boosted.auc_low` | 0.800 | 0.799733 | `risk.evidence.compare` | AUC inside each deal, averaged over deals, lower end of the 95% interval |
-| `model.36.boosted.brier` | 0.0551 | 0.0551152 | `risk.evidence.compare` | Brier score |
-| `model.36.boosted.brier_high` | 0.0643 | 0.0643313 | `risk.evidence.compare` | Brier score, upper end |
-| `model.36.boosted.brier_low` | 0.0464 | 0.046395 | `risk.evidence.compare` | Brier score, lower end of the 95% interval |
-| `model.36.boosted.log_loss` | 0.1846 | 0.184601 | `risk.evidence.compare` | log loss |
-| `model.36.boosted.log_loss_high` | 0.2113 | 0.211321 | `risk.evidence.compare` | log loss, upper end |
-| `model.36.boosted.log_loss_low` | 0.1592 | 0.159183 | `risk.evidence.compare` | log loss, lower end of the 95% interval |
-| `model.36.boosted.tenth1.actual` | 0.0% | 0.000324889 | `risk.evidence.compare` | share that were charged off |
-| `model.36.boosted.tenth2.actual` | 0.1% | 0.00098211 | `risk.evidence.compare` | share that were charged off |
-| `model.36.boosted.tenth3.actual` | 0.2% | 0.00203915 | `risk.evidence.compare` | share that were charged off |
-| `model.36.boosted.tenth4.actual` | 0.4% | 0.00424632 | `risk.evidence.compare` | share that were charged off |
-| `model.36.boosted.tenth5.actual` | 0.9% | 0.00922435 | `risk.evidence.compare` | share that were charged off |
-| `model.36.boosted.tenth6.actual` | 2.0% | 0.0202759 | `risk.evidence.compare` | share that were charged off |
-| `model.36.boosted.tenth7.actual` | 4.7% | 0.0472601 | `risk.evidence.compare` | share that were charged off |
-| `model.36.boosted.tenth8.actual` | 10.0% | 0.099693 | `risk.evidence.compare` | share that were charged off |
-| `model.36.boosted.tenth9.actual` | 19.5% | 0.195462 | `risk.evidence.compare` | share that were charged off |
-| `model.36.boosted.tenth10.actual` | 35.6% | 0.356326 | `risk.evidence.compare` | share that were charged off |
-| `model.36.boosted_no_rate.auc` | 0.802 | 0.801932 | `risk.evidence.compare` | AUC inside each deal, averaged over deals |
-| `model.36.boosted_no_rate.auc_high` | 0.814 | 0.813671 | `risk.evidence.compare` | AUC inside each deal, averaged over deals, upper end |
-| `model.36.boosted_no_rate.auc_low` | 0.789 | 0.789349 | `risk.evidence.compare` | AUC inside each deal, averaged over deals, lower end of the 95% interval |
-| `model.36.boosted_no_rate.brier` | 0.0570 | 0.0569823 | `risk.evidence.compare` | Brier score |
-| `model.36.boosted_no_rate.brier_high` | 0.0666 | 0.0666246 | `risk.evidence.compare` | Brier score, upper end |
-| `model.36.boosted_no_rate.brier_low` | 0.0478 | 0.0477962 | `risk.evidence.compare` | Brier score, lower end of the 95% interval |
-| `model.36.boosted_no_rate.log_loss` | 0.1912 | 0.191215 | `risk.evidence.compare` | log loss |
-| `model.36.boosted_no_rate.log_loss_high` | 0.2194 | 0.219384 | `risk.evidence.compare` | log loss, upper end |
-| `model.36.boosted_no_rate.log_loss_low` | 0.1644 | 0.164437 | `risk.evidence.compare` | log loss, lower end of the 95% interval |
-| `model.36.boosted_no_rate_vs_rate.auc` | +0.093 | 0.0929391 | `risk.evidence.compare` | Gradient boosting without the rate less the lender's rate alone, AUC inside each deal, averaged over deals |
-| `model.36.boosted_no_rate_vs_rate.auc_high` | +0.103 | 0.102789 | `risk.evidence.compare` | Gradient boosting without the rate less the lender's rate alone, AUC inside each deal, averaged over deals |
-| `model.36.boosted_no_rate_vs_rate.auc_low` | +0.082 | 0.082466 | `risk.evidence.compare` | Gradient boosting without the rate less the lender's rate alone, AUC inside each deal, averaged over deals |
-| `model.36.boosted_no_rate_vs_rate.brier` | +0.0001 | 7.08238e-05 | `risk.evidence.compare` | Gradient boosting without the rate less the lender's rate alone, Brier score |
-| `model.36.boosted_no_rate_vs_rate.brier_high` | +0.0010 | 0.000992446 | `risk.evidence.compare` | Gradient boosting without the rate less the lender's rate alone, Brier score |
-| `model.36.boosted_no_rate_vs_rate.brier_low` | -0.0007 | -0.000650513 | `risk.evidence.compare` | Gradient boosting without the rate less the lender's rate alone, Brier score |
-| `model.36.boosted_no_rate_vs_rate.log_loss` | -0.0049 | -0.00488714 | `risk.evidence.compare` | Gradient boosting without the rate less the lender's rate alone, log loss |
-| `model.36.boosted_no_rate_vs_rate.log_loss_high` | -0.0018 | -0.00177252 | `risk.evidence.compare` | Gradient boosting without the rate less the lender's rate alone, log loss |
-| `model.36.boosted_no_rate_vs_rate.log_loss_low` | -0.0074 | -0.00738562 | `risk.evidence.compare` | Gradient boosting without the rate less the lender's rate alone, log loss |
-| `model.36.boosted_vs_boosted_no_rate.auc` | +0.009 | 0.00918523 | `risk.evidence.compare` | Gradient boosting less gradient boosting without the rate, AUC inside each deal, averaged over deals |
-| `model.36.boosted_vs_boosted_no_rate.auc_high` | +0.011 | 0.0106583 | `risk.evidence.compare` | Gradient boosting less gradient boosting without the rate, AUC inside each deal, averaged over deals |
-| `model.36.boosted_vs_boosted_no_rate.auc_low` | +0.008 | 0.00775715 | `risk.evidence.compare` | Gradient boosting less gradient boosting without the rate, AUC inside each deal, averaged over deals |
-| `model.36.boosted_vs_boosted_no_rate.brier` | -0.0019 | -0.00186711 | `risk.evidence.compare` | Gradient boosting less gradient boosting without the rate, Brier score |
-| `model.36.boosted_vs_boosted_no_rate.brier_high` | -0.0012 | -0.00121203 | `risk.evidence.compare` | Gradient boosting less gradient boosting without the rate, Brier score |
-| `model.36.boosted_vs_boosted_no_rate.brier_low` | -0.0026 | -0.00264645 | `risk.evidence.compare` | Gradient boosting less gradient boosting without the rate, Brier score |
-| `model.36.boosted_vs_boosted_no_rate.log_loss` | -0.0066 | -0.00661367 | `risk.evidence.compare` | Gradient boosting less gradient boosting without the rate, log loss |
-| `model.36.boosted_vs_boosted_no_rate.log_loss_high` | -0.0045 | -0.00448957 | `risk.evidence.compare` | Gradient boosting less gradient boosting without the rate, log loss |
-| `model.36.boosted_vs_boosted_no_rate.log_loss_low` | -0.0091 | -0.00912318 | `risk.evidence.compare` | Gradient boosting less gradient boosting without the rate, log loss |
-| `model.36.boosted_vs_rate.auc` | +0.102 | 0.102124 | `risk.evidence.compare` | Gradient boosting less the lender's rate alone, AUC inside each deal, averaged over deals |
-| `model.36.boosted_vs_rate.auc_high` | +0.111 | 0.111175 | `risk.evidence.compare` | Gradient boosting less the lender's rate alone, AUC inside each deal, averaged over deals |
-| `model.36.boosted_vs_rate.auc_low` | +0.093 | 0.0926654 | `risk.evidence.compare` | Gradient boosting less the lender's rate alone, AUC inside each deal, averaged over deals |
-| `model.36.boosted_vs_rate.brier` | -0.0018 | -0.00179629 | `risk.evidence.compare` | Gradient boosting less the lender's rate alone, Brier score |
-| `model.36.boosted_vs_rate.brier_high` | -0.0013 | -0.00132778 | `risk.evidence.compare` | Gradient boosting less the lender's rate alone, Brier score |
-| `model.36.boosted_vs_rate.brier_low` | -0.0023 | -0.00225943 | `risk.evidence.compare` | Gradient boosting less the lender's rate alone, Brier score |
-| `model.36.boosted_vs_rate.log_loss` | -0.0115 | -0.0115008 | `risk.evidence.compare` | Gradient boosting less the lender's rate alone, log loss |
-| `model.36.boosted_vs_rate.log_loss_high` | -0.0101 | -0.0100521 | `risk.evidence.compare` | Gradient boosting less the lender's rate alone, log loss |
-| `model.36.boosted_vs_rate.log_loss_low` | -0.0129 | -0.0128897 | `risk.evidence.compare` | Gradient boosting less the lender's rate alone, log loss |
-| `model.36.boosted_vs_scorecard.auc` | +0.012 | 0.0118609 | `risk.evidence.compare` | Gradient boosting less scorecard, AUC inside each deal, averaged over deals |
-| `model.36.boosted_vs_scorecard.auc_high` | +0.013 | 0.0127412 | `risk.evidence.compare` | Gradient boosting less scorecard, AUC inside each deal, averaged over deals |
-| `model.36.boosted_vs_scorecard.auc_low` | +0.011 | 0.0108424 | `risk.evidence.compare` | Gradient boosting less scorecard, AUC inside each deal, averaged over deals |
-| `model.36.boosted_vs_scorecard.brier` | -0.0004 | -0.000378694 | `risk.evidence.compare` | Gradient boosting less scorecard, Brier score |
-| `model.36.boosted_vs_scorecard.brier_high` | -0.0001 | -0.000148646 | `risk.evidence.compare` | Gradient boosting less scorecard, Brier score |
-| `model.36.boosted_vs_scorecard.brier_low` | -0.0006 | -0.000575595 | `risk.evidence.compare` | Gradient boosting less scorecard, Brier score |
-| `model.36.boosted_vs_scorecard.log_loss` | -0.0026 | -0.00258548 | `risk.evidence.compare` | Gradient boosting less scorecard, log loss |
-| `model.36.boosted_vs_scorecard.log_loss_high` | -0.0019 | -0.0019037 | `risk.evidence.compare` | Gradient boosting less scorecard, log loss |
-| `model.36.boosted_vs_scorecard.log_loss_low` | -0.0032 | -0.00317276 | `risk.evidence.compare` | Gradient boosting less scorecard, log loss |
-| `model.36.charge_offs` | 847,580 | 847580 | `risk.evidence.compare` | charged off by then |
+| `model.24.year.2021.deals` | 51 | 51 | `risk.evidence.compare` | test deals |
+| `model.24.year.2021.share_of_bad` | 24% | 0.240011 | `risk.evidence.compare` | share of all the test loans charged off |
+| `model.24.year.2022.actual` | 6.26% | 0.0625906 | `risk.evidence.compare` | share charged off |
+| `model.24.year.2022.deals` | 52 | 52 | `risk.evidence.compare` | test deals |
+| `model.24.year.2022.share_of_bad` | 22% | 0.217551 | `risk.evidence.compare` | share of all the test loans charged off |
+| `model.24.year.2023.actual` | 5.23% | 0.0523381 | `risk.evidence.compare` | share charged off |
+| `model.24.year.2023.deals` | 52 | 52 | `risk.evidence.compare` | test deals |
+| `model.24.year.2023.share_of_bad` | 18% | 0.181333 | `risk.evidence.compare` | share of all the test loans charged off |
+| `model.24.year.2024.actual` | 6.99% | 0.0699416 | `risk.evidence.compare` | share charged off |
+| `model.24.year.2024.deals` | 56 | 56 | `risk.evidence.compare` | test deals |
+| `model.24.year.2024.share_of_bad` | 26% | 0.264774 | `risk.evidence.compare` | share of all the test loans charged off |
+| `model.36.actual` | 7.35% | 0.0735152 | `risk.evidence.compare` | share of test loans charged off |
+| `model.36.boosted.auc` | 0.811 | 0.811269 | `risk.evidence.compare` | AUC inside each deal, averaged over deals |
+| `model.36.boosted.auc_by_bad` | 0.739 | 0.738535 | `risk.evidence.compare` | the same, with each deal counted by its charge-offs: for a bad loan picked at random |
+| `model.36.boosted.auc_high` | 0.822 | 0.822132 | `risk.evidence.compare` | AUC inside each deal, averaged over deals, upper end |
+| `model.36.boosted.auc_low` | 0.800 | 0.799994 | `risk.evidence.compare` | AUC inside each deal, averaged over deals, lower end of the 95% interval |
+| `model.36.boosted.auc_words` | 81% | 0.811269 | `risk.evidence.compare` | the same AUC in words: how often the model picks the loan that went bad out of two from one deal |
+| `model.36.boosted.brier` | 0.0551 | 0.055085 | `risk.evidence.compare` | Brier score |
+| `model.36.boosted.brier_high` | 0.0643 | 0.0642848 | `risk.evidence.compare` | Brier score, upper end |
+| `model.36.boosted.brier_low` | 0.0463 | 0.0463438 | `risk.evidence.compare` | Brier score, lower end of the 95% interval |
+| `model.36.boosted.expected` | 7.16% | 0.0715866 | `risk.evidence.compare` | share predicted to be charged off |
+| `model.36.boosted.expected_high` | 8.55% | 0.0854529 | `risk.evidence.compare` | share predicted to be charged off, upper end |
+| `model.36.boosted.expected_low` | 5.90% | 0.0589618 | `risk.evidence.compare` | share predicted to be charged off, lower end of the 95% interval |
+| `model.36.boosted.log_loss` | 0.1845 | 0.184492 | `risk.evidence.compare` | log loss |
+| `model.36.boosted.log_loss_high` | 0.2112 | 0.211243 | `risk.evidence.compare` | log loss, upper end |
+| `model.36.boosted.log_loss_low` | 0.1589 | 0.158948 | `risk.evidence.compare` | log loss, lower end of the 95% interval |
+| `model.36.boosted.pooled_auc` | 0.887 | 0.887253 | `risk.evidence.compare` | AUC over all test loans together |
+| `model.36.boosted.pooled_auc_high` | 0.899 | 0.898959 | `risk.evidence.compare` | AUC over all test loans together, upper end |
+| `model.36.boosted.pooled_auc_low` | 0.873 | 0.872852 | `risk.evidence.compare` | AUC over all test loans together, lower end of the 95% interval |
+| `model.36.boosted.tenth1.actual` | 0.0% | 0.000309631 | `risk.evidence.compare` | share that were charged off |
+| `model.36.boosted.tenth2.actual` | 0.1% | 0.000991102 | `risk.evidence.compare` | share that were charged off |
+| `model.36.boosted.tenth3.actual` | 0.2% | 0.00204836 | `risk.evidence.compare` | share that were charged off |
+| `model.36.boosted.tenth4.actual` | 0.4% | 0.00421899 | `risk.evidence.compare` | share that were charged off |
+| `model.36.boosted.tenth5.actual` | 0.9% | 0.00916787 | `risk.evidence.compare` | share that were charged off |
+| `model.36.boosted.tenth6.actual` | 2.0% | 0.0204547 | `risk.evidence.compare` | share that were charged off |
+| `model.36.boosted.tenth7.actual` | 4.7% | 0.0471083 | `risk.evidence.compare` | share that were charged off |
+| `model.36.boosted.tenth8.actual` | 10.0% | 0.0995872 | `risk.evidence.compare` | share that were charged off |
+| `model.36.boosted.tenth9.actual` | 19.6% | 0.195977 | `risk.evidence.compare` | share that were charged off |
+| `model.36.boosted.tenth10.actual` | 35.6% | 0.356169 | `risk.evidence.compare` | share that were charged off |
+| `model.36.boosted_no_rate.auc` | 0.802 | 0.802135 | `risk.evidence.compare` | AUC inside each deal, averaged over deals |
+| `model.36.boosted_no_rate.auc_by_bad` | 0.718 | 0.718165 | `risk.evidence.compare` | the same, with each deal counted by its charge-offs: for a bad loan picked at random |
+| `model.36.boosted_no_rate.auc_high` | 0.814 | 0.813847 | `risk.evidence.compare` | AUC inside each deal, averaged over deals, upper end |
+| `model.36.boosted_no_rate.auc_low` | 0.790 | 0.7896 | `risk.evidence.compare` | AUC inside each deal, averaged over deals, lower end of the 95% interval |
+| `model.36.boosted_no_rate.auc_words` | 80% | 0.802135 | `risk.evidence.compare` | the same AUC in words: how often the model picks the loan that went bad out of two from one deal |
+| `model.36.boosted_no_rate.brier` | 0.0569 | 0.0569265 | `risk.evidence.compare` | Brier score |
+| `model.36.boosted_no_rate.brier_high` | 0.0665 | 0.0665368 | `risk.evidence.compare` | Brier score, upper end |
+| `model.36.boosted_no_rate.brier_low` | 0.0477 | 0.0477306 | `risk.evidence.compare` | Brier score, lower end of the 95% interval |
+| `model.36.boosted_no_rate.expected` | 6.43% | 0.0643356 | `risk.evidence.compare` | share predicted to be charged off |
+| `model.36.boosted_no_rate.expected_high` | 7.68% | 0.0768415 | `risk.evidence.compare` | share predicted to be charged off, upper end |
+| `model.36.boosted_no_rate.expected_low` | 5.33% | 0.0532957 | `risk.evidence.compare` | share predicted to be charged off, lower end of the 95% interval |
+| `model.36.boosted_no_rate.log_loss` | 0.1910 | 0.191045 | `risk.evidence.compare` | log loss |
+| `model.36.boosted_no_rate.log_loss_high` | 0.2193 | 0.21927 | `risk.evidence.compare` | log loss, upper end |
+| `model.36.boosted_no_rate.log_loss_low` | 0.1642 | 0.164167 | `risk.evidence.compare` | log loss, lower end of the 95% interval |
+| `model.36.boosted_no_rate.pooled_auc` | 0.877 | 0.876622 | `risk.evidence.compare` | AUC over all test loans together |
+| `model.36.boosted_no_rate.pooled_auc_high` | 0.891 | 0.891188 | `risk.evidence.compare` | AUC over all test loans together, upper end |
+| `model.36.boosted_no_rate.pooled_auc_low` | 0.860 | 0.860439 | `risk.evidence.compare` | AUC over all test loans together, lower end of the 95% interval |
+| `model.36.boosted_no_rate_vs_rate.auc` | +0.093 | 0.0931656 | `risk.evidence.compare` | Gradient boosting without the rate less the lender's rate alone, AUC inside each deal, averaged over deals |
+| `model.36.boosted_no_rate_vs_rate.auc_by_lender_high` | +0.132 | 0.131573 | `risk.evidence.compare` | upper end of the 95% interval with whole lenders redrawn |
+| `model.36.boosted_no_rate_vs_rate.auc_by_lender_low` | +0.063 | 0.0629132 | `risk.evidence.compare` | lower end of the 95% interval with whole lenders redrawn |
+| `model.36.boosted_no_rate_vs_rate.auc_high` | +0.103 | 0.10295 | `risk.evidence.compare` | Gradient boosting without the rate less the lender's rate alone, AUC inside each deal, averaged over deals |
+| `model.36.boosted_no_rate_vs_rate.auc_low` | +0.083 | 0.0828056 | `risk.evidence.compare` | Gradient boosting without the rate less the lender's rate alone, AUC inside each deal, averaged over deals |
+| `model.36.boosted_no_rate_vs_rate.brier` | +0.0000 | 1.12624e-05 | `risk.evidence.compare` | Gradient boosting without the rate less the lender's rate alone, Brier score |
+| `model.36.boosted_no_rate_vs_rate.brier_high` | +0.0009 | 0.000930387 | `risk.evidence.compare` | Gradient boosting without the rate less the lender's rate alone, Brier score |
+| `model.36.boosted_no_rate_vs_rate.brier_low` | -0.0007 | -0.000715543 | `risk.evidence.compare` | Gradient boosting without the rate less the lender's rate alone, Brier score |
+| `model.36.boosted_no_rate_vs_rate.log_loss` | -0.0051 | -0.00507076 | `risk.evidence.compare` | Gradient boosting without the rate less the lender's rate alone, log loss |
+| `model.36.boosted_no_rate_vs_rate.log_loss_high` | -0.0020 | -0.00197206 | `risk.evidence.compare` | Gradient boosting without the rate less the lender's rate alone, log loss |
+| `model.36.boosted_no_rate_vs_rate.log_loss_low` | -0.0076 | -0.00756499 | `risk.evidence.compare` | Gradient boosting without the rate less the lender's rate alone, log loss |
+| `model.36.boosted_vs_boosted_no_rate.auc` | +0.009 | 0.00913383 | `risk.evidence.compare` | Gradient boosting less gradient boosting without the rate, AUC inside each deal, averaged over deals |
+| `model.36.boosted_vs_boosted_no_rate.auc_by_lender_high` | +0.015 | 0.0147932 | `risk.evidence.compare` | upper end of the 95% interval with whole lenders redrawn |
+| `model.36.boosted_vs_boosted_no_rate.auc_by_lender_low` | +0.004 | 0.00396493 | `risk.evidence.compare` | lower end of the 95% interval with whole lenders redrawn |
+| `model.36.boosted_vs_boosted_no_rate.auc_high` | +0.011 | 0.0105749 | `risk.evidence.compare` | Gradient boosting less gradient boosting without the rate, AUC inside each deal, averaged over deals |
+| `model.36.boosted_vs_boosted_no_rate.auc_low` | +0.008 | 0.00771571 | `risk.evidence.compare` | Gradient boosting less gradient boosting without the rate, AUC inside each deal, averaged over deals |
+| `model.36.boosted_vs_boosted_no_rate.brier` | -0.0018 | -0.00184144 | `risk.evidence.compare` | Gradient boosting less gradient boosting without the rate, Brier score |
+| `model.36.boosted_vs_boosted_no_rate.brier_high` | -0.0012 | -0.00117587 | `risk.evidence.compare` | Gradient boosting less gradient boosting without the rate, Brier score |
+| `model.36.boosted_vs_boosted_no_rate.brier_low` | -0.0026 | -0.00263691 | `risk.evidence.compare` | Gradient boosting less gradient boosting without the rate, Brier score |
+| `model.36.boosted_vs_boosted_no_rate.log_loss` | -0.0066 | -0.00655347 | `risk.evidence.compare` | Gradient boosting less gradient boosting without the rate, log loss |
+| `model.36.boosted_vs_boosted_no_rate.log_loss_high` | -0.0044 | -0.00443104 | `risk.evidence.compare` | Gradient boosting less gradient boosting without the rate, log loss |
+| `model.36.boosted_vs_boosted_no_rate.log_loss_low` | -0.0091 | -0.00912188 | `risk.evidence.compare` | Gradient boosting less gradient boosting without the rate, log loss |
+| `model.36.boosted_vs_rate.auc` | +0.102 | 0.102299 | `risk.evidence.compare` | Gradient boosting less the lender's rate alone, AUC inside each deal, averaged over deals |
+| `model.36.boosted_vs_rate.auc_by_lender_high` | +0.137 | 0.136703 | `risk.evidence.compare` | upper end of the 95% interval with whole lenders redrawn |
+| `model.36.boosted_vs_rate.auc_by_lender_low` | +0.076 | 0.0758122 | `risk.evidence.compare` | lower end of the 95% interval with whole lenders redrawn |
+| `model.36.boosted_vs_rate.auc_high` | +0.111 | 0.111398 | `risk.evidence.compare` | Gradient boosting less the lender's rate alone, AUC inside each deal, averaged over deals |
+| `model.36.boosted_vs_rate.auc_low` | +0.093 | 0.0928093 | `risk.evidence.compare` | Gradient boosting less the lender's rate alone, AUC inside each deal, averaged over deals |
+| `model.36.boosted_vs_rate.brier` | -0.0018 | -0.00183018 | `risk.evidence.compare` | Gradient boosting less the lender's rate alone, Brier score |
+| `model.36.boosted_vs_rate.brier_high` | -0.0013 | -0.00134643 | `risk.evidence.compare` | Gradient boosting less the lender's rate alone, Brier score |
+| `model.36.boosted_vs_rate.brier_low` | -0.0023 | -0.00230172 | `risk.evidence.compare` | Gradient boosting less the lender's rate alone, Brier score |
+| `model.36.boosted_vs_rate.log_loss` | -0.0116 | -0.0116242 | `risk.evidence.compare` | Gradient boosting less the lender's rate alone, log loss |
+| `model.36.boosted_vs_rate.log_loss_high` | -0.0101 | -0.0101418 | `risk.evidence.compare` | Gradient boosting less the lender's rate alone, log loss |
+| `model.36.boosted_vs_rate.log_loss_low` | -0.0130 | -0.0130093 | `risk.evidence.compare` | Gradient boosting less the lender's rate alone, log loss |
+| `model.36.boosted_vs_scorecard.auc` | +0.012 | 0.0117062 | `risk.evidence.compare` | Gradient boosting less scorecard, AUC inside each deal, averaged over deals |
+| `model.36.boosted_vs_scorecard.auc_by_lender_high` | +0.014 | 0.0138271 | `risk.evidence.compare` | upper end of the 95% interval with whole lenders redrawn |
+| `model.36.boosted_vs_scorecard.auc_by_lender_low` | +0.010 | 0.0095873 | `risk.evidence.compare` | lower end of the 95% interval with whole lenders redrawn |
+| `model.36.boosted_vs_scorecard.auc_high` | +0.013 | 0.0125701 | `risk.evidence.compare` | Gradient boosting less scorecard, AUC inside each deal, averaged over deals |
+| `model.36.boosted_vs_scorecard.auc_low` | +0.011 | 0.0107031 | `risk.evidence.compare` | Gradient boosting less scorecard, AUC inside each deal, averaged over deals |
+| `model.36.boosted_vs_scorecard.brier` | -0.0004 | -0.000391702 | `risk.evidence.compare` | Gradient boosting less scorecard, Brier score |
+| `model.36.boosted_vs_scorecard.brier_high` | -0.0002 | -0.000184137 | `risk.evidence.compare` | Gradient boosting less scorecard, Brier score |
+| `model.36.boosted_vs_scorecard.brier_low` | -0.0006 | -0.000585777 | `risk.evidence.compare` | Gradient boosting less scorecard, Brier score |
+| `model.36.boosted_vs_scorecard.log_loss` | -0.0026 | -0.00262418 | `risk.evidence.compare` | Gradient boosting less scorecard, log loss |
+| `model.36.boosted_vs_scorecard.log_loss_high` | -0.0020 | -0.00200618 | `risk.evidence.compare` | Gradient boosting less scorecard, log loss |
+| `model.36.boosted_vs_scorecard.log_loss_low` | -0.0032 | -0.00318412 | `risk.evidence.compare` | Gradient boosting less scorecard, log loss |
+| `model.36.charge_offs` | 847,644 | 847644 | `risk.evidence.compare` | charged off by then |
 | `model.36.deals` | 200 | 200 | `risk.evidence.compare` | test deals |
 | `model.36.group.near-prime.actual` | 8.42% | 0.0841894 | `risk.evidence.compare` | share charged off |
-| `model.36.group.prime.actual` | 1.92% | 0.0192432 | `risk.evidence.compare` | share charged off |
+| `model.36.group.prime.actual` | 1.93% | 0.0192503 | `risk.evidence.compare` | share charged off |
 | `model.36.group.subprime.actual` | 21.04% | 0.210414 | `risk.evidence.compare` | share charged off |
-| `model.36.loans` | 11,529,907 | 11529907 | `risk.evidence.compare` | test loans |
-| `model.36.rate.auc` | 0.709 | 0.708993 | `risk.evidence.compare` | AUC inside each deal, averaged over deals |
-| `model.36.rate.auc_high` | 0.719 | 0.718773 | `risk.evidence.compare` | AUC inside each deal, averaged over deals, upper end |
-| `model.36.rate.auc_low` | 0.700 | 0.699974 | `risk.evidence.compare` | AUC inside each deal, averaged over deals, lower end of the 95% interval |
-| `model.36.rate.brier` | 0.0569 | 0.0569114 | `risk.evidence.compare` | Brier score |
-| `model.36.rate.brier_high` | 0.0664 | 0.0663875 | `risk.evidence.compare` | Brier score, upper end |
-| `model.36.rate.brier_low` | 0.0479 | 0.0478676 | `risk.evidence.compare` | Brier score, lower end of the 95% interval |
-| `model.36.rate.log_loss` | 0.1961 | 0.196102 | `risk.evidence.compare` | log loss |
-| `model.36.rate.log_loss_high` | 0.2229 | 0.222877 | `risk.evidence.compare` | log loss, upper end |
-| `model.36.rate.log_loss_low` | 0.1705 | 0.170491 | `risk.evidence.compare` | log loss, lower end of the 95% interval |
-| `model.36.rate_vs_score.auc` | +0.013 | 0.0126696 | `risk.evidence.compare` | The lender's rate alone less credit score alone, AUC inside each deal, averaged over deals |
-| `model.36.rate_vs_score.auc_high` | +0.025 | 0.0248995 | `risk.evidence.compare` | The lender's rate alone less credit score alone, AUC inside each deal, averaged over deals |
-| `model.36.rate_vs_score.auc_low` | +0.001 | 0.00137408 | `risk.evidence.compare` | The lender's rate alone less credit score alone, AUC inside each deal, averaged over deals |
-| `model.36.rate_vs_score.brier` | -0.0047 | -0.0047341 | `risk.evidence.compare` | The lender's rate alone less credit score alone, Brier score |
-| `model.36.rate_vs_score.brier_high` | -0.0034 | -0.00337672 | `risk.evidence.compare` | The lender's rate alone less credit score alone, Brier score |
-| `model.36.rate_vs_score.brier_low` | -0.0063 | -0.00627016 | `risk.evidence.compare` | The lender's rate alone less credit score alone, Brier score |
-| `model.36.rate_vs_score.log_loss` | -0.0179 | -0.0179361 | `risk.evidence.compare` | The lender's rate alone less credit score alone, log loss |
+| `model.36.left_out` | 36,821 | 36821 | `risk.evidence.compare` | loans of those deals bought back before then, which have no answer and are left out |
+| `model.36.left_out_late` | 21,159 | 21159 | `risk.evidence.compare` | how many of them were 60 or more days late the month before |
+| `model.36.left_out_share` | 4.3% | 0.0434392 | `risk.evidence.compare` | loans left out that way for every loan charged off |
+| `model.36.lender.Ally.actual` | 2.02% | 0.0201733 | `risk.evidence.compare` | share charged off |
+| `model.36.lender.AmeriCredit.actual` | 10.45% | 0.104477 | `risk.evidence.compare` | share charged off |
+| `model.36.lender.BMW.actual` | 0.28% | 0.00277411 | `risk.evidence.compare` | share charged off |
+| `model.36.lender.Bridgecrest.actual` | 45.45% | 0.454465 | `risk.evidence.compare` | share charged off |
+| `model.36.lender.Capital_One_Prime.actual` | 1.05% | 0.0104842 | `risk.evidence.compare` | share charged off |
+| `model.36.lender.CarMax.actual` | 4.00% | 0.0400285 | `risk.evidence.compare` | share charged off |
+| `model.36.lender.Carvana.actual` | 9.98% | 0.099761 | `risk.evidence.compare` | share charged off |
+| `model.36.lender.Drive.actual` | 22.07% | 0.220744 | `risk.evidence.compare` | share charged off |
+| `model.36.lender.Exeter.actual` | 32.73% | 0.327302 | `risk.evidence.compare` | share charged off |
+| `model.36.lender.Fifth_Third.actual` | 1.52% | 0.0152407 | `risk.evidence.compare` | share charged off |
+| `model.36.lender.Ford_Credit.actual` | 1.39% | 0.0138617 | `risk.evidence.compare` | share charged off |
+| `model.36.lender.GM_Financial.actual` | 1.25% | 0.0125428 | `risk.evidence.compare` | share charged off |
+| `model.36.lender.Honda.actual` | 0.56% | 0.00556872 | `risk.evidence.compare` | share charged off |
+| `model.36.lender.Hyundai.actual` | 2.32% | 0.0231612 | `risk.evidence.compare` | share charged off |
+| `model.36.lender.Mercedes-Benz.actual` | 4.42% | 0.0441664 | `risk.evidence.compare` | share charged off |
+| `model.36.lender.Nissan.actual` | 0.84% | 0.00835795 | `risk.evidence.compare` | share charged off |
+| `model.36.lender.Santander_Drive.actual` | 18.42% | 0.184227 | `risk.evidence.compare` | share charged off |
+| `model.36.lender.Toyota.actual` | 1.01% | 0.0101393 | `risk.evidence.compare` | share charged off |
+| `model.36.lender.Volkswagen.actual` | 2.66% | 0.0265599 | `risk.evidence.compare` | share charged off |
+| `model.36.lender.World_Omni.actual` | 2.17% | 0.0216634 | `risk.evidence.compare` | share charged off |
+| `model.36.lender.World_Omni_Select.actual` | 8.42% | 0.0841894 | `risk.evidence.compare` | share charged off |
+| `model.36.loans` | 11,530,194 | 11530194 | `risk.evidence.compare` | test loans |
+| `model.36.rate.auc` | 0.709 | 0.708969 | `risk.evidence.compare` | AUC inside each deal, averaged over deals |
+| `model.36.rate.auc_by_bad` | 0.685 | 0.685157 | `risk.evidence.compare` | the same, with each deal counted by its charge-offs: for a bad loan picked at random |
+| `model.36.rate.auc_high` | 0.719 | 0.718717 | `risk.evidence.compare` | AUC inside each deal, averaged over deals, upper end |
+| `model.36.rate.auc_low` | 0.700 | 0.699946 | `risk.evidence.compare` | AUC inside each deal, averaged over deals, lower end of the 95% interval |
+| `model.36.rate.auc_words` | 71% | 0.708969 | `risk.evidence.compare` | the same AUC in words: how often the model picks the loan that went bad out of two from one deal |
+| `model.36.rate.brier` | 0.0569 | 0.0569152 | `risk.evidence.compare` | Brier score |
+| `model.36.rate.brier_high` | 0.0664 | 0.0664101 | `risk.evidence.compare` | Brier score, upper end |
+| `model.36.rate.brier_low` | 0.0479 | 0.047852 | `risk.evidence.compare` | Brier score, lower end of the 95% interval |
+| `model.36.rate.expected` | 7.84% | 0.078398 | `risk.evidence.compare` | share predicted to be charged off |
+| `model.36.rate.expected_high` | 9.26% | 0.0925524 | `risk.evidence.compare` | share predicted to be charged off, upper end |
+| `model.36.rate.expected_low` | 6.57% | 0.0657295 | `risk.evidence.compare` | share predicted to be charged off, lower end of the 95% interval |
+| `model.36.rate.log_loss` | 0.1961 | 0.196116 | `risk.evidence.compare` | log loss |
+| `model.36.rate.log_loss_high` | 0.2229 | 0.222869 | `risk.evidence.compare` | log loss, upper end |
+| `model.36.rate.log_loss_low` | 0.1705 | 0.170475 | `risk.evidence.compare` | log loss, lower end of the 95% interval |
+| `model.36.rate.pooled_auc` | 0.863 | 0.862844 | `risk.evidence.compare` | AUC over all test loans together |
+| `model.36.rate.pooled_auc_high` | 0.875 | 0.875042 | `risk.evidence.compare` | AUC over all test loans together, upper end |
+| `model.36.rate.pooled_auc_low` | 0.849 | 0.848529 | `risk.evidence.compare` | AUC over all test loans together, lower end of the 95% interval |
+| `model.36.rate_vs_score.auc` | +0.013 | 0.012656 | `risk.evidence.compare` | The lender's rate alone less credit score alone, AUC inside each deal, averaged over deals |
+| `model.36.rate_vs_score.auc_by_lender_high` | +0.051 | 0.0507764 | `risk.evidence.compare` | upper end of the 95% interval with whole lenders redrawn |
+| `model.36.rate_vs_score.auc_by_lender_low` | -0.033 | -0.0326191 | `risk.evidence.compare` | lower end of the 95% interval with whole lenders redrawn |
+| `model.36.rate_vs_score.auc_high` | +0.025 | 0.0248801 | `risk.evidence.compare` | The lender's rate alone less credit score alone, AUC inside each deal, averaged over deals |
+| `model.36.rate_vs_score.auc_low` | +0.001 | 0.00136567 | `risk.evidence.compare` | The lender's rate alone less credit score alone, AUC inside each deal, averaged over deals |
+| `model.36.rate_vs_score.brier` | -0.0047 | -0.00473409 | `risk.evidence.compare` | The lender's rate alone less credit score alone, Brier score |
+| `model.36.rate_vs_score.brier_high` | -0.0034 | -0.0033756 | `risk.evidence.compare` | The lender's rate alone less credit score alone, Brier score |
+| `model.36.rate_vs_score.brier_low` | -0.0063 | -0.00627129 | `risk.evidence.compare` | The lender's rate alone less credit score alone, Brier score |
+| `model.36.rate_vs_score.log_loss` | -0.0179 | -0.0179379 | `risk.evidence.compare` | The lender's rate alone less credit score alone, log loss |
 | `model.36.rate_vs_score.log_loss_high` | -0.0137 | -0.0136747 | `risk.evidence.compare` | The lender's rate alone less credit score alone, log loss |
-| `model.36.rate_vs_score.log_loss_low` | -0.0228 | -0.0228176 | `risk.evidence.compare` | The lender's rate alone less credit score alone, log loss |
-| `model.36.score.auc` | 0.696 | 0.696323 | `risk.evidence.compare` | AUC inside each deal, averaged over deals |
-| `model.36.score.auc_high` | 0.710 | 0.710297 | `risk.evidence.compare` | AUC inside each deal, averaged over deals, upper end |
-| `model.36.score.auc_low` | 0.682 | 0.68212 | `risk.evidence.compare` | AUC inside each deal, averaged over deals, lower end of the 95% interval |
-| `model.36.score.brier` | 0.0616 | 0.0616455 | `risk.evidence.compare` | Brier score |
-| `model.36.score.brier_high` | 0.0723 | 0.0722972 | `risk.evidence.compare` | Brier score, upper end |
-| `model.36.score.brier_low` | 0.0520 | 0.0519558 | `risk.evidence.compare` | Brier score, lower end of the 95% interval |
-| `model.36.score.log_loss` | 0.2140 | 0.214038 | `risk.evidence.compare` | log loss |
-| `model.36.score.log_loss_high` | 0.2453 | 0.24526 | `risk.evidence.compare` | log loss, upper end |
-| `model.36.score.log_loss_low` | 0.1852 | 0.185248 | `risk.evidence.compare` | log loss, lower end of the 95% interval |
-| `model.36.scorecard.auc` | 0.799 | 0.799256 | `risk.evidence.compare` | AUC inside each deal, averaged over deals |
-| `model.36.scorecard.auc_high` | 0.810 | 0.810078 | `risk.evidence.compare` | AUC inside each deal, averaged over deals, upper end |
-| `model.36.scorecard.auc_low` | 0.788 | 0.788197 | `risk.evidence.compare` | AUC inside each deal, averaged over deals, lower end of the 95% interval |
-| `model.36.scorecard.brier` | 0.0555 | 0.0554939 | `risk.evidence.compare` | Brier score |
-| `model.36.scorecard.brier_high` | 0.0647 | 0.0647224 | `risk.evidence.compare` | Brier score, upper end |
-| `model.36.scorecard.brier_low` | 0.0467 | 0.0467016 | `risk.evidence.compare` | Brier score, lower end of the 95% interval |
-| `model.36.scorecard.log_loss` | 0.1872 | 0.187186 | `risk.evidence.compare` | log loss |
-| `model.36.scorecard.log_loss_high` | 0.2139 | 0.213864 | `risk.evidence.compare` | log loss, upper end |
-| `model.36.scorecard.log_loss_low` | 0.1615 | 0.161505 | `risk.evidence.compare` | log loss, lower end of the 95% interval |
-| `model.36.scorecard.tenth1.actual` | 0.1% | 0.000617482 | `risk.evidence.compare` | share that were charged off |
-| `model.36.scorecard.tenth2.actual` | 0.1% | 0.00135114 | `risk.evidence.compare` | share that were charged off |
-| `model.36.scorecard.tenth3.actual` | 0.3% | 0.00268448 | `risk.evidence.compare` | share that were charged off |
-| `model.36.scorecard.tenth4.actual` | 0.5% | 0.00528529 | `risk.evidence.compare` | share that were charged off |
-| `model.36.scorecard.tenth5.actual` | 1.0% | 0.0104131 | `risk.evidence.compare` | share that were charged off |
-| `model.36.scorecard.tenth6.actual` | 2.2% | 0.0222802 | `risk.evidence.compare` | share that were charged off |
-| `model.36.scorecard.tenth7.actual` | 4.8% | 0.0480673 | `risk.evidence.compare` | share that were charged off |
-| `model.36.scorecard.tenth8.actual` | 10.0% | 0.100097 | `risk.evidence.compare` | share that were charged off |
-| `model.36.scorecard.tenth9.actual` | 19.1% | 0.191435 | `risk.evidence.compare` | share that were charged off |
-| `model.36.scorecard.tenth10.actual` | 35.2% | 0.352095 | `risk.evidence.compare` | share that were charged off |
-| `model.36.scorecard_no_rate.auc` | 0.787 | 0.78717 | `risk.evidence.compare` | AUC inside each deal, averaged over deals |
-| `model.36.scorecard_no_rate.auc_high` | 0.799 | 0.799236 | `risk.evidence.compare` | AUC inside each deal, averaged over deals, upper end |
-| `model.36.scorecard_no_rate.auc_low` | 0.775 | 0.774506 | `risk.evidence.compare` | AUC inside each deal, averaged over deals, lower end of the 95% interval |
-| `model.36.scorecard_no_rate.brier` | 0.0570 | 0.0570237 | `risk.evidence.compare` | Brier score |
-| `model.36.scorecard_no_rate.brier_high` | 0.0666 | 0.0665902 | `risk.evidence.compare` | Brier score, upper end |
-| `model.36.scorecard_no_rate.brier_low` | 0.0479 | 0.0479256 | `risk.evidence.compare` | Brier score, lower end of the 95% interval |
-| `model.36.scorecard_no_rate.log_loss` | 0.1925 | 0.192476 | `risk.evidence.compare` | log loss |
-| `model.36.scorecard_no_rate.log_loss_high` | 0.2203 | 0.220259 | `risk.evidence.compare` | log loss, upper end |
-| `model.36.scorecard_no_rate.log_loss_low` | 0.1655 | 0.165508 | `risk.evidence.compare` | log loss, lower end of the 95% interval |
-| `model.36.scorecard_vs_rate.auc` | +0.090 | 0.0902634 | `risk.evidence.compare` | Scorecard less the lender's rate alone, AUC inside each deal, averaged over deals |
-| `model.36.scorecard_vs_rate.auc_high` | +0.099 | 0.0993326 | `risk.evidence.compare` | Scorecard less the lender's rate alone, AUC inside each deal, averaged over deals |
-| `model.36.scorecard_vs_rate.auc_low` | +0.081 | 0.0810213 | `risk.evidence.compare` | Scorecard less the lender's rate alone, AUC inside each deal, averaged over deals |
-| `model.36.scorecard_vs_rate.brier` | -0.0014 | -0.00141759 | `risk.evidence.compare` | Scorecard less the lender's rate alone, Brier score |
-| `model.36.scorecard_vs_rate.brier_high` | -0.0010 | -0.00100209 | `risk.evidence.compare` | Scorecard less the lender's rate alone, Brier score |
-| `model.36.scorecard_vs_rate.brier_low` | -0.0018 | -0.001823 | `risk.evidence.compare` | Scorecard less the lender's rate alone, Brier score |
-| `model.36.scorecard_vs_rate.log_loss` | -0.0089 | -0.00891533 | `risk.evidence.compare` | Scorecard less the lender's rate alone, log loss |
-| `model.36.scorecard_vs_rate.log_loss_high` | -0.0076 | -0.00763762 | `risk.evidence.compare` | Scorecard less the lender's rate alone, log loss |
-| `model.36.scorecard_vs_rate.log_loss_low` | -0.0101 | -0.0101142 | `risk.evidence.compare` | Scorecard less the lender's rate alone, log loss |
-| `model.36.scorecard_vs_score.auc` | +0.103 | 0.102933 | `risk.evidence.compare` | Scorecard less credit score alone, AUC inside each deal, averaged over deals |
-| `model.36.scorecard_vs_score.auc_high` | +0.109 | 0.108568 | `risk.evidence.compare` | Scorecard less credit score alone, AUC inside each deal, averaged over deals |
-| `model.36.scorecard_vs_score.auc_low` | +0.098 | 0.0977406 | `risk.evidence.compare` | Scorecard less credit score alone, AUC inside each deal, averaged over deals |
-| `model.36.scorecard_vs_score.brier` | -0.0062 | -0.00615169 | `risk.evidence.compare` | Scorecard less credit score alone, Brier score |
-| `model.36.scorecard_vs_score.brier_high` | -0.0047 | -0.00465668 | `risk.evidence.compare` | Scorecard less credit score alone, Brier score |
-| `model.36.scorecard_vs_score.brier_low` | -0.0078 | -0.00776888 | `risk.evidence.compare` | Scorecard less credit score alone, Brier score |
-| `model.36.scorecard_vs_score.log_loss` | -0.0269 | -0.0268514 | `risk.evidence.compare` | Scorecard less credit score alone, log loss |
-| `model.36.scorecard_vs_score.log_loss_high` | -0.0224 | -0.0224225 | `risk.evidence.compare` | Scorecard less credit score alone, log loss |
-| `model.36.scorecard_vs_score.log_loss_low` | -0.0316 | -0.0316333 | `risk.evidence.compare` | Scorecard less credit score alone, log loss |
-| `model.36.scorecard_vs_scorecard_no_rate.auc` | +0.012 | 0.0120862 | `risk.evidence.compare` | Scorecard less scorecard without the rate, AUC inside each deal, averaged over deals |
-| `model.36.scorecard_vs_scorecard_no_rate.auc_high` | +0.014 | 0.0138215 | `risk.evidence.compare` | Scorecard less scorecard without the rate, AUC inside each deal, averaged over deals |
-| `model.36.scorecard_vs_scorecard_no_rate.auc_low` | +0.010 | 0.0103871 | `risk.evidence.compare` | Scorecard less scorecard without the rate, AUC inside each deal, averaged over deals |
-| `model.36.scorecard_vs_scorecard_no_rate.brier` | -0.0015 | -0.00152984 | `risk.evidence.compare` | Scorecard less scorecard without the rate, Brier score |
-| `model.36.scorecard_vs_scorecard_no_rate.brier_high` | -0.0011 | -0.00106338 | `risk.evidence.compare` | Scorecard less scorecard without the rate, Brier score |
-| `model.36.scorecard_vs_scorecard_no_rate.brier_low` | -0.0020 | -0.00203311 | `risk.evidence.compare` | Scorecard less scorecard without the rate, Brier score |
-| `model.36.scorecard_vs_scorecard_no_rate.log_loss` | -0.0053 | -0.00528907 | `risk.evidence.compare` | Scorecard less scorecard without the rate, log loss |
-| `model.36.scorecard_vs_scorecard_no_rate.log_loss_high` | -0.0040 | -0.00395385 | `risk.evidence.compare` | Scorecard less scorecard without the rate, log loss |
-| `model.36.scorecard_vs_scorecard_no_rate.log_loss_low` | -0.0067 | -0.00673956 | `risk.evidence.compare` | Scorecard less scorecard without the rate, log loss |
+| `model.36.rate_vs_score.log_loss_low` | -0.0228 | -0.0228263 | `risk.evidence.compare` | The lender's rate alone less credit score alone, log loss |
+| `model.36.score.auc` | 0.696 | 0.696313 | `risk.evidence.compare` | AUC inside each deal, averaged over deals |
+| `model.36.score.auc_by_bad` | 0.596 | 0.595713 | `risk.evidence.compare` | the same, with each deal counted by its charge-offs: for a bad loan picked at random |
+| `model.36.score.auc_high` | 0.710 | 0.710281 | `risk.evidence.compare` | AUC inside each deal, averaged over deals, upper end |
+| `model.36.score.auc_low` | 0.682 | 0.68211 | `risk.evidence.compare` | AUC inside each deal, averaged over deals, lower end of the 95% interval |
+| `model.36.score.auc_words` | 70% | 0.696313 | `risk.evidence.compare` | the same AUC in words: how often the model picks the loan that went bad out of two from one deal |
+| `model.36.score.brier` | 0.0616 | 0.0616493 | `risk.evidence.compare` | Brier score |
+| `model.36.score.brier_high` | 0.0723 | 0.072299 | `risk.evidence.compare` | Brier score, upper end |
+| `model.36.score.brier_low` | 0.0519 | 0.0519097 | `risk.evidence.compare` | Brier score, lower end of the 95% interval |
+| `model.36.score.expected` | 6.76% | 0.0675619 | `risk.evidence.compare` | share predicted to be charged off |
+| `model.36.score.expected_high` | 7.67% | 0.0767109 | `risk.evidence.compare` | share predicted to be charged off, upper end |
+| `model.36.score.expected_low` | 5.81% | 0.0581177 | `risk.evidence.compare` | share predicted to be charged off, lower end of the 95% interval |
+| `model.36.score.log_loss` | 0.2141 | 0.214054 | `risk.evidence.compare` | log loss |
+| `model.36.score.log_loss_high` | 0.2453 | 0.245254 | `risk.evidence.compare` | log loss, upper end |
+| `model.36.score.log_loss_low` | 0.1851 | 0.18512 | `risk.evidence.compare` | log loss, lower end of the 95% interval |
+| `model.36.score.pooled_auc` | 0.815 | 0.8154 | `risk.evidence.compare` | AUC over all test loans together |
+| `model.36.score.pooled_auc_high` | 0.835 | 0.834812 | `risk.evidence.compare` | AUC over all test loans together, upper end |
+| `model.36.score.pooled_auc_low` | 0.792 | 0.792377 | `risk.evidence.compare` | AUC over all test loans together, lower end of the 95% interval |
+| `model.36.scorecard.auc` | 0.800 | 0.799562 | `risk.evidence.compare` | AUC inside each deal, averaged over deals |
+| `model.36.scorecard.auc_by_bad` | 0.731 | 0.730677 | `risk.evidence.compare` | the same, with each deal counted by its charge-offs: for a bad loan picked at random |
+| `model.36.scorecard.auc_high` | 0.810 | 0.810402 | `risk.evidence.compare` | AUC inside each deal, averaged over deals, upper end |
+| `model.36.scorecard.auc_low` | 0.789 | 0.788661 | `risk.evidence.compare` | AUC inside each deal, averaged over deals, lower end of the 95% interval |
+| `model.36.scorecard.auc_words` | 80% | 0.799562 | `risk.evidence.compare` | the same AUC in words: how often the model picks the loan that went bad out of two from one deal |
+| `model.36.scorecard.brier` | 0.0555 | 0.0554767 | `risk.evidence.compare` | Brier score |
+| `model.36.scorecard.brier_high` | 0.0647 | 0.0647028 | `risk.evidence.compare` | Brier score, upper end |
+| `model.36.scorecard.brier_low` | 0.0467 | 0.0466721 | `risk.evidence.compare` | Brier score, lower end of the 95% interval |
+| `model.36.scorecard.expected` | 7.48% | 0.0748258 | `risk.evidence.compare` | share predicted to be charged off |
+| `model.36.scorecard.expected_high` | 8.89% | 0.0888575 | `risk.evidence.compare` | share predicted to be charged off, upper end |
+| `model.36.scorecard.expected_low` | 6.20% | 0.0620466 | `risk.evidence.compare` | share predicted to be charged off, lower end of the 95% interval |
+| `model.36.scorecard.log_loss` | 0.1871 | 0.187116 | `risk.evidence.compare` | log loss |
+| `model.36.scorecard.log_loss_high` | 0.2138 | 0.213845 | `risk.evidence.compare` | log loss, upper end |
+| `model.36.scorecard.log_loss_low` | 0.1614 | 0.161393 | `risk.evidence.compare` | log loss, lower end of the 95% interval |
+| `model.36.scorecard.pooled_auc` | 0.883 | 0.882766 | `risk.evidence.compare` | AUC over all test loans together |
+| `model.36.scorecard.pooled_auc_high` | 0.895 | 0.894552 | `risk.evidence.compare` | AUC over all test loans together, upper end |
+| `model.36.scorecard.pooled_auc_low` | 0.868 | 0.868371 | `risk.evidence.compare` | AUC over all test loans together, lower end of the 95% interval |
+| `model.36.scorecard.tenth1.actual` | 0.1% | 0.000615402 | `risk.evidence.compare` | share that were charged off |
+| `model.36.scorecard.tenth2.actual` | 0.1% | 0.00134621 | `risk.evidence.compare` | share that were charged off |
+| `model.36.scorecard.tenth3.actual` | 0.3% | 0.00268356 | `risk.evidence.compare` | share that were charged off |
+| `model.36.scorecard.tenth4.actual` | 0.5% | 0.00529964 | `risk.evidence.compare` | share that were charged off |
+| `model.36.scorecard.tenth5.actual` | 1.0% | 0.0104305 | `risk.evidence.compare` | share that were charged off |
+| `model.36.scorecard.tenth6.actual` | 2.2% | 0.0223135 | `risk.evidence.compare` | share that were charged off |
+| `model.36.scorecard.tenth7.actual` | 4.8% | 0.0481016 | `risk.evidence.compare` | share that were charged off |
+| `model.36.scorecard.tenth8.actual` | 10.0% | 0.100106 | `risk.evidence.compare` | share that were charged off |
+| `model.36.scorecard.tenth9.actual` | 19.2% | 0.191557 | `risk.evidence.compare` | share that were charged off |
+| `model.36.scorecard.tenth10.actual` | 35.2% | 0.352251 | `risk.evidence.compare` | share that were charged off |
+| `model.36.scorecard_no_rate.auc` | 0.788 | 0.787554 | `risk.evidence.compare` | AUC inside each deal, averaged over deals |
+| `model.36.scorecard_no_rate.auc_by_bad` | 0.704 | 0.704243 | `risk.evidence.compare` | the same, with each deal counted by its charge-offs: for a bad loan picked at random |
+| `model.36.scorecard_no_rate.auc_high` | 0.800 | 0.799618 | `risk.evidence.compare` | AUC inside each deal, averaged over deals, upper end |
+| `model.36.scorecard_no_rate.auc_low` | 0.775 | 0.774973 | `risk.evidence.compare` | AUC inside each deal, averaged over deals, lower end of the 95% interval |
+| `model.36.scorecard_no_rate.auc_words` | 79% | 0.787554 | `risk.evidence.compare` | the same AUC in words: how often the model picks the loan that went bad out of two from one deal |
+| `model.36.scorecard_no_rate.brier` | 0.0570 | 0.0570128 | `risk.evidence.compare` | Brier score |
+| `model.36.scorecard_no_rate.brier_high` | 0.0666 | 0.0666147 | `risk.evidence.compare` | Brier score, upper end |
+| `model.36.scorecard_no_rate.brier_low` | 0.0479 | 0.0478818 | `risk.evidence.compare` | Brier score, lower end of the 95% interval |
+| `model.36.scorecard_no_rate.expected` | 6.98% | 0.0698244 | `risk.evidence.compare` | share predicted to be charged off |
+| `model.36.scorecard_no_rate.expected_high` | 8.28% | 0.0828289 | `risk.evidence.compare` | share predicted to be charged off, upper end |
+| `model.36.scorecard_no_rate.expected_low` | 5.79% | 0.0579102 | `risk.evidence.compare` | share predicted to be charged off, lower end of the 95% interval |
+| `model.36.scorecard_no_rate.log_loss` | 0.1924 | 0.192421 | `risk.evidence.compare` | log loss |
+| `model.36.scorecard_no_rate.log_loss_high` | 0.2202 | 0.220223 | `risk.evidence.compare` | log loss, upper end |
+| `model.36.scorecard_no_rate.log_loss_low` | 0.1655 | 0.16546 | `risk.evidence.compare` | log loss, lower end of the 95% interval |
+| `model.36.scorecard_no_rate.pooled_auc` | 0.873 | 0.872814 | `risk.evidence.compare` | AUC over all test loans together |
+| `model.36.scorecard_no_rate.pooled_auc_high` | 0.886 | 0.886228 | `risk.evidence.compare` | AUC over all test loans together, upper end |
+| `model.36.scorecard_no_rate.pooled_auc_low` | 0.856 | 0.85617 | `risk.evidence.compare` | AUC over all test loans together, lower end of the 95% interval |
+| `model.36.scorecard_vs_rate.auc` | +0.091 | 0.0905932 | `risk.evidence.compare` | Scorecard less the lender's rate alone, AUC inside each deal, averaged over deals |
+| `model.36.scorecard_vs_rate.auc_by_lender_high` | +0.124 | 0.123621 | `risk.evidence.compare` | upper end of the 95% interval with whole lenders redrawn |
+| `model.36.scorecard_vs_rate.auc_by_lender_low` | +0.064 | 0.0643466 | `risk.evidence.compare` | lower end of the 95% interval with whole lenders redrawn |
+| `model.36.scorecard_vs_rate.auc_high` | +0.100 | 0.0995968 | `risk.evidence.compare` | Scorecard less the lender's rate alone, AUC inside each deal, averaged over deals |
+| `model.36.scorecard_vs_rate.auc_low` | +0.081 | 0.0813791 | `risk.evidence.compare` | Scorecard less the lender's rate alone, AUC inside each deal, averaged over deals |
+| `model.36.scorecard_vs_rate.brier` | -0.0014 | -0.00143848 | `risk.evidence.compare` | Scorecard less the lender's rate alone, Brier score |
+| `model.36.scorecard_vs_rate.brier_high` | -0.0010 | -0.00102789 | `risk.evidence.compare` | Scorecard less the lender's rate alone, Brier score |
+| `model.36.scorecard_vs_rate.brier_low` | -0.0018 | -0.00184596 | `risk.evidence.compare` | Scorecard less the lender's rate alone, Brier score |
+| `model.36.scorecard_vs_rate.log_loss` | -0.0090 | -0.00900005 | `risk.evidence.compare` | Scorecard less the lender's rate alone, log loss |
+| `model.36.scorecard_vs_rate.log_loss_high` | -0.0077 | -0.00773276 | `risk.evidence.compare` | Scorecard less the lender's rate alone, log loss |
+| `model.36.scorecard_vs_rate.log_loss_low` | -0.0102 | -0.0102016 | `risk.evidence.compare` | Scorecard less the lender's rate alone, log loss |
+| `model.36.scorecard_vs_score.auc` | +0.103 | 0.103249 | `risk.evidence.compare` | Scorecard less credit score alone, AUC inside each deal, averaged over deals |
+| `model.36.scorecard_vs_score.auc_by_lender_high` | +0.122 | 0.122252 | `risk.evidence.compare` | upper end of the 95% interval with whole lenders redrawn |
+| `model.36.scorecard_vs_score.auc_by_lender_low` | +0.084 | 0.0842572 | `risk.evidence.compare` | lower end of the 95% interval with whole lenders redrawn |
+| `model.36.scorecard_vs_score.auc_high` | +0.109 | 0.108781 | `risk.evidence.compare` | Scorecard less credit score alone, AUC inside each deal, averaged over deals |
+| `model.36.scorecard_vs_score.auc_low` | +0.098 | 0.0980132 | `risk.evidence.compare` | Scorecard less credit score alone, AUC inside each deal, averaged over deals |
+| `model.36.scorecard_vs_score.brier` | -0.0062 | -0.00617257 | `risk.evidence.compare` | Scorecard less credit score alone, Brier score |
+| `model.36.scorecard_vs_score.brier_high` | -0.0047 | -0.00467357 | `risk.evidence.compare` | Scorecard less credit score alone, Brier score |
+| `model.36.scorecard_vs_score.brier_low` | -0.0078 | -0.00778012 | `risk.evidence.compare` | Scorecard less credit score alone, Brier score |
+| `model.36.scorecard_vs_score.log_loss` | -0.0269 | -0.0269379 | `risk.evidence.compare` | Scorecard less credit score alone, log loss |
+| `model.36.scorecard_vs_score.log_loss_high` | -0.0225 | -0.0225415 | `risk.evidence.compare` | Scorecard less credit score alone, log loss |
+| `model.36.scorecard_vs_score.log_loss_low` | -0.0317 | -0.031708 | `risk.evidence.compare` | Scorecard less credit score alone, log loss |
+| `model.36.scorecard_vs_scorecard_no_rate.auc` | +0.012 | 0.0120081 | `risk.evidence.compare` | Scorecard less scorecard without the rate, AUC inside each deal, averaged over deals |
+| `model.36.scorecard_vs_scorecard_no_rate.auc_by_lender_high` | +0.019 | 0.01911 | `risk.evidence.compare` | upper end of the 95% interval with whole lenders redrawn |
+| `model.36.scorecard_vs_scorecard_no_rate.auc_by_lender_low` | +0.006 | 0.00557007 | `risk.evidence.compare` | lower end of the 95% interval with whole lenders redrawn |
+| `model.36.scorecard_vs_scorecard_no_rate.auc_high` | +0.014 | 0.0137504 | `risk.evidence.compare` | Scorecard less scorecard without the rate, AUC inside each deal, averaged over deals |
+| `model.36.scorecard_vs_scorecard_no_rate.auc_low` | +0.010 | 0.0102894 | `risk.evidence.compare` | Scorecard less scorecard without the rate, AUC inside each deal, averaged over deals |
+| `model.36.scorecard_vs_scorecard_no_rate.brier` | -0.0015 | -0.0015361 | `risk.evidence.compare` | Scorecard less scorecard without the rate, Brier score |
+| `model.36.scorecard_vs_scorecard_no_rate.brier_high` | -0.0011 | -0.00106785 | `risk.evidence.compare` | Scorecard less scorecard without the rate, Brier score |
+| `model.36.scorecard_vs_scorecard_no_rate.brier_low` | -0.0020 | -0.00204272 | `risk.evidence.compare` | Scorecard less scorecard without the rate, Brier score |
+| `model.36.scorecard_vs_scorecard_no_rate.log_loss` | -0.0053 | -0.0053047 | `risk.evidence.compare` | Scorecard less scorecard without the rate, log loss |
+| `model.36.scorecard_vs_scorecard_no_rate.log_loss_high` | -0.0040 | -0.00397247 | `risk.evidence.compare` | Scorecard less scorecard without the rate, log loss |
+| `model.36.scorecard_vs_scorecard_no_rate.log_loss_low` | -0.0068 | -0.00675524 | `risk.evidence.compare` | Scorecard less scorecard without the rate, log loss |
 | `model.36.year.2020.actual` | 4.20% | 0.0420354 | `risk.evidence.compare` | share charged off |
 | `model.36.year.2021.actual` | 8.59% | 0.0858909 | `risk.evidence.compare` | share charged off |
-| `model.36.year.2022.actual` | 8.86% | 0.0885887 | `risk.evidence.compare` | share charged off |
-| `model.36.year.2023.actual` | 7.61% | 0.0760971 | `risk.evidence.compare` | share charged off |
+| `model.36.year.2022.actual` | 8.85% | 0.0885262 | `risk.evidence.compare` | share charged off |
+| `model.36.year.2023.actual` | 7.62% | 0.0761611 | `risk.evidence.compare` | share charged off |
 | `model.36.year.2024.actual` | 2.63% | 0.026337 | `risk.evidence.compare` | share charged off |
 | `model.boosting_better` | yes | True | `risk.evidence.compare` | the rule fixed in advance: a better within-deal AUC and log loss at both 24 and 36 months, with both intervals clear of zero |
+| `model.drift.amount.average` | 0.07 | 0.0690991 | `risk.evidence.drift` | Amount borrowed: population stability index between the loans a refit learned from and the deals it was tested on, average of the refits |
+| `model.drift.co_borrower.average` | 0.01 | 0.00897263 | `risk.evidence.drift` | Co-borrower: population stability index between the loans a refit learned from and the deals it was tested on, average of the refits |
+| `model.drift.count` | 0 | 0 | `risk.evidence.drift` | inputs whose average is above that |
+| `model.drift.days_late.average` | 0.00 | 0.00148914 | `risk.evidence.drift` | Days late at the cutoff: population stability index between the loans a refit learned from and the deals it was tested on, average of the refits |
+| `model.drift.income_check.average` | 0.09 | 0.090768 | `risk.evidence.drift` | Income check: population stability index between the loans a refit learned from and the deals it was tested on, average of the refits |
+| `model.drift.inputs` | 17 | 17 | `risk.evidence.drift` | inputs looked at |
+| `model.drift.job_check.average` | 0.03 | 0.0279444 | `risk.evidence.drift` | Job check: population stability index between the loans a refit learned from and the deals it was tested on, average of the refits |
+| `model.drift.left_share.average` | 0.05 | 0.0487258 | `risk.evidence.drift` | Share of the loan still owed: population stability index between the loans a refit learned from and the deals it was tested on, average of the refits |
+| `model.drift.limit` | 0.25 | 0.25 | `risk.evidence.drift` | an index above this is usually called a large shift |
+| `model.drift.ltv.average` | 0.02 | 0.0194362 | `risk.evidence.drift` | Loan as a share of the car's value: population stability index between the loans a refit learned from and the deals it was tested on, average of the refits |
+| `model.drift.names` | none | none | `risk.evidence.drift` | those inputs |
+| `model.drift.pti.average` | 0.02 | 0.0223616 | `risk.evidence.drift` | Payment as a share of income: population stability index between the loans a refit learned from and the deals it was tested on, average of the refits |
+| `model.drift.rate.average` | 0.11 | 0.111127 | `risk.evidence.drift` | Interest rate: population stability index between the loans a refit learned from and the deals it was tested on, average of the refits |
+| `model.drift.score.average` | 0.03 | 0.0290027 | `risk.evidence.drift` | Credit score: population stability index between the loans a refit learned from and the deals it was tested on, average of the refits |
+| `model.drift.since_made.average` | 0.04 | 0.0424267 | `risk.evidence.drift` | Months since the loan was made: population stability index between the loans a refit learned from and the deals it was tested on, average of the refits |
+| `model.drift.state.average` | 0.01 | 0.00946009 | `risk.evidence.drift` | State: population stability index between the loans a refit learned from and the deals it was tested on, average of the refits |
+| `model.drift.subsidized.average` | 0.02 | 0.0249886 | `risk.evidence.drift` | Subsidized rate: population stability index between the loans a refit learned from and the deals it was tested on, average of the refits |
+| `model.drift.term.average` | 0.06 | 0.0578989 | `risk.evidence.drift` | Length of the loan: population stability index between the loans a refit learned from and the deals it was tested on, average of the refits |
+| `model.drift.top1.average` | 0.11 | 0.111127 | `risk.evidence.drift` | its average index |
+| `model.drift.top1.name` | Interest rate | Interest rate | `risk.evidence.drift` | input that moved the most |
+| `model.drift.top2.average` | 0.09 | 0.090768 | `risk.evidence.drift` | its average index |
+| `model.drift.top2.name` | Income check | Income check | `risk.evidence.drift` | the next |
+| `model.drift.top3.average` | 0.07 | 0.0690991 | `risk.evidence.drift` | its average index |
+| `model.drift.top3.name` | Amount borrowed | Amount borrowed | `risk.evidence.drift` | the next |
+| `model.drift.used.average` | 0.03 | 0.0303176 | `risk.evidence.drift` | New or used: population stability index between the loans a refit learned from and the deals it was tested on, average of the refits |
+| `model.drift.vehicle_age.average` | 0.07 | 0.0654088 | `risk.evidence.drift` | Age of the car: population stability index between the loans a refit learned from and the deals it was tested on, average of the refits |
+| `model.drift.vehicle_value.average` | 0.06 | 0.0595175 | `risk.evidence.drift` | Value of the car: population stability index between the loans a refit learned from and the deals it was tested on, average of the refits |
 | `model.explain.loans` | 29,997 | 29997 | `risk.evidence.explain` | test loans looked at |
 | `model.fifths.deals` | 200 | 200 | `risk.evidence.dollars` | test deals old enough to judge |
-| `model.rate_gap.actual_gap` | 7.7 points | 0.0772113 | `risk.evidence.rate_knows` | charged off, highest fifth less lowest |
-| `model.rate_gap.actual_gap_high` | 9.2 points | 0.0920267 | `risk.evidence.rate_knows` | charged off, highest fifth less lowest |
-| `model.rate_gap.actual_gap_low` | 6.3 points | 0.0631387 | `risk.evidence.rate_knows` | charged off, highest fifth less lowest |
+| `model.rate_gap.actual_gap` | 7.7 points | 0.0773121 | `risk.evidence.rate_knows` | charged off, highest fifth less lowest |
+| `model.rate_gap.actual_gap_high` | 9.2 points | 0.0919772 | `risk.evidence.rate_knows` | charged off, highest fifth less lowest |
+| `model.rate_gap.actual_gap_low` | 6.3 points | 0.0631157 | `risk.evidence.rate_knows` | charged off, highest fifth less lowest |
 | `model.rate_gap.deals` | 200 | 200 | `risk.evidence.rate_knows` | test deals |
-| `model.rate_gap.loans` | 1,132,120 | 1132120 | `risk.evidence.rate_knows` | unsubsidized test loans, up to 10,000 a deal |
-| `model.rate_gap.ratio` | 1.85 | 1.85135 | `risk.evidence.rate_knows` | charged off, highest fifth over lowest |
-| `model.rate_gap.ratio_high` | 1.94 | 1.93912 | `risk.evidence.rate_knows` | charged off, highest fifth over lowest |
-| `model.rate_gap.ratio_low` | 1.75 | 1.74953 | `risk.evidence.rate_knows` | charged off, highest fifth over lowest |
-| `model.rate_gap.unexplained_gap` | 7.8 points | 0.077533 | `risk.evidence.rate_knows` | the same after taking off what the model without the rate expected |
-| `model.rate_gap.unexplained_gap_high` | 9.2 points | 0.0915424 | `risk.evidence.rate_knows` | the same after taking off what the model without the rate expected |
-| `model.rate_gap.unexplained_gap_low` | 6.4 points | 0.064476 | `risk.evidence.rate_knows` | the same after taking off what the model without the rate expected |
-
-### model.24
-
-- `.auc_words`: the same AUC in words: how often the model picks the loan that went bad out of two from one deal, from `risk.evidence.compare`
-- `.expected`: share predicted to be charged off, from `risk.evidence.compare`
-- `.expected_high`: share predicted to be charged off, upper end, from `risk.evidence.compare`
-- `.expected_low`: share predicted to be charged off, lower end of the 95% interval, from `risk.evidence.compare`
-- `.pooled_auc`: AUC over all test loans together, from `risk.evidence.compare`
-- `.pooled_auc_high`: AUC over all test loans together, upper end, from `risk.evidence.compare`
-- `.pooled_auc_low`: AUC over all test loans together, lower end of the 95% interval, from `risk.evidence.compare`
-
-| `model.24.` | `.auc_words` | `.expected` | `.expected_high` | `.expected_low` | `.pooled_auc` | `.pooled_auc_high` | `.pooled_auc_low` |
-|---|---|---|---|---|---|---|---|
-| boosted | 81% | 5.79% | 6.70% | 4.96% | 0.887 | 0.897 | 0.875 |
-| boosted_no_rate | 80% | 4.93% | 5.71% | 4.21% | 0.876 | 0.889 | 0.862 |
-| rate | 71% | 6.20% | 7.11% | 5.36% | 0.861 | 0.871 | 0.849 |
-| score | 69% | 4.99% | 5.61% | 4.41% | 0.813 | 0.829 | 0.794 |
-| scorecard | 80% | 6.15% | 7.13% | 5.25% | 0.882 | 0.893 | 0.870 |
-| scorecard_no_rate | 79% | 5.49% | 6.39% | 4.68% | 0.872 | 0.885 | 0.858 |
-
-### model.24
-
-- `.deals`: test deals, from `risk.evidence.compare`
-- `.predicted`: average predicted chance in this tenth of loans, from `risk.evidence.compare`
-
-| `model.24.` | `.deals` | `.predicted` |
-|---|---|---|
-| boosted.tenth1 |  | 0.0% |
-| boosted.tenth2 |  | 0.1% |
-| boosted.tenth3 |  | 0.2% |
-| boosted.tenth4 |  | 0.3% |
-| boosted.tenth5 |  | 0.7% |
-| boosted.tenth6 |  | 1.6% |
-| boosted.tenth7 |  | 3.4% |
-| boosted.tenth8 |  | 7.0% |
-| boosted.tenth9 |  | 14.0% |
-| boosted.tenth10 |  | 30.4% |
-| group.near-prime | 3 |  |
-| group.prime | 175 |  |
-| group.subprime | 75 |  |
-| scorecard.tenth1 |  | 0.1% |
-| scorecard.tenth2 |  | 0.2% |
-| scorecard.tenth3 |  | 0.3% |
-| scorecard.tenth4 |  | 0.5% |
-| scorecard.tenth5 |  | 1.0% |
-| scorecard.tenth6 |  | 1.8% |
-| scorecard.tenth7 |  | 3.7% |
-| scorecard.tenth8 |  | 7.4% |
-| scorecard.tenth9 |  | 14.5% |
-| scorecard.tenth10 |  | 32.0% |
-| year.2020 | 42 |  |
-| year.2021 | 51 |  |
-| year.2022 | 52 |  |
-| year.2023 | 52 |  |
-| year.2024 | 56 |  |
+| `model.rate_gap.loans` | 1,131,766 | 1131766 | `risk.evidence.rate_knows` | unsubsidized test loans, up to 10,000 a deal |
+| `model.rate_gap.ratio` | 1.85 | 1.85407 | `risk.evidence.rate_knows` | charged off, highest fifth over lowest |
+| `model.rate_gap.ratio_high` | 1.94 | 1.94108 | `risk.evidence.rate_knows` | charged off, highest fifth over lowest |
+| `model.rate_gap.ratio_low` | 1.76 | 1.75577 | `risk.evidence.rate_knows` | charged off, highest fifth over lowest |
+| `model.rate_gap.unexplained_gap` | 7.8 points | 0.0777375 | `risk.evidence.rate_knows` | the same after taking off what the model without the rate expected |
+| `model.rate_gap.unexplained_gap_high` | 9.2 points | 0.0916661 | `risk.evidence.rate_knows` | the same after taking off what the model without the rate expected |
+| `model.rate_gap.unexplained_gap_low` | 6.5 points | 0.0646998 | `risk.evidence.rate_knows` | the same after taking off what the model without the rate expected |
+| `model.trained.loans` | 2,943,177 | 2943177 | `risk.evidence.trained` | training loans scored again |
+| `model.trained.refits` | 10 | 10 | `risk.evidence.trained` | refits compared |
+| `model.unsubsidized.24.all_loans.rate_vs_score` | +0.015 | 0.0152724 | `risk.evidence.unsubsidized` | AUC inside a deal, the lender's rate alone less the credit score alone, on all loans |
+| `model.unsubsidized.24.boosted.auc` | 0.788 | 0.78842 | `risk.evidence.unsubsidized` | AUC inside a deal, gradient boosting |
+| `model.unsubsidized.24.boosted.auc_words` | 79% | 0.78842 | `risk.evidence.unsubsidized` | the same in words: how often it picks the loan that went bad out of two from one deal |
+| `model.unsubsidized.24.boosted_no_rate.auc` | 0.778 | 0.777601 | `risk.evidence.unsubsidized` | AUC inside a deal, gradient boosting without the rate |
+| `model.unsubsidized.24.boosted_no_rate.auc_words` | 78% | 0.777601 | `risk.evidence.unsubsidized` | the same in words: how often it picks the loan that went bad out of two from one deal |
+| `model.unsubsidized.24.by_lender_high` | +0.093 | 0.0931237 | `risk.evidence.unsubsidized` | upper end with whole lenders redrawn |
+| `model.unsubsidized.24.by_lender_low` | +0.029 | 0.0292992 | `risk.evidence.unsubsidized` | lower end with whole lenders redrawn |
+| `model.unsubsidized.24.deals` | 250 | 250 | `risk.evidence.unsubsidized` | test deals with ten or more of each outcome among loans without a subsidized rate |
+| `model.unsubsidized.24.high` | +0.069 | 0.069179 | `risk.evidence.unsubsidized` | upper end |
+| `model.unsubsidized.24.lender.Ally.rate_vs_score` | +0.067 | 0.0674248 | `risk.evidence.unsubsidized` | AUC inside a deal, the lender's rate alone less the credit score alone |
+| `model.unsubsidized.24.lender.AmeriCredit.rate_vs_score` | +0.118 | 0.117803 | `risk.evidence.unsubsidized` | AUC inside a deal, the lender's rate alone less the credit score alone |
+| `model.unsubsidized.24.lender.BMW.rate_vs_score` | +0.094 | 0.0939682 | `risk.evidence.unsubsidized` | AUC inside a deal, the lender's rate alone less the credit score alone |
+| `model.unsubsidized.24.lender.Bridgecrest.rate_vs_score` | +0.059 | 0.0590538 | `risk.evidence.unsubsidized` | AUC inside a deal, the lender's rate alone less the credit score alone |
+| `model.unsubsidized.24.lender.Capital_One_Prime.rate_vs_score` | +0.041 | 0.0408274 | `risk.evidence.unsubsidized` | AUC inside a deal, the lender's rate alone less the credit score alone |
+| `model.unsubsidized.24.lender.CarMax.rate_vs_score` | +0.040 | 0.0396756 | `risk.evidence.unsubsidized` | AUC inside a deal, the lender's rate alone less the credit score alone |
+| `model.unsubsidized.24.lender.CarMax_Select.rate_vs_score` | +0.085 | 0.0852537 | `risk.evidence.unsubsidized` | AUC inside a deal, the lender's rate alone less the credit score alone |
+| `model.unsubsidized.24.lender.Carvana.rate_vs_score` | +0.047 | 0.0465055 | `risk.evidence.unsubsidized` | AUC inside a deal, the lender's rate alone less the credit score alone |
+| `model.unsubsidized.24.lender.Drive.rate_vs_score` | +0.096 | 0.0959954 | `risk.evidence.unsubsidized` | AUC inside a deal, the lender's rate alone less the credit score alone |
+| `model.unsubsidized.24.lender.Exeter.rate_vs_score` | +0.108 | 0.107878 | `risk.evidence.unsubsidized` | AUC inside a deal, the lender's rate alone less the credit score alone |
+| `model.unsubsidized.24.lender.Fifth_Third.rate_vs_score` | +0.020 | 0.0195257 | `risk.evidence.unsubsidized` | AUC inside a deal, the lender's rate alone less the credit score alone |
+| `model.unsubsidized.24.lender.Ford_Credit.rate_vs_score` | +0.214 | 0.214275 | `risk.evidence.unsubsidized` | AUC inside a deal, the lender's rate alone less the credit score alone |
+| `model.unsubsidized.24.lender.GM_Financial.rate_vs_score` | +0.093 | 0.0934923 | `risk.evidence.unsubsidized` | AUC inside a deal, the lender's rate alone less the credit score alone |
+| `model.unsubsidized.24.lender.Honda.rate_vs_score` | -0.055 | -0.0549892 | `risk.evidence.unsubsidized` | AUC inside a deal, the lender's rate alone less the credit score alone |
+| `model.unsubsidized.24.lender.Hyundai.rate_vs_score` | +0.015 | 0.0149154 | `risk.evidence.unsubsidized` | AUC inside a deal, the lender's rate alone less the credit score alone |
+| `model.unsubsidized.24.lender.Mercedes-Benz.rate_vs_score` | +0.016 | 0.0157904 | `risk.evidence.unsubsidized` | AUC inside a deal, the lender's rate alone less the credit score alone |
+| `model.unsubsidized.24.lender.Nissan.rate_vs_score` | +0.023 | 0.0233818 | `risk.evidence.unsubsidized` | AUC inside a deal, the lender's rate alone less the credit score alone |
+| `model.unsubsidized.24.lender.Santander_Drive.rate_vs_score` | +0.139 | 0.139099 | `risk.evidence.unsubsidized` | AUC inside a deal, the lender's rate alone less the credit score alone |
+| `model.unsubsidized.24.lender.Toyota.rate_vs_score` | -0.008 | -0.00774974 | `risk.evidence.unsubsidized` | AUC inside a deal, the lender's rate alone less the credit score alone |
+| `model.unsubsidized.24.lender.Volkswagen.rate_vs_score` | -0.014 | -0.0136018 | `risk.evidence.unsubsidized` | AUC inside a deal, the lender's rate alone less the credit score alone |
+| `model.unsubsidized.24.lender.World_Omni.rate_vs_score` | +0.004 | 0.00430755 | `risk.evidence.unsubsidized` | AUC inside a deal, the lender's rate alone less the credit score alone |
+| `model.unsubsidized.24.lender.World_Omni_Select.rate_vs_score` | +0.029 | 0.0293214 | `risk.evidence.unsubsidized` | AUC inside a deal, the lender's rate alone less the credit score alone |
+| `model.unsubsidized.24.lenders` | 22 | 22 | `risk.evidence.unsubsidized` | lenders compared |
+| `model.unsubsidized.24.lenders_score` | 3 | 3 | `risk.evidence.unsubsidized` | lenders where the credit score alone ranks loans better than the rate alone |
+| `model.unsubsidized.24.lenders_score_names` | Honda, Toyota and Volkswagen | Honda, Toyota and Volkswagen | `risk.evidence.unsubsidized` | those lenders |
+| `model.unsubsidized.24.low` | +0.052 | 0.0521687 | `risk.evidence.unsubsidized` | lower end of the 95% interval |
+| `model.unsubsidized.24.near-prime.all_loans.rate_vs_score` | +0.024 | 0.0241501 | `risk.evidence.unsubsidized` | AUC inside a deal, the lender's rate alone less the credit score alone, on all loans |
+| `model.unsubsidized.24.near-prime.boosted.auc` | 0.770 | 0.770343 | `risk.evidence.unsubsidized` | AUC inside a deal, gradient boosting |
+| `model.unsubsidized.24.near-prime.boosted_no_rate.auc` | 0.768 | 0.767817 | `risk.evidence.unsubsidized` | AUC inside a deal, gradient boosting without the rate |
+| `model.unsubsidized.24.near-prime.by_lender_high` | +0.031 | 0.0314591 | `risk.evidence.unsubsidized` | upper end with whole lenders redrawn |
+| `model.unsubsidized.24.near-prime.by_lender_low` | +0.031 | 0.0314591 | `risk.evidence.unsubsidized` | lower end with whole lenders redrawn |
+| `model.unsubsidized.24.near-prime.deals` | 3 | 3 | `risk.evidence.unsubsidized` | test deals with ten or more of each outcome among loans without a subsidized rate |
+| `model.unsubsidized.24.near-prime.high` | +0.041 | 0.0414339 | `risk.evidence.unsubsidized` | upper end |
+| `model.unsubsidized.24.near-prime.low` | +0.025 | 0.0247394 | `risk.evidence.unsubsidized` | lower end of the 95% interval |
+| `model.unsubsidized.24.near-prime.rate.auc` | 0.684 | 0.684328 | `risk.evidence.unsubsidized` | AUC inside a deal, the lender's rate alone |
+| `model.unsubsidized.24.near-prime.rate_vs_score` | +0.031 | 0.0314591 | `risk.evidence.unsubsidized` | AUC inside a deal, the lender's rate alone less the credit score alone |
+| `model.unsubsidized.24.near-prime.score.auc` | 0.653 | 0.652869 | `risk.evidence.unsubsidized` | AUC inside a deal, credit score alone |
+| `model.unsubsidized.24.near-prime.scorecard.auc` | 0.755 | 0.7549 | `risk.evidence.unsubsidized` | AUC inside a deal, scorecard |
+| `model.unsubsidized.24.near-prime.scorecard_no_rate.auc` | 0.748 | 0.748445 | `risk.evidence.unsubsidized` | AUC inside a deal, scorecard without the rate |
+| `model.unsubsidized.24.prime.all_loans.rate_vs_score` | -0.024 | -0.0242793 | `risk.evidence.unsubsidized` | AUC inside a deal, the lender's rate alone less the credit score alone, on all loans |
+| `model.unsubsidized.24.prime.boosted.auc` | 0.826 | 0.825532 | `risk.evidence.unsubsidized` | AUC inside a deal, gradient boosting |
+| `model.unsubsidized.24.prime.boosted_no_rate.auc` | 0.820 | 0.819919 | `risk.evidence.unsubsidized` | AUC inside a deal, gradient boosting without the rate |
+| `model.unsubsidized.24.prime.by_lender_high` | +0.080 | 0.0804863 | `risk.evidence.unsubsidized` | upper end with whole lenders redrawn |
+| `model.unsubsidized.24.prime.by_lender_low` | +0.004 | 0.00363163 | `risk.evidence.unsubsidized` | lower end with whole lenders redrawn |
+| `model.unsubsidized.24.prime.deals` | 172 | 172 | `risk.evidence.unsubsidized` | test deals with ten or more of each outcome among loans without a subsidized rate |
+| `model.unsubsidized.24.prime.high` | +0.048 | 0.0482779 | `risk.evidence.unsubsidized` | upper end |
+| `model.unsubsidized.24.prime.low` | +0.028 | 0.0276664 | `risk.evidence.unsubsidized` | lower end of the 95% interval |
+| `model.unsubsidized.24.prime.rate.auc` | 0.738 | 0.737741 | `risk.evidence.unsubsidized` | AUC inside a deal, the lender's rate alone |
+| `model.unsubsidized.24.prime.rate_vs_score` | +0.038 | 0.0384872 | `risk.evidence.unsubsidized` | AUC inside a deal, the lender's rate alone less the credit score alone |
+| `model.unsubsidized.24.prime.score.auc` | 0.699 | 0.699254 | `risk.evidence.unsubsidized` | AUC inside a deal, credit score alone |
+| `model.unsubsidized.24.prime.scorecard.auc` | 0.812 | 0.812186 | `risk.evidence.unsubsidized` | AUC inside a deal, scorecard |
+| `model.unsubsidized.24.prime.scorecard_no_rate.auc` | 0.803 | 0.802832 | `risk.evidence.unsubsidized` | AUC inside a deal, scorecard without the rate |
+| `model.unsubsidized.24.rate.auc` | 0.714 | 0.714422 | `risk.evidence.unsubsidized` | AUC inside a deal, the lender's rate alone |
+| `model.unsubsidized.24.rate.auc_words` | 71% | 0.714422 | `risk.evidence.unsubsidized` | the same in words: how often it picks the loan that went bad out of two from one deal |
+| `model.unsubsidized.24.rate_vs_score` | +0.061 | 0.0607005 | `risk.evidence.unsubsidized` | AUC inside a deal, the lender's rate alone less the credit score alone |
+| `model.unsubsidized.24.score.auc` | 0.654 | 0.653721 | `risk.evidence.unsubsidized` | AUC inside a deal, credit score alone |
+| `model.unsubsidized.24.score.auc_words` | 65% | 0.653721 | `risk.evidence.unsubsidized` | the same in words: how often it picks the loan that went bad out of two from one deal |
+| `model.unsubsidized.24.scorecard.auc` | 0.776 | 0.776196 | `risk.evidence.unsubsidized` | AUC inside a deal, scorecard |
+| `model.unsubsidized.24.scorecard.auc_words` | 78% | 0.776196 | `risk.evidence.unsubsidized` | the same in words: how often it picks the loan that went bad out of two from one deal |
+| `model.unsubsidized.24.scorecard_no_rate.auc` | 0.760 | 0.760191 | `risk.evidence.unsubsidized` | AUC inside a deal, scorecard without the rate |
+| `model.unsubsidized.24.scorecard_no_rate.auc_words` | 76% | 0.760191 | `risk.evidence.unsubsidized` | the same in words: how often it picks the loan that went bad out of two from one deal |
+| `model.unsubsidized.24.subprime.all_loans.rate_vs_score` | +0.107 | 0.107204 | `risk.evidence.unsubsidized` | AUC inside a deal, the lender's rate alone less the credit score alone, on all loans |
+| `model.unsubsidized.24.subprime.boosted.auc` | 0.704 | 0.704032 | `risk.evidence.unsubsidized` | AUC inside a deal, gradient boosting |
+| `model.unsubsidized.24.subprime.boosted_no_rate.auc` | 0.681 | 0.680945 | `risk.evidence.unsubsidized` | AUC inside a deal, gradient boosting without the rate |
+| `model.unsubsidized.24.subprime.by_lender_high` | +0.129 | 0.128857 | `risk.evidence.unsubsidized` | upper end with whole lenders redrawn |
+| `model.unsubsidized.24.subprime.by_lender_low` | +0.081 | 0.0809608 | `risk.evidence.unsubsidized` | lower end with whole lenders redrawn |
+| `model.unsubsidized.24.subprime.deals` | 75 | 75 | `risk.evidence.unsubsidized` | test deals with ten or more of each outcome among loans without a subsidized rate |
+| `model.unsubsidized.24.subprime.high` | +0.120 | 0.120106 | `risk.evidence.unsubsidized` | upper end |
+| `model.unsubsidized.24.subprime.low` | +0.106 | 0.105649 | `risk.evidence.unsubsidized` | lower end of the 95% interval |
+| `model.unsubsidized.24.subprime.rate.auc` | 0.662 | 0.662147 | `risk.evidence.unsubsidized` | AUC inside a deal, the lender's rate alone |
+| `model.unsubsidized.24.subprime.rate_vs_score` | +0.113 | 0.112813 | `risk.evidence.unsubsidized` | AUC inside a deal, the lender's rate alone less the credit score alone |
+| `model.unsubsidized.24.subprime.score.auc` | 0.549 | 0.549334 | `risk.evidence.unsubsidized` | AUC inside a deal, credit score alone |
+| `model.unsubsidized.24.subprime.scorecard.auc` | 0.695 | 0.694511 | `risk.evidence.unsubsidized` | AUC inside a deal, scorecard |
+| `model.unsubsidized.24.subprime.scorecard_no_rate.auc` | 0.663 | 0.662872 | `risk.evidence.unsubsidized` | AUC inside a deal, scorecard without the rate |
+| `model.version` | 1aec9cd | 1aec9cd | `repo.version_of` | the commit that holds the code of the models as they were fit |
 
 ### model.24
 
@@ -1699,109 +2226,244 @@ Models of which loans would be charged off.
 
 | `model.24.` | `.auc` | `.expected` |
 |---|---|---|
-| group.near-prime.boosted | 0.765 | 7.42% |
-| group.near-prime.boosted_no_rate | 0.762 | 7.48% |
+| group.near-prime.boosted | 0.764 | 7.57% |
+| group.near-prime.boosted_no_rate | 0.761 | 7.58% |
 | group.near-prime.rate | 0.666 | 4.67% |
 | group.near-prime.score | 0.641 | 7.03% |
-| group.near-prime.scorecard | 0.748 | 7.96% |
-| group.near-prime.scorecard_no_rate | 0.741 | 7.99% |
-| group.prime.boosted | 0.857 | 1.54% |
-| group.prime.boosted_no_rate | 0.854 | 1.32% |
+| group.near-prime.scorecard | 0.748 | 7.95% |
+| group.near-prime.scorecard_no_rate | 0.742 | 7.99% |
+| group.prime.boosted | 0.858 | 1.54% |
+| group.prime.boosted_no_rate | 0.855 | 1.32% |
 | group.prime.rate | 0.727 | 1.95% |
 | group.prime.score | 0.752 | 2.08% |
-| group.prime.scorecard | 0.843 | 1.63% |
-| group.prime.scorecard_no_rate | 0.839 | 1.39% |
-| group.subprime.boosted | 0.705 | 16.19% |
-| group.subprime.boosted_no_rate | 0.682 | 13.76% |
-| group.subprime.rate | 0.658 | 16.68% |
+| group.prime.scorecard | 0.843 | 1.62% |
+| group.prime.scorecard_no_rate | 0.839 | 1.38% |
+| group.subprime.boosted | 0.705 | 16.20% |
+| group.subprime.boosted_no_rate | 0.683 | 13.82% |
+| group.subprime.rate | 0.658 | 16.67% |
 | group.subprime.score | 0.551 | 12.10% |
 | group.subprime.scorecard | 0.695 | 17.22% |
 | group.subprime.scorecard_no_rate | 0.665 | 15.51% |
-| year.2020.boosted | 0.819 | 5.14% |
-| year.2020.boosted_no_rate | 0.812 | 4.84% |
+| lender.Ally.boosted | 0.816 | 1.70% |
+| lender.Ally.boosted_no_rate | 0.808 | 1.28% |
+| lender.Ally.rate | 0.723 | 3.11% |
+| lender.Ally.score | 0.634 | 2.91% |
+| lender.Ally.scorecard | 0.799 | 1.79% |
+| lender.Ally.scorecard_no_rate | 0.787 | 1.53% |
+| lender.AmeriCredit.boosted | 0.720 | 8.72% |
+| lender.AmeriCredit.boosted_no_rate | 0.710 | 8.35% |
+| lender.AmeriCredit.rate | 0.645 | 9.65% |
+| lender.AmeriCredit.score | 0.562 | 12.58% |
+| lender.AmeriCredit.scorecard | 0.701 | 9.94% |
+| lender.AmeriCredit.scorecard_no_rate | 0.684 | 9.57% |
+| lender.BMW.boosted | 0.877 | 0.23% |
+| lender.BMW.boosted_no_rate | 0.877 | 0.19% |
+| lender.BMW.rate | 0.685 | 0.94% |
+| lender.BMW.score | 0.778 | 0.92% |
+| lender.BMW.scorecard | 0.858 | 0.22% |
+| lender.BMW.scorecard_no_rate | 0.860 | 0.17% |
+| lender.Bridgecrest.boosted | 0.649 | 25.86% |
+| lender.Bridgecrest.boosted_no_rate | 0.633 | 15.94% |
+| lender.Bridgecrest.rate | 0.610 | 25.22% |
+| lender.Bridgecrest.score | 0.551 | 14.30% |
+| lender.Bridgecrest.scorecard | 0.639 | 37.29% |
+| lender.Bridgecrest.scorecard_no_rate | 0.621 | 29.44% |
+| lender.Capital_One_Prime.boosted | 0.783 | 0.68% |
+| lender.Capital_One_Prime.boosted_no_rate | 0.778 | 0.65% |
+| lender.Capital_One_Prime.rate | 0.667 | 1.19% |
+| lender.Capital_One_Prime.score | 0.626 | 0.75% |
+| lender.Capital_One_Prime.scorecard | 0.762 | 0.96% |
+| lender.Capital_One_Prime.scorecard_no_rate | 0.756 | 0.93% |
+| lender.CarMax.boosted | 0.866 | 2.94% |
+| lender.CarMax.boosted_no_rate | 0.862 | 2.35% |
+| lender.CarMax.rate | 0.824 | 4.28% |
+| lender.CarMax.score | 0.784 | 3.83% |
+| lender.CarMax.scorecard | 0.851 | 2.79% |
+| lender.CarMax.scorecard_no_rate | 0.846 | 2.26% |
+| lender.CarMax_Select.boosted | 0.759 | 8.60% |
+| lender.CarMax_Select.boosted_no_rate | 0.748 | 4.38% |
+| lender.CarMax_Select.rate | 0.688 | 11.56% |
+| lender.CarMax_Select.score | 0.603 | 11.05% |
+| lender.CarMax_Select.scorecard | 0.752 | 9.75% |
+| lender.CarMax_Select.scorecard_no_rate | 0.736 | 6.25% |
+| lender.Carvana.boosted | 0.733 | 5.41% |
+| lender.Carvana.boosted_no_rate | 0.723 | 3.27% |
+| lender.Carvana.rate | 0.688 | 8.27% |
+| lender.Carvana.score | 0.641 | 6.04% |
+| lender.Carvana.scorecard | 0.721 | 5.84% |
+| lender.Carvana.scorecard_no_rate | 0.707 | 4.78% |
+| lender.Drive.boosted | 0.675 | 21.72% |
+| lender.Drive.boosted_no_rate | 0.651 | 20.51% |
+| lender.Drive.rate | 0.618 | 19.88% |
+| lender.Drive.score | 0.523 | 13.26% |
+| lender.Drive.scorecard | 0.665 | 22.48% |
+| lender.Drive.scorecard_no_rate | 0.634 | 21.03% |
+| lender.Exeter.boosted | 0.695 | 21.06% |
+| lender.Exeter.boosted_no_rate | 0.672 | 16.67% |
+| lender.Exeter.rate | 0.656 | 22.04% |
+| lender.Exeter.score | 0.548 | 12.33% |
+| lender.Exeter.scorecard | 0.688 | 20.93% |
+| lender.Exeter.scorecard_no_rate | 0.657 | 18.44% |
+| lender.Fifth_Third.boosted | 0.825 | 1.05% |
+| lender.Fifth_Third.boosted_no_rate | 0.818 | 0.76% |
+| lender.Fifth_Third.rate | 0.691 | 1.59% |
+| lender.Fifth_Third.score | 0.671 | 1.16% |
+| lender.Fifth_Third.scorecard | 0.802 | 1.16% |
+| lender.Fifth_Third.scorecard_no_rate | 0.788 | 0.92% |
+| lender.Ford_Credit.boosted | 0.863 | 1.17% |
+| lender.Ford_Credit.boosted_no_rate | 0.860 | 1.04% |
+| lender.Ford_Credit.rate | 0.671 | 1.34% |
+| lender.Ford_Credit.score | 0.724 | 4.36% |
+| lender.Ford_Credit.scorecard | 0.849 | 1.27% |
+| lender.Ford_Credit.scorecard_no_rate | 0.849 | 1.09% |
+| lender.GM_Financial.boosted | 0.866 | 1.08% |
+| lender.GM_Financial.boosted_no_rate | 0.859 | 1.02% |
+| lender.GM_Financial.rate | 0.760 | 1.79% |
+| lender.GM_Financial.score | 0.720 | 1.42% |
+| lender.GM_Financial.scorecard | 0.845 | 1.10% |
+| lender.GM_Financial.scorecard_no_rate | 0.836 | 1.02% |
+| lender.Honda.boosted | 0.916 | 0.51% |
+| lender.Honda.boosted_no_rate | 0.916 | 0.47% |
+| lender.Honda.rate | 0.696 | 0.93% |
+| lender.Honda.score | 0.841 | 1.52% |
+| lender.Honda.scorecard | 0.907 | 0.49% |
+| lender.Honda.scorecard_no_rate | 0.906 | 0.42% |
+| lender.Hyundai.boosted | 0.897 | 2.02% |
+| lender.Hyundai.boosted_no_rate | 0.895 | 1.88% |
+| lender.Hyundai.rate | 0.797 | 1.41% |
+| lender.Hyundai.score | 0.813 | 1.56% |
+| lender.Hyundai.scorecard | 0.886 | 2.25% |
+| lender.Hyundai.scorecard_no_rate | 0.884 | 1.98% |
+| lender.Mercedes-Benz.boosted | 0.744 | 1.95% |
+| lender.Mercedes-Benz.boosted_no_rate | 0.741 | 1.54% |
+| lender.Mercedes-Benz.rate | 0.632 | 1.23% |
+| lender.Mercedes-Benz.score | 0.649 | 1.37% |
+| lender.Mercedes-Benz.scorecard | 0.727 | 1.76% |
+| lender.Mercedes-Benz.scorecard_no_rate | 0.721 | 1.44% |
+| lender.Nissan.boosted | 0.810 | 0.90% |
+| lender.Nissan.boosted_no_rate | 0.808 | 0.76% |
+| lender.Nissan.rate | 0.649 | 0.98% |
+| lender.Nissan.score | 0.699 | 0.90% |
+| lender.Nissan.scorecard | 0.799 | 1.09% |
+| lender.Nissan.scorecard_no_rate | 0.793 | 0.93% |
+| lender.Santander_Drive.boosted | 0.735 | 14.08% |
+| lender.Santander_Drive.boosted_no_rate | 0.703 | 12.64% |
+| lender.Santander_Drive.rate | 0.695 | 14.66% |
+| lender.Santander_Drive.score | 0.558 | 11.29% |
+| lender.Santander_Drive.scorecard | 0.726 | 14.78% |
+| lender.Santander_Drive.scorecard_no_rate | 0.687 | 13.70% |
+| lender.Toyota.boosted | 0.882 | 0.88% |
+| lender.Toyota.boosted_no_rate | 0.881 | 0.76% |
+| lender.Toyota.rate | 0.701 | 1.22% |
+| lender.Toyota.score | 0.791 | 1.32% |
+| lender.Toyota.scorecard | 0.871 | 0.93% |
+| lender.Toyota.scorecard_no_rate | 0.870 | 0.76% |
+| lender.Volkswagen.boosted | 0.861 | 2.06% |
+| lender.Volkswagen.boosted_no_rate | 0.861 | 1.78% |
+| lender.Volkswagen.rate | 0.740 | 1.35% |
+| lender.Volkswagen.score | 0.779 | 1.22% |
+| lender.Volkswagen.scorecard | 0.845 | 2.28% |
+| lender.Volkswagen.scorecard_no_rate | 0.840 | 1.95% |
+| lender.World_Omni.boosted | 0.879 | 2.31% |
+| lender.World_Omni.boosted_no_rate | 0.880 | 2.07% |
+| lender.World_Omni.rate | 0.743 | 1.61% |
+| lender.World_Omni.score | 0.783 | 1.63% |
+| lender.World_Omni.scorecard | 0.866 | 2.63% |
+| lender.World_Omni.scorecard_no_rate | 0.864 | 2.11% |
+| lender.World_Omni_Select.boosted | 0.764 | 7.73% |
+| lender.World_Omni_Select.boosted_no_rate | 0.762 | 7.40% |
+| lender.World_Omni_Select.rate | 0.662 | 4.96% |
+| lender.World_Omni_Select.score | 0.642 | 6.87% |
+| lender.World_Omni_Select.scorecard | 0.748 | 8.32% |
+| lender.World_Omni_Select.scorecard_no_rate | 0.742 | 7.78% |
+| year.2020.boosted | 0.820 | 5.16% |
+| year.2020.boosted_no_rate | 0.813 | 4.83% |
 | year.2020.rate | 0.685 | 5.44% |
 | year.2020.score | 0.699 | 5.22% |
-| year.2020.scorecard | 0.802 | 5.38% |
-| year.2020.scorecard_no_rate | 0.794 | 5.09% |
+| year.2020.scorecard | 0.803 | 5.37% |
+| year.2020.scorecard_no_rate | 0.795 | 5.09% |
 | year.2021.boosted | 0.798 | 6.62% |
-| year.2021.boosted_no_rate | 0.789 | 5.83% |
+| year.2021.boosted_no_rate | 0.790 | 5.88% |
 | year.2021.rate | 0.704 | 7.29% |
 | year.2021.score | 0.684 | 6.17% |
-| year.2021.scorecard | 0.784 | 6.96% |
+| year.2021.scorecard | 0.784 | 6.95% |
 | year.2021.scorecard_no_rate | 0.772 | 6.73% |
-| year.2022.boosted | 0.819 | 4.28% |
-| year.2022.boosted_no_rate | 0.807 | 4.12% |
-| year.2022.rate | 0.729 | 4.91% |
+| year.2022.boosted | 0.819 | 4.32% |
+| year.2022.boosted_no_rate | 0.807 | 4.16% |
+| year.2022.rate | 0.729 | 4.90% |
 | year.2022.score | 0.693 | 4.58% |
-| year.2022.scorecard | 0.809 | 4.66% |
-| year.2022.scorecard_no_rate | 0.793 | 4.56% |
-| year.2023.boosted | 0.817 | 4.89% |
-| year.2023.boosted_no_rate | 0.809 | 3.91% |
+| year.2022.scorecard | 0.809 | 4.67% |
+| year.2022.scorecard_no_rate | 0.793 | 4.58% |
+| year.2023.boosted | 0.817 | 4.88% |
+| year.2023.boosted_no_rate | 0.809 | 3.92% |
 | year.2023.rate | 0.712 | 5.09% |
 | year.2023.score | 0.698 | 3.84% |
 | year.2023.scorecard | 0.805 | 5.04% |
-| year.2023.scorecard_no_rate | 0.793 | 4.13% |
-| year.2024.boosted | 0.803 | 7.71% |
-| year.2024.boosted_no_rate | 0.797 | 5.77% |
-| year.2024.rate | 0.698 | 7.90% |
-| year.2024.score | 0.683 | 5.02% |
-| year.2024.scorecard | 0.792 | 8.36% |
-| year.2024.scorecard_no_rate | 0.781 | 6.66% |
-
-### model.36
-
-- `.auc_words`: the same AUC in words: how often the model picks the loan that went bad out of two from one deal, from `risk.evidence.compare`
-- `.expected`: share predicted to be charged off, from `risk.evidence.compare`
-- `.expected_high`: share predicted to be charged off, upper end, from `risk.evidence.compare`
-- `.expected_low`: share predicted to be charged off, lower end of the 95% interval, from `risk.evidence.compare`
-- `.pooled_auc`: AUC over all test loans together, from `risk.evidence.compare`
-- `.pooled_auc_high`: AUC over all test loans together, upper end, from `risk.evidence.compare`
-- `.pooled_auc_low`: AUC over all test loans together, lower end of the 95% interval, from `risk.evidence.compare`
-
-| `model.36.` | `.auc_words` | `.expected` | `.expected_high` | `.expected_low` | `.pooled_auc` | `.pooled_auc_high` | `.pooled_auc_low` |
-|---|---|---|---|---|---|---|---|
-| boosted | 81% | 7.15% | 8.52% | 5.89% | 0.887 | 0.899 | 0.873 |
-| boosted_no_rate | 80% | 6.41% | 7.65% | 5.32% | 0.876 | 0.891 | 0.860 |
-| rate | 71% | 7.84% | 9.25% | 6.58% | 0.863 | 0.875 | 0.849 |
-| score | 70% | 6.76% | 7.67% | 5.81% | 0.815 | 0.835 | 0.792 |
-| scorecard | 80% | 7.48% | 8.89% | 6.21% | 0.883 | 0.894 | 0.868 |
-| scorecard_no_rate | 79% | 6.98% | 8.29% | 5.79% | 0.873 | 0.886 | 0.856 |
+| year.2023.scorecard_no_rate | 0.793 | 4.12% |
+| year.2024.boosted | 0.804 | 7.69% |
+| year.2024.boosted_no_rate | 0.796 | 5.79% |
+| year.2024.rate | 0.698 | 7.93% |
+| year.2024.score | 0.683 | 5.05% |
+| year.2024.scorecard | 0.792 | 8.37% |
+| year.2024.scorecard_no_rate | 0.781 | 6.67% |
 
 ### model.36
 
 - `.deals`: test deals, from `risk.evidence.compare`
 - `.predicted`: average predicted chance in this tenth of loans, from `risk.evidence.compare`
+- `.share_of_bad`: share of all the test loans charged off, from `risk.evidence.compare`
 
-| `model.36.` | `.deals` | `.predicted` |
-|---|---|---|
-| boosted.tenth1 |  | 0.1% |
-| boosted.tenth2 |  | 0.1% |
-| boosted.tenth3 |  | 0.2% |
-| boosted.tenth4 |  | 0.4% |
-| boosted.tenth5 |  | 0.9% |
-| boosted.tenth6 |  | 2.1% |
-| boosted.tenth7 |  | 4.4% |
-| boosted.tenth8 |  | 9.0% |
-| boosted.tenth9 |  | 17.8% |
-| boosted.tenth10 |  | 36.4% |
-| group.near-prime | 3 |  |
-| group.prime | 140 |  |
-| group.subprime | 57 |  |
-| scorecard.tenth1 |  | 0.1% |
-| scorecard.tenth2 |  | 0.2% |
-| scorecard.tenth3 |  | 0.4% |
-| scorecard.tenth4 |  | 0.7% |
-| scorecard.tenth5 |  | 1.3% |
-| scorecard.tenth6 |  | 2.4% |
-| scorecard.tenth7 |  | 4.7% |
-| scorecard.tenth8 |  | 9.4% |
-| scorecard.tenth9 |  | 18.1% |
-| scorecard.tenth10 |  | 37.5% |
-| year.2020 | 42 |  |
-| year.2021 | 51 |  |
-| year.2022 | 52 |  |
-| year.2023 | 52 |  |
-| year.2024 | 3 |  |
+| `model.36.` | `.deals` | `.predicted` | `.share_of_bad` |
+|---|---|---|---|
+| boosted.tenth1 |  | 0.0% |  |
+| boosted.tenth2 |  | 0.1% |  |
+| boosted.tenth3 |  | 0.2% |  |
+| boosted.tenth4 |  | 0.4% |  |
+| boosted.tenth5 |  | 0.9% |  |
+| boosted.tenth6 |  | 2.1% |  |
+| boosted.tenth7 |  | 4.4% |  |
+| boosted.tenth8 |  | 9.1% |  |
+| boosted.tenth9 |  | 17.8% |  |
+| boosted.tenth10 |  | 36.5% |  |
+| group.near-prime | 3 |  | 1% |
+| group.prime | 140 |  | 19% |
+| group.subprime | 57 |  | 80% |
+| lender.Ally | 4 |  | 1% |
+| lender.AmeriCredit | 10 |  | 7% |
+| lender.BMW | 3 |  | 0% |
+| lender.Bridgecrest | 1 |  | 2% |
+| lender.Capital_One_Prime | 6 |  | 1% |
+| lender.CarMax | 16 |  | 6% |
+| lender.Carvana | 12 |  | 4% |
+| lender.Drive | 5 |  | 10% |
+| lender.Exeter | 16 |  | 27% |
+| lender.Fifth_Third | 1 |  | 0% |
+| lender.Ford_Credit | 11 |  | 1% |
+| lender.GM_Financial | 17 |  | 1% |
+| lender.Honda | 13 |  | 1% |
+| lender.Hyundai | 12 |  | 2% |
+| lender.Mercedes-Benz | 6 |  | 1% |
+| lender.Nissan | 7 |  | 0% |
+| lender.Santander_Drive | 21 |  | 33% |
+| lender.Toyota | 17 |  | 2% |
+| lender.Volkswagen | 4 |  | 1% |
+| lender.World_Omni | 15 |  | 1% |
+| lender.World_Omni_Select | 3 |  | 1% |
+| scorecard.tenth1 |  | 0.1% |  |
+| scorecard.tenth2 |  | 0.2% |  |
+| scorecard.tenth3 |  | 0.4% |  |
+| scorecard.tenth4 |  | 0.7% |  |
+| scorecard.tenth5 |  | 1.3% |  |
+| scorecard.tenth6 |  | 2.4% |  |
+| scorecard.tenth7 |  | 4.8% |  |
+| scorecard.tenth8 |  | 9.4% |  |
+| scorecard.tenth9 |  | 18.1% |  |
+| scorecard.tenth10 |  | 37.5% |  |
+| year.2020 | 42 |  | 13% |
+| year.2021 | 51 |  | 32% |
+| year.2022 | 52 |  | 29% |
+| year.2023 | 52 |  | 25% |
+| year.2024 | 3 |  | 0% |
 
 ### model.36
 
@@ -1810,54 +2472,204 @@ Models of which loans would be charged off.
 
 | `model.36.` | `.auc` | `.expected` |
 |---|---|---|
-| group.near-prime.boosted | 0.760 | 9.93% |
-| group.near-prime.boosted_no_rate | 0.757 | 9.93% |
+| group.near-prime.boosted | 0.760 | 10.09% |
+| group.near-prime.boosted_no_rate | 0.756 | 10.06% |
 | group.near-prime.rate | 0.665 | 6.58% |
 | group.near-prime.score | 0.642 | 9.67% |
-| group.near-prime.scorecard | 0.746 | 10.73% |
+| group.near-prime.scorecard | 0.746 | 10.72% |
 | group.near-prime.scorecard_no_rate | 0.739 | 10.74% |
-| group.prime.boosted | 0.854 | 2.06% |
-| group.prime.boosted_no_rate | 0.850 | 1.86% |
+| group.prime.boosted | 0.854 | 2.05% |
+| group.prime.boosted_no_rate | 0.850 | 1.85% |
 | group.prime.rate | 0.729 | 2.51% |
 | group.prime.score | 0.754 | 2.88% |
-| group.prime.scorecard | 0.841 | 2.19% |
-| group.prime.scorecard_no_rate | 0.835 | 1.99% |
-| group.subprime.boosted | 0.709 | 19.93% |
-| group.subprime.boosted_no_rate | 0.686 | 17.79% |
+| group.prime.scorecard | 0.841 | 2.18% |
+| group.prime.scorecard_no_rate | 0.836 | 1.98% |
+| group.subprime.boosted | 0.709 | 19.98% |
+| group.subprime.boosted_no_rate | 0.687 | 17.90% |
 | group.subprime.rate | 0.663 | 21.37% |
 | group.subprime.score | 0.557 | 16.45% |
-| group.subprime.scorecard | 0.701 | 20.77% |
-| group.subprime.scorecard_no_rate | 0.671 | 19.49% |
-| year.2020.boosted | 0.817 | 7.24% |
-| year.2020.boosted_no_rate | 0.810 | 6.80% |
+| group.subprime.scorecard | 0.701 | 20.79% |
+| group.subprime.scorecard_no_rate | 0.672 | 19.51% |
+| lender.Ally.boosted | 0.814 | 2.06% |
+| lender.Ally.boosted_no_rate | 0.804 | 1.77% |
+| lender.Ally.rate | 0.731 | 3.47% |
+| lender.Ally.score | 0.634 | 3.86% |
+| lender.Ally.scorecard | 0.802 | 2.20% |
+| lender.Ally.scorecard_no_rate | 0.785 | 2.10% |
+| lender.AmeriCredit.boosted | 0.717 | 11.97% |
+| lender.AmeriCredit.boosted_no_rate | 0.707 | 11.88% |
+| lender.AmeriCredit.rate | 0.646 | 12.87% |
+| lender.AmeriCredit.score | 0.566 | 17.26% |
+| lender.AmeriCredit.scorecard | 0.700 | 13.26% |
+| lender.AmeriCredit.scorecard_no_rate | 0.684 | 13.19% |
+| lender.BMW.boosted | 0.871 | 0.30% |
+| lender.BMW.boosted_no_rate | 0.867 | 0.26% |
+| lender.BMW.rate | 0.685 | 1.15% |
+| lender.BMW.score | 0.785 | 1.30% |
+| lender.BMW.scorecard | 0.851 | 0.30% |
+| lender.BMW.scorecard_no_rate | 0.847 | 0.26% |
+| lender.Bridgecrest.boosted | 0.641 | 29.38% |
+| lender.Bridgecrest.boosted_no_rate | 0.634 | 12.87% |
+| lender.Bridgecrest.rate | 0.614 | 30.86% |
+| lender.Bridgecrest.score | 0.579 | 17.91% |
+| lender.Bridgecrest.scorecard | 0.639 | 38.81% |
+| lender.Bridgecrest.scorecard_no_rate | 0.626 | 23.72% |
+| lender.Capital_One_Prime.boosted | 0.775 | 0.86% |
+| lender.Capital_One_Prime.boosted_no_rate | 0.770 | 0.89% |
+| lender.Capital_One_Prime.rate | 0.660 | 1.40% |
+| lender.Capital_One_Prime.score | 0.632 | 1.06% |
+| lender.Capital_One_Prime.scorecard | 0.760 | 1.34% |
+| lender.Capital_One_Prime.scorecard_no_rate | 0.753 | 1.38% |
+| lender.CarMax.boosted | 0.866 | 4.08% |
+| lender.CarMax.boosted_no_rate | 0.862 | 3.44% |
+| lender.CarMax.rate | 0.826 | 5.78% |
+| lender.CarMax.score | 0.788 | 5.64% |
+| lender.CarMax.scorecard | 0.851 | 3.88% |
+| lender.CarMax.scorecard_no_rate | 0.845 | 3.33% |
+| lender.Carvana.boosted | 0.725 | 7.47% |
+| lender.Carvana.boosted_no_rate | 0.717 | 4.60% |
+| lender.Carvana.rate | 0.683 | 11.04% |
+| lender.Carvana.score | 0.636 | 8.79% |
+| lender.Carvana.scorecard | 0.715 | 7.79% |
+| lender.Carvana.scorecard_no_rate | 0.703 | 6.44% |
+| lender.Drive.boosted | 0.668 | 28.90% |
+| lender.Drive.boosted_no_rate | 0.646 | 28.54% |
+| lender.Drive.rate | 0.606 | 27.22% |
+| lender.Drive.score | 0.527 | 18.44% |
+| lender.Drive.scorecard | 0.658 | 29.47% |
+| lender.Drive.scorecard_no_rate | 0.630 | 28.59% |
+| lender.Exeter.boosted | 0.706 | 25.17% |
+| lender.Exeter.boosted_no_rate | 0.680 | 19.78% |
+| lender.Exeter.rate | 0.668 | 28.65% |
+| lender.Exeter.score | 0.558 | 16.92% |
+| lender.Exeter.scorecard | 0.702 | 24.99% |
+| lender.Exeter.scorecard_no_rate | 0.670 | 22.43% |
+| lender.Fifth_Third.boosted | 0.816 | 1.42% |
+| lender.Fifth_Third.boosted_no_rate | 0.810 | 1.04% |
+| lender.Fifth_Third.rate | 0.691 | 2.18% |
+| lender.Fifth_Third.score | 0.679 | 1.56% |
+| lender.Fifth_Third.scorecard | 0.800 | 1.59% |
+| lender.Fifth_Third.scorecard_no_rate | 0.789 | 1.26% |
+| lender.Ford_Credit.boosted | 0.865 | 1.67% |
+| lender.Ford_Credit.boosted_no_rate | 0.860 | 1.57% |
+| lender.Ford_Credit.rate | 0.671 | 1.82% |
+| lender.Ford_Credit.score | 0.733 | 6.05% |
+| lender.Ford_Credit.scorecard | 0.851 | 1.80% |
+| lender.Ford_Credit.scorecard_no_rate | 0.849 | 1.62% |
+| lender.GM_Financial.boosted | 0.861 | 1.51% |
+| lender.GM_Financial.boosted_no_rate | 0.853 | 1.49% |
+| lender.GM_Financial.rate | 0.759 | 2.36% |
+| lender.GM_Financial.score | 0.725 | 2.00% |
+| lender.GM_Financial.scorecard | 0.843 | 1.53% |
+| lender.GM_Financial.scorecard_no_rate | 0.833 | 1.48% |
+| lender.Honda.boosted | 0.907 | 0.68% |
+| lender.Honda.boosted_no_rate | 0.906 | 0.64% |
+| lender.Honda.rate | 0.691 | 1.26% |
+| lender.Honda.score | 0.835 | 2.10% |
+| lender.Honda.scorecard | 0.897 | 0.68% |
+| lender.Honda.scorecard_no_rate | 0.896 | 0.62% |
+| lender.Hyundai.boosted | 0.900 | 2.79% |
+| lender.Hyundai.boosted_no_rate | 0.897 | 2.71% |
+| lender.Hyundai.rate | 0.812 | 1.85% |
+| lender.Hyundai.score | 0.822 | 2.22% |
+| lender.Hyundai.scorecard | 0.891 | 3.15% |
+| lender.Hyundai.scorecard_no_rate | 0.888 | 2.95% |
+| lender.Mercedes-Benz.boosted | 0.738 | 2.63% |
+| lender.Mercedes-Benz.boosted_no_rate | 0.737 | 2.07% |
+| lender.Mercedes-Benz.rate | 0.630 | 1.72% |
+| lender.Mercedes-Benz.score | 0.654 | 1.87% |
+| lender.Mercedes-Benz.scorecard | 0.726 | 2.45% |
+| lender.Mercedes-Benz.scorecard_no_rate | 0.721 | 2.02% |
+| lender.Nissan.boosted | 0.805 | 1.09% |
+| lender.Nissan.boosted_no_rate | 0.801 | 1.02% |
+| lender.Nissan.rate | 0.630 | 1.25% |
+| lender.Nissan.score | 0.695 | 1.26% |
+| lender.Nissan.scorecard | 0.792 | 1.43% |
+| lender.Nissan.scorecard_no_rate | 0.787 | 1.34% |
+| lender.Santander_Drive.boosted | 0.736 | 17.99% |
+| lender.Santander_Drive.boosted_no_rate | 0.706 | 17.02% |
+| lender.Santander_Drive.rate | 0.696 | 19.09% |
+| lender.Santander_Drive.score | 0.563 | 15.31% |
+| lender.Santander_Drive.scorecard | 0.729 | 19.03% |
+| lender.Santander_Drive.scorecard_no_rate | 0.691 | 18.41% |
+| lender.Toyota.boosted | 0.872 | 1.20% |
+| lender.Toyota.boosted_no_rate | 0.871 | 1.08% |
+| lender.Toyota.rate | 0.704 | 1.62% |
+| lender.Toyota.score | 0.789 | 1.84% |
+| lender.Toyota.scorecard | 0.861 | 1.30% |
+| lender.Toyota.scorecard_no_rate | 0.860 | 1.10% |
+| lender.Volkswagen.boosted | 0.863 | 2.63% |
+| lender.Volkswagen.boosted_no_rate | 0.863 | 2.35% |
+| lender.Volkswagen.rate | 0.744 | 1.83% |
+| lender.Volkswagen.score | 0.788 | 1.72% |
+| lender.Volkswagen.scorecard | 0.849 | 3.07% |
+| lender.Volkswagen.scorecard_no_rate | 0.843 | 2.76% |
+| lender.World_Omni.boosted | 0.874 | 3.12% |
+| lender.World_Omni.boosted_no_rate | 0.873 | 2.91% |
+| lender.World_Omni.rate | 0.747 | 2.04% |
+| lender.World_Omni.score | 0.778 | 2.28% |
+| lender.World_Omni.scorecard | 0.861 | 3.55% |
+| lender.World_Omni.scorecard_no_rate | 0.858 | 3.10% |
+| lender.World_Omni_Select.boosted | 0.760 | 10.09% |
+| lender.World_Omni_Select.boosted_no_rate | 0.756 | 10.06% |
+| lender.World_Omni_Select.rate | 0.665 | 6.58% |
+| lender.World_Omni_Select.score | 0.642 | 9.67% |
+| lender.World_Omni_Select.scorecard | 0.746 | 10.72% |
+| lender.World_Omni_Select.scorecard_no_rate | 0.739 | 10.74% |
+| year.2020.boosted | 0.818 | 7.26% |
+| year.2020.boosted_no_rate | 0.810 | 6.79% |
 | year.2020.rate | 0.689 | 7.72% |
 | year.2020.score | 0.703 | 7.23% |
-| year.2020.scorecard | 0.801 | 7.54% |
-| year.2020.scorecard_no_rate | 0.793 | 7.12% |
+| year.2020.scorecard | 0.802 | 7.52% |
+| year.2020.scorecard_no_rate | 0.794 | 7.11% |
 | year.2021.boosted | 0.794 | 9.15% |
-| year.2021.boosted_no_rate | 0.785 | 8.07% |
+| year.2021.boosted_no_rate | 0.785 | 8.13% |
 | year.2021.rate | 0.702 | 10.07% |
 | year.2021.score | 0.686 | 8.47% |
-| year.2021.scorecard | 0.781 | 9.51% |
-| year.2021.scorecard_no_rate | 0.769 | 9.17% |
-| year.2022.boosted | 0.816 | 5.77% |
-| year.2022.boosted_no_rate | 0.804 | 5.60% |
+| year.2021.scorecard | 0.781 | 9.50% |
+| year.2021.scorecard_no_rate | 0.770 | 9.17% |
+| year.2022.boosted | 0.816 | 5.82% |
+| year.2022.boosted_no_rate | 0.804 | 5.64% |
 | year.2022.rate | 0.727 | 6.69% |
 | year.2022.score | 0.695 | 6.24% |
-| year.2022.scorecard | 0.807 | 6.24% |
-| year.2022.scorecard_no_rate | 0.791 | 6.13% |
-| year.2023.boosted | 0.818 | 6.42% |
-| year.2023.boosted_no_rate | 0.809 | 5.21% |
+| year.2022.scorecard | 0.807 | 6.27% |
+| year.2022.scorecard_no_rate | 0.791 | 6.16% |
+| year.2023.boosted | 0.818 | 6.41% |
+| year.2023.boosted_no_rate | 0.809 | 5.23% |
 | year.2023.rate | 0.714 | 6.84% |
 | year.2023.score | 0.701 | 5.14% |
-| year.2023.scorecard | 0.807 | 6.65% |
-| year.2023.scorecard_no_rate | 0.795 | 5.50% |
-| year.2024.boosted | 0.825 | 2.31% |
-| year.2024.boosted_no_rate | 0.827 | 1.57% |
+| year.2023.scorecard | 0.807 | 6.64% |
+| year.2023.scorecard_no_rate | 0.795 | 5.49% |
+| year.2024.boosted | 0.825 | 2.21% |
+| year.2024.boosted_no_rate | 0.826 | 1.54% |
 | year.2024.rate | 0.697 | 2.55% |
 | year.2024.score | 0.718 | 1.70% |
-| year.2024.scorecard | 0.811 | 2.18% |
+| year.2024.scorecard | 0.811 | 2.17% |
 | year.2024.scorecard_no_rate | 0.807 | 1.46% |
+
+### model.drift
+
+- `.most`: the largest of them, from `risk.evidence.drift`
+
+| `model.drift.` | `.most` |
+|---|---|
+| amount | 0.16 |
+| co_borrower | 0.03 |
+| days_late | 0.01 |
+| income_check | 0.39 |
+| job_check | 0.05 |
+| left_share | 0.14 |
+| ltv | 0.06 |
+| pti | 0.07 |
+| rate | 0.32 |
+| score | 0.07 |
+| since_made | 0.13 |
+| state | 0.02 |
+| subsidized | 0.09 |
+| term | 0.10 |
+| used | 0.10 |
+| vehicle_age | 0.16 |
+| vehicle_value | 0.13 |
 
 ### model.explain
 
@@ -1866,26 +2678,26 @@ Models of which loans would be charged off.
 
 | `model.explain.` | `.rank` | `.share` |
 |---|---|---|
-| amount | 10 | 2.1% |
-| co_borrower | 17 | 0.5% |
-| days_late | 8 | 3.8% |
+| amount | 11 | 2.0% |
+| co_borrower | 17 | 0.6% |
+| days_late | 8 | 3.9% |
 | income_check | 19 | 0.1% |
 | job_check | 20 | 0.1% |
-| left_share | 7 | 4.0% |
+| left_share | 6 | 4.2% |
 | lender | 4 | 8.7% |
-| ltv | 3 | 14.9% |
-| months_left | 13 | 1.7% |
+| ltv | 3 | 15.1% |
+| months_left | 14 | 1.2% |
 | pti | 5 | 5.2% |
-| rate | 1 | 28.7% |
-| score | 2 | 16.2% |
-| since_made | 11 | 1.8% |
-| state | 12 | 1.7% |
+| rate | 1 | 28.8% |
+| score | 2 | 16.0% |
+| since_made | 10 | 2.1% |
+| state | 12 | 1.6% |
 | subsidized | 18 | 0.4% |
-| term | 9 | 2.7% |
-| used | 16 | 0.9% |
-| vehicle_age | 14 | 1.4% |
-| vehicle_type | 6 | 4.1% |
-| vehicle_value | 15 | 1.1% |
+| term | 9 | 2.6% |
+| used | 15 | 1.0% |
+| vehicle_age | 13 | 1.4% |
+| vehicle_type | 7 | 4.1% |
+| vehicle_value | 16 | 1.0% |
 
 ### model.fifths
 
@@ -1902,21 +2714,21 @@ Models of which loans would be charged off.
 
 | `model.fifths.` | `.left_gap` | `.left_gap_high` | `.left_gap_low` | `.loans` | `.loss_gap` | `.loss_gap_high` | `.loss_gap_low` | `.return_gap` | `.return_gap_high` | `.return_gap_low` |
 |---|---|---|---|---|---|---|---|---|---|---|
-| under_4% | $190 | $209 | $173 | 914,782 | $30 | $37 | $24 | 0.3 points | 0.4 points | 0.3 points |
-| 4%_to_6% | $158 | $179 | $138 | 1,007,925 | $90 | $101 | $79 | 0.0 points | 0.1 points | -0.1 points |
-| 6%_to_8% | $47 | $75 | $22 | 820,801 | $185 | $203 | $166 | -0.5 points | -0.4 points | -0.7 points |
-| 8%_to_10% | -$77 | -$41 | -$112 | 645,365 | $313 | $342 | $286 | -1.3 points | -1.2 points | -1.4 points |
-| 10%_to_12% | -$229 | -$173 | -$277 | 500,084 | $448 | $489 | $404 | -2.1 points | -1.9 points | -2.3 points |
-| 12%_to_14% | -$301 | -$230 | -$363 | 488,341 | $568 | $629 | $505 | -2.7 points | -2.3 points | -3.0 points |
-| 14%_to_16% | -$467 | -$369 | -$556 | 452,161 | $695 | $785 | $611 | -3.4 points | -3.0 points | -3.9 points |
-| 16%_to_18% | -$553 | -$443 | -$669 | 423,761 | $784 | $876 | $701 | -4.1 points | -3.6 points | -4.6 points |
-| 18%_to_20% | -$741 | -$606 | -$894 | 443,249 | $895 | $993 | $808 | -5.3 points | -4.8 points | -5.8 points |
-| 20%_to_22% | -$1,019 | -$876 | -$1,177 | 373,516 | $1,063 | $1,171 | $964 | -6.4 points | -5.7 points | -7.1 points |
-| 22%_to_24% | -$1,196 | -$1,031 | -$1,358 | 268,566 | $1,126 | $1,241 | $1,014 | -7.3 points | -6.5 points | -8.1 points |
-| 24%_to_26% | -$1,365 | -$1,191 | -$1,553 | 256,731 | $1,121 | $1,239 | $1,004 | -8.2 points | -7.3 points | -9.2 points |
-| 26%_to_28% | -$1,494 | -$1,282 | -$1,729 | 117,132 | $1,217 | $1,350 | $1,067 | -9.1 points | -7.9 points | -10.4 points |
-| 28%_and_up | -$1,923 | -$1,685 | -$2,161 | 92,161 | $1,183 | $1,348 | $1,017 | -11.5 points | -10.0 points | -13.3 points |
-| all_rates | -$315 | -$237 | -$394 | 6,804,575 | $388 | $437 | $339 | -2.7 points | -2.3 points | -3.1 points |
+| under_4% | $186 | $205 | $168 | 915,914 | $30 | $37 | $24 | 0.3 points | 0.4 points | 0.3 points |
+| 4%_to_6% | $155 | $176 | $136 | 1,008,192 | $91 | $102 | $79 | 0.0 points | 0.1 points | -0.1 points |
+| 6%_to_8% | $43 | $73 | $17 | 820,899 | $186 | $205 | $167 | -0.6 points | -0.4 points | -0.7 points |
+| 8%_to_10% | -$81 | -$46 | -$116 | 645,481 | $317 | $347 | $289 | -1.3 points | -1.2 points | -1.4 points |
+| 10%_to_12% | -$234 | -$176 | -$283 | 500,094 | $455 | $498 | $408 | -2.1 points | -1.9 points | -2.4 points |
+| 12%_to_14% | -$292 | -$223 | -$355 | 488,363 | $572 | $634 | $510 | -2.7 points | -2.3 points | -3.0 points |
+| 14%_to_16% | -$474 | -$376 | -$562 | 452,164 | $702 | $793 | $620 | -3.5 points | -3.0 points | -4.0 points |
+| 16%_to_18% | -$563 | -$456 | -$677 | 423,761 | $790 | $885 | $705 | -4.1 points | -3.7 points | -4.6 points |
+| 18%_to_20% | -$721 | -$593 | -$869 | 443,249 | $881 | $978 | $793 | -5.2 points | -4.7 points | -5.8 points |
+| 20%_to_22% | -$1,016 | -$872 | -$1,184 | 373,516 | $1,060 | $1,168 | $961 | -6.4 points | -5.7 points | -7.1 points |
+| 22%_to_24% | -$1,212 | -$1,051 | -$1,383 | 268,566 | $1,137 | $1,250 | $1,024 | -7.4 points | -6.5 points | -8.2 points |
+| 24%_to_26% | -$1,383 | -$1,215 | -$1,572 | 256,731 | $1,122 | $1,237 | $1,006 | -8.3 points | -7.4 points | -9.3 points |
+| 26%_to_28% | -$1,562 | -$1,364 | -$1,767 | 117,132 | $1,263 | $1,400 | $1,109 | -9.5 points | -8.4 points | -10.6 points |
+| 28%_and_up | -$1,958 | -$1,705 | -$2,210 | 92,161 | $1,191 | $1,364 | $1,016 | -11.8 points | -10.1 points | -13.6 points |
+| all_rates | -$315 | -$237 | -$394 | 6,806,223 | $391 | $439 | $344 | -2.7 points | -2.3 points | -3.1 points |
 
 ### model.fifths
 
@@ -1927,81 +2739,81 @@ Models of which loans would be charged off.
 
 | `model.fifths.` | `.charged_off` | `.left` | `.loss` | `.return` |
 |---|---|---|---|---|
-| under_4%.fifth1 | 0.1% | $440 | $4 | 2.9% |
-| under_4%.fifth2 | 0.2% | $547 | $5 | 3.1% |
-| under_4%.fifth3 | 0.3% | $581 | $8 | 3.1% |
-| under_4%.fifth4 | 0.5% | $605 | $14 | 3.2% |
+| under_4%.fifth1 | 0.1% | $444 | $4 | 2.9% |
+| under_4%.fifth2 | 0.2% | $546 | $6 | 3.1% |
+| under_4%.fifth3 | 0.3% | $581 | $7 | 3.1% |
+| under_4%.fifth4 | 0.6% | $604 | $14 | 3.2% |
 | under_4%.fifth5 | 1.5% | $630 | $34 | 3.2% |
-| 4%_to_6%.fifth1 | 0.3% | $763 | $6 | 4.8% |
-| 4%_to_6%.fifth2 | 0.5% | $868 | $14 | 4.9% |
-| 4%_to_6%.fifth3 | 0.9% | $907 | $21 | 4.9% |
-| 4%_to_6%.fifth4 | 1.6% | $933 | $37 | 5.0% |
+| 4%_to_6%.fifth1 | 0.3% | $765 | $6 | 4.8% |
+| 4%_to_6%.fifth2 | 0.5% | $869 | $13 | 4.9% |
+| 4%_to_6%.fifth3 | 0.9% | $906 | $22 | 4.9% |
+| 4%_to_6%.fifth4 | 1.6% | $933 | $38 | 5.0% |
 | 4%_to_6%.fifth5 | 3.9% | $921 | $97 | 4.8% |
-| 6%_to_8%.fifth1 | 0.7% | $1,113 | $23 | 6.6% |
-| 6%_to_8%.fifth2 | 1.6% | $1,209 | $46 | 6.6% |
-| 6%_to_8%.fifth3 | 2.5% | $1,236 | $74 | 6.6% |
+| 6%_to_8%.fifth1 | 0.7% | $1,117 | $22 | 6.6% |
+| 6%_to_8%.fifth2 | 1.6% | $1,207 | $47 | 6.6% |
+| 6%_to_8%.fifth3 | 2.5% | $1,233 | $76 | 6.6% |
 | 6%_to_8%.fifth4 | 3.7% | $1,248 | $101 | 6.5% |
-| 6%_to_8%.fifth5 | 7.4% | $1,160 | $208 | 6.0% |
-| 8%_to_10%.fifth1 | 1.9% | $1,449 | $62 | 8.3% |
-| 8%_to_10%.fifth2 | 3.6% | $1,556 | $110 | 8.2% |
-| 8%_to_10%.fifth3 | 5.1% | $1,565 | $158 | 8.1% |
-| 8%_to_10%.fifth4 | 7.1% | $1,535 | $218 | 7.9% |
-| 8%_to_10%.fifth5 | 12.0% | $1,372 | $375 | 7.1% |
-| 10%_to_12%.fifth1 | 4.1% | $1,772 | $152 | 9.8% |
-| 10%_to_12%.fifth2 | 7.0% | $1,866 | $238 | 9.5% |
-| 10%_to_12%.fifth3 | 9.3% | $1,822 | $322 | 9.2% |
-| 10%_to_12%.fifth4 | 11.5% | $1,777 | $390 | 8.9% |
-| 10%_to_12%.fifth5 | 17.6% | $1,542 | $600 | 7.7% |
-| 12%_to_14%.fifth1 | 6.2% | $1,993 | $274 | 11.0% |
-| 12%_to_14%.fifth2 | 10.1% | $2,107 | $382 | 10.6% |
-| 12%_to_14%.fifth3 | 12.9% | $2,057 | $483 | 10.2% |
-| 12%_to_14%.fifth4 | 15.7% | $1,971 | $581 | 9.8% |
-| 12%_to_14%.fifth5 | 22.7% | $1,692 | $842 | 8.3% |
-| 14%_to_16%.fifth1 | 9.1% | $2,247 | $406 | 12.2% |
-| 14%_to_16%.fifth2 | 14.9% | $2,264 | $597 | 11.4% |
-| 14%_to_16%.fifth3 | 17.6% | $2,204 | $696 | 11.0% |
-| 14%_to_16%.fifth4 | 21.1% | $2,093 | $817 | 10.4% |
-| 14%_to_16%.fifth5 | 28.9% | $1,780 | $1,101 | 8.7% |
-| 16%_to_18%.fifth1 | 11.9% | $2,319 | $585 | 13.0% |
-| 16%_to_18%.fifth2 | 19.2% | $2,363 | $810 | 12.0% |
-| 16%_to_18%.fifth3 | 22.5% | $2,265 | $936 | 11.5% |
-| 16%_to_18%.fifth4 | 26.0% | $2,166 | $1,047 | 10.9% |
-| 16%_to_18%.fifth5 | 34.5% | $1,766 | $1,369 | 8.9% |
-| 18%_to_20%.fifth1 | 14.9% | $2,366 | $798 | 13.5% |
-| 18%_to_20%.fifth2 | 24.2% | $2,395 | $1,077 | 12.3% |
-| 18%_to_20%.fifth3 | 28.3% | $2,265 | $1,216 | 11.5% |
-| 18%_to_20%.fifth4 | 32.2% | $2,086 | $1,366 | 10.6% |
-| 18%_to_20%.fifth5 | 41.0% | $1,625 | $1,693 | 8.3% |
-| 20%_to_22%.fifth1 | 20.4% | $2,424 | $1,127 | 13.5% |
-| 20%_to_22%.fifth2 | 30.2% | $2,346 | $1,469 | 12.1% |
-| 20%_to_22%.fifth3 | 33.8% | $2,212 | $1,619 | 11.3% |
-| 20%_to_22%.fifth4 | 38.1% | $2,031 | $1,797 | 10.3% |
-| 20%_to_22%.fifth5 | 47.6% | $1,405 | $2,190 | 7.1% |
-| 22%_to_24%.fifth1 | 24.5% | $2,450 | $1,433 | 13.6% |
-| 22%_to_24%.fifth2 | 34.5% | $2,304 | $1,794 | 12.0% |
-| 22%_to_24%.fifth3 | 38.6% | $2,141 | $1,981 | 11.0% |
-| 22%_to_24%.fifth4 | 42.8% | $1,914 | $2,149 | 9.9% |
-| 22%_to_24%.fifth5 | 52.2% | $1,254 | $2,560 | 6.4% |
-| 24%_to_26%.fifth1 | 31.6% | $2,199 | $1,944 | 12.2% |
-| 24%_to_26%.fifth2 | 41.3% | $1,991 | $2,333 | 10.3% |
-| 24%_to_26%.fifth3 | 44.7% | $1,844 | $2,484 | 9.4% |
-| 24%_to_26%.fifth4 | 49.4% | $1,582 | $2,660 | 8.0% |
-| 24%_to_26%.fifth5 | 58.3% | $834 | $3,065 | 3.9% |
-| 26%_to_28%.fifth1 | 34.5% | $2,158 | $2,233 | 12.0% |
-| 26%_to_28%.fifth2 | 45.7% | $1,928 | $2,684 | 10.0% |
-| 26%_to_28%.fifth3 | 50.2% | $1,639 | $2,924 | 8.4% |
-| 26%_to_28%.fifth4 | 53.5% | $1,505 | $3,007 | 7.7% |
-| 26%_to_28%.fifth5 | 62.9% | $664 | $3,449 | 2.9% |
-| 28%_and_up.fifth1 | 46.7% | $1,651 | $3,022 | 8.6% |
-| 28%_and_up.fifth2 | 55.9% | $1,188 | $3,494 | 5.8% |
-| 28%_and_up.fifth3 | 59.2% | $966 | $3,640 | 4.5% |
-| 28%_and_up.fifth4 | 62.5% | $715 | $3,775 | 3.0% |
-| 28%_and_up.fifth5 | 70.8% | -$272 | $4,205 | -2.9% |
-| all_rates.fifth1 | 7.9% | $1,546 | $415 | 9.0% |
-| all_rates.fifth2 | 11.8% | $1,592 | $524 | 8.4% |
-| all_rates.fifth3 | 13.7% | $1,546 | $581 | 8.0% |
-| all_rates.fifth4 | 15.9% | $1,477 | $641 | 7.5% |
-| all_rates.fifth5 | 21.4% | $1,231 | $803 | 6.2% |
+| 6%_to_8%.fifth5 | 7.3% | $1,159 | $209 | 6.1% |
+| 8%_to_10%.fifth1 | 1.9% | $1,449 | $62 | 8.4% |
+| 8%_to_10%.fifth2 | 3.6% | $1,556 | $109 | 8.3% |
+| 8%_to_10%.fifth3 | 5.1% | $1,564 | $159 | 8.1% |
+| 8%_to_10%.fifth4 | 6.9% | $1,536 | $216 | 7.9% |
+| 8%_to_10%.fifth5 | 12.1% | $1,369 | $379 | 7.1% |
+| 10%_to_12%.fifth1 | 4.0% | $1,772 | $151 | 9.8% |
+| 10%_to_12%.fifth2 | 7.0% | $1,857 | $246 | 9.5% |
+| 10%_to_12%.fifth3 | 9.2% | $1,830 | $316 | 9.2% |
+| 10%_to_12%.fifth4 | 11.4% | $1,776 | $387 | 8.9% |
+| 10%_to_12%.fifth5 | 17.8% | $1,539 | $607 | 7.7% |
+| 12%_to_14%.fifth1 | 6.2% | $1,984 | $275 | 11.0% |
+| 12%_to_14%.fifth2 | 10.2% | $2,111 | $382 | 10.6% |
+| 12%_to_14%.fifth3 | 12.8% | $2,052 | $483 | 10.2% |
+| 12%_to_14%.fifth4 | 15.6% | $1,972 | $579 | 9.8% |
+| 12%_to_14%.fifth5 | 22.9% | $1,692 | $847 | 8.3% |
+| 14%_to_16%.fifth1 | 9.1% | $2,246 | $405 | 12.2% |
+| 14%_to_16%.fifth2 | 14.8% | $2,263 | $597 | 11.4% |
+| 14%_to_16%.fifth3 | 17.7% | $2,197 | $699 | 10.9% |
+| 14%_to_16%.fifth4 | 21.0% | $2,105 | $811 | 10.4% |
+| 14%_to_16%.fifth5 | 29.0% | $1,773 | $1,107 | 8.7% |
+| 16%_to_18%.fifth1 | 11.9% | $2,327 | $583 | 13.0% |
+| 16%_to_18%.fifth2 | 19.2% | $2,347 | $818 | 12.0% |
+| 16%_to_18%.fifth3 | 22.7% | $2,269 | $941 | 11.5% |
+| 16%_to_18%.fifth4 | 25.8% | $2,166 | $1,039 | 10.9% |
+| 16%_to_18%.fifth5 | 34.6% | $1,765 | $1,372 | 8.9% |
+| 18%_to_20%.fifth1 | 15.1% | $2,353 | $810 | 13.5% |
+| 18%_to_20%.fifth2 | 24.1% | $2,399 | $1,076 | 12.3% |
+| 18%_to_20%.fifth3 | 28.2% | $2,270 | $1,211 | 11.5% |
+| 18%_to_20%.fifth4 | 32.3% | $2,074 | $1,371 | 10.5% |
+| 18%_to_20%.fifth5 | 40.9% | $1,632 | $1,691 | 8.3% |
+| 20%_to_22%.fifth1 | 20.5% | $2,415 | $1,137 | 13.5% |
+| 20%_to_22%.fifth2 | 30.2% | $2,353 | $1,472 | 12.1% |
+| 20%_to_22%.fifth3 | 33.8% | $2,207 | $1,621 | 11.3% |
+| 20%_to_22%.fifth4 | 37.9% | $2,034 | $1,787 | 10.3% |
+| 20%_to_22%.fifth5 | 47.6% | $1,399 | $2,197 | 7.1% |
+| 22%_to_24%.fifth1 | 24.5% | $2,452 | $1,435 | 13.6% |
+| 22%_to_24%.fifth2 | 34.6% | $2,310 | $1,794 | 12.0% |
+| 22%_to_24%.fifth3 | 38.6% | $2,127 | $1,987 | 10.9% |
+| 22%_to_24%.fifth4 | 42.7% | $1,922 | $2,139 | 9.9% |
+| 22%_to_24%.fifth5 | 52.3% | $1,240 | $2,572 | 6.3% |
+| 24%_to_26%.fifth1 | 31.7% | $2,186 | $1,960 | 12.1% |
+| 24%_to_26%.fifth2 | 41.4% | $1,986 | $2,323 | 10.4% |
+| 24%_to_26%.fifth3 | 44.6% | $1,848 | $2,480 | 9.4% |
+| 24%_to_26%.fifth4 | 49.1% | $1,613 | $2,653 | 8.2% |
+| 24%_to_26%.fifth5 | 58.4% | $802 | $3,082 | 3.8% |
+| 26%_to_28%.fifth1 | 34.4% | $2,184 | $2,225 | 12.2% |
+| 26%_to_28%.fifth2 | 45.4% | $1,939 | $2,665 | 10.1% |
+| 26%_to_28%.fifth3 | 50.1% | $1,640 | $2,899 | 8.5% |
+| 26%_to_28%.fifth4 | 53.5% | $1,502 | $3,027 | 7.7% |
+| 26%_to_28%.fifth5 | 63.2% | $622 | $3,488 | 2.7% |
+| 28%_and_up.fifth1 | 46.7% | $1,649 | $3,033 | 8.7% |
+| 28%_and_up.fifth2 | 55.5% | $1,238 | $3,455 | 6.0% |
+| 28%_and_up.fifth3 | 59.6% | $922 | $3,660 | 4.3% |
+| 28%_and_up.fifth4 | 62.5% | $755 | $3,758 | 3.2% |
+| 28%_and_up.fifth5 | 70.9% | -$309 | $4,224 | -3.2% |
+| all_rates.fifth1 | 7.9% | $1,543 | $414 | 8.9% |
+| all_rates.fifth2 | 11.8% | $1,591 | $524 | 8.4% |
+| all_rates.fifth3 | 13.7% | $1,545 | $583 | 8.0% |
+| all_rates.fifth4 | 15.9% | $1,478 | $639 | 7.6% |
+| all_rates.fifth5 | 21.4% | $1,228 | $806 | 6.2% |
 
 ### model.rate_gap
 
@@ -2012,10 +2824,10 @@ Models of which loans would be charged off.
 | `model.rate_gap.` | `.actual` | `.expected` | `.gap` |
 |---|---|---|---|
 | fifth1 | 9.1% | 9.7% | -2.9 points |
-| fifth2 | 10.7% | 9.3% | -1.0 points |
+| fifth2 | 10.7% | 9.4% | -1.0 points |
 | fifth3 | 12.8% | 9.8% | 0.0 points |
-| fifth4 | 14.3% | 9.8% | 0.9 points |
-| fifth5 | 16.8% | 9.6% | 2.7 points |
+| fifth4 | 14.3% | 9.9% | 0.9 points |
+| fifth5 | 16.8% | 9.7% | 2.7 points |
 
 ### model.refit
 
@@ -2024,16 +2836,56 @@ Models of which loans would be charged off.
 
 | `model.refit.` | `.charge_offs` | `.deals` |
 |---|---|---|
-| 2020-01-01 | 45,288 | 129 |
-| 2020-07-01 | 63,186 | 145 |
-| 2021-01-01 | 75,310 | 172 |
-| 2021-07-01 | 89,234 | 191 |
-| 2022-01-01 | 100,964 | 218 |
-| 2022-07-01 | 116,480 | 244 |
-| 2023-01-01 | 134,944 | 271 |
-| 2023-07-01 | 157,040 | 296 |
-| 2024-01-01 | 180,128 | 321 |
-| 2024-07-01 | 205,352 | 348 |
+| 2020-01-01 | 45,290 | 129 |
+| 2020-07-01 | 63,180 | 145 |
+| 2021-01-01 | 75,302 | 172 |
+| 2021-07-01 | 89,227 | 191 |
+| 2022-01-01 | 100,953 | 218 |
+| 2022-07-01 | 116,466 | 244 |
+| 2023-01-01 | 134,933 | 271 |
+| 2023-07-01 | 157,030 | 296 |
+| 2024-01-01 | 180,119 | 321 |
+| 2024-07-01 | 205,342 | 348 |
+
+### model.trained
+
+- `.auc`: AUC inside a deal on loans the model had learned from, average of the refits, from `risk.evidence.trained`
+- `.gap`: the first less the second, from `risk.evidence.trained`
+- `.test_auc`: the same on the deals sold in the half-year after each refit, from `risk.evidence.trained`
+
+| `model.trained.` | `.auc` | `.gap` | `.test_auc` |
+|---|---|---|---|
+| boosted | 0.838 | +0.027 | 0.812 |
+| boosted_no_rate | 0.830 | +0.027 | 0.803 |
+| rate | 0.697 | -0.009 | 0.705 |
+| score | 0.696 | +0.004 | 0.691 |
+| scorecard | 0.809 | +0.010 | 0.799 |
+| scorecard_no_rate | 0.797 | +0.010 | 0.787 |
+
+### model.unsubsidized
+
+- `.auc_words`: the same in words: how often it picks the loan that went bad out of two from one deal, from `risk.evidence.unsubsidized`
+
+| `model.unsubsidized.` | `.auc_words` |
+|---|---|
+| 24.near-prime.boosted | 77% |
+| 24.near-prime.boosted_no_rate | 77% |
+| 24.near-prime.rate | 68% |
+| 24.near-prime.score | 65% |
+| 24.near-prime.scorecard | 75% |
+| 24.near-prime.scorecard_no_rate | 75% |
+| 24.prime.boosted | 83% |
+| 24.prime.boosted_no_rate | 82% |
+| 24.prime.rate | 74% |
+| 24.prime.score | 70% |
+| 24.prime.scorecard | 81% |
+| 24.prime.scorecard_no_rate | 80% |
+| 24.subprime.boosted | 70% |
+| 24.subprime.boosted_no_rate | 68% |
+| 24.subprime.rate | 66% |
+| 24.subprime.score | 55% |
+| 24.subprime.scorecard | 69% |
+| 24.subprime.scorecard_no_rate | 66% |
 
 
 ## open
@@ -2044,61 +2896,79 @@ Forecasts for deals that are still running.
 |---|---|---|---|---|
 | `open.end.actual` | 2.94% | 0.0293781 | `ahead.run` | average actual net loss |
 | `open.end.benchmark` | 0.36 points | 0.00363961 | `ahead.run` | the development factor's average miss |
-| `open.end.bias` | -0.20 points | -0.00197677 | `ahead.run` | average forecast less actual |
-| `open.end.bias_size` | 0.20 points | 0.00197677 | `ahead.run` | the same without its sign |
+| `open.end.bias` | -0.20 points | -0.00197815 | `ahead.run` | average forecast less actual |
+| `open.end.bias_size` | 0.20 points | 0.00197815 | `ahead.run` | the same without its sign |
 | `open.end.deals` | 117 | 117 | `ahead.run` | deals among them |
 | `open.end.forecasts` | 356 | 356 | `ahead.run` | forecasts scored at the end |
-| `open.end.gap` | -0.13 points | -0.00126115 | `ahead.run` | average miss less the benchmark's, with a 95% interval |
-| `open.end.gap_high` | -0.03 points | -0.000275116 | `ahead.run` | average miss less the benchmark's, with a 95% interval |
-| `open.end.gap_low` | -0.28 points | -0.00276366 | `ahead.run` | average miss less the benchmark's, with a 95% interval |
-| `open.end.miss` | 0.24 points | 0.00237846 | `ahead.run` | average miss at the end, points of the pool |
+| `open.end.gap` | -0.13 points | -0.0012589 | `ahead.run` | average miss less the benchmark's, with a 95% interval |
+| `open.end.gap_high` | -0.03 points | -0.000276204 | `ahead.run` | average miss less the benchmark's, with a 95% interval |
+| `open.end.gap_low` | -0.28 points | -0.00276041 | `ahead.run` | average miss less the benchmark's, with a 95% interval |
+| `open.end.miss` | 0.24 points | 0.00238071 | `ahead.run` | average miss at the end, points of the pool |
+| `open.end.near-prime.forecasts` | 6 | 6 | `ahead.run` | forecasts scored at the end, near-prime deals |
+| `open.end.near-prime.short_by` | -65% | -0.651702 | `ahead.run` | share of the losses still to come that the forecasts left out |
+| `open.end.prime.forecasts` | 256 | 256 | `ahead.run` | forecasts scored at the end, prime deals |
+| `open.end.prime.short_by` | 39% | 0.393376 | `ahead.run` | share of the losses still to come that the forecasts left out |
+| `open.end.subprime.forecasts` | 94 | 94 | `ahead.run` | forecasts scored at the end, subprime deals |
+| `open.end.subprime.short_by` | 38% | 0.380157 | `ahead.run` | share of the losses still to come that the forecasts left out |
 | `open.files.deals` | 247 | 247 | `live.against` | open deals forecast twice: from the weekly job's small files, and from every loan file |
-| `open.files.typical` | 0.006 points | 5.79143e-05 | `live.against` | average difference |
-| `open.files.worst` | 0.12 points | 0.00117679 | `live.against` | largest difference between the two, at any number of months ahead |
+| `open.files.typical` | 0.005 points | 5.16626e-05 | `live.against` | average difference |
+| `open.files.worst` | 0.12 points | 0.00120251 | `live.against` | largest difference between the two, at any number of months ahead |
 | `open.held.end.above` | 24% | 0.241573 | `ahead.run` | losses came in above it |
 | `open.held.end.forecasts` | 356 | 356 | `ahead.run` | forecasts checked |
 | `open.held.end.share` | 76% | 0.758427 | `ahead.run` | forecasts since 2024 whose losses fell inside a range drawn only from what was known on their day |
-| `open.held.month12.above` | 20% | 0.195489 | `ahead.run` | losses came in above it |
+| `open.held.month12.above` | 20% | 0.196742 | `ahead.run` | losses came in above it |
 | `open.held.month12.forecasts` | 798 | 798 | `ahead.run` | forecasts checked |
-| `open.held.month12.share` | 80% | 0.804511 | `ahead.run` | forecasts since 2024 whose losses fell inside a range drawn only from what was known on their day |
+| `open.held.month12.share` | 80% | 0.803258 | `ahead.run` | forecasts since 2024 whose losses fell inside a range drawn only from what was known on their day |
 | `open.held.month24.above` | 31% | 0.312397 | `ahead.run` | losses came in above it |
 | `open.held.month24.forecasts` | 605 | 605 | `ahead.run` | forecasts checked |
 | `open.held.month24.share` | 69% | 0.687603 | `ahead.run` | forecasts since 2024 whose losses fell inside a range drawn only from what was known on their day |
 | `open.month12.actual` | 4.11% | 0.0411305 | `ahead.run` | average actual net loss |
 | `open.month12.benchmark` | 0.46 points | 0.00458371 | `ahead.run` | the development factor's average miss |
-| `open.month12.bias` | -0.27 points | -0.00266557 | `ahead.run` | average forecast less actual |
-| `open.month12.bias_size` | 0.27 points | 0.00266557 | `ahead.run` | the same without its sign |
+| `open.month12.bias` | -0.27 points | -0.00265473 | `ahead.run` | average forecast less actual |
+| `open.month12.bias_size` | 0.27 points | 0.00265473 | `ahead.run` | the same without its sign |
 | `open.month12.deals` | 271 | 271 | `ahead.run` | deals among them |
 | `open.month12.forecasts` | 798 | 798 | `ahead.run` | forecasts scored 12 months later |
-| `open.month12.gap` | -0.11 points | -0.00112111 | `ahead.run` | average miss less the benchmark's, with a 95% interval |
-| `open.month12.gap_high` | -0.003 points | -3.37165e-05 | `ahead.run` | average miss less the benchmark's, with a 95% interval |
-| `open.month12.gap_low` | -0.25 points | -0.00253164 | `ahead.run` | average miss less the benchmark's, with a 95% interval |
-| `open.month12.miss` | 0.35 points | 0.0034626 | `ahead.run` | average miss 12 months later, points of the pool |
+| `open.month12.gap` | -0.11 points | -0.00112446 | `ahead.run` | average miss less the benchmark's, with a 95% interval |
+| `open.month12.gap_high` | -0.003 points | -3.43909e-05 | `ahead.run` | average miss less the benchmark's, with a 95% interval |
+| `open.month12.gap_low` | -0.25 points | -0.0025304 | `ahead.run` | average miss less the benchmark's, with a 95% interval |
+| `open.month12.miss` | 0.35 points | 0.00345925 | `ahead.run` | average miss 12 months later, points of the pool |
+| `open.month12.near-prime.forecasts` | 10 | 10 | `ahead.run` | forecasts scored 12 months later, near-prime deals |
+| `open.month12.near-prime.short_by` | 11% | 0.105079 | `ahead.run` | share of the losses still to come that the forecasts left out |
+| `open.month12.prime.forecasts` | 537 | 537 | `ahead.run` | forecasts scored 12 months later, prime deals |
+| `open.month12.prime.short_by` | 41% | 0.414917 | `ahead.run` | share of the losses still to come that the forecasts left out |
+| `open.month12.subprime.forecasts` | 251 | 251 | `ahead.run` | forecasts scored 12 months later, subprime deals |
+| `open.month12.subprime.short_by` | 18% | 0.175433 | `ahead.run` | share of the losses still to come that the forecasts left out |
 | `open.month24.actual` | 4.18% | 0.0417637 | `ahead.run` | average actual net loss |
 | `open.month24.benchmark` | 0.72 points | 0.00715964 | `ahead.run` | the development factor's average miss |
-| `open.month24.bias` | -0.57 points | -0.00572146 | `ahead.run` | average forecast less actual |
-| `open.month24.bias_size` | 0.57 points | 0.00572146 | `ahead.run` | the same without its sign |
+| `open.month24.bias` | -0.57 points | -0.00574016 | `ahead.run` | average forecast less actual |
+| `open.month24.bias_size` | 0.57 points | 0.00574016 | `ahead.run` | the same without its sign |
 | `open.month24.deals` | 234 | 234 | `ahead.run` | deals among them |
 | `open.month24.forecasts` | 605 | 605 | `ahead.run` | forecasts scored 24 months later |
-| `open.month24.gap` | -0.10 points | -0.000986706 | `ahead.run` | average miss less the benchmark's, with a 95% interval |
-| `open.month24.gap_high` | +0.03 points | 0.000331894 | `ahead.run` | average miss less the benchmark's, with a 95% interval |
-| `open.month24.gap_low` | -0.24 points | -0.00242938 | `ahead.run` | average miss less the benchmark's, with a 95% interval |
-| `open.month24.miss` | 0.62 points | 0.00617294 | `ahead.run` | average miss 24 months later, points of the pool |
+| `open.month24.gap` | -0.10 points | -0.000969488 | `ahead.run` | average miss less the benchmark's, with a 95% interval |
+| `open.month24.gap_high` | +0.04 points | 0.000357246 | `ahead.run` | average miss less the benchmark's, with a 95% interval |
+| `open.month24.gap_low` | -0.24 points | -0.00239891 | `ahead.run` | average miss less the benchmark's, with a 95% interval |
+| `open.month24.miss` | 0.62 points | 0.00619015 | `ahead.run` | average miss 24 months later, points of the pool |
+| `open.month24.near-prime.forecasts` | 8 | 8 | `ahead.run` | forecasts scored 24 months later, near-prime deals |
+| `open.month24.near-prime.short_by` | 10% | 0.0972954 | `ahead.run` | share of the losses still to come that the forecasts left out |
+| `open.month24.prime.forecasts` | 420 | 420 | `ahead.run` | forecasts scored 24 months later, prime deals |
+| `open.month24.prime.short_by` | 48% | 0.479185 | `ahead.run` | share of the losses still to come that the forecasts left out |
+| `open.month24.subprime.forecasts` | 177 | 177 | `ahead.run` | forecasts scored 24 months later, subprime deals |
+| `open.month24.subprime.short_by` | 32% | 0.317675 | `ahead.run` | share of the losses still to come that the forecasts left out |
 | `open.settings.deal` | 0.75 | 0.75 | `ahead.run` | weight on the deal's own ratio |
 | `open.settings.lender` | 1.00 | 1 | `ahead.run` | weight on the lender's ratio to the table |
 | `open.settings.window` | 48 | 48 | `ahead.run` | months of start dates the loss table looks back over |
-| `open.spread.end.first_year.high` | 1.30 | 1.30303 | `ahead.run` | high end of the range for deals in their first year |
-| `open.spread.end.first_year.low` | -0.64 | -0.638879 | `ahead.run` | low end of the range for deals in their first year: the miss, over the losses still to come plus 0.1 points |
-| `open.spread.end.later.high` | 0.97 | 0.968372 | `ahead.run` | high end of the range for older deals |
-| `open.spread.end.later.low` | -0.91 | -0.914792 | `ahead.run` | low end of the range for older deals: the miss, over the losses still to come plus 0.1 points |
-| `open.spread.month12.first_year.high` | 0.99 | 0.985307 | `ahead.run` | high end of the range for deals in their first year |
-| `open.spread.month12.first_year.low` | -0.47 | -0.466526 | `ahead.run` | low end of the range for deals in their first year: the miss, over the losses still to come plus 0.1 points |
-| `open.spread.month12.later.high` | 1.04 | 1.04492 | `ahead.run` | high end of the range for older deals |
-| `open.spread.month12.later.low` | -0.71 | -0.707595 | `ahead.run` | low end of the range for older deals: the miss, over the losses still to come plus 0.1 points |
-| `open.spread.month24.first_year.high` | 1.53 | 1.53044 | `ahead.run` | high end of the range for deals in their first year |
-| `open.spread.month24.first_year.low` | -0.60 | -0.59795 | `ahead.run` | low end of the range for deals in their first year: the miss, over the losses still to come plus 0.1 points |
-| `open.spread.month24.later.high` | 1.33 | 1.32789 | `ahead.run` | high end of the range for older deals |
-| `open.spread.month24.later.low` | -0.87 | -0.874727 | `ahead.run` | low end of the range for older deals: the miss, over the losses still to come plus 0.1 points |
+| `open.spread.end.first_year.high` | 1.30 | 1.3038 | `ahead.run` | high end of the range for deals in their first year |
+| `open.spread.end.first_year.low` | -0.64 | -0.6393 | `ahead.run` | low end of the range for deals in their first year: the miss, over the losses still to come plus 0.1 points |
+| `open.spread.end.later.high` | 1.00 | 0.996664 | `ahead.run` | high end of the range for older deals |
+| `open.spread.end.later.low` | -0.92 | -0.915533 | `ahead.run` | low end of the range for older deals: the miss, over the losses still to come plus 0.1 points |
+| `open.spread.month12.first_year.high` | 0.98 | 0.98117 | `ahead.run` | high end of the range for deals in their first year |
+| `open.spread.month12.first_year.low` | -0.46 | -0.4646 | `ahead.run` | low end of the range for deals in their first year: the miss, over the losses still to come plus 0.1 points |
+| `open.spread.month12.later.high` | 1.02 | 1.02054 | `ahead.run` | high end of the range for older deals |
+| `open.spread.month12.later.low` | -0.71 | -0.709431 | `ahead.run` | low end of the range for older deals: the miss, over the losses still to come plus 0.1 points |
+| `open.spread.month24.first_year.high` | 1.52 | 1.5223 | `ahead.run` | high end of the range for deals in their first year |
+| `open.spread.month24.first_year.low` | -0.60 | -0.596344 | `ahead.run` | low end of the range for deals in their first year: the miss, over the losses still to come plus 0.1 points |
+| `open.spread.month24.later.high` | 1.43 | 1.42699 | `ahead.run` | high end of the range for older deals |
+| `open.spread.month24.later.low` | -0.88 | -0.875373 | `ahead.run` | low end of the range for older deals: the miss, over the losses still to come plus 0.1 points |
 
 
 ## plan
@@ -2107,9 +2977,9 @@ Changes to the analysis plan.
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `plan.changes` | 50 | 50 | `docs/plan.md` | changes to the plan |
-| `plan.changes_after` | 29 | 29 | `docs/plan.md` | changes made after a trial run or a result |
-| `plan.changes_full` | 15 | 15 | `docs/plan.md` | changes made after the full result |
+| `plan.changes` | 61 | 61 | `docs/plan.md` | changes to the plan |
+| `plan.changes_after` | 40 | 40 | `docs/plan.md` | changes made after a trial run or a result |
+| `plan.changes_full` | 26 | 26 | `docs/plan.md` | changes made after the full result |
 | `plan.changes_trial` | 14 | 14 | `docs/plan.md` | changes made after a trial run on part of the data, before the full result |
 
 
@@ -2119,7 +2989,7 @@ The Power BI report.
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `powerbi.all.against_published` | 61.4% | 0.61422 | `powerbi.figures` | Lenders page of the Power BI report: Loss against plan |
+| `powerbi.all.against_published` | 60.9% | 0.608851 | `powerbi.figures` | Lenders page of the Power BI report: Loss against published |
 | `powerbi.all.late_60` | 2.35% | 0.0235301 | `powerbi.figures` | Overview page of the Power BI report: 60+ days late |
 | `powerbi.all.late_60_change` | -0.04 | -0.0443813 | `powerbi.figures` | Overview page of the Power BI report: Change in 60+ days late |
 | `powerbi.all.late_60_year_earlier` | 2.40% | 0.0239739 | `powerbi.figures` | Overview page of the Power BI report: 60+ days late a year earlier |
@@ -2127,267 +2997,268 @@ The Power BI report.
 | `powerbi.all.net_loss_12_months_before` | $3.8 billion | 3.76566e+09 | `powerbi.figures` | Overview page of the Power BI report: Net loss in the 12 months before |
 | `powerbi.all.net_loss_change` | +9.0% | 0.0899948 | `powerbi.figures` | Overview page of the Power BI report: Change in net loss |
 | `powerbi.all.net_loss_share` | 3.0% | 0.0299069 | `powerbi.figures` | Overview page of the Power BI report: Net loss rate |
+| `powerbi.all.published_deals` | 292 | 292 | `powerbi.figures` | Lenders page of the Power BI report: Deals set against published |
 | `powerbi.all.rate` | 8.3% | 0.0828699 | `powerbi.figures` | Overview page of the Power BI report: Average rate |
-| `powerbi.all.recovery_rate` | 46.8% | 0.467834 | `powerbi.figures` | Lenders page of the Power BI report: Recovery rate |
+| `powerbi.all.recovery_rate` | 47.7% | 0.476802 | `powerbi.figures` | Lenders page of the Power BI report: Recovery rate |
 | `powerbi.kind.Near-prime.late_60` | 2.84% | 0.0283668 | `powerbi.figures` | Overview page of the Power BI report: 60+ days late |
 | `powerbi.kind.Prime.late_60` | 0.48% | 0.00478648 | `powerbi.figures` | Overview page of the Power BI report: 60+ days late |
 | `powerbi.kind.Subprime.late_60` | 7.63% | 0.0763453 | `powerbi.figures` | Overview page of the Power BI report: 60+ days late |
 
 ### powerbi.deal
 
-- `.against_published`: One deal page of the Power BI report: Loss against plan, from `powerbi.figures`
+- `.against_published`: One deal page of the Power BI report: Loss against published, from `powerbi.figures`
 - `.published_by_now`: One deal page of the Power BI report: Published loss by now, from `powerbi.figures`
 - `.recovery_rate`: One deal page of the Power BI report: Recovery rate, from `powerbi.figures`
 
 | `powerbi.deal.` | `.against_published` | `.published_by_now` | `.recovery_rate` |
 |---|---|---|---|
-| americredit-2017-1 | 72.6% | 11.0% | 46.3% |
-| americredit-2017-2 | 73.2% | 11.0% | 47.5% |
-| americredit-2017-3 | 71.8% | 11.0% | 48.4% |
-| americredit-2017-4 | 58.8% | 11.0% | 50.2% |
-| americredit-2018-1 | 50.5% | 11.0% | 50.4% |
-| americredit-2018-2 | 50.7% | 11.0% | 52.2% |
-| americredit-2018-3 | 49.9% | 11.0% | 53.0% |
-| americredit-2019-1 | 45.8% | 11.0% | 53.1% |
-| americredit-2019-2 | 46.2% | 11.0% | 54.7% |
-| americredit-2019-3 | 38.0% | 11.0% | 56.7% |
-| americredit-2020-1 | 30.7% | 11.0% | 57.5% |
-| americredit-2020-2 | 25.0% | 11.0% | 59.3% |
-| americredit-2020-3 | 26.1% | 11.0% | 58.6% |
-| americredit-2021-1 | 26.1% | 11.0% | 56.6% |
-| americredit-2021-2 | 38.6% | 11.0% | 54.0% |
-| americredit-2021-3 | 45.3% | 11.0% | 48.9% |
-| americredit-2022-1 | 52.7% | 11.0% | 44.9% |
-| americredit-2022-2 | 74.6% | 11.0% | 42.0% |
-| americredit-2023-1 | 77.3% | 10.6% | 39.2% |
-| americredit-2023-2 | 79.0% | 9.8% | 40.7% |
-| americredit-2024-1 | 86.1% | 8.2% | 39.7% |
-| bmw-2018-a | 24.0% | 0.8% | 5.0% |
-| bmw-2019-a | 8.1% | 0.9% | 13.7% |
-| bmw-2020-a | 2.4% | 0.9% | 19.3% |
-| bmw-2022-a | 11.9% | 0.9% | 10.4% |
-| bmw-2023-a | 22.8% | 0.9% | 10.0% |
-| bmw-2024-a | 19.2% | 0.9% | 10.6% |
-| bmw-2025-a | 17.6% | 0.8% | 13.5% |
-| bmw-2026-a | -4.4% | 0.1% | 161.8% |
-| bridgecrest-2023-1 | 131.8% | 21.1% | 31.9% |
-| bridgecrest-2024-1 | 126.2% | 22.1% | 31.7% |
-| bridgecrest-2024-2 | 114.3% | 21.2% | 33.3% |
-| bridgecrest-2024-3 | 108.5% | 19.8% | 31.5% |
-| bridgecrest-2024-4 | 102.4% | 18.6% | 31.8% |
-| bridgecrest-2025-1 | 101.7% | 16.7% | 31.1% |
-| bridgecrest-2025-2 | 108.9% | 12.0% | 32.0% |
-| bridgecrest-2025-3 | 114.1% | 10.4% | 32.3% |
-| bridgecrest-2025-4 | 112.9% | 8.0% | 31.5% |
-| bridgecrest-2026-1 | 107.1% | 6.0% | 32.3% |
-| bridgecrest-2026-2 | 133.9% | 3.5% | 29.3% |
-| bridgecrest-2026-3 | 262.1% | 0.9% | 24.0% |
-| bridgecrest-2026-4 |  | 0.0% | 20.8% |
-| california-republic-2017-1 |  |  | 49.3% |
-| california-republic-2018-1 |  |  | 54.8% |
-| capital-one-2019-1 |  |  | 73.4% |
-| capital-one-2019-2 |  |  | 73.1% |
-| capital-one-2020-1 |  |  | 77.5% |
-| capital-one-2021-1 |  |  | 63.2% |
-| capital-one-2022-1 |  |  | 61.8% |
-| capital-one-2022-2 |  |  | 62.1% |
-| capital-one-2023-1 |  |  | 62.2% |
-| capital-one-2023-2 |  |  | 62.1% |
-| capital-one-2024-1 |  |  | 56.0% |
-| capital-one-2025-1 |  |  | 47.8% |
-| capital-one-2026-1 |  |  | 16.2% |
-| carmax-2017-1 | 95.1% | 2.2% | 45.9% |
-| carmax-2017-2 | 88.1% | 2.2% | 47.1% |
-| carmax-2017-3 | 84.2% | 2.2% | 48.8% |
-| carmax-2017-4 | 74.8% | 2.2% | 49.7% |
-| carmax-2018-1 | 72.2% | 2.2% | 49.7% |
-| carmax-2018-2 | 75.8% | 2.2% | 50.1% |
-| carmax-2018-3 | 77.1% | 2.3% | 49.8% |
-| carmax-2018-4 | 73.0% | 2.2% | 50.4% |
-| carmax-2019-1 | 74.1% | 2.2% | 49.0% |
-| carmax-2019-2 | 67.0% | 2.2% | 51.0% |
-| carmax-2019-3 | 62.1% | 2.2% | 51.8% |
-| carmax-2019-4 | 58.5% | 2.3% | 52.7% |
-| carmax-2020-1 | 54.7% | 2.2% | 52.4% |
-| carmax-2020-2 | 33.4% | 2.9% | 53.3% |
-| carmax-2020-3 | 41.6% | 2.7% | 50.3% |
-| carmax-2020-4 | 38.9% | 2.7% | 52.0% |
-| carmax-2021-1 | 53.3% | 2.7% | 49.2% |
-| carmax-2021-2 | 57.8% | 2.4% | 46.4% |
-| carmax-2021-3 | 98.8% | 2.2% | 47.1% |
-| carmax-2021-4 | 114.1% | 2.2% | 44.2% |
-| carmax-2022-1 | 119.5% | 2.2% | 43.8% |
-| carmax-2022-2 | 127.0% | 2.2% | 41.6% |
-| carmax-2022-3 | 151.3% | 2.2% | 39.9% |
-| carmax-2022-4 | 154.7% | 2.3% | 39.5% |
-| carmax-2023-1 | 161.4% | 2.2% | 40.0% |
-| carmax-2023-2 | 156.5% | 2.2% | 40.3% |
-| carmax-2023-3 | 172.9% | 2.1% | 38.5% |
-| carmax-2023-4 | 172.8% | 2.0% | 38.0% |
-| carmax-2024-1 | 158.2% | 1.9% | 37.7% |
-| carmax-2024-2 | 158.8% | 1.8% | 38.5% |
-| carmax-2024-3 | 137.5% | 0.9% | 41.2% |
-| carmax-2024-4 | 115.6% | 0.8% | 41.8% |
-| carmax-2025-1 | 82.9% | 0.7% | 42.0% |
-| carmax-2025-2 | 117.7% | 0.6% | 39.9% |
-| carmax-2025-3 | 127.1% | 0.5% | 37.3% |
-| carmax-2025-4 | 137.4% | 0.4% | 38.1% |
-| carmax-2026-1 | 122.6% | 0.3% | 36.5% |
-| carmax-2026-2 | 118.5% | 0.2% | 28.0% |
-| carmax-2026-3 | 110.8% | 0.1% | 21.2% |
-| carmax-2026-4 | 2.7% | 0.0% | 75.8% |
-| carmax-select-2024-a | 133.3% | 6.8% | 35.6% |
+| americredit-2017-1 | 72.6% | 11.0% | 47.1% |
+| americredit-2017-2 | 73.2% | 11.0% | 48.1% |
+| americredit-2017-3 | 71.8% | 11.0% | 49.1% |
+| americredit-2017-4 | 58.8% | 11.0% | 50.8% |
+| americredit-2018-1 | 50.5% | 11.0% | 51.1% |
+| americredit-2018-2 | 50.7% | 11.0% | 53.0% |
+| americredit-2018-3 | 49.9% | 11.0% | 53.7% |
+| americredit-2019-1 | 45.8% | 11.0% | 53.8% |
+| americredit-2019-2 | 46.2% | 11.0% | 55.3% |
+| americredit-2019-3 | 38.0% | 11.0% | 57.3% |
+| americredit-2020-1 | 30.7% | 11.0% | 58.0% |
+| americredit-2020-2 | 25.0% | 11.0% | 59.8% |
+| americredit-2020-3 | 26.1% | 11.0% | 59.0% |
+| americredit-2021-1 | 26.1% | 11.0% | 57.0% |
+| americredit-2021-2 | 38.6% | 11.0% | 54.4% |
+| americredit-2021-3 | 45.3% | 11.0% | 49.5% |
+| americredit-2022-1 | 52.7% | 11.0% | 45.6% |
+| americredit-2022-2 | 74.6% | 11.0% | 42.9% |
+| americredit-2023-1 | 77.3% | 10.6% | 40.0% |
+| americredit-2023-2 | 79.0% | 9.8% | 41.7% |
+| americredit-2024-1 | 86.1% | 8.2% | 40.6% |
+| bmw-2018-a | 24.0% | 0.8% | 57.6% |
+| bmw-2019-a | 8.1% | 0.9% | 69.0% |
+| bmw-2020-a | 2.4% | 0.9% | 81.9% |
+| bmw-2022-a | 11.9% | 0.9% | 65.1% |
+| bmw-2023-a | 22.8% | 0.9% | 68.9% |
+| bmw-2024-a | 19.2% | 0.9% | 66.9% |
+| bmw-2025-a | 17.6% | 0.8% | 70.0% |
+| bmw-2026-a |  | 0.1% | 115.5% |
+| bridgecrest-2023-1 | 131.8% | 21.1% | 32.6% |
+| bridgecrest-2024-1 | 126.2% | 22.1% | 32.3% |
+| bridgecrest-2024-2 | 114.3% | 21.2% | 33.9% |
+| bridgecrest-2024-3 | 108.5% | 19.8% | 32.2% |
+| bridgecrest-2024-4 | 102.4% | 18.6% | 32.5% |
+| bridgecrest-2025-1 | 101.7% | 16.7% | 31.8% |
+| bridgecrest-2025-2 | 108.9% | 12.0% | 32.7% |
+| bridgecrest-2025-3 | 114.1% | 10.4% | 33.0% |
+| bridgecrest-2025-4 | 112.9% | 8.0% | 32.5% |
+| bridgecrest-2026-1 |  | 6.0% | 33.2% |
+| bridgecrest-2026-2 |  | 3.5% | 30.4% |
+| bridgecrest-2026-3 |  | 0.9% | 25.3% |
+| bridgecrest-2026-4 |  | 0.0% | 21.6% |
+| california-republic-2017-1 |  |  | 49.8% |
+| california-republic-2018-1 |  |  | 55.4% |
+| capital-one-2019-1 |  |  | 83.2% |
+| capital-one-2019-2 |  |  | 83.5% |
+| capital-one-2020-1 |  |  | 86.3% |
+| capital-one-2021-1 |  |  | 71.0% |
+| capital-one-2022-1 |  |  | 72.9% |
+| capital-one-2022-2 |  |  | 73.8% |
+| capital-one-2023-1 |  |  | 76.7% |
+| capital-one-2023-2 |  |  | 79.0% |
+| capital-one-2024-1 |  |  | 77.3% |
+| capital-one-2025-1 |  |  | 74.2% |
+| capital-one-2026-1 |  |  | 67.8% |
+| carmax-2017-1 | 95.1% | 2.2% | 46.4% |
+| carmax-2017-2 | 85.5% | 2.3% | 47.6% |
+| carmax-2017-3 | 81.5% | 2.3% | 49.1% |
+| carmax-2017-4 | 74.8% | 2.2% | 50.0% |
+| carmax-2018-1 | 70.0% | 2.3% | 50.1% |
+| carmax-2018-2 | 73.0% | 2.3% | 50.5% |
+| carmax-2018-3 | 74.6% | 2.3% | 50.0% |
+| carmax-2018-4 | 70.6% | 2.3% | 50.6% |
+| carmax-2019-1 | 71.8% | 2.3% | 49.3% |
+| carmax-2019-2 | 64.6% | 2.3% | 51.3% |
+| carmax-2019-3 | 59.9% | 2.3% | 52.0% |
+| carmax-2019-4 | 56.7% | 2.3% | 52.9% |
+| carmax-2020-1 | 53.0% | 2.3% | 52.6% |
+| carmax-2020-2 | 32.2% | 3.0% | 53.4% |
+| carmax-2020-3 | 40.1% | 2.9% | 50.5% |
+| carmax-2020-4 | 37.7% | 2.8% | 52.1% |
+| carmax-2021-1 | 51.5% | 2.8% | 49.3% |
+| carmax-2021-2 | 55.7% | 2.5% | 46.5% |
+| carmax-2021-3 | 96.7% | 2.2% | 47.2% |
+| carmax-2021-4 | 112.0% | 2.2% | 44.2% |
+| carmax-2022-1 | 117.0% | 2.2% | 43.7% |
+| carmax-2022-2 | 122.7% | 2.3% | 41.6% |
+| carmax-2022-3 | 146.8% | 2.3% | 40.0% |
+| carmax-2022-4 | 151.1% | 2.3% | 39.6% |
+| carmax-2023-1 | 155.5% | 2.3% | 40.0% |
+| carmax-2023-2 | 150.5% | 2.3% | 40.3% |
+| carmax-2023-3 | 166.0% | 2.2% | 38.5% |
+| carmax-2023-4 | 163.3% | 2.1% | 38.3% |
+| carmax-2024-1 | 146.9% | 2.0% | 37.7% |
+| carmax-2024-2 | 146.6% | 2.0% | 38.6% |
+| carmax-2024-3 | 126.0% | 0.9% | 41.8% |
+| carmax-2024-4 | 102.5% | 0.9% | 42.0% |
+| carmax-2025-1 | 71.6% | 0.8% | 42.4% |
+| carmax-2025-2 | 98.8% | 0.8% | 40.5% |
+| carmax-2025-3 | 103.3% | 0.6% | 37.4% |
+| carmax-2025-4 | 109.4% | 0.5% | 38.1% |
+| carmax-2026-1 |  | 0.3% | 37.0% |
+| carmax-2026-2 |  | 0.3% | 28.0% |
+| carmax-2026-3 |  | 0.2% | 21.2% |
+| carmax-2026-4 |  | 0.1% | 75.8% |
+| carmax-select-2024-a | 133.3% | 6.8% | 35.7% |
 | carmax-select-2025-a | 115.2% | 4.8% | 34.9% |
 | carmax-select-2025-b |  |  | 34.0% |
-| carmax-select-2026-a | 132.1% | 1.8% | 27.0% |
+| carmax-select-2026-a |  | 2.2% | 27.0% |
 | carmax-select-2026-b |  |  | 20.6% |
-| carmax-select-2026-c | 11.6% | 0.4% | 30.6% |
-| carvana-2020-p1 |  |  | 45.6% |
-| carvana-2021-n1 |  |  | 40.4% |
-| carvana-2021-n2 |  |  | 38.7% |
-| carvana-2021-n3 |  |  | 33.3% |
-| carvana-2021-n4 |  |  | 30.7% |
-| carvana-2021-p1 |  |  | 46.9% |
-| carvana-2021-p2 |  |  | 46.7% |
-| carvana-2021-p3 |  |  | 41.7% |
-| carvana-2021-p4 |  |  | 38.9% |
-| carvana-2022-p1 |  |  | 38.3% |
-| carvana-2022-p2 |  |  | 35.8% |
-| carvana-2022-p3 |  |  | 31.2% |
-| carvana-2024-p2 |  |  | 39.1% |
-| carvana-2024-p3 |  |  | 37.3% |
-| carvana-2024-p4 |  |  | 38.6% |
-| carvana-2025-p1 |  |  | 34.9% |
-| carvana-2025-p2 |  |  | 32.3% |
-| carvana-2025-p3 |  |  | 33.8% |
-| carvana-2025-p4 |  |  | 25.3% |
-| carvana-2026-p1 |  |  | 27.9% |
-| carvana-2026-p2 |  |  | 12.8% |
-| carvana-2026-p3 |  |  | 19.2% |
-| drive-2017-1 | 64.7% | 24.9% | 48.9% |
-| drive-2017-2 | 61.1% | 25.3% | 50.5% |
-| drive-2017-3 | 60.1% | 24.7% | 49.6% |
-| drive-2018-1 | 49.9% | 24.9% | 53.3% |
-| drive-2018-2 | 50.5% | 25.3% | 55.0% |
-| drive-2018-3 | 52.0% | 25.3% | 55.2% |
-| drive-2018-4 | 49.4% | 24.9% | 55.0% |
-| drive-2018-5 | 45.9% | 25.1% | 56.7% |
-| drive-2019-1 | 41.6% | 24.9% | 57.4% |
-| drive-2019-2 | 39.3% | 25.3% | 60.0% |
-| drive-2019-3 | 36.0% | 25.3% | 60.2% |
+| carmax-select-2026-c |  | 0.7% | 30.4% |
+| carvana-2020-p1 |  |  | 45.3% |
+| carvana-2021-n1 |  |  | 40.8% |
+| carvana-2021-n2 |  |  | 39.2% |
+| carvana-2021-n3 |  |  | 33.9% |
+| carvana-2021-n4 |  |  | 31.1% |
+| carvana-2021-p1 |  |  | 47.3% |
+| carvana-2021-p2 |  |  | 47.0% |
+| carvana-2021-p3 |  |  | 42.2% |
+| carvana-2021-p4 |  |  | 39.4% |
+| carvana-2022-p1 |  |  | 39.0% |
+| carvana-2022-p2 |  |  | 36.5% |
+| carvana-2022-p3 |  |  | 31.9% |
+| carvana-2024-p2 |  |  | 39.8% |
+| carvana-2024-p3 |  |  | 37.8% |
+| carvana-2024-p4 |  |  | 39.4% |
+| carvana-2025-p1 |  |  | 35.5% |
+| carvana-2025-p2 |  |  | 33.0% |
+| carvana-2025-p3 |  |  | 34.9% |
+| carvana-2025-p4 |  |  | 26.2% |
+| carvana-2026-p1 |  |  | 29.4% |
+| carvana-2026-p2 |  |  | 13.3% |
+| carvana-2026-p3 |  |  | 20.5% |
+| drive-2017-1 | 64.7% | 24.9% | 48.4% |
+| drive-2017-2 | 61.1% | 25.3% | 50.2% |
+| drive-2017-3 | 60.1% | 24.7% | 49.2% |
+| drive-2018-1 | 49.9% | 24.9% | 52.9% |
+| drive-2018-2 | 50.5% | 25.3% | 54.7% |
+| drive-2018-3 | 52.0% | 25.3% | 55.0% |
+| drive-2018-4 | 49.4% | 24.9% | 54.8% |
+| drive-2018-5 | 45.9% | 25.1% | 56.5% |
+| drive-2019-1 | 41.6% | 24.9% | 57.2% |
+| drive-2019-2 | 39.3% | 25.3% | 59.9% |
+| drive-2019-3 | 36.0% | 25.3% | 60.1% |
 | drive-2019-4 | 36.1% | 23.3% | 60.1% |
-| drive-2020-1 | 36.0% | 23.4% | 58.1% |
-| drive-2020-2 | 23.4% | 26.5% | 59.8% |
-| drive-2021-1 | 31.4% | 26.5% | 56.2% |
-| drive-2021-2 | 50.0% | 23.3% | 51.8% |
-| drive-2021-3 | 66.8% | 22.7% | 48.7% |
-| drive-2024-1 | 69.5% | 18.3% | 43.7% |
+| drive-2020-1 | 36.0% | 23.4% | 58.0% |
+| drive-2020-2 | 23.4% | 26.5% | 59.6% |
+| drive-2021-1 | 31.4% | 26.5% | 55.9% |
+| drive-2021-2 | 50.0% | 23.3% | 51.6% |
+| drive-2021-3 | 66.8% | 22.7% | 48.2% |
+| drive-2024-1 | 69.5% | 18.3% | 43.8% |
 | drive-2024-2 | 72.1% | 14.1% | 45.6% |
 | drive-2025-1 | 88.7% | 8.9% | 43.0% |
-| drive-2025-2 | 96.9% | 6.1% | 40.3% |
-| exeter-2020-3 | 56.0% | 23.0% | 43.6% |
-| exeter-2021-1 | 62.5% | 22.7% | 43.7% |
-| exeter-2021-2 | 84.7% | 20.8% | 43.0% |
-| exeter-2021-3 | 105.3% | 19.2% | 39.0% |
-| exeter-2021-4 |  |  | 35.6% |
-| exeter-2022-1 |  |  | 32.3% |
-| exeter-2022-2 |  |  | 31.7% |
-| exeter-2022-3 |  |  | 31.1% |
-| exeter-2022-4 |  |  | 30.3% |
-| exeter-2022-5 |  |  | 29.5% |
-| exeter-2022-6 |  |  | 30.2% |
-| exeter-2023-1 |  |  | 29.3% |
-| exeter-2023-2 |  |  | 30.0% |
-| exeter-2023-3 |  |  | 29.9% |
-| exeter-2023-4 |  |  | 29.8% |
-| exeter-2023-5 |  |  | 30.5% |
-| exeter-2024-1 |  |  | 31.4% |
-| exeter-2024-2 |  |  | 33.4% |
-| exeter-2024-3 |  |  | 34.9% |
-| exeter-2024-4 |  |  | 35.8% |
-| exeter-2024-5 |  |  | 37.6% |
-| exeter-2025-1 |  |  | 38.4% |
-| exeter-2025-2 |  |  | 37.2% |
-| exeter-2025-3 |  |  | 38.2% |
-| exeter-2025-4 |  |  | 38.9% |
-| exeter-2025-5 |  |  | 38.8% |
-| exeter-2026-1 |  |  | 37.1% |
-| exeter-2026-2 |  |  | 34.1% |
-| exeter-2026-3 |  |  | 26.0% |
-| exeter-2026-4 |  |  | 38.5% |
-| exeter-select-2025-1 |  |  | 40.5% |
-| exeter-select-2025-2 |  |  | 41.5% |
-| exeter-select-2025-3 |  |  | 39.7% |
-| exeter-select-2026-1 |  |  | 26.6% |
-| exeter-select-2026-2 |  |  | 34.2% |
-| fifth-third-2017-1 |  |  | 38.8% |
-| fifth-third-2019-1 |  |  | 42.6% |
-| fifth-third-2023-1 |  |  | 40.9% |
-| ford-2017-a | 75.1% | 1.0% | 21.2% |
-| ford-2017-b | 74.4% | 1.0% | 24.1% |
-| ford-2017-c | 64.8% | 1.0% | 23.4% |
-| ford-2018-a | 63.3% | 1.0% | 26.3% |
-| ford-2018-b | 60.2% | 1.0% | 27.9% |
-| ford-2019-a | 58.9% | 1.0% | 28.4% |
-| ford-2019-b | 57.4% | 0.9% | 33.2% |
-| ford-2019-c | 43.9% | 1.0% | 28.8% |
-| ford-2020-a | 22.8% | 1.3% | 33.2% |
-| ford-2020-b | 22.7% | 1.4% | 30.0% |
-| ford-2020-c | 31.2% | 1.2% | 27.8% |
-| ford-2021-a | 27.4% | 1.3% | 30.7% |
-| ford-2022-a | 43.5% | 0.9% | 29.8% |
-| ford-2022-b | 59.3% | 0.9% | 27.0% |
-| ford-2022-c | 81.5% | 0.9% | 20.7% |
-| ford-2022-d | 85.0% | 0.9% | 22.2% |
-| ford-2023-a | 84.9% | 1.0% | 20.8% |
-| ford-2023-b | 93.0% | 1.0% | 20.2% |
-| ford-2023-c | 99.2% | 0.8% | 15.3% |
-| ford-2024-a | 87.2% | 0.7% | 15.1% |
-| ford-2024-b | 106.0% | 0.6% | 16.7% |
-| ford-2024-c | 95.6% | 0.6% | 13.5% |
-| ford-2024-d | 108.8% | 0.6% | 15.2% |
-| ford-2025-a | 94.4% | 0.5% | 14.1% |
-| ford-2025-b | 97.3% | 0.3% | 6.1% |
-| ford-2025-c | 77.0% | 0.3% | 5.3% |
-| ford-2026-a | 76.6% | 0.1% | 1.4% |
-| ford-2026-b | 95.7% | 0.1% | 2.4% |
-| ford-2026-c | 38.7% | 0.0% | -0.6% |
-| gm-financial-2018-1 | 45.7% | 1.2% | 60.5% |
-| gm-financial-2018-2 | 45.2% | 1.2% | 62.0% |
-| gm-financial-2018-3 | 47.7% | 1.2% | 61.1% |
-| gm-financial-2018-4 | 39.2% | 1.2% | 62.2% |
-| gm-financial-2019-1 | 35.0% | 1.2% | 61.4% |
-| gm-financial-2019-2 | 36.7% | 1.2% | 62.6% |
-| gm-financial-2019-3 | 33.8% | 1.2% | 65.5% |
-| gm-financial-2019-4 | 31.5% | 1.2% | 62.7% |
-| gm-financial-2020-1 | 29.7% | 1.2% | 66.6% |
-| gm-financial-2020-2 | 27.7% | 1.2% | 65.7% |
-| gm-financial-2020-3 | 17.9% | 1.4% | 68.4% |
-| gm-financial-2020-4 | 18.1% | 1.4% | 70.2% |
-| gm-financial-2021-1 | 17.9% | 1.4% | 69.3% |
-| gm-financial-2021-2 | 22.4% | 1.4% | 64.2% |
-| gm-financial-2021-3 | 27.2% | 1.3% | 64.9% |
+| drive-2025-2 | 96.9% | 6.1% | 40.4% |
+| exeter-2020-3 | 56.0% | 23.0% | 44.6% |
+| exeter-2021-1 | 62.5% | 22.7% | 44.5% |
+| exeter-2021-2 | 84.7% | 20.8% | 43.7% |
+| exeter-2021-3 | 105.3% | 19.2% | 39.7% |
+| exeter-2021-4 |  |  | 36.5% |
+| exeter-2022-1 |  |  | 33.1% |
+| exeter-2022-2 |  |  | 32.5% |
+| exeter-2022-3 |  |  | 32.0% |
+| exeter-2022-4 |  |  | 31.3% |
+| exeter-2022-5 |  |  | 30.5% |
+| exeter-2022-6 |  |  | 31.2% |
+| exeter-2023-1 |  |  | 30.4% |
+| exeter-2023-2 |  |  | 30.7% |
+| exeter-2023-3 |  |  | 30.7% |
+| exeter-2023-4 |  |  | 30.6% |
+| exeter-2023-5 |  |  | 31.3% |
+| exeter-2024-1 |  |  | 32.1% |
+| exeter-2024-2 |  |  | 34.3% |
+| exeter-2024-3 |  |  | 35.6% |
+| exeter-2024-4 |  |  | 36.8% |
+| exeter-2024-5 |  |  | 38.4% |
+| exeter-2025-1 |  |  | 39.3% |
+| exeter-2025-2 |  |  | 38.2% |
+| exeter-2025-3 |  |  | 38.9% |
+| exeter-2025-4 |  |  | 39.6% |
+| exeter-2025-5 |  |  | 39.4% |
+| exeter-2026-1 |  |  | 37.8% |
+| exeter-2026-2 |  |  | 36.1% |
+| exeter-2026-3 |  |  | 27.2% |
+| exeter-2026-4 |  |  | 56.2% |
+| exeter-select-2025-1 |  |  | 41.4% |
+| exeter-select-2025-2 |  |  | 42.3% |
+| exeter-select-2025-3 |  |  | 40.6% |
+| exeter-select-2026-1 |  |  | 27.4% |
+| exeter-select-2026-2 |  |  | 40.5% |
+| fifth-third-2017-1 |  |  | 56.4% |
+| fifth-third-2019-1 |  |  | 54.6% |
+| fifth-third-2023-1 |  |  | 50.9% |
+| ford-2017-a | 75.1% | 1.0% | 60.3% |
+| ford-2017-b | 74.4% | 1.0% | 60.2% |
+| ford-2017-c | 64.8% | 1.0% | 62.0% |
+| ford-2018-a | 63.3% | 1.0% | 64.3% |
+| ford-2018-b | 60.2% | 1.0% | 64.9% |
+| ford-2019-a | 58.9% | 1.0% | 65.8% |
+| ford-2019-b | 57.4% | 0.9% | 67.7% |
+| ford-2019-c | 43.9% | 1.0% | 67.4% |
+| ford-2020-a | 22.8% | 1.3% | 69.4% |
+| ford-2020-b | 22.7% | 1.4% | 67.4% |
+| ford-2020-c | 31.2% | 1.2% | 68.1% |
+| ford-2021-a | 27.4% | 1.3% | 69.0% |
+| ford-2022-a | 43.5% | 0.9% | 65.8% |
+| ford-2022-b | 59.3% | 0.9% | 61.8% |
+| ford-2022-c | 81.5% | 0.9% | 58.0% |
+| ford-2022-d | 85.0% | 0.9% | 58.5% |
+| ford-2023-a | 84.9% | 1.0% | 59.5% |
+| ford-2023-b | 93.0% | 1.0% | 58.2% |
+| ford-2023-c | 99.2% | 0.8% | 58.5% |
+| ford-2024-a | 87.2% | 0.7% | 59.8% |
+| ford-2024-b | 106.0% | 0.6% | 59.0% |
+| ford-2024-c | 95.6% | 0.6% | 58.5% |
+| ford-2024-d | 108.8% | 0.6% | 57.8% |
+| ford-2025-a | 94.4% | 0.5% | 59.6% |
+| ford-2025-b | 97.3% | 0.3% | 57.6% |
+| ford-2025-c | 77.0% | 0.3% | 59.5% |
+| ford-2026-a |  | 0.1% | 59.5% |
+| ford-2026-b |  | 0.1% | 54.1% |
+| ford-2026-c |  | 0.0% | 49.8% |
+| gm-financial-2018-1 | 45.7% | 1.2% | 60.7% |
+| gm-financial-2018-2 | 45.2% | 1.2% | 62.4% |
+| gm-financial-2018-3 | 47.7% | 1.2% | 61.6% |
+| gm-financial-2018-4 | 39.2% | 1.2% | 62.9% |
+| gm-financial-2019-1 | 35.0% | 1.2% | 62.4% |
+| gm-financial-2019-2 | 36.7% | 1.2% | 63.1% |
+| gm-financial-2019-3 | 33.8% | 1.2% | 66.1% |
+| gm-financial-2019-4 | 31.5% | 1.2% | 63.6% |
+| gm-financial-2020-1 | 29.7% | 1.2% | 67.5% |
+| gm-financial-2020-2 | 27.7% | 1.2% | 66.5% |
+| gm-financial-2020-3 | 17.9% | 1.4% | 69.0% |
+| gm-financial-2020-4 | 18.1% | 1.4% | 70.7% |
+| gm-financial-2021-1 | 17.9% | 1.4% | 69.8% |
+| gm-financial-2021-2 | 22.4% | 1.4% | 64.4% |
+| gm-financial-2021-3 | 27.2% | 1.3% | 65.2% |
 | gm-financial-2021-4 | 29.3% | 1.2% | 61.7% |
-| gm-financial-2022-1 | 35.2% | 1.2% | 61.8% |
-| gm-financial-2022-2 | 43.7% | 1.2% | 56.5% |
-| gm-financial-2022-3 | 50.6% | 1.2% | 53.4% |
-| gm-financial-2022-4 | 57.7% | 1.2% | 53.8% |
-| gm-financial-2023-1 | 52.5% | 1.2% | 53.5% |
-| gm-financial-2023-2 | 50.8% | 1.2% | 52.8% |
-| gm-financial-2023-3 | 55.9% | 1.1% | 54.3% |
-| gm-financial-2023-4 | 57.1% | 1.1% | 53.7% |
-| gm-financial-2024-1 | 62.2% | 1.1% | 52.4% |
-| gm-financial-2024-2 | 57.7% | 1.0% | 56.9% |
-| gm-financial-2024-3 | 66.8% | 0.9% | 53.7% |
-| gm-financial-2024-4 | 65.8% | 0.9% | 54.5% |
-| gm-financial-2025-1 | 64.6% | 0.8% | 55.7% |
-| gm-financial-2025-2 | 69.6% | 0.7% | 56.0% |
-| gm-financial-2025-3 | 69.9% | 0.6% | 55.9% |
-| gm-financial-2025-4 | 66.2% | 0.4% | 54.7% |
-| gm-financial-2026-1 | 73.7% | 0.3% | 51.4% |
-| gm-financial-2026-2 | 72.2% | 0.2% | 52.3% |
-| gm-financial-2026-3 | 31.1% | 0.1% | 42.2% |
-| gm-financial-2026-4 | 6.9% | 0.1% | 48.2% |
+| gm-financial-2022-1 | 35.2% | 1.2% | 62.3% |
+| gm-financial-2022-2 | 43.7% | 1.2% | 57.3% |
+| gm-financial-2022-3 | 50.6% | 1.2% | 54.0% |
+| gm-financial-2022-4 | 57.7% | 1.2% | 55.1% |
+| gm-financial-2023-1 | 52.5% | 1.2% | 54.3% |
+| gm-financial-2023-2 | 50.8% | 1.2% | 53.6% |
+| gm-financial-2023-3 | 55.9% | 1.1% | 55.0% |
+| gm-financial-2023-4 | 57.1% | 1.1% | 54.5% |
+| gm-financial-2024-1 | 62.2% | 1.1% | 53.6% |
+| gm-financial-2024-2 | 57.7% | 1.0% | 57.5% |
+| gm-financial-2024-3 | 66.8% | 0.9% | 55.3% |
+| gm-financial-2024-4 | 65.8% | 0.9% | 55.5% |
+| gm-financial-2025-1 | 64.6% | 0.8% | 56.3% |
+| gm-financial-2025-2 | 69.6% | 0.7% | 56.7% |
+| gm-financial-2025-3 | 69.9% | 0.6% | 57.0% |
+| gm-financial-2025-4 | 66.2% | 0.4% | 55.8% |
+| gm-financial-2026-1 |  | 0.3% | 52.5% |
+| gm-financial-2026-2 |  | 0.2% | 53.2% |
+| gm-financial-2026-3 |  | 0.1% | 43.7% |
+| gm-financial-2026-4 |  | 0.1% | 48.2% |
 | honda-2017-1 |  |  | 64.3% |
 | honda-2017-2 |  |  | 63.3% |
 | honda-2017-3 |  |  | 66.6% |
@@ -2425,87 +3296,87 @@ The Power BI report.
 | honda-2026-2 |  |  | 57.2% |
 | honda-2026-3 |  |  | 44.3% |
 | honda-2026-4 |  |  | 58.6% |
-| hyundai-2017-a |  |  | 57.9% |
-| hyundai-2017-b |  |  | 60.6% |
-| hyundai-2018-a | 50.4% | 1.8% | 58.6% |
-| hyundai-2018-b | 46.3% | 1.6% | 58.2% |
-| hyundai-2019-a | 60.3% | 1.5% | 55.6% |
-| hyundai-2019-b | 55.5% | 1.5% | 57.5% |
-| hyundai-2020-a |  |  | 56.7% |
-| hyundai-2020-b | 38.6% | 2.0% | 61.1% |
-| hyundai-2020-c |  |  | 60.1% |
-| hyundai-2021-a | 36.9% | 1.8% | 61.0% |
-| hyundai-2021-b |  |  | 57.8% |
-| hyundai-2021-c | 55.6% | 1.8% | 55.9% |
-| hyundai-2022-a |  |  | 54.9% |
-| hyundai-2022-b | 56.9% | 1.5% | 54.6% |
-| hyundai-2022-c | 60.9% | 1.5% | 52.7% |
-| hyundai-2023-a | 53.3% | 1.4% | 53.3% |
-| hyundai-2023-b | 77.1% | 1.4% | 50.2% |
-| hyundai-2023-c | 92.8% | 1.4% | 47.6% |
-| hyundai-2024-a | 66.1% | 1.3% | 49.6% |
-| hyundai-2024-b | 83.2% | 1.1% | 47.7% |
-| hyundai-2024-c | 89.4% | 1.0% | 46.8% |
-| hyundai-2025-a | 108.3% | 0.8% | 44.2% |
-| hyundai-2025-b | 148.7% | 0.7% | 42.7% |
-| hyundai-2025-c | 91.1% | 0.6% | 39.3% |
-| hyundai-2025-d | 84.0% | 0.5% | 38.3% |
-| hyundai-2026-a | 96.2% | 0.4% | 36.6% |
-| hyundai-2026-b | 105.7% | 0.3% | 28.9% |
-| hyundai-2026-c | 51.6% | 0.1% | 8.5% |
-| hyundai-2026-d | 26.4% | 0.1% | 1.1% |
-| mercedes-benz-2018-1 | 83.5% | 0.5% | 73.6% |
-| mercedes-benz-2019-1 | 68.2% | 0.5% | 78.1% |
-| mercedes-benz-2020-1 | 43.1% | 0.5% | 79.5% |
-| mercedes-benz-2021-1 | 102.4% | 0.5% | 75.1% |
-| mercedes-benz-2022-1 | 276.0% | 0.5% | 68.8% |
-| mercedes-benz-2023-1 | 301.1% | 0.5% | 69.0% |
-| mercedes-benz-2023-2 | 343.0% | 0.5% | 69.4% |
-| mercedes-benz-2024-1 | 332.2% | 0.5% | 68.2% |
-| mercedes-benz-2025-1 | 106.0% | 0.8% | 73.4% |
-| mercedes-benz-2026-1 | 60.3% | 0.3% | 77.2% |
-| nissan-2017-a | 95.3% | 0.9% | 53.4% |
-| nissan-2017-b | 67.8% | 0.9% | 56.2% |
-| nissan-2017-c | 79.2% | 0.9% | 56.0% |
-| nissan-2018-a | 83.7% | 0.9% | 57.3% |
-| nissan-2018-b | 80.4% | 1.0% | 57.6% |
-| nissan-2018-c | 85.9% | 1.0% | 57.8% |
-| nissan-2019-a | 80.3% | 1.1% | 58.6% |
-| nissan-2019-b | 77.0% | 1.1% | 58.2% |
-| nissan-2019-c | 90.8% | 1.2% | 61.0% |
-| nissan-2020-a | 17.4% | 1.7% | 69.4% |
-| nissan-2020-b | 10.2% | 1.7% | 70.3% |
-| nissan-2021-a | 15.4% | 1.5% | 68.3% |
-| nissan-2022-a | 11.6% | 1.3% | 75.4% |
-| nissan-2022-b | 22.2% | 1.3% | 68.2% |
-| nissan-2023-a | 29.8% | 1.0% | 66.8% |
-| nissan-2023-b | 31.2% | 1.0% | 65.4% |
-| nissan-2024-a | 52.4% | 0.8% | 59.7% |
-| nissan-2024-b | 53.3% | 0.7% | 57.9% |
-| nissan-2025-a | 45.0% | 0.6% | 59.1% |
-| nissan-2025-b | 38.7% | 0.4% | 53.4% |
-| nissan-2026-a | 58.6% | 0.3% | 36.9% |
-| nissan-2026-b | 37.2% | 0.1% | 20.8% |
+| hyundai-2017-a |  |  | 66.3% |
+| hyundai-2017-b |  |  | 68.9% |
+| hyundai-2018-a | 50.4% | 1.8% | 65.2% |
+| hyundai-2018-b | 46.3% | 1.6% | 61.1% |
+| hyundai-2019-a | 60.3% | 1.5% | 57.3% |
+| hyundai-2019-b | 55.5% | 1.5% | 60.2% |
+| hyundai-2020-a |  |  | 60.1% |
+| hyundai-2020-b | 38.6% | 2.0% | 64.5% |
+| hyundai-2020-c |  |  | 63.8% |
+| hyundai-2021-a | 36.9% | 1.8% | 63.8% |
+| hyundai-2021-b |  |  | 60.7% |
+| hyundai-2021-c | 55.6% | 1.8% | 58.7% |
+| hyundai-2022-a |  |  | 58.1% |
+| hyundai-2022-b | 56.9% | 1.5% | 58.0% |
+| hyundai-2022-c | 60.9% | 1.5% | 55.9% |
+| hyundai-2023-a | 53.3% | 1.4% | 57.5% |
+| hyundai-2023-b | 77.1% | 1.4% | 55.4% |
+| hyundai-2023-c | 92.8% | 1.4% | 52.9% |
+| hyundai-2024-a | 66.1% | 1.3% | 55.3% |
+| hyundai-2024-b | 83.2% | 1.1% | 52.6% |
+| hyundai-2024-c | 89.4% | 1.0% | 52.5% |
+| hyundai-2025-a | 108.3% | 0.8% | 50.4% |
+| hyundai-2025-b | 148.7% | 0.7% | 49.2% |
+| hyundai-2025-c | 91.1% | 0.6% | 46.7% |
+| hyundai-2025-d | 84.0% | 0.5% | 46.9% |
+| hyundai-2026-a |  | 0.4% | 44.7% |
+| hyundai-2026-b |  | 0.3% | 38.5% |
+| hyundai-2026-c |  | 0.1% | 21.1% |
+| hyundai-2026-d |  | 0.1% | 6.7% |
+| mercedes-benz-2018-1 | 83.5% | 0.5% | 75.1% |
+| mercedes-benz-2019-1 | 68.2% | 0.5% | 79.5% |
+| mercedes-benz-2020-1 | 43.1% | 0.5% | 81.3% |
+| mercedes-benz-2021-1 | 102.4% | 0.5% | 77.2% |
+| mercedes-benz-2022-1 | 276.0% | 0.5% | 70.9% |
+| mercedes-benz-2023-1 | 301.1% | 0.5% | 71.0% |
+| mercedes-benz-2023-2 | 343.0% | 0.5% | 72.3% |
+| mercedes-benz-2024-1 | 332.2% | 0.5% | 71.6% |
+| mercedes-benz-2025-1 | 106.0% | 0.8% | 77.3% |
+| mercedes-benz-2026-1 |  | 0.3% | 83.2% |
+| nissan-2017-a | 95.3% | 0.9% | 54.8% |
+| nissan-2017-b | 67.8% | 0.9% | 57.3% |
+| nissan-2017-c | 79.2% | 0.9% | 56.8% |
+| nissan-2018-a | 83.7% | 0.9% | 58.2% |
+| nissan-2018-b | 80.4% | 1.0% | 58.5% |
+| nissan-2018-c | 85.9% | 1.0% | 58.7% |
+| nissan-2019-a | 80.3% | 1.1% | 59.4% |
+| nissan-2019-b | 77.0% | 1.1% | 59.1% |
+| nissan-2019-c | 90.8% | 1.2% | 61.8% |
+| nissan-2020-a | 17.4% | 1.7% | 70.0% |
+| nissan-2020-b | 10.2% | 1.7% | 71.4% |
+| nissan-2021-a | 15.4% | 1.5% | 69.1% |
+| nissan-2022-a | 11.6% | 1.3% | 76.5% |
+| nissan-2022-b | 22.2% | 1.3% | 68.9% |
+| nissan-2023-a | 29.8% | 1.0% | 67.7% |
+| nissan-2023-b | 31.2% | 1.0% | 66.4% |
+| nissan-2024-a | 52.4% | 0.8% | 60.7% |
+| nissan-2024-b | 53.3% | 0.7% | 59.1% |
+| nissan-2025-a | 45.0% | 0.6% | 60.4% |
+| nissan-2025-b | 38.7% | 0.4% | 54.8% |
+| nissan-2026-a |  | 0.3% | 37.6% |
+| nissan-2026-b |  | 0.1% | 30.4% |
 | porsche-2026-1 |  | 0.0% |  |
-| santander-drive-2017-1 |  |  | 47.7% |
-| santander-drive-2017-2 | 65.5% | 15.8% | 49.6% |
-| santander-drive-2017-3 | 56.3% | 16.0% | 52.3% |
-| santander-drive-2018-1 | 52.8% | 15.8% | 53.3% |
-| santander-drive-2018-2 | 51.1% | 15.7% | 53.9% |
-| santander-drive-2018-3 | 54.2% | 16.0% | 55.4% |
-| santander-drive-2018-4 | 47.5% | 16.0% | 56.3% |
-| santander-drive-2018-5 | 47.6% | 15.8% | 56.2% |
-| santander-drive-2019-1 | 40.0% | 16.0% | 58.9% |
-| santander-drive-2019-2 | 34.5% | 16.1% | 61.5% |
-| santander-drive-2019-3 | 35.0% | 15.8% | 59.7% |
-| santander-drive-2020-1 | 28.3% | 17.8% | 59.7% |
-| santander-drive-2020-2 | 20.9% | 17.5% | 61.7% |
-| santander-drive-2020-3 | 22.6% | 17.8% | 62.3% |
-| santander-drive-2020-4 | 26.9% | 18.2% | 61.2% |
-| santander-drive-2021-1 | 27.1% | 18.0% | 59.6% |
-| santander-drive-2021-2 | 36.3% | 16.6% | 57.5% |
-| santander-drive-2021-3 | 43.0% | 16.5% | 54.6% |
-| santander-drive-2021-4 | 52.5% | 16.6% | 51.1% |
+| santander-drive-2017-1 |  |  | 47.2% |
+| santander-drive-2017-2 | 65.5% | 15.8% | 49.0% |
+| santander-drive-2017-3 | 56.3% | 16.0% | 51.7% |
+| santander-drive-2018-1 | 52.8% | 15.8% | 52.7% |
+| santander-drive-2018-2 | 51.1% | 15.7% | 53.6% |
+| santander-drive-2018-3 | 54.2% | 16.0% | 55.0% |
+| santander-drive-2018-4 | 47.5% | 16.0% | 56.0% |
+| santander-drive-2018-5 | 47.6% | 15.8% | 56.0% |
+| santander-drive-2019-1 | 40.0% | 16.0% | 58.8% |
+| santander-drive-2019-2 | 34.5% | 16.1% | 61.4% |
+| santander-drive-2019-3 | 35.0% | 15.8% | 59.6% |
+| santander-drive-2020-1 | 28.3% | 17.8% | 59.5% |
+| santander-drive-2020-2 | 20.9% | 17.5% | 61.5% |
+| santander-drive-2020-3 | 22.6% | 17.8% | 62.1% |
+| santander-drive-2020-4 | 26.9% | 18.2% | 60.5% |
+| santander-drive-2021-1 | 27.1% | 18.0% | 59.2% |
+| santander-drive-2021-2 | 36.3% | 16.6% | 57.3% |
+| santander-drive-2021-3 | 43.0% | 16.5% | 54.1% |
+| santander-drive-2021-4 | 52.5% | 16.6% | 50.4% |
 | santander-drive-2022-1 | 63.2% | 16.0% | 46.6% |
 | santander-drive-2022-2 | 71.3% | 15.4% | 46.6% |
 | santander-drive-2022-3 | 76.0% | 14.8% | 46.0% |
@@ -2516,7 +3387,7 @@ The Power BI report.
 | santander-drive-2023-1 | 65.2% | 16.5% | 44.5% |
 | santander-drive-2023-2 | 75.2% | 14.1% | 44.8% |
 | santander-drive-2023-3 | 82.1% | 13.8% | 43.4% |
-| santander-drive-2023-4 | 84.2% | 13.8% | 43.7% |
+| santander-drive-2023-4 | 84.2% | 13.8% | 43.8% |
 | santander-drive-2023-5 | 76.9% | 13.3% | 44.7% |
 | santander-drive-2023-6 | 78.6% | 13.0% | 44.7% |
 | santander-drive-2024-1 | 83.5% | 12.5% | 43.0% |
@@ -2524,11 +3395,11 @@ The Power BI report.
 | santander-drive-2024-3 | 74.2% | 11.2% | 45.8% |
 | santander-drive-2024-4 | 72.8% | 10.8% | 45.9% |
 | santander-drive-2024-5 | 81.4% | 9.2% | 41.9% |
-| santander-drive-2025-1 | 83.2% | 8.4% | 42.7% |
+| santander-drive-2025-1 | 83.2% | 8.4% | 42.6% |
 | santander-drive-2025-2 | 90.9% | 7.5% | 42.0% |
-| santander-drive-2025-3 | 87.2% | 5.6% | 42.6% |
+| santander-drive-2025-3 | 87.2% | 5.6% | 42.5% |
 | santander-drive-2025-4 | 112.0% | 3.9% | 36.9% |
-| santander-drive-2026-1 | 120.1% | 2.7% | 31.7% |
+| santander-drive-2026-1 |  | 2.7% | 31.6% |
 | toyota-2017-a |  |  | 61.8% |
 | toyota-2017-b |  |  | 61.5% |
 | toyota-2017-c |  |  | 63.7% |
@@ -2569,17 +3440,17 @@ The Power BI report.
 | toyota-2026-b |  |  | 48.9% |
 | toyota-2026-c |  |  | 44.1% |
 | toyota-2026-d |  |  | 55.0% |
-| usaa-2017-1 |  |  | 52.6% |
-| usaa-2019-1 |  |  | 55.2% |
-| volkswagen-2018-1 | 72.9% | 0.9% | 69.5% |
-| volkswagen-2018-2 | 61.6% | 0.9% | 72.2% |
+| usaa-2017-1 |  |  | 53.6% |
+| usaa-2019-1 |  |  | 55.6% |
+| volkswagen-2018-1 | 72.9% | 0.9% | 69.6% |
+| volkswagen-2018-2 | 61.6% | 0.9% | 72.3% |
 | volkswagen-2020-1 | 42.7% | 1.5% | 67.2% |
 | volkswagen-2021-1 | 63.9% | 1.0% | 57.0% |
 | volkswagen-2023-1 | 177.9% | 0.9% | 61.4% |
-| volkswagen-2023-2 | 205.6% | 0.9% | 59.2% |
+| volkswagen-2023-2 | 205.6% | 0.9% | 62.1% |
 | volkswagen-2024-1 | 148.8% | 1.0% | 58.4% |
-| volkswagen-2025-1 | 148.8% | 0.9% | 54.7% |
-| volkswagen-2025-2 | 194.7% | 0.6% | 49.7% |
+| volkswagen-2025-1 | 148.8% | 0.9% | 58.6% |
+| volkswagen-2025-2 | 194.7% | 0.6% | 55.4% |
 | world-omni-2017-a | 98.4% | 2.2% | 58.3% |
 | world-omni-2017-b | 99.8% | 1.4% | 61.6% |
 | world-omni-2018-a | 67.0% | 1.4% | 64.4% |
@@ -2611,54 +3482,55 @@ The Power BI report.
 | world-omni-2025-b | 110.0% | 0.7% | 63.3% |
 | world-omni-2025-c | 118.9% | 0.6% | 63.7% |
 | world-omni-2025-d | 134.6% | 0.5% | 60.0% |
-| world-omni-2026-a | 97.1% | 0.4% | 58.7% |
-| world-omni-2026-b | 116.9% | 0.3% | 50.0% |
-| world-omni-2026-c | 42.5% | 0.2% | 50.9% |
+| world-omni-2026-a |  | 0.4% | 58.7% |
+| world-omni-2026-b |  | 0.3% | 50.0% |
+| world-omni-2026-c |  | 0.2% | 50.9% |
 | world-omni-select-2019-a | 40.6% | 7.5% | 65.7% |
 | world-omni-select-2020-a | 21.3% | 8.2% | 73.2% |
 | world-omni-select-2021-a | 29.4% | 6.5% | 74.0% |
 | world-omni-select-2023-a | 50.8% | 6.0% | 66.0% |
 | world-omni-select-2024-a | 73.6% | 4.3% | 65.1% |
 | world-omni-select-2025-a | 120.3% | 2.2% | 59.8% |
-| world-omni-select-2026-a | 53.2% | 0.6% | 50.0% |
+| world-omni-select-2026-a |  | 0.6% | 50.0% |
 
 ### powerbi.lender
 
-- `.against_published`: Lenders page of the Power BI report: Loss against plan, from `powerbi.figures`
+- `.against_published`: Lenders page of the Power BI report: Loss against published, from `powerbi.figures`
 - `.late_60`: Lenders page of the Power BI report: 60+ days late, from `powerbi.figures`
 - `.late_60_year_earlier`: Lenders page of the Power BI report: 60+ days late a year earlier, from `powerbi.figures`
 - `.net_loss_share`: Lenders page of the Power BI report: Net loss rate, from `powerbi.figures`
 - `.over_treasury`: Lenders page of the Power BI report: Return over Treasuries, from `powerbi.figures`
+- `.published_deals`: Lenders page of the Power BI report: Deals set against published, from `powerbi.figures`
 - `.recovery_rate`: Lenders page of the Power BI report: Recovery rate, from `powerbi.figures`
 
-| `powerbi.lender.` | `.against_published` | `.late_60` | `.late_60_year_earlier` | `.net_loss_share` | `.over_treasury` | `.recovery_rate` |
-|---|---|---|---|---|---|---|
-| ally |  | 0.80% | 0.69% | 0.8% | 4.0 points |  |
-| americredit | 54.3% | 4.67% | 3.70% | 5.8% | 9.2 points | 48.5% |
-| bmw | 15.6% | 0.41% | 0.44% | 0.1% | 2.1 points | 11.1% |
-| bridgecrest | 115.3% | 7.79% | 7.40% | 13.8% | 0.0 points | 31.7% |
-| california-republic |  |  |  | 3.1% | 4.2 points | 51.7% |
-| capital-one |  | 0.05% | 0.10% | 0.2% | 1.5 points | 63.6% |
-| carmax | 97.0% | 1.12% | 1.49% | 1.8% | 5.1 points | 44.4% |
-| carmax-select | 122.9% | 4.04% | 3.13% | 3.6% |  | 33.7% |
-| carvana |  | 1.30% | 2.06% | 2.9% | 6.8 points | 36.5% |
-| drive | 50.2% | 9.70% | 6.45% | 11.0% | 9.5 points | 52.8% |
-| exeter | 79.0% | 7.66% | 7.78% | 15.1% | 5.4 points | 34.6% |
-| exeter-select |  | 2.98% | 1.71% | 2.9% |  | 39.2% |
-| fifth-third |  | 0.56% | 0.43% | 0.5% | 2.1 points | 41.0% |
-| ford | 65.4% | 0.27% | 0.26% | 0.5% | 3.6 points | 21.9% |
-| gm-financial | 42.9% | 0.35% | 0.31% | 0.5% | 4.5 points | 58.6% |
-| honda |  | 0.34% | 0.29% | 0.2% | 2.5 points | 65.6% |
-| hyundai | 70.2% | 0.27% | 0.37% | 0.7% | 2.8 points | 51.8% |
-| mercedes-benz | 182.4% | 0.52% | 0.64% | 0.9% | 1.6 points | 70.8% |
-| nissan | 49.4% | 0.09% | 0.15% | 0.5% | 2.5 points | 59.8% |
-| porsche |  | 0.02% |  | 0.0% |  |  |
-| santander-drive | 59.1% | 8.07% | 7.46% | 8.2% | 8.1 points | 48.9% |
-| toyota |  | 0.44% | 0.38% | 0.3% | 2.9 points | 63.7% |
-| usaa |  |  |  | 0.2% | 2.8 points | 53.8% |
-| volkswagen | 117.1% | 0.29% | 0.30% | 1.1% | 1.9 points | 60.4% |
-| world-omni | 59.1% | 0.79% | 0.57% | 0.7% | 3.1 points | 67.6% |
-| world-omni-select | 44.1% | 2.82% | 1.60% | 2.3% | 6.5 points | 67.3% |
+| `powerbi.lender.` | `.against_published` | `.late_60` | `.late_60_year_earlier` | `.net_loss_share` | `.over_treasury` | `.published_deals` | `.recovery_rate` |
+|---|---|---|---|---|---|---|---|
+| ally |  | 0.80% | 0.69% | 0.8% | +4.0 points |  |  |
+| americredit | 54.3% | 4.67% | 3.70% | 5.8% | +9.2 points | 21 | 49.2% |
+| bmw | 15.8% | 0.41% | 0.44% | 0.1% | +2.1 points | 7 | 67.3% |
+| bridgecrest | 113.9% | 7.79% | 7.40% | 13.8% | +0.0 points | 9 | 32.4% |
+| california-republic |  |  |  | 3.1% | +4.2 points |  | 52.3% |
+| capital-one |  | 0.05% | 0.10% | 0.2% | +1.5 points |  | 77.2% |
+| carmax | 93.1% | 1.12% | 1.49% | 1.8% | +5.2 points | 36 | 44.5% |
+| carmax-select | 124.9% | 4.04% | 3.13% | 3.6% |  | 2 | 33.7% |
+| carvana |  | 1.30% | 2.06% | 2.9% | +6.7 points |  | 37.0% |
+| drive | 50.2% | 9.70% | 6.45% | 11.0% | +9.5 points | 21 | 52.6% |
+| exeter | 79.0% | 7.66% | 7.78% | 15.1% | +5.4 points | 4 | 35.5% |
+| exeter-select |  | 2.98% | 1.71% | 2.9% |  |  | 40.2% |
+| fifth-third |  | 0.56% | 0.43% | 0.5% | +2.1 points |  | 53.6% |
+| ford | 65.3% | 0.27% | 0.26% | 0.5% | +3.6 points | 26 | 61.6% |
+| gm-financial | 42.5% | 0.35% | 0.31% | 0.5% | +4.5 points | 32 | 59.3% |
+| honda |  | 0.34% | 0.29% | 0.2% | +2.5 points |  | 65.6% |
+| hyundai | 69.3% | 0.27% | 0.37% | 0.7% | +2.8 points | 19 | 56.8% |
+| mercedes-benz | 189.2% | 0.52% | 0.64% | 0.9% | +1.6 points | 9 | 73.5% |
+| nissan | 49.3% | 0.09% | 0.15% | 0.5% | +2.5 points | 20 | 60.7% |
+| porsche |  | 0.02% |  | 0.0% |  |  |  |
+| santander-drive | 58.8% | 8.07% | 7.46% | 8.2% | +8.1 points | 40 | 48.7% |
+| toyota |  | 0.44% | 0.38% | 0.3% | +2.9 points |  | 63.7% |
+| usaa |  |  |  | 0.2% | +2.8 points |  | 54.5% |
+| volkswagen | 117.1% | 0.29% | 0.30% | 1.1% | +1.9 points | 9 | 61.6% |
+| world-omni | 58.3% | 0.79% | 0.57% | 0.7% | +3.1 points | 31 | 67.6% |
+| world-omni-select | 44.0% | 2.82% | 1.60% | 2.3% | +6.5 points | 6 | 67.3% |
 
 
 ## pricing
@@ -2667,69 +3539,136 @@ Returns after losses.
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `pricing.all.after_fee` | 5.8% | 0.0578857 | `pricing.run` | the same after the servicing fee |
-| `pricing.all.after_fee_high` | 6.0% | 0.0604479 | `pricing.run` | upper end, after the fee |
-| `pricing.all.after_fee_low` | 5.5% | 0.0550719 | `pricing.run` | lower end, after the fee |
-| `pricing.all.all_open_paid` | 7.9% | 0.0790516 | `pricing.run` | return if every open loan pays in full |
+| `pricing.Santander.share` | 31% | 0.312553 | `pricing.run` | share of the balance judged in Santander's two programs |
+| `pricing.all.after_fee` | 5.8% | 0.0581439 | `pricing.run` | the same after the servicing fee |
+| `pricing.all.after_fee_high` | 6.1% | 0.0607079 | `pricing.run` | upper end, after the fee |
+| `pricing.all.after_fee_low` | 5.5% | 0.0553144 | `pricing.run` | lower end, after the fee |
+| `pricing.all.all_open_paid` | 7.9% | 0.0793132 | `pricing.run` | return if every open loan pays in full |
 | `pricing.all.balance` | $238.4 billion | 2.38439e+11 | `pricing.run` | balance at cutoff |
 | `pricing.all.best_band` | 16% to 18% | 16% to 18% | `pricing.run` | rate band with the highest return after losses |
+| `pricing.all.best_band_ceiling` | 18% | 0.18 | `pricing.run` | where the rate band with the highest return ends |
 | `pricing.all.best_band_floor` | 16% | 0.16 | `pricing.run` | its lowest rate |
-| `pricing.all.best_band_loss` | 9.5% | 0.0946102 | `pricing.run` | its net loss |
-| `pricing.all.best_band_return` | 11.3% | 0.113395 | `pricing.run` | its return |
+| `pricing.all.best_band_loss` | 9.5% | 0.0946931 | `pricing.run` | its net loss |
+| `pricing.all.best_band_return` | 11.3% | 0.113467 | `pricing.run` | its return |
+| `pricing.all.by_lender_high` | 9.0% | 0.0897807 | `pricing.run` | upper end of the 95% interval with whole lenders redrawn |
+| `pricing.all.by_lender_low` | 6.1% | 0.0611398 | `pricing.run` | lower end of the 95% interval with whole lenders redrawn |
 | `pricing.all.charged` | 11.3% | 0.112901 | `pricing.run` | average interest rate on the loans |
 | `pricing.all.charged_off_share` | 13.1% | 0.130837 | `pricing.run` | share of loans charged off |
-| `pricing.all.cost` | 3.5 points | 0.035279 | `pricing.run` | average rate less the return after losses, points a year |
+| `pricing.all.cost` | 3.5 points | 0.0350173 | `pricing.run` | average rate less the return after losses, points a year |
 | `pricing.all.deals` | 336 | 336 | `pricing.run` | deals judged |
 | `pricing.all.flat_from` | 14% | 0.14 | `pricing.run` | where the flat stretch starts: the bands around the best one that returned within a point of it |
-| `pricing.all.flat_high` | 11.3% | 0.113395 | `pricing.run` | highest return in the flat stretch |
-| `pricing.all.flat_low` | 10.8% | 0.107554 | `pricing.run` | lowest return in the flat stretch |
+| `pricing.all.flat_high` | 11.3% | 0.113467 | `pricing.run` | highest return in the flat stretch |
+| `pricing.all.flat_low` | 10.7% | 0.107495 | `pricing.run` | lowest return in the flat stretch |
 | `pricing.all.flat_to` | 24% | 0.24 | `pricing.run` | where the flat stretch ends |
 | `pricing.all.interest_share` | 20.5% | 0.205355 | `pricing.run` | interest collected, share of balance at cutoff |
+| `pricing.all.late_valued` | 7.6% | 0.0761231 | `pricing.run` | return with loans bought back while 60 or more days late valued as late loans |
 | `pricing.all.loans` | 11,782,702 | 11782702 | `pricing.run` | unsubsidized loans |
-| `pricing.all.loss_share` | 5.8% | 0.0578989 | `pricing.run` | net loss, share of balance at cutoff |
-| `pricing.all.open_marked_down` | 7.5% | 0.0754518 | `pricing.run` | return with open loans marked down |
-| `pricing.all.recoveries_unscaled` | 7.8% | 0.0775029 | `pricing.run` | return with recoveries as filed |
-| `pricing.all.recovery_rate` | 46.7% | 0.467132 | `pricing.run` | recovered per dollar charged off |
-| `pricing.all.return` | 7.8% | 0.0776215 | `pricing.run` | yearly return after losses |
-| `pricing.all.return_high` | 8.1% | 0.0810506 | `pricing.run` | upper end of the 95% interval |
-| `pricing.all.return_low` | 7.4% | 0.0738694 | `pricing.run` | lower end of the 95% interval |
+| `pricing.all.loss_share` | 5.8% | 0.0579509 | `pricing.run` | net loss, share of balance at cutoff |
+| `pricing.all.open_marked_down` | 7.6% | 0.0757114 | `pricing.run` | return with open loans marked down |
+| `pricing.all.recoveries_unscaled` | 7.8% | 0.0777646 | `pricing.run` | return with recoveries as filed |
+| `pricing.all.recovery_rate` | 46.7% | 0.466909 | `pricing.run` | recovered per dollar charged off |
+| `pricing.all.return` | 7.8% | 0.0778832 | `pricing.run` | yearly return after losses |
+| `pricing.all.return_high` | 8.1% | 0.0813242 | `pricing.run` | upper end of the 95% interval |
+| `pricing.all.return_low` | 7.4% | 0.0740982 | `pricing.run` | lower end of the 95% interval |
 | `pricing.all.top_band` | 28% and up | 28% and up | `pricing.run` | highest rate band with 1,000 loans or more |
 | `pricing.all.top_band_floor` | 28% | 0.28 | `pricing.run` | its lowest rate |
 | `pricing.all.top_band_loss` | 36.4% | 0.363939 | `pricing.run` | its net loss |
 | `pricing.all.top_band_return` | 3.7% | 0.0374838 | `pricing.run` | its return |
 | `pricing.all.treasury` | 2.1% | 0.0207204 | `pricing.run` | 2-year Treasury yield |
+| `pricing.bonds.deals` | 336 | 336 | `pricing.run` | deals whose bond rates were read |
+| `pricing.bonds.rate` | 2.6% | 0.0255674 | `pricing.run` | average interest rate on the bonds of the deals judged, weighted by their first balances |
 | `pricing.buybacks.Drive.more` | 0.52 points | 0.00522297 | `pricing.run` | points a year that adds |
 | `pricing.buybacks.Drive.return` | 11.5% | 0.115385 | `pricing.run` | Drive: yearly return after losses, with what the lender paid for loans it had already charged off counted as recoveries |
 | `pricing.buybacks.Santander_Drive.more` | 0.13 points | 0.00131358 | `pricing.run` | points a year that adds |
 | `pricing.buybacks.Santander_Drive.return` | 10.2% | 0.102276 | `pricing.run` | Santander Drive: yearly return after losses, with what the lender paid for loans it had already charged off counted as recoveries |
 | `pricing.buybacks.amount` | $374.5 million | 3.74496e+08 | `pricing.run` | paid by lenders for loans they had already charged off, in the deals judged |
 | `pricing.buybacks.deals` | 49 | 49 | `pricing.run` | deals where that happened |
-| `pricing.buybacks.more` | 0.08 points | 0.000841201 | `pricing.run` | points a year that adds |
-| `pricing.buybacks.return` | 7.8% | 0.0784627 | `pricing.run` | yearly return after losses, with what the lender paid for loans it had already charged off counted as recoveries |
+| `pricing.buybacks.more` | 0.08 points | 0.000841214 | `pricing.run` | points a year that adds |
+| `pricing.buybacks.return` | 7.9% | 0.0787244 | `pricing.run` | yearly return after losses, with what the lender paid for loans it had already charged off counted as recoveries |
+| `pricing.late_buybacks.Ally.amount` | $4.0 million | 3.97487e+06 | `pricing.run` | Ally: paid at full price for loans 60 or more days late the month before the lender bought them back |
+| `pricing.late_buybacks.BMW.amount` | $3.0 million | 2.99976e+06 | `pricing.run` | BMW: paid at full price for loans 60 or more days late the month before the lender bought them back |
+| `pricing.late_buybacks.Bridgecrest.amount` | $2.0 million | 1.96981e+06 | `pricing.run` | Bridgecrest: paid at full price for loans 60 or more days late the month before the lender bought them back |
+| `pricing.late_buybacks.Carvana.amount` | $1.4 million | 1.43952e+06 | `pricing.run` | Carvana: paid at full price for loans 60 or more days late the month before the lender bought them back |
+| `pricing.late_buybacks.Drive.amount` | $684.8 million | 6.84796e+08 | `pricing.run` | Drive: paid at full price for loans 60 or more days late the month before the lender bought them back |
+| `pricing.late_buybacks.Exeter.amount` | $12.9 million | 1.28536e+07 | `pricing.run` | Exeter: paid at full price for loans 60 or more days late the month before the lender bought them back |
+| `pricing.late_buybacks.Fifth_Third.amount` | $31,850 | 31849.9 | `pricing.run` | Fifth Third: paid at full price for loans 60 or more days late the month before the lender bought them back |
+| `pricing.late_buybacks.Ford_Credit.amount` | $1.6 million | 1.59341e+06 | `pricing.run` | Ford Credit: paid at full price for loans 60 or more days late the month before the lender bought them back |
+| `pricing.late_buybacks.Mercedes-Benz.amount` | $98,960 | 98959.7 | `pricing.run` | Mercedes-Benz: paid at full price for loans 60 or more days late the month before the lender bought them back |
+| `pricing.late_buybacks.Santander_Drive.amount` | $644.5 million | 6.44496e+08 | `pricing.run` | Santander Drive: paid at full price for loans 60 or more days late the month before the lender bought them back |
+| `pricing.late_buybacks.Toyota.amount` | $511,756 | 511756 | `pricing.run` | Toyota: paid at full price for loans 60 or more days late the month before the lender bought them back |
+| `pricing.late_buybacks.amount` | $1.4 billion | 1.35477e+09 | `pricing.run` | paid at full price for loans 60 or more days late the month before the lender bought them back, in the deals judged |
+| `pricing.late_buybacks.best_band` | 16% to 18% | 16% to 18% | `pricing.run` | rate band with the highest return, with those loans valued as late loans |
+| `pricing.late_buybacks.best_band_return` | 11.1% | 0.110776 | `pricing.run` | its return |
+| `pricing.late_buybacks.deals` | 141 | 141 | `pricing.run` | deals where that happened |
+| `pricing.late_buybacks.early` | 91% | 0.914384 | `pricing.run` | share of it paid in a deal's monthly files 4 to 6 |
+| `pricing.late_buybacks.lenders` | 11 | 11 | `pricing.run` | lenders that did |
+| `pricing.late_buybacks.less` | 0.18 points | 0.00176014 | `pricing.run` | points a year that takes off |
+| `pricing.late_buybacks.loans` | 62,464 | 62464 | `pricing.run` | loans bought back that way |
+| `pricing.late_buybacks.most` | 1.5 points | 0.0153611 | `pricing.run` | how much it takes off there |
+| `pricing.late_buybacks.most_band` | 26% to 28% | 26% to 28% | `pricing.run` | rate band where that takes off the most |
+| `pricing.late_buybacks.return` | 7.6% | 0.0761231 | `pricing.run` | yearly return after losses, with those loans valued as late loans |
+| `pricing.late_buybacks.share` | 71% | 0.711024 | `pricing.run` | share of all the money paid for loans bought back |
+| `pricing.late_buybacks.top_names` | Drive and Santander Drive | Drive and Santander Drive | `pricing.run` | the lenders that paid the most |
+| `pricing.late_buybacks.top_share` | 98% | 0.981197 | `pricing.run` | their share of it |
 | `pricing.moved.break_even.answer` | no | False | `pricing.run` | does the 95% interval leave out zero |
 | `pricing.moved.break_even.change` | 0 points | 0 | `pricing.run` | 2023 less 2018, percentage points of rate |
 | `pricing.moved.break_even.high` | 0 points | 0 | `pricing.run` | 2023 less 2018, percentage points of rate |
 | `pricing.moved.break_even.low` | -2 points | -0.02 | `pricing.run` | 2023 less 2018, percentage points of rate |
 | `pricing.moved.peak.answer` | no | False | `pricing.run` | does the 95% interval leave out zero |
 | `pricing.moved.peak.change` | 0 points | 0 | `pricing.run` | 2023 less 2018, percentage points of rate |
-| `pricing.moved.peak.high` | 2 points | 0.02 | `pricing.run` | 2023 less 2018, percentage points of rate |
+| `pricing.moved.peak.high` | 4 points | 0.04 | `pricing.run` | 2023 less 2018, percentage points of rate |
 | `pricing.moved.peak.low` | -4 points | -0.04 | `pricing.run` | 2023 less 2018, percentage points of rate |
-| `pricing.moved.same_lenders.after_fee.break_even.answer` | no | False | `pricing.run` | does the 95% interval leave out zero |
-| `pricing.moved.same_lenders.after_fee.break_even.change` | 0 points | 0 | `pricing.run` | 2023 less 2018, percentage points of rate |
-| `pricing.moved.same_lenders.after_fee.break_even.high` | 0 points | 0 | `pricing.run` | 2023 less 2018, percentage points of rate |
-| `pricing.moved.same_lenders.after_fee.break_even.low` | 0 points | 0 | `pricing.run` | 2023 less 2018, percentage points of rate |
-| `pricing.moved.same_lenders.after_fee.peak.answer` | no | False | `pricing.run` | does the 95% interval leave out zero |
-| `pricing.moved.same_lenders.after_fee.peak.change` | -6 points | -0.06 | `pricing.run` | 2023 less 2018, percentage points of rate |
-| `pricing.moved.same_lenders.after_fee.peak.high` | 4 points | 0.04 | `pricing.run` | 2023 less 2018, percentage points of rate |
-| `pricing.moved.same_lenders.after_fee.peak.low` | -8 points | -0.08 | `pricing.run` | 2023 less 2018, percentage points of rate |
 | `pricing.moved.same_lenders.count` | 14 | 14 | `pricing.run` | lenders with deals in both 2018 and 2023 |
+| `pricing.moved.same_lenders.late_valued.after_fee.break_even.answer` | no | False | `pricing.run` | does the 95% interval leave out zero |
+| `pricing.moved.same_lenders.late_valued.after_fee.break_even.change` | -2 points | -0.02 | `pricing.run` | 2023 less 2018, percentage points of rate |
+| `pricing.moved.same_lenders.late_valued.after_fee.break_even.high` | 0 points | 0 | `pricing.run` | 2023 less 2018, percentage points of rate |
+| `pricing.moved.same_lenders.late_valued.after_fee.break_even.low` | -2 points | -0.02 | `pricing.run` | 2023 less 2018, percentage points of rate |
+| `pricing.moved.same_lenders.late_valued.after_fee.peak.answer` | no | False | `pricing.run` | does the 95% interval leave out zero |
+| `pricing.moved.same_lenders.late_valued.after_fee.peak.change` | 0 points | 0 | `pricing.run` | 2023 less 2018, percentage points of rate |
+| `pricing.moved.same_lenders.late_valued.after_fee.peak.high` | 2 points | 0.02 | `pricing.run` | 2023 less 2018, percentage points of rate |
+| `pricing.moved.same_lenders.late_valued.after_fee.peak.low` | -6 points | -0.06 | `pricing.run` | 2023 less 2018, percentage points of rate |
+| `pricing.other_money.Ally.more` | 0.12 points | 0.00117443 | `pricing.run` | Ally: points a year that adds |
+| `pricing.other_money.AmeriCredit.more` | 0.01 points | 0.000126046 | `pricing.run` | AmeriCredit: points a year that adds |
+| `pricing.other_money.BMW.more` | 0.00 points | 0 | `pricing.run` | BMW: points a year that adds |
+| `pricing.other_money.Bridgecrest.more` | 0.00 points | 0 | `pricing.run` | Bridgecrest: points a year that adds |
+| `pricing.other_money.California_Republic.more` | 0.09 points | 0.000929766 | `pricing.run` | California Republic: points a year that adds |
+| `pricing.other_money.Capital_One_Prime.more` | 0.01 points | 8.57628e-05 | `pricing.run` | Capital One Prime: points a year that adds |
+| `pricing.other_money.CarMax.more` | 0.13 points | 0.00134553 | `pricing.run` | CarMax: points a year that adds |
+| `pricing.other_money.Carvana.more` | 0.00 points | 0 | `pricing.run` | Carvana: points a year that adds |
+| `pricing.other_money.Drive.more` | 0.25 points | 0.00253755 | `pricing.run` | Drive: points a year that adds |
+| `pricing.other_money.Exeter.more` | 0.20 points | 0.00201083 | `pricing.run` | Exeter: points a year that adds |
+| `pricing.other_money.Fifth_Third.more` | 0.11 points | 0.00105737 | `pricing.run` | Fifth Third: points a year that adds |
+| `pricing.other_money.Ford_Credit.more` | 0.19 points | 0.00192546 | `pricing.run` | Ford Credit: points a year that adds |
+| `pricing.other_money.GM_Financial.more` | 0.00 points | 6.66729e-06 | `pricing.run` | GM Financial: points a year that adds |
+| `pricing.other_money.Honda.more` | 0.12 points | 0.00118865 | `pricing.run` | Honda: points a year that adds |
+| `pricing.other_money.Hyundai.more` | 0.18 points | 0.00182765 | `pricing.run` | Hyundai: points a year that adds |
+| `pricing.other_money.Mercedes-Benz.more` | 0.10 points | 0.00104411 | `pricing.run` | Mercedes-Benz: points a year that adds |
+| `pricing.other_money.Nissan.more` | 0.08 points | 0.000760344 | `pricing.run` | Nissan: points a year that adds |
+| `pricing.other_money.Santander_Drive.more` | 0.23 points | 0.00232661 | `pricing.run` | Santander Drive: points a year that adds |
+| `pricing.other_money.Toyota.more` | 0.04 points | 0.000372409 | `pricing.run` | Toyota: points a year that adds |
+| `pricing.other_money.USAA.more` | 0.08 points | 0.000808328 | `pricing.run` | USAA: points a year that adds |
+| `pricing.other_money.Volkswagen.more` | 0.10 points | 0.000971554 | `pricing.run` | Volkswagen: points a year that adds |
+| `pricing.other_money.World_Omni.more` | 0.09 points | 0.000935642 | `pricing.run` | World Omni: points a year that adds |
+| `pricing.other_money.World_Omni_Select.more` | 0.28 points | 0.00275099 | `pricing.run` | World Omni Select: points a year that adds |
+| `pricing.other_money.amount` | $652.9 million | 6.5285e+08 | `pricing.run` | other money the files show, mostly late fees, in the deals judged |
+| `pricing.other_money.more` | 0.14 points | 0.00142164 | `pricing.run` | points a year that adds |
+| `pricing.other_money.return` | 7.9% | 0.0793049 | `pricing.run` | yearly return after losses with it counted |
 | `pricing.same_rate.bands` | 14 | 14 | `pricing.run` | rate bands with 1,000 loans on both sides |
-| `pricing.same_rate.gap` | -0.8 points | -0.00804117 | `pricing.run` | return on scores of 660 and up less scores under 620 at the same rate, averaged over rate bands, points a year |
-| `pricing.same_rate.high` | -0.4 points | -0.00352573 | `pricing.run` | upper end of the 95% interval |
+| `pricing.same_rate.by_lender_high` | 0.2 points | 0.00218008 | `pricing.run` | upper end |
+| `pricing.same_rate.by_lender_low` | -1.4 points | -0.0143691 | `pricing.run` | lower end of the 95% interval with whole lenders redrawn |
+| `pricing.same_rate.by_loans` | -0.4 points | -0.00387105 | `pricing.run` | the same, with each rate band counted by its loans |
+| `pricing.same_rate.gap` | -0.8 points | -0.00801982 | `pricing.run` | return on scores of 660 and up less scores under 620 at the same rate, averaged over rate bands, points a year |
+| `pricing.same_rate.high` | -0.3 points | -0.00349397 | `pricing.run` | upper end of the 95% interval |
+| `pricing.same_rate.inside.below` | 67% | 0.666667 | `pricing.run` | share of those where better scores returned less |
+| `pricing.same_rate.inside.cells` | 168 | 168 | `pricing.run` | lenders, years and rate bands compared |
+| `pricing.same_rate.inside.gap` | -0.2 points | -0.00228271 | `pricing.run` | the same difference among one lender's loans at one rate in its deals of one year, averaged by loans |
+| `pricing.same_rate.inside.high` | 0.4 points | 0.00362966 | `pricing.run` | upper end |
+| `pricing.same_rate.inside.low` | -0.9 points | -0.0087318 | `pricing.run` | lower end of the 95% interval with whole lenders redrawn |
+| `pricing.same_rate.inside.size` | 0.2 points | 0.00228271 | `pricing.run` | its size without the sign |
 | `pricing.same_rate.lenders.Ally.gap` | -0.1 points | -0.0013528 | `pricing.run` | Ally: the same difference inside its own deals |
 | `pricing.same_rate.lenders.AmeriCredit.gap` | -1.5 points | -0.0145598 | `pricing.run` | AmeriCredit: the same difference inside its own deals |
-| `pricing.same_rate.lenders.CarMax.gap` | 1.0 points | 0.0102257 | `pricing.run` | CarMax: the same difference inside its own deals |
-| `pricing.same_rate.lenders.Carvana.gap` | -1.1 points | -0.0105411 | `pricing.run` | Carvana: the same difference inside its own deals |
+| `pricing.same_rate.lenders.CarMax.gap` | 0.9 points | 0.00918297 | `pricing.run` | CarMax: the same difference inside its own deals |
+| `pricing.same_rate.lenders.Carvana.gap` | -1.0 points | -0.0101376 | `pricing.run` | Carvana: the same difference inside its own deals |
 | `pricing.same_rate.lenders.Drive.gap` | -0.3 points | -0.0030435 | `pricing.run` | Drive: the same difference inside its own deals |
 | `pricing.same_rate.lenders.Exeter.gap` | -1.1 points | -0.0112565 | `pricing.run` | Exeter: the same difference inside its own deals |
 | `pricing.same_rate.lenders.Ford_Credit.gap` | -0.1 points | -0.00050747 | `pricing.run` | Ford Credit: the same difference inside its own deals |
@@ -2745,58 +3684,62 @@ Returns after losses.
 | `pricing.same_rate.lenders.unclear` | 3 | 3 | `pricing.run` | lenders where better scores returned neither clearly more nor less at the same rate |
 | `pricing.same_rate.lenders.unclear_names` | Drive, Ford Credit and GM Financial | Drive, Ford Credit and GM Financial | `pricing.run` | those lenders |
 | `pricing.same_rate.loans` | 9,725,306 | 9725306 | `pricing.run` | loans compared |
-| `pricing.same_rate.low` | -1.3 points | -0.0131873 | `pricing.run` | lower end of the 95% interval |
-| `pricing.same_rate.size` | 0.8 points | 0.00804117 | `pricing.run` | its size without the sign |
+| `pricing.same_rate.low` | -1.3 points | -0.0131106 | `pricing.run` | lower end of the 95% interval |
+| `pricing.same_rate.size` | 0.8 points | 0.00801982 | `pricing.run` | its size without the sign |
 | `pricing.top_lender.name` | Exeter | Exeter | `pricing.run` | the lender with the most money lent at 28% and up |
 | `pricing.top_lender.share` | 73% | 0.725422 | `pricing.run` | its share of that money |
 | `pricing.top_lender.without.best_band` | 22% to 24% | 22% to 24% | `pricing.run` | rate band with the highest return, without Exeter |
-| `pricing.top_lender.without.best_band_return` | 11.6% | 0.115542 | `pricing.run` | its return, without Exeter |
-| `pricing.top_lender.without.flat_high` | 11.6% | 0.115542 | `pricing.run` | highest return in the same stretch, without Exeter |
-| `pricing.top_lender.without.flat_low` | 11.0% | 0.109638 | `pricing.run` | lowest return in the same stretch, without Exeter |
-| `pricing.top_lender.without.same_band_return` | 11.5% | 0.114808 | `pricing.run` | return at 16% to 18%, without Exeter |
+| `pricing.top_lender.without.best_band_return` | 11.5% | 0.115467 | `pricing.run` | its return, without Exeter |
+| `pricing.top_lender.without.flat_high` | 11.5% | 0.115467 | `pricing.run` | highest return in the same stretch, without Exeter |
+| `pricing.top_lender.without.flat_low` | 11.0% | 0.109903 | `pricing.run` | lowest return in the same stretch, without Exeter |
+| `pricing.top_lender.without.same_band_return` | 11.5% | 0.114887 | `pricing.run` | return at 16% to 18%, without Exeter |
 | `pricing.top_lender.without.top_band_return` | 8.7% | 0.0872518 | `pricing.run` | return at 28% and up, without Exeter |
 | `pricing.top_lender.without.top_band_return_high` | 10.8% | 0.10756 | `pricing.run` | upper end of the 95% interval, without Exeter |
 | `pricing.top_lender.without.top_band_return_low` | 6.5% | 0.0649869 | `pricing.run` | lower end of the 95% interval, without Exeter |
-| `pricing.used.new.after_fee` | 5.0% | 0.0499101 | `pricing.run` | the same after the servicing fee |
-| `pricing.used.new.after_fee_high` | 5.3% | 0.0528104 | `pricing.run` | upper end, after the fee |
-| `pricing.used.new.after_fee_low` | 4.7% | 0.0469776 | `pricing.run` | lower end, after the fee |
-| `pricing.used.new.all_open_paid` | 6.9% | 0.0687735 | `pricing.run` | return if every open loan pays in full |
+| `pricing.used.new.after_fee` | 5.0% | 0.0499104 | `pricing.run` | the same after the servicing fee |
+| `pricing.used.new.after_fee_high` | 5.3% | 0.0528107 | `pricing.run` | upper end, after the fee |
+| `pricing.used.new.after_fee_low` | 4.7% | 0.0469778 | `pricing.run` | lower end, after the fee |
+| `pricing.used.new.all_open_paid` | 6.9% | 0.0687738 | `pricing.run` | return if every open loan pays in full |
 | `pricing.used.new.balance` | $73.0 billion | 7.30214e+10 | `pricing.run` | balance at cutoff |
 | `pricing.used.new.charged` | 8.9% | 0.0887005 | `pricing.run` | average interest rate on the loans |
 | `pricing.used.new.charged_off_share` | 9.2% | 0.0920784 | `pricing.run` | share of loans charged off |
-| `pricing.used.new.cost` | 2.1 points | 0.020665 | `pricing.run` | average rate less the return after losses, points a year |
+| `pricing.used.new.cost` | 2.1 points | 0.0206647 | `pricing.run` | average rate less the return after losses, points a year |
 | `pricing.used.new.deals` | 324 | 324 | `pricing.run` | deals |
 | `pricing.used.new.interest_share` | 15.5% | 0.154693 | `pricing.run` | interest collected, share of balance at cutoff |
+| `pricing.used.new.late_valued` | 6.6% | 0.0663325 | `pricing.run` | return with loans bought back while 60 or more days late valued as late loans |
 | `pricing.used.new.loans` | 2,861,702 | 2861702 | `pricing.run` | loans |
 | `pricing.used.new.loss_share` | 3.2% | 0.0319093 | `pricing.run` | net loss, share of balance at cutoff |
-| `pricing.used.new.open_marked_down` | 6.8% | 0.0676508 | `pricing.run` | return with open loans marked down |
-| `pricing.used.new.recoveries_unscaled` | 6.8% | 0.0675655 | `pricing.run` | return with recoveries as filed |
+| `pricing.used.new.open_marked_down` | 6.8% | 0.0676511 | `pricing.run` | return with open loans marked down |
+| `pricing.used.new.recoveries_unscaled` | 6.8% | 0.0675658 | `pricing.run` | return with recoveries as filed |
 | `pricing.used.new.recovery_rate` | 58.9% | 0.588999 | `pricing.run` | recovered per dollar charged off |
-| `pricing.used.new.return` | 6.8% | 0.0680355 | `pricing.run` | yearly return after losses |
-| `pricing.used.new.return_high` | 7.2% | 0.0722834 | `pricing.run` | upper end of the 95% interval |
-| `pricing.used.new.return_low` | 6.4% | 0.0635233 | `pricing.run` | lower end of the 95% interval |
+| `pricing.used.new.return` | 6.8% | 0.0680358 | `pricing.run` | yearly return after losses |
+| `pricing.used.new.return_high` | 7.2% | 0.0722838 | `pricing.run` | upper end of the 95% interval |
+| `pricing.used.new.return_low` | 6.4% | 0.0635234 | `pricing.run` | lower end of the 95% interval |
 | `pricing.used.new.treasury` | 2.2% | 0.0222015 | `pricing.run` | 2-year Treasury yield |
-| `pricing.used.used.after_fee` | 6.1% | 0.0612185 | `pricing.run` | the same after the servicing fee |
-| `pricing.used.used.after_fee_high` | 6.4% | 0.064259 | `pricing.run` | upper end, after the fee |
-| `pricing.used.used.after_fee_low` | 5.8% | 0.0582225 | `pricing.run` | lower end, after the fee |
-| `pricing.used.used.all_open_paid` | 8.3% | 0.0833621 | `pricing.run` | return if every open loan pays in full |
+| `pricing.used.used.after_fee` | 6.2% | 0.0615861 | `pricing.run` | the same after the servicing fee |
+| `pricing.used.used.after_fee_high` | 6.5% | 0.0646296 | `pricing.run` | upper end, after the fee |
+| `pricing.used.used.after_fee_low` | 5.9% | 0.0585561 | `pricing.run` | lower end, after the fee |
+| `pricing.used.used.all_open_paid` | 8.4% | 0.0837344 | `pricing.run` | return if every open loan pays in full |
 | `pricing.used.used.balance` | $165.4 billion | 1.65417e+11 | `pricing.run` | balance at cutoff |
 | `pricing.used.used.charged` | 12.4% | 0.123583 | `pricing.run` | average interest rate on the loans |
 | `pricing.used.used.charged_off_share` | 14.3% | 0.14327 | `pricing.run` | share of loans charged off |
-| `pricing.used.used.cost` | 4.2 points | 0.0419469 | `pricing.run` | average rate less the return after losses, points a year |
+| `pricing.used.used.cost` | 4.2 points | 0.0415741 | `pricing.run` | average rate less the return after losses, points a year |
 | `pricing.used.used.deals` | 336 | 336 | `pricing.run` | deals |
 | `pricing.used.used.interest_share` | 22.8% | 0.22772 | `pricing.run` | interest collected, share of balance at cutoff |
+| `pricing.used.used.late_valued` | 8.0% | 0.0803386 | `pricing.run` | return with loans bought back while 60 or more days late valued as late loans |
 | `pricing.used.used.loans` | 8,921,000 | 8921000 | `pricing.run` | loans |
-| `pricing.used.used.loss_share` | 6.9% | 0.0693717 | `pricing.run` | net loss, share of balance at cutoff |
-| `pricing.used.used.open_marked_down` | 7.9% | 0.0787359 | `pricing.run` | return with open loans marked down |
-| `pricing.used.used.recoveries_unscaled` | 8.2% | 0.0816653 | `pricing.run` | return with recoveries as filed |
-| `pricing.used.used.recovery_rate` | 43.3% | 0.432994 | `pricing.run` | recovered per dollar charged off |
-| `pricing.used.used.return` | 8.2% | 0.0816365 | `pricing.run` | yearly return after losses |
-| `pricing.used.used.return_high` | 8.5% | 0.0851165 | `pricing.run` | upper end of the 95% interval |
-| `pricing.used.used.return_low` | 7.8% | 0.0778295 | `pricing.run` | lower end of the 95% interval |
+| `pricing.used.used.loss_share` | 6.9% | 0.0694467 | `pricing.run` | net loss, share of balance at cutoff |
+| `pricing.used.used.open_marked_down` | 7.9% | 0.0791062 | `pricing.run` | return with open loans marked down |
+| `pricing.used.used.recoveries_unscaled` | 8.2% | 0.0820381 | `pricing.run` | return with recoveries as filed |
+| `pricing.used.used.recovery_rate` | 43.3% | 0.432729 | `pricing.run` | recovered per dollar charged off |
+| `pricing.used.used.return` | 8.2% | 0.0820093 | `pricing.run` | yearly return after losses |
+| `pricing.used.used.return_high` | 8.5% | 0.0854695 | `pricing.run` | upper end of the 95% interval |
+| `pricing.used.used.return_low` | 7.8% | 0.0781615 | `pricing.run` | lower end of the 95% interval |
 | `pricing.used.used.treasury` | 2.0% | 0.0200665 | `pricing.run` | 2-year Treasury yield |
 | `pricing.within.count` | 5 | 5 | `pricing.run` | lenders with 1,000 loans or more both above 24% and at 16% to 18%, in 10 deals or more |
 | `pricing.within.enough_deals` | 10 | 10 | `pricing.run` | deals a lender needs to be counted there |
+| `pricing.within.few` | 1 | 1 | `pricing.run` | lenders with that many loans of both kinds in fewer than 10 deals |
+| `pricing.within.few_names` | Bridgecrest | Bridgecrest | `pricing.run` | those lenders |
 | `pricing.within.less` | 2 | 2 | `pricing.run` | lenders whose high-rate loans returned clearly less |
 | `pricing.within.less_names` | Exeter and Santander Drive | Exeter and Santander Drive | `pricing.run` | those lenders |
 | `pricing.within.more` | 0 | 0 | `pricing.run` | lenders whose high-rate loans returned clearly more |
@@ -2851,43 +3794,92 @@ Returns after losses.
 | `pricing.without.World_Omni_Select.top_band_return` | 3.7% | 0.0374838 | `pricing.run` | return at 28% and up, without World Omni Select |
 | `pricing.without.count` | 23 | 23 | `pricing.run` | lenders left out in turn |
 | `pricing.without.same_best` | 22 | 22 | `pricing.run` | lenders without which the best band stays the same |
-| `pricing.year_points.same_lenders.after_fee.2018.4%_to_6%` | 3.7% | 0.0366199 | `pricing.run` | yearly return after losses |
-| `pricing.year_points.same_lenders.after_fee.2018.6%_to_8%` | 5.1% | 0.0511384 | `pricing.run` | yearly return after losses |
-| `pricing.year_points.same_lenders.after_fee.2018.8%_to_10%` | 6.4% | 0.0637549 | `pricing.run` | yearly return after losses |
-| `pricing.year_points.same_lenders.after_fee.2018.10%_to_12%` | 7.4% | 0.0737934 | `pricing.run` | yearly return after losses |
-| `pricing.year_points.same_lenders.after_fee.2018.12%_to_14%` | 8.6% | 0.0858618 | `pricing.run` | yearly return after losses |
-| `pricing.year_points.same_lenders.after_fee.2018.14%_to_16%` | 9.4% | 0.0937077 | `pricing.run` | yearly return after losses |
-| `pricing.year_points.same_lenders.after_fee.2018.16%_to_18%` | 9.6% | 0.0956501 | `pricing.run` | yearly return after losses |
-| `pricing.year_points.same_lenders.after_fee.2018.18%_to_20%` | 9.0% | 0.0899874 | `pricing.run` | yearly return after losses |
-| `pricing.year_points.same_lenders.after_fee.2018.20%_to_22%` | 9.8% | 0.0982683 | `pricing.run` | yearly return after losses |
-| `pricing.year_points.same_lenders.after_fee.2018.22%_to_24%` | 9.9% | 0.0989111 | `pricing.run` | yearly return after losses |
-| `pricing.year_points.same_lenders.after_fee.2018.24%_to_26%` | 8.5% | 0.0845886 | `pricing.run` | yearly return after losses |
-| `pricing.year_points.same_lenders.after_fee.2018.26%_to_28%` | 8.2% | 0.0822899 | `pricing.run` | yearly return after losses |
-| `pricing.year_points.same_lenders.after_fee.2018.break_even` | none | 0.3 | `pricing.run` | rate from which every band returned less than the Treasury yield |
-| `pricing.year_points.same_lenders.after_fee.2018.deals` | 42 | 42 | `pricing.run` | deals judged |
-| `pricing.year_points.same_lenders.after_fee.2018.peak` | 22% to 24% | 22% to 24% | `pricing.run` | rate band with the highest return after losses |
-| `pricing.year_points.same_lenders.after_fee.2018.peak_return` | 9.9% | 0.0989111 | `pricing.run` | its return |
-| `pricing.year_points.same_lenders.after_fee.2018.treasury` | 2.4% | 0.0237519 | `pricing.run` | 2-year Treasury yield, weighted by balance |
-| `pricing.year_points.same_lenders.after_fee.2018.under_4%` | 2.1% | 0.0213012 | `pricing.run` | yearly return after losses |
-| `pricing.year_points.same_lenders.after_fee.2023.4%_to_6%` | 3.9% | 0.0393841 | `pricing.run` | yearly return after losses |
-| `pricing.year_points.same_lenders.after_fee.2023.6%_to_8%` | 5.5% | 0.054771 | `pricing.run` | yearly return after losses |
-| `pricing.year_points.same_lenders.after_fee.2023.8%_to_10%` | 6.7% | 0.0668412 | `pricing.run` | yearly return after losses |
-| `pricing.year_points.same_lenders.after_fee.2023.10%_to_12%` | 7.4% | 0.0742888 | `pricing.run` | yearly return after losses |
-| `pricing.year_points.same_lenders.after_fee.2023.12%_to_14%` | 8.0% | 0.0802638 | `pricing.run` | yearly return after losses |
-| `pricing.year_points.same_lenders.after_fee.2023.14%_to_16%` | 8.3% | 0.0834687 | `pricing.run` | yearly return after losses |
-| `pricing.year_points.same_lenders.after_fee.2023.16%_to_18%` | 8.4% | 0.0842949 | `pricing.run` | yearly return after losses |
-| `pricing.year_points.same_lenders.after_fee.2023.18%_to_20%` | 8.2% | 0.081928 | `pricing.run` | yearly return after losses |
-| `pricing.year_points.same_lenders.after_fee.2023.20%_to_22%` | 8.0% | 0.0802132 | `pricing.run` | yearly return after losses |
-| `pricing.year_points.same_lenders.after_fee.2023.22%_to_24%` | 8.1% | 0.0807641 | `pricing.run` | yearly return after losses |
-| `pricing.year_points.same_lenders.after_fee.2023.24%_to_26%` | 7.1% | 0.0713282 | `pricing.run` | yearly return after losses |
-| `pricing.year_points.same_lenders.after_fee.2023.26%_to_28%` | 7.8% | 0.0778759 | `pricing.run` | yearly return after losses |
-| `pricing.year_points.same_lenders.after_fee.2023.28%_and_up` | 6.7% | 0.0665019 | `pricing.run` | yearly return after losses |
-| `pricing.year_points.same_lenders.after_fee.2023.break_even` | none | 0.3 | `pricing.run` | rate from which every band returned less than the Treasury yield |
-| `pricing.year_points.same_lenders.after_fee.2023.deals` | 42 | 42 | `pricing.run` | deals judged |
-| `pricing.year_points.same_lenders.after_fee.2023.peak` | 16% to 18% | 16% to 18% | `pricing.run` | rate band with the highest return after losses |
-| `pricing.year_points.same_lenders.after_fee.2023.peak_return` | 8.4% | 0.0842949 | `pricing.run` | its return |
-| `pricing.year_points.same_lenders.after_fee.2023.treasury` | 4.6% | 0.0458811 | `pricing.run` | 2-year Treasury yield, weighted by balance |
-| `pricing.year_points.same_lenders.after_fee.2023.under_4%` | 2.1% | 0.0213878 | `pricing.run` | yearly return after losses |
+| `pricing.year_points.same_lenders.late_valued.after_fee.2018.4%_to_6%` | 3.7% | 0.0373886 | `pricing.run` | yearly return after losses |
+| `pricing.year_points.same_lenders.late_valued.after_fee.2018.6%_to_8%` | 5.2% | 0.052445 | `pricing.run` | yearly return after losses |
+| `pricing.year_points.same_lenders.late_valued.after_fee.2018.8%_to_10%` | 6.5% | 0.0652848 | `pricing.run` | yearly return after losses |
+| `pricing.year_points.same_lenders.late_valued.after_fee.2018.10%_to_12%` | 7.5% | 0.07473 | `pricing.run` | yearly return after losses |
+| `pricing.year_points.same_lenders.late_valued.after_fee.2018.12%_to_14%` | 8.6% | 0.0864164 | `pricing.run` | yearly return after losses |
+| `pricing.year_points.same_lenders.late_valued.after_fee.2018.14%_to_16%` | 9.3% | 0.093214 | `pricing.run` | yearly return after losses |
+| `pricing.year_points.same_lenders.late_valued.after_fee.2018.16%_to_18%` | 9.3% | 0.0925219 | `pricing.run` | yearly return after losses |
+| `pricing.year_points.same_lenders.late_valued.after_fee.2018.18%_to_20%` | 8.3% | 0.0826671 | `pricing.run` | yearly return after losses |
+| `pricing.year_points.same_lenders.late_valued.after_fee.2018.20%_to_22%` | 9.0% | 0.0897811 | `pricing.run` | yearly return after losses |
+| `pricing.year_points.same_lenders.late_valued.after_fee.2018.22%_to_24%` | 8.4% | 0.0840077 | `pricing.run` | yearly return after losses |
+| `pricing.year_points.same_lenders.late_valued.after_fee.2018.24%_to_26%` | 6.4% | 0.064048 | `pricing.run` | yearly return after losses |
+| `pricing.year_points.same_lenders.late_valued.after_fee.2018.26%_to_28%` | 4.9% | 0.0487662 | `pricing.run` | yearly return after losses |
+| `pricing.year_points.same_lenders.late_valued.after_fee.2018.break_even` | none | 0.3 | `pricing.run` | rate from which every band returned less than the Treasury yield |
+| `pricing.year_points.same_lenders.late_valued.after_fee.2018.deals` | 42 | 42 | `pricing.run` | deals judged |
+| `pricing.year_points.same_lenders.late_valued.after_fee.2018.peak` | 14% to 16% | 14% to 16% | `pricing.run` | rate band with the highest return after losses |
+| `pricing.year_points.same_lenders.late_valued.after_fee.2018.peak_return` | 9.3% | 0.093214 | `pricing.run` | its return |
+| `pricing.year_points.same_lenders.late_valued.after_fee.2018.treasury` | 2.4% | 0.0237519 | `pricing.run` | 2-year Treasury yield, weighted by balance |
+| `pricing.year_points.same_lenders.late_valued.after_fee.2018.under_4%` | 2.2% | 0.0217795 | `pricing.run` | yearly return after losses |
+| `pricing.year_points.same_lenders.late_valued.after_fee.2023.4%_to_6%` | 3.9% | 0.0393783 | `pricing.run` | yearly return after losses |
+| `pricing.year_points.same_lenders.late_valued.after_fee.2023.6%_to_8%` | 5.5% | 0.0547558 | `pricing.run` | yearly return after losses |
+| `pricing.year_points.same_lenders.late_valued.after_fee.2023.8%_to_10%` | 6.7% | 0.0668006 | `pricing.run` | yearly return after losses |
+| `pricing.year_points.same_lenders.late_valued.after_fee.2023.10%_to_12%` | 7.4% | 0.0741041 | `pricing.run` | yearly return after losses |
+| `pricing.year_points.same_lenders.late_valued.after_fee.2023.12%_to_14%` | 8.0% | 0.0797874 | `pricing.run` | yearly return after losses |
+| `pricing.year_points.same_lenders.late_valued.after_fee.2023.14%_to_16%` | 8.2% | 0.0824755 | `pricing.run` | yearly return after losses |
+| `pricing.year_points.same_lenders.late_valued.after_fee.2023.16%_to_18%` | 8.2% | 0.0821146 | `pricing.run` | yearly return after losses |
+| `pricing.year_points.same_lenders.late_valued.after_fee.2023.18%_to_20%` | 7.8% | 0.0782748 | `pricing.run` | yearly return after losses |
+| `pricing.year_points.same_lenders.late_valued.after_fee.2023.20%_to_22%` | 7.4% | 0.0738846 | `pricing.run` | yearly return after losses |
+| `pricing.year_points.same_lenders.late_valued.after_fee.2023.22%_to_24%` | 7.3% | 0.0726587 | `pricing.run` | yearly return after losses |
+| `pricing.year_points.same_lenders.late_valued.after_fee.2023.24%_to_26%` | 6.1% | 0.0607551 | `pricing.run` | yearly return after losses |
+| `pricing.year_points.same_lenders.late_valued.after_fee.2023.26%_to_28%` | 6.4% | 0.0638382 | `pricing.run` | yearly return after losses |
+| `pricing.year_points.same_lenders.late_valued.after_fee.2023.28%_and_up` | 4.5% | 0.0451248 | `pricing.run` | yearly return after losses |
+| `pricing.year_points.same_lenders.late_valued.after_fee.2023.break_even` | 28% | 0.28 | `pricing.run` | rate from which every band returned less than the Treasury yield |
+| `pricing.year_points.same_lenders.late_valued.after_fee.2023.deals` | 42 | 42 | `pricing.run` | deals judged |
+| `pricing.year_points.same_lenders.late_valued.after_fee.2023.peak` | 14% to 16% | 14% to 16% | `pricing.run` | rate band with the highest return after losses |
+| `pricing.year_points.same_lenders.late_valued.after_fee.2023.peak_return` | 8.2% | 0.0824755 | `pricing.run` | its return |
+| `pricing.year_points.same_lenders.late_valued.after_fee.2023.treasury` | 4.6% | 0.0458811 | `pricing.run` | 2-year Treasury yield, weighted by balance |
+| `pricing.year_points.same_lenders.late_valued.after_fee.2023.under_4%` | 2.1% | 0.0213679 | `pricing.run` | yearly return after losses |
+
+### pricing.inside
+
+- `.cells`: lenders and years with 1,000 loans both there and at 16% to 18%, from `pricing.run`
+- `.gap`: its return less that of 16% to 18%, inside one lender's deals of one year, from `pricing.run`
+- `.high`: upper end, from `pricing.run`
+- `.late_gap`: its return less that of 16% to 18%, inside one lender's deals of one year, with loans bought back late valued as late loans, from `pricing.run`
+- `.late_high`: upper end, from `pricing.run`
+- `.late_low`: lower end of the 95% interval with whole lenders redrawn, from `pricing.run`
+- `.late_size`: the size of that gap, from `pricing.run`
+- `.low`: lower end of the 95% interval with whole lenders redrawn, from `pricing.run`
+- `.size`: the size of that gap, from `pricing.run`
+
+| `pricing.inside.` | `.cells` | `.gap` | `.high` | `.late_gap` | `.late_high` | `.late_low` | `.late_size` | `.low` | `.size` |
+|---|---|---|---|---|---|---|---|---|---|
+| under_4% | 17 | -7.4 points | -7.2 points | -7.3 points | -7.2 points | -8.1 points | 7.3 points | -8.5 points | 7.4 points |
+| 4%_to_6% | 19 | -5.8 points | -5.6 points | -5.7 points | -5.6 points | -6.8 points | 5.7 points | -7.0 points | 5.8 points |
+| 6%_to_8% | 27 | -4.3 points | -4.0 points | -4.2 points | -4.0 points | -5.0 points | 4.2 points | -5.1 points | 4.3 points |
+| 8%_to_10% | 30 | -3.0 points | -2.6 points | -2.9 points | -2.6 points | -3.9 points | 2.9 points | -3.9 points | 3.0 points |
+| 10%_to_12% | 33 | -2.0 points | -1.5 points | -1.9 points | -1.4 points | -2.5 points | 1.9 points | -2.6 points | 2.0 points |
+| 12%_to_14% | 34 | -1.1 points | -0.6 points | -1.0 points | -0.6 points | -1.5 points | 1.0 points | -1.5 points | 1.1 points |
+| 14%_to_16% | 34 | -0.4 points | -0.1 points | -0.4 points | -0.1 points | -0.6 points | 0.4 points | -0.6 points | 0.4 points |
+| 18%_to_20% | 26 | -0.3 points | 0.1 points | -0.5 points | 0.1 points | -0.9 points | 0.5 points | -0.6 points | 0.3 points |
+| 20%_to_22% | 25 | -0.2 points | 0.2 points | -0.6 points | -0.1 points | -1.3 points | 0.6 points | -1.3 points | 0.2 points |
+| 22%_to_24% | 24 | -0.3 points | 0.4 points | -0.9 points | -0.1 points | -1.6 points | 0.9 points | -1.6 points | 0.3 points |
+| 24%_to_26% | 22 | -1.9 points | -0.3 points | -2.6 points | -1.1 points | -3.7 points | 2.6 points | -3.7 points | 1.9 points |
+| 26%_to_28% | 18 | -2.2 points | -0.3 points | -3.4 points | -2.1 points | -4.0 points | 3.4 points | -3.8 points | 2.2 points |
+| 28%_and_up | 9 | -6.7 points | -1.1 points | -7.3 points | -1.6 points | -8.1 points | 7.3 points | -8.0 points | 6.7 points |
+
+### pricing.late_buybacks
+
+- `.deals`: deals where that happened, from `pricing.run`
+- `.early`: share of it paid in monthly files 4 to 6, from `pricing.run`
+- `.loans`: loans bought back that way, from `pricing.run`
+- `.share`: share of what it paid for loans bought back, from `pricing.run`
+
+| `pricing.late_buybacks.` | `.deals` | `.early` | `.loans` | `.share` |
+|---|---|---|---|---|
+| Ally | 16 | 2% | 224 | 13% |
+| BMW | 5 | 5% | 159 | 67% |
+| Bridgecrest | 1 | 7% | 88 | 21% |
+| Carvana | 11 | 34% | 64 | 2% |
+| Drive | 17 | 92% | 33,159 | 80% |
+| Exeter | 16 | 25% | 667 | 12% |
+| Fifth_Third | 1 |  |  |  |
+| Ford_Credit | 17 | 5% | 54 | 9% |
+| Mercedes-Benz | 2 |  |  |  |
+| Santander_Drive | 32 | 94% | 27,983 | 80% |
+| Toyota | 23 | 17% | 62 | 6% |
 
 ### pricing.lender
 
@@ -2901,6 +3893,7 @@ Returns after losses.
 - `.cost`: average rate less the return after losses, points a year, from `pricing.run`
 - `.deals`: deals, from `pricing.run`
 - `.interest_share`: interest collected, share of balance at cutoff, from `pricing.run`
+- `.late_valued`: return with loans bought back while 60 or more days late valued as late loans, from `pricing.run`
 - `.loans`: loans, from `pricing.run`
 - `.loss_share`: net loss, share of balance at cutoff, from `pricing.run`
 - `.open_marked_down`: return with open loans marked down, from `pricing.run`
@@ -2909,33 +3902,34 @@ Returns after losses.
 - `.return`: yearly return after losses, from `pricing.run`
 - `.return_high`: upper end of the 95% interval, from `pricing.run`
 - `.return_low`: lower end of the 95% interval, from `pricing.run`
+- `.share`: share of the balance judged, from `pricing.run`
 - `.treasury`: 2-year Treasury yield, from `pricing.run`
 
-| `pricing.lender.` | `.after_fee` | `.after_fee_high` | `.after_fee_low` | `.all_open_paid` | `.balance` | `.charged` | `.charged_off_share` | `.cost` | `.deals` | `.interest_share` | `.loans` | `.loss_share` | `.open_marked_down` | `.recoveries_unscaled` | `.recovery_rate` | `.return` | `.return_high` | `.return_low` | `.treasury` |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Ally | 5.4% | 5.8% | 5.1% | 6.5% | $8.9 billion | 6.9% | 2.7% | 0.5 points | 16 | 11.9% | 602,916 | 1.0% | 6.4% | 6.4% | 48.9% | 6.4% | 6.8% | 6.1% | 2.5% |
-| AmeriCredit | 8.9% | 9.6% | 8.1% | 11.3% | $12.9 billion | 14.4% | 15.6% | 3.2 points | 20 | 30.0% | 664,607 | 6.3% | 10.9% | 11.2% | 45.1% | 11.2% | 11.9% | 10.4% | 1.9% |
-| BMW | 3.3% | 4.1% | 2.9% | 4.3% | $472.7 million | 4.5% | 0.5% | 0.2 points | 5 | 6.9% | 19,021 | 0.2% | 4.3% | 4.3% | 6.1% | 4.3% | 5.1% | 3.9% | 2.1% |
-| Bridgecrest | 1.2% | 1.2% | 1.2% | 6.4% | $700.0 million | 22.5% | 46.6% | 17.6 points | 1 | 39.8% | 29,697 | 27.9% | 0.2% | 5.0% | 31.9% | 5.0% | 5.0% | 5.0% | 5.0% |
-| California_Republic | 5.0% | 5.6% | 4.4% | 6.0% | $837.9 million | 7.6% | 8.7% | 1.6 points | 2 | 15.2% | 41,580 | 3.1% | 6.0% | 6.0% | 51.7% | 6.0% | 6.6% | 5.4% | 1.8% |
-| Capital_One_Prime | 3.0% | 3.4% | 2.7% | 4.0% | $12.2 billion | 4.1% | 1.2% | 0.2 points | 8 | 7.5% | 556,431 | 0.2% | 4.0% | 4.0% | 65.3% | 4.0% | 4.4% | 3.7% | 2.5% |
-| CarMax | 6.0% | 6.2% | 5.8% | 7.1% | $40.2 billion | 8.3% | 4.7% | 1.3 points | 28 | 15.9% | 2,324,854 | 2.1% | 6.9% | 7.0% | 45.1% | 7.0% | 7.2% | 6.8% | 1.9% |
-| Carvana | 6.2% | 7.0% | 5.7% | 7.8% | $7.4 billion | 10.6% | 14.9% | 3.0 points | 12 | 22.2% | 332,769 | 5.9% | 7.5% | 7.7% | 37.3% | 7.6% | 8.6% | 6.9% | 0.8% |
-| Drive | 7.0% | 7.8% | 6.2% | 11.2% | $25.0 billion | 19.1% | 29.4% | 8.1 points | 17 | 33.4% | 1,274,863 | 12.5% | 10.8% | 11.0% | 50.6% | 11.0% | 11.9% | 10.2% | 1.6% |
-| Exeter | 4.4% | 6.1% | 2.8% | 8.2% | $13.9 billion | 21.0% | 40.2% | 13.3 points | 16 | 38.4% | 715,703 | 22.5% | 5.7% | 7.9% | 34.1% | 7.6% | 9.3% | 6.0% | 2.2% |
-| Fifth_Third | 4.2% | 4.6% | 3.1% | 5.2% | $4.2 billion | 5.5% | 1.7% | 0.3 points | 3 | 9.6% | 209,732 | 0.6% | 5.2% | 5.2% | 40.7% | 5.2% | 5.6% | 4.1% | 3.1% |
-| Ford_Credit | 5.9% | 6.4% | 5.4% | 7.0% | $3.3 billion | 7.6% | 3.9% | 0.7 points | 19 | 13.8% | 90,112 | 1.3% | 6.8% | 6.9% | 23.3% | 6.9% | 7.4% | 6.4% | 3.2% |
-| GM_Financial | 5.8% | 6.1% | 5.4% | 6.8% | $5.8 billion | 7.5% | 3.5% | 0.8 points | 25 | 13.8% | 242,696 | 1.3% | 6.7% | 6.8% | 52.4% | 6.8% | 7.1% | 6.4% | 2.3% |
-| Honda | 3.5% | 3.8% | 3.2% | 4.5% | $8.7 billion | 4.8% | 1.3% | 0.2 points | 25 | 7.5% | 487,065 | 0.4% | 4.5% | 4.5% | 66.6% | 4.5% | 4.8% | 4.2% | 2.0% |
-| Hyundai | 4.0% | 4.6% | 3.4% | 5.0% | $4.3 billion | 6.3% | 6.3% | 1.3 points | 18 | 11.3% | 208,282 | 2.2% | 5.0% | 5.0% | 51.6% | 5.0% | 5.6% | 4.4% | 2.2% |
-| Mercedes-Benz | 4.5% | 5.6% | 3.6% | 5.6% | $6.1 billion | 6.5% | 7.7% | 0.9 points | 8 | 11.3% | 112,885 | 1.5% | 5.5% | 4.5% | 71.9% | 5.5% | 6.6% | 4.6% | 4.0% |
-| Nissan | 3.3% | 3.7% | 3.0% | 4.3% | $1.5 billion | 4.6% | 1.5% | 0.3 points | 16 | 7.2% | 95,181 | 0.6% | 4.3% | 4.3% | 58.8% | 4.3% | 4.7% | 4.0% | 1.8% |
-| Santander_Drive | 7.1% | 7.7% | 6.4% | 10.3% | $49.6 billion | 16.0% | 21.0% | 5.9 points | 32 | 28.1% | 2,308,671 | 9.0% | 9.8% | 10.1% | 49.0% | 10.1% | 10.7% | 9.5% | 2.0% |
-| Toyota | 4.0% | 4.3% | 3.7% | 5.0% | $13.8 billion | 5.3% | 2.1% | 0.4 points | 29 | 9.3% | 708,448 | 0.6% | 5.0% | 5.0% | 62.1% | 5.0% | 5.3% | 4.7% | 2.1% |
-| USAA | 3.4% | 3.9% | 3.0% | 4.5% | $754.9 million | 4.6% | 0.5% | 0.1 points | 2 | 6.5% | 47,617 | 0.2% | 4.4% | 4.5% | 56.6% | 4.4% | 4.9% | 4.0% | 1.6% |
-| Volkswagen | 3.6% | 4.3% | 3.1% | 4.6% | $1.4 billion | 6.0% | 5.2% | 1.4 points | 6 | 10.1% | 53,977 | 2.2% | 4.5% | 4.6% | 57.3% | 4.6% | 5.3% | 4.1% | 2.6% |
-| World_Omni | 4.2% | 4.5% | 3.9% | 5.2% | $13.7 billion | 5.7% | 3.2% | 0.5 points | 24 | 10.5% | 543,404 | 0.8% | 5.2% | 5.2% | 69.6% | 5.2% | 5.5% | 4.9% | 2.0% |
-| World_Omni_Select | 6.8% | 7.1% | 6.5% | 8.1% | $2.9 billion | 9.5% | 10.6% | 1.5 points | 4 | 17.0% | 112,191 | 2.5% | 8.0% | 8.1% | 69.4% | 8.1% | 8.4% | 7.7% | 1.6% |
+| `pricing.lender.` | `.after_fee` | `.after_fee_high` | `.after_fee_low` | `.all_open_paid` | `.balance` | `.charged` | `.charged_off_share` | `.cost` | `.deals` | `.interest_share` | `.late_valued` | `.loans` | `.loss_share` | `.open_marked_down` | `.recoveries_unscaled` | `.recovery_rate` | `.return` | `.return_high` | `.return_low` | `.share` | `.treasury` |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Ally | 5.4% | 5.8% | 5.1% | 6.5% | $8.9 billion | 6.9% | 2.7% | 0.5 points | 16 | 11.9% | 6.4% | 602,916 | 1.0% | 6.4% | 6.4% | 48.9% | 6.4% | 6.8% | 6.1% | 4% | 2.5% |
+| AmeriCredit | 8.9% | 9.6% | 8.1% | 11.3% | $12.9 billion | 14.4% | 15.6% | 3.2 points | 20 | 30.0% | 11.2% | 664,607 | 6.3% | 10.9% | 11.2% | 45.1% | 11.2% | 11.9% | 10.4% | 5% | 1.9% |
+| BMW | 3.3% | 4.1% | 2.9% | 4.3% | $472.7 million | 4.5% | 0.5% | 0.2 points | 5 | 6.9% | 3.9% | 19,021 | 0.2% | 4.3% | 4.3% | 6.1% | 4.3% | 5.1% | 3.9% | 0% | 2.1% |
+| Bridgecrest | 1.2% | 1.2% | 1.2% | 6.4% | $700.0 million | 22.5% | 46.6% | 17.6 points | 1 | 39.8% | 4.8% | 29,697 | 27.9% | 0.2% | 5.0% | 31.9% | 5.0% | 5.0% | 5.0% | 0% | 5.0% |
+| California_Republic | 5.0% | 5.6% | 4.4% | 6.0% | $837.9 million | 7.6% | 8.7% | 1.6 points | 2 | 15.2% | 6.0% | 41,580 | 3.1% | 6.0% | 6.0% | 51.7% | 6.0% | 6.6% | 5.4% | 0% | 1.8% |
+| Capital_One_Prime | 3.0% | 3.4% | 2.7% | 4.0% | $12.2 billion | 4.1% | 1.2% | 0.2 points | 8 | 7.5% | 4.0% | 556,431 | 0.2% | 4.0% | 4.0% | 65.3% | 4.0% | 4.4% | 3.7% | 5% | 2.5% |
+| CarMax | 6.2% | 6.4% | 5.9% | 7.3% | $40.2 billion | 8.3% | 4.7% | 1.2 points | 28 | 15.9% | 7.2% | 2,324,854 | 2.1% | 7.1% | 7.2% | 45.1% | 7.2% | 7.4% | 6.9% | 17% | 1.9% |
+| Carvana | 6.1% | 6.9% | 5.7% | 7.7% | $7.4 billion | 10.6% | 14.9% | 3.1 points | 12 | 22.2% | 7.5% | 332,769 | 6.1% | 7.4% | 7.6% | 36.7% | 7.5% | 8.6% | 6.9% | 3% | 0.8% |
+| Drive | 7.0% | 7.8% | 6.2% | 11.2% | $25.0 billion | 19.1% | 29.4% | 8.1 points | 17 | 33.4% | 10.2% | 1,274,863 | 12.5% | 10.8% | 11.0% | 50.6% | 11.0% | 11.9% | 10.2% | 10% | 1.6% |
+| Exeter | 4.4% | 6.1% | 2.8% | 8.2% | $13.9 billion | 21.0% | 40.2% | 13.3 points | 16 | 38.4% | 7.6% | 715,703 | 22.5% | 5.7% | 7.9% | 34.1% | 7.6% | 9.3% | 6.0% | 6% | 2.2% |
+| Fifth_Third | 4.2% | 4.6% | 3.1% | 5.2% | $4.2 billion | 5.5% | 1.7% | 0.3 points | 3 | 9.6% | 5.2% | 209,732 | 0.6% | 5.2% | 5.2% | 40.7% | 5.2% | 5.6% | 4.1% | 2% | 3.1% |
+| Ford_Credit | 5.9% | 6.4% | 5.4% | 7.0% | $3.3 billion | 7.6% | 3.9% | 0.7 points | 19 | 13.8% | 6.9% | 90,112 | 1.3% | 6.8% | 6.9% | 23.3% | 6.9% | 7.4% | 6.4% | 1% | 3.2% |
+| GM_Financial | 5.8% | 6.1% | 5.4% | 6.8% | $5.8 billion | 7.5% | 3.5% | 0.8 points | 25 | 13.8% | 6.8% | 242,696 | 1.3% | 6.7% | 6.8% | 52.4% | 6.8% | 7.1% | 6.4% | 2% | 2.3% |
+| Honda | 3.5% | 3.8% | 3.2% | 4.5% | $8.7 billion | 4.8% | 1.3% | 0.2 points | 25 | 7.5% | 4.5% | 487,065 | 0.4% | 4.5% | 4.5% | 66.6% | 4.5% | 4.8% | 4.2% | 4% | 2.0% |
+| Hyundai | 4.0% | 4.6% | 3.4% | 5.0% | $4.3 billion | 6.3% | 6.3% | 1.3 points | 18 | 11.3% | 5.0% | 208,282 | 2.2% | 5.0% | 5.0% | 51.6% | 5.0% | 5.6% | 4.4% | 2% | 2.2% |
+| Mercedes-Benz | 4.5% | 5.6% | 3.6% | 5.6% | $6.1 billion | 6.5% | 7.7% | 0.9 points | 8 | 11.3% | 5.5% | 112,885 | 1.5% | 5.5% | 4.5% | 71.9% | 5.5% | 6.6% | 4.6% | 3% | 4.0% |
+| Nissan | 3.3% | 3.7% | 3.0% | 4.3% | $1.5 billion | 4.6% | 1.5% | 0.3 points | 16 | 7.2% | 4.3% | 95,181 | 0.6% | 4.3% | 4.3% | 58.8% | 4.3% | 4.7% | 4.0% | 1% | 1.8% |
+| Santander_Drive | 7.1% | 7.7% | 6.4% | 10.3% | $49.6 billion | 16.0% | 21.0% | 5.9 points | 32 | 28.1% | 9.7% | 2,308,671 | 9.0% | 9.8% | 10.1% | 49.0% | 10.1% | 10.7% | 9.5% | 21% | 2.0% |
+| Toyota | 4.0% | 4.3% | 3.7% | 5.0% | $13.8 billion | 5.3% | 2.1% | 0.4 points | 29 | 9.3% | 5.0% | 708,448 | 0.6% | 5.0% | 5.0% | 62.1% | 5.0% | 5.3% | 4.7% | 6% | 2.1% |
+| USAA | 3.4% | 3.9% | 3.0% | 4.5% | $754.9 million | 4.6% | 0.5% | 0.1 points | 2 | 6.5% | 4.4% | 47,617 | 0.2% | 4.4% | 4.5% | 56.6% | 4.4% | 4.9% | 4.0% | 0% | 1.6% |
+| Volkswagen | 3.6% | 4.3% | 3.1% | 4.6% | $1.4 billion | 6.0% | 5.2% | 1.4 points | 6 | 10.1% | 4.6% | 53,977 | 2.2% | 4.5% | 4.6% | 57.3% | 4.6% | 5.3% | 4.1% | 1% | 2.6% |
+| World_Omni | 4.2% | 4.5% | 3.9% | 5.2% | $13.7 billion | 5.7% | 3.2% | 0.5 points | 24 | 10.5% | 5.2% | 543,404 | 0.8% | 5.2% | 5.2% | 69.6% | 5.2% | 5.5% | 4.9% | 6% | 2.0% |
+| World_Omni_Select | 6.8% | 7.1% | 6.5% | 8.1% | $2.9 billion | 9.5% | 10.6% | 1.5 points | 4 | 17.0% | 8.1% | 112,191 | 2.5% | 8.0% | 8.1% | 69.4% | 8.1% | 8.4% | 7.7% | 1% | 1.6% |
 
 ### pricing.lender_by_rate
 
@@ -2985,27 +3979,27 @@ Returns after losses.
 | Capital_One_Prime.8%_to_10% | 1.0% | 8.0% |
 | Capital_One_Prime.10%_to_12% | 0.9% | 10.1% |
 | Capital_One_Prime.under_4% | 0.1% | 3.0% |
-| CarMax.4%_to_6% | 0.1% | 4.9% |
-| CarMax.6%_to_8% | 0.5% | 6.6% |
-| CarMax.8%_to_10% | 1.5% | 8.1% |
-| CarMax.10%_to_12% | 3.2% | 9.0% |
-| CarMax.12%_to_14% | 5.2% | 9.8% |
-| CarMax.14%_to_16% | 7.8% | 10.3% |
-| CarMax.16%_to_18% | 11.4% | 10.1% |
+| CarMax.4%_to_6% | 0.1% | 5.1% |
+| CarMax.6%_to_8% | 0.5% | 6.8% |
+| CarMax.8%_to_10% | 1.5% | 8.3% |
+| CarMax.10%_to_12% | 3.2% | 9.1% |
+| CarMax.12%_to_14% | 5.2% | 10.0% |
+| CarMax.14%_to_16% | 7.8% | 10.4% |
+| CarMax.16%_to_18% | 11.4% | 10.3% |
 | CarMax.18%_to_20% | 16.5% | 8.7% |
-| CarMax.under_4% | 0.0% | 3.3% |
+| CarMax.under_4% | 0.0% | 3.4% |
 | Carvana.4%_to_6% | 0.5% | 4.8% |
-| Carvana.6%_to_8% | 1.4% | 6.2% |
-| Carvana.8%_to_10% | 3.1% | 7.4% |
-| Carvana.10%_to_12% | 5.1% | 8.4% |
-| Carvana.12%_to_14% | 6.8% | 9.5% |
-| Carvana.14%_to_16% | 9.7% | 10.0% |
-| Carvana.16%_to_18% | 13.3% | 10.4% |
-| Carvana.18%_to_20% | 16.1% | 10.7% |
-| Carvana.20%_to_22% | 19.6% | 11.0% |
-| Carvana.22%_to_24% | 20.7% | 12.4% |
-| Carvana.24%_to_26% | 24.4% | 12.4% |
-| Carvana.26%_to_28% | 27.4% | 13.1% |
+| Carvana.6%_to_8% | 1.5% | 6.2% |
+| Carvana.8%_to_10% | 3.2% | 7.4% |
+| Carvana.10%_to_12% | 5.3% | 8.3% |
+| Carvana.12%_to_14% | 7.0% | 9.4% |
+| Carvana.14%_to_16% | 10.0% | 9.9% |
+| Carvana.16%_to_18% | 13.7% | 10.2% |
+| Carvana.18%_to_20% | 16.4% | 10.6% |
+| Carvana.20%_to_22% | 20.0% | 10.8% |
+| Carvana.22%_to_24% | 21.2% | 12.2% |
+| Carvana.24%_to_26% | 25.0% | 12.1% |
+| Carvana.26%_to_28% | 28.0% | 12.8% |
 | Carvana.under_4% | 0.2% | 3.6% |
 | Drive.4%_to_6% | 1.3% | 4.4% |
 | Drive.6%_to_8% | 1.5% | 6.3% |
@@ -3137,6 +4131,7 @@ Returns after losses.
 - `.cost`: average rate less the return after losses, points a year, from `pricing.run`
 - `.deals`: deals, from `pricing.run`
 - `.interest_share`: interest collected, share of balance at cutoff, from `pricing.run`
+- `.late_valued`: return with loans bought back while 60 or more days late valued as late loans, from `pricing.run`
 - `.loans`: loans, from `pricing.run`
 - `.loss_share`: net loss, share of balance at cutoff, from `pricing.run`
 - `.open_marked_down`: return with open loans marked down, from `pricing.run`
@@ -3147,14 +4142,14 @@ Returns after losses.
 - `.return_low`: lower end of the 95% interval, from `pricing.run`
 - `.treasury`: 2-year Treasury yield, from `pricing.run`
 
-| `pricing.ltv.` | `.after_fee` | `.after_fee_high` | `.after_fee_low` | `.all_open_paid` | `.balance` | `.charged` | `.charged_off_share` | `.cost` | `.deals` | `.interest_share` | `.loans` | `.loss_share` | `.open_marked_down` | `.recoveries_unscaled` | `.recovery_rate` | `.return` | `.return_high` | `.return_low` | `.treasury` |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| under_80% | 4.8% | 5.0% | 4.5% | 6.3% | $28.9 billion | 6.8% | 2.4% | 0.5 points | 336 | 11.7% | 1,828,706 | 0.9% | 6.2% | 6.2% | 58.8% | 6.2% | 6.6% | 5.9% | 2.2% |
-| 80%_to_99% | 5.7% | 6.0% | 5.5% | 7.7% | $61.8 billion | 10.1% | 9.7% | 2.5 points | 336 | 18.3% | 2,956,482 | 3.9% | 7.5% | 7.6% | 51.4% | 7.6% | 8.0% | 7.2% | 2.1% |
-| 100%_to_119% | 6.1% | 6.3% | 5.8% | 8.3% | $95.4 billion | 12.4% | 16.2% | 4.2 points | 336 | 22.7% | 4,422,931 | 6.9% | 7.9% | 8.1% | 46.5% | 8.1% | 8.5% | 7.8% | 2.0% |
-| 120%_to_139% | 6.0% | 6.4% | 5.6% | 8.5% | $45.2 billion | 13.7% | 20.0% | 5.4 points | 336 | 25.0% | 2,216,411 | 9.0% | 7.9% | 8.3% | 43.5% | 8.3% | 8.7% | 7.8% | 2.0% |
-| 140%_and_up | 4.7% | 5.1% | 4.0% | 6.4% | $7.1 billion | 10.3% | 14.3% | 4.1 points | 314 | 18.5% | 355,749 | 6.9% | 5.8% | 6.2% | 41.1% | 6.3% | 6.6% | 5.9% | 2.2% |
-| no_vehicle_value | 5.9% | 6.4% | 5.0% | 7.1% | $24.0 million | 8.4% | 5.9% | 1.5 points | 37 | 11.8% | 2,423 | 2.0% | 6.9% | 7.0% | 61.3% | 6.9% | 7.4% | 6.1% | 1.6% |
+| `pricing.ltv.` | `.after_fee` | `.after_fee_high` | `.after_fee_low` | `.all_open_paid` | `.balance` | `.charged` | `.charged_off_share` | `.cost` | `.deals` | `.interest_share` | `.late_valued` | `.loans` | `.loss_share` | `.open_marked_down` | `.recoveries_unscaled` | `.recovery_rate` | `.return` | `.return_high` | `.return_low` | `.treasury` |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| under_80% | 4.8% | 5.0% | 4.5% | 6.3% | $28.9 billion | 6.8% | 2.4% | 0.5 points | 336 | 11.7% | 6.2% | 1,828,706 | 0.9% | 6.3% | 6.3% | 58.8% | 6.3% | 6.6% | 5.9% | 2.2% |
+| 80%_to_99% | 5.7% | 6.0% | 5.5% | 7.7% | $61.8 billion | 10.1% | 9.7% | 2.4 points | 336 | 18.3% | 7.5% | 2,956,482 | 3.9% | 7.5% | 7.6% | 51.4% | 7.6% | 8.0% | 7.2% | 2.1% |
+| 100%_to_119% | 6.1% | 6.4% | 5.8% | 8.3% | $95.4 billion | 12.4% | 16.2% | 4.2 points | 336 | 22.7% | 8.0% | 4,422,931 | 6.9% | 7.9% | 8.2% | 46.5% | 8.2% | 8.5% | 7.8% | 2.0% |
+| 120%_to_139% | 6.1% | 6.5% | 5.7% | 8.5% | $45.2 billion | 13.7% | 20.0% | 5.4 points | 336 | 25.0% | 8.1% | 2,216,411 | 9.0% | 7.9% | 8.3% | 43.5% | 8.3% | 8.8% | 7.9% | 2.0% |
+| 140%_and_up | 4.7% | 5.2% | 4.0% | 6.4% | $7.1 billion | 10.3% | 14.3% | 4.1 points | 314 | 18.5% | 6.2% | 355,749 | 6.9% | 5.9% | 6.2% | 41.1% | 6.3% | 6.6% | 5.9% | 2.2% |
+| no_vehicle_value | 5.9% | 6.4% | 5.0% | 7.1% | $24.0 million | 8.4% | 5.9% | 1.5 points | 37 | 11.8% | 6.9% | 2,423 | 2.0% | 6.9% | 7.0% | 61.3% | 6.9% | 7.4% | 6.1% | 1.6% |
 
 ### pricing.moved
 
@@ -3167,8 +4162,26 @@ Returns after losses.
 |---|---|---|---|---|
 | after_fee.break_even | yes | -4 points | -2 points | -8 points |
 | after_fee.peak | no | 2 points | 2 points | -2 points |
+| late_valued.break_even | no | -2 points | 0 points | -2 points |
+| late_valued.peak | no | 2 points | 4 points | 0 points |
 | same_lenders.break_even | no | 0 points | 0 points | 0 points |
 | same_lenders.peak | no | 0 points | 6 points | -6 points |
+
+### pricing.moved
+
+- `.answer`: does the 95% interval leave out zero, from `pricing.run`
+- `.change`: 2023 less 2018, percentage points of rate, from `pricing.run`
+- `.high`: 2023 less 2018, percentage points of rate, from `pricing.run`
+- `.low`: 2023 less 2018, percentage points of rate, from `pricing.run`
+
+| `pricing.moved.` | `.answer` | `.change` | `.high` | `.low` |
+|---|---|---|---|---|
+| late_valued.after_fee.break_even | no | -2 points | 2 points | -6 points |
+| late_valued.after_fee.peak | no | 0 points | 2 points | -2 points |
+| same_lenders.after_fee.break_even | no | 0 points | 0 points | 0 points |
+| same_lenders.after_fee.peak | no | -6 points | 4 points | -8 points |
+| same_lenders.late_valued.break_even | no | 0 points | 0 points | 0 points |
+| same_lenders.late_valued.peak | no | 0 points | 4 points | -6 points |
 
 ### pricing.rate
 
@@ -3177,11 +4190,14 @@ Returns after losses.
 - `.after_fee_low`: lower end, after the fee, from `pricing.run`
 - `.all_open_paid`: return if every open loan pays in full, from `pricing.run`
 - `.balance`: balance at cutoff, from `pricing.run`
+- `.by_lender_high`: upper end of the 95% interval with whole lenders redrawn, from `pricing.run`
+- `.by_lender_low`: lower end of the 95% interval with whole lenders redrawn, from `pricing.run`
 - `.charged`: average interest rate on the loans, from `pricing.run`
 - `.charged_off_share`: share of loans charged off, from `pricing.run`
 - `.cost`: average rate less the return after losses, points a year, from `pricing.run`
 - `.deals`: deals, from `pricing.run`
 - `.interest_share`: interest collected, share of balance at cutoff, from `pricing.run`
+- `.late_valued`: return with loans bought back while 60 or more days late valued as late loans, from `pricing.run`
 - `.loans`: loans, from `pricing.run`
 - `.loss_share`: net loss, share of balance at cutoff, from `pricing.run`
 - `.open_marked_down`: return with open loans marked down, from `pricing.run`
@@ -3192,22 +4208,22 @@ Returns after losses.
 - `.return_low`: lower end of the 95% interval, from `pricing.run`
 - `.treasury`: 2-year Treasury yield, from `pricing.run`
 
-| `pricing.rate.` | `.after_fee` | `.after_fee_high` | `.after_fee_low` | `.all_open_paid` | `.balance` | `.charged` | `.charged_off_share` | `.cost` | `.deals` | `.interest_share` | `.loans` | `.loss_share` | `.open_marked_down` | `.recoveries_unscaled` | `.recovery_rate` | `.return` | `.return_high` | `.return_low` | `.treasury` |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| under_4% | 2.1% | 2.2% | 2.1% | 3.1% | $34.3 billion | 3.2% | 0.5% | 0.1 points | 308 | 5.7% | 1,800,563 | 0.1% | 3.1% | 3.1% | 65.1% | 3.1% | 3.2% | 3.1% | 1.9% |
-| 4%_to_6% | 3.8% | 3.9% | 3.8% | 4.9% | $36.9 billion | 5.1% | 1.4% | 0.3 points | 317 | 9.1% | 1,827,029 | 0.4% | 4.9% | 4.8% | 64.9% | 4.9% | 4.9% | 4.8% | 2.2% |
-| 6%_to_8% | 5.2% | 5.3% | 5.1% | 6.4% | $29.4 billion | 7.0% | 3.1% | 0.6 points | 327 | 12.9% | 1,389,850 | 1.0% | 6.4% | 6.3% | 60.4% | 6.4% | 6.5% | 6.4% | 2.4% |
-| 8%_to_10% | 6.4% | 6.5% | 6.2% | 7.9% | $23.2 billion | 9.1% | 5.8% | 1.2 points | 334 | 17.1% | 1,061,980 | 2.0% | 7.8% | 7.7% | 56.8% | 7.8% | 7.9% | 7.8% | 2.2% |
-| 10%_to_12% | 7.1% | 7.3% | 6.9% | 9.1% | $17.4 billion | 11.0% | 9.4% | 2.1 points | 332 | 21.2% | 798,523 | 3.5% | 8.9% | 9.0% | 52.9% | 9.0% | 9.1% | 8.9% | 2.0% |
-| 12%_to_14% | 7.8% | 8.1% | 7.5% | 10.2% | $16.7 billion | 13.0% | 12.8% | 3.0 points | 313 | 25.1% | 775,328 | 5.1% | 9.8% | 10.1% | 50.8% | 10.0% | 10.2% | 9.8% | 2.0% |
-| 14%_to_16% | 8.2% | 8.6% | 7.9% | 11.1% | $15.2 billion | 15.0% | 17.2% | 4.1 points | 302 | 28.8% | 706,120 | 7.1% | 10.6% | 10.9% | 49.8% | 10.9% | 11.2% | 10.6% | 2.0% |
-| 16%_to_18% | 8.3% | 8.7% | 7.9% | 11.6% | $15.6 billion | 17.0% | 21.9% | 5.7 points | 286 | 31.7% | 743,820 | 9.5% | 11.0% | 11.3% | 49.7% | 11.3% | 11.7% | 11.0% | 1.9% |
-| 18%_to_20% | 7.6% | 8.2% | 7.1% | 11.2% | $17.8 billion | 18.7% | 27.8% | 7.7 points | 230 | 33.9% | 895,580 | 12.7% | 10.5% | 11.0% | 48.5% | 11.0% | 11.4% | 10.5% | 1.9% |
-| 20%_to_22% | 7.6% | 8.3% | 6.9% | 11.3% | $12.4 billion | 20.9% | 32.6% | 9.9 points | 166 | 37.3% | 674,078 | 16.1% | 10.3% | 11.0% | 44.3% | 11.0% | 11.7% | 10.3% | 1.9% |
-| 22%_to_24% | 7.4% | 8.2% | 6.5% | 11.1% | $7.8 billion | 23.0% | 37.2% | 12.3 points | 133 | 39.8% | 431,119 | 19.3% | 9.8% | 10.8% | 42.1% | 10.8% | 11.7% | 9.8% | 2.0% |
-| 24%_to_26% | 5.6% | 6.8% | 4.5% | 9.5% | $6.7 billion | 24.8% | 43.1% | 15.7 points | 102 | 41.2% | 398,155 | 24.1% | 7.9% | 9.1% | 38.4% | 9.1% | 10.3% | 7.9% | 2.1% |
-| 26%_to_28% | 5.1% | 6.7% | 3.8% | 9.1% | $3.1 billion | 27.0% | 47.3% | 18.4 points | 97 | 43.2% | 185,204 | 27.3% | 7.1% | 8.7% | 37.3% | 8.6% | 10.0% | 7.2% | 2.2% |
-| 28%_and_up | 0.4% | 2.9% | -2.1% | 4.7% | $1.7 billion | 28.4% | 58.8% | 24.6 points | 82 | 44.6% | 95,353 | 36.4% | 0.7% | 4.0% | 31.0% | 3.7% | 6.2% | 1.3% | 2.7% |
+| `pricing.rate.` | `.after_fee` | `.after_fee_high` | `.after_fee_low` | `.all_open_paid` | `.balance` | `.by_lender_high` | `.by_lender_low` | `.charged` | `.charged_off_share` | `.cost` | `.deals` | `.interest_share` | `.late_valued` | `.loans` | `.loss_share` | `.open_marked_down` | `.recoveries_unscaled` | `.recovery_rate` | `.return` | `.return_high` | `.return_low` | `.treasury` |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| under_4% | 2.1% | 2.2% | 2.1% | 3.2% | $34.3 billion | 3.3% | 3.1% | 3.2% | 0.5% | 0.1 points | 308 | 5.7% | 3.2% | 1,800,563 | 0.1% | 3.2% | 3.2% | 65.1% | 3.2% | 3.2% | 3.1% | 1.9% |
+| 4%_to_6% | 3.8% | 3.9% | 3.8% | 4.9% | $36.9 billion | 5.0% | 4.8% | 5.1% | 1.4% | 0.2 points | 317 | 9.1% | 4.9% | 1,827,029 | 0.4% | 4.9% | 4.9% | 64.9% | 4.9% | 4.9% | 4.8% | 2.2% |
+| 6%_to_8% | 5.3% | 5.3% | 5.2% | 6.5% | $29.4 billion | 6.6% | 6.3% | 7.0% | 3.1% | 0.6 points | 327 | 12.9% | 6.4% | 1,389,850 | 1.0% | 6.4% | 6.4% | 60.4% | 6.4% | 6.5% | 6.4% | 2.4% |
+| 8%_to_10% | 6.4% | 6.6% | 6.2% | 8.0% | $23.2 billion | 8.1% | 7.6% | 9.1% | 5.8% | 1.2 points | 334 | 17.1% | 7.9% | 1,061,980 | 2.0% | 7.8% | 7.8% | 56.7% | 7.9% | 8.0% | 7.8% | 2.2% |
+| 10%_to_12% | 7.1% | 7.3% | 6.9% | 9.1% | $17.4 billion | 9.3% | 8.8% | 11.0% | 9.4% | 2.0 points | 332 | 21.2% | 9.0% | 798,523 | 3.5% | 8.9% | 9.0% | 52.9% | 9.0% | 9.2% | 8.9% | 2.0% |
+| 12%_to_14% | 7.8% | 8.1% | 7.6% | 10.2% | $16.7 billion | 10.5% | 9.8% | 13.0% | 12.8% | 2.9 points | 313 | 25.1% | 10.0% | 775,328 | 5.1% | 9.9% | 10.1% | 50.8% | 10.1% | 10.3% | 9.9% | 2.0% |
+| 14%_to_16% | 8.3% | 8.6% | 7.9% | 11.1% | $15.2 billion | 11.5% | 10.3% | 15.0% | 17.2% | 4.1 points | 302 | 28.8% | 10.8% | 706,120 | 7.1% | 10.6% | 10.9% | 49.8% | 10.9% | 11.2% | 10.6% | 2.0% |
+| 16%_to_18% | 8.3% | 8.7% | 7.9% | 11.6% | $15.6 billion | 11.9% | 10.3% | 17.0% | 21.9% | 5.7 points | 286 | 31.7% | 11.1% | 743,820 | 9.5% | 11.0% | 11.4% | 49.7% | 11.3% | 11.7% | 11.0% | 1.9% |
+| 18%_to_20% | 7.6% | 8.2% | 7.1% | 11.2% | $17.8 billion | 11.8% | 9.4% | 18.7% | 27.8% | 7.7 points | 230 | 33.9% | 10.4% | 895,580 | 12.7% | 10.5% | 11.0% | 48.5% | 11.0% | 11.4% | 10.5% | 1.9% |
+| 20%_to_22% | 7.6% | 8.3% | 6.9% | 11.3% | $12.4 billion | 11.9% | 8.8% | 20.9% | 32.6% | 9.9 points | 166 | 37.3% | 10.4% | 674,078 | 16.1% | 10.3% | 11.0% | 44.3% | 11.0% | 11.7% | 10.3% | 1.9% |
+| 22%_to_24% | 7.3% | 8.2% | 6.4% | 11.1% | $7.8 billion | 12.0% | 8.3% | 23.0% | 37.2% | 12.3 points | 133 | 39.8% | 9.9% | 431,119 | 19.3% | 9.8% | 10.8% | 42.1% | 10.7% | 11.7% | 9.8% | 2.0% |
+| 24%_to_26% | 5.6% | 6.8% | 4.5% | 9.5% | $6.7 billion | 11.2% | 6.2% | 24.8% | 43.1% | 15.7 points | 102 | 41.2% | 8.0% | 398,155 | 24.1% | 7.8% | 9.1% | 38.4% | 9.0% | 10.2% | 7.9% | 2.1% |
+| 26%_to_28% | 5.1% | 6.6% | 3.8% | 9.1% | $3.1 billion | 10.8% | 6.0% | 27.0% | 47.3% | 18.5 points | 97 | 43.2% | 7.0% | 185,204 | 27.3% | 7.1% | 8.7% | 37.3% | 8.5% | 10.0% | 7.2% | 2.2% |
+| 28%_and_up | 0.4% | 2.9% | -2.1% | 4.7% | $1.7 billion | 14.2% | 2.0% | 28.4% | 58.8% | 24.6 points | 82 | 44.6% | 3.1% | 95,353 | 36.4% | 0.7% | 4.0% | 31.0% | 3.7% | 6.2% | 1.3% | 2.7% |
 
 ### pricing.same_rate
 
@@ -3219,7 +4235,7 @@ Returns after losses.
 |---|---|---|---|
 | lenders.Ally | 3 | -0.1 points | -0.2 points |
 | lenders.AmeriCredit | 7 | -0.8 points | -1.8 points |
-| lenders.CarMax | 7 | 1.2 points | 0.8 points |
+| lenders.CarMax | 7 | 1.1 points | 0.7 points |
 | lenders.Carvana | 4 | -0.6 points | -1.6 points |
 | lenders.Drive | 9 | 0.1 points | -0.8 points |
 | lenders.Exeter | 10 | -0.4 points | -1.9 points |
@@ -3236,11 +4252,14 @@ Returns after losses.
 - `.after_fee_low`: lower end, after the fee, from `pricing.run`
 - `.all_open_paid`: return if every open loan pays in full, from `pricing.run`
 - `.balance`: balance at cutoff, from `pricing.run`
+- `.by_lender_high`: upper end of the 95% interval with whole lenders redrawn, from `pricing.run`
+- `.by_lender_low`: lower end of the 95% interval with whole lenders redrawn, from `pricing.run`
 - `.charged`: average interest rate on the loans, from `pricing.run`
 - `.charged_off_share`: share of loans charged off, from `pricing.run`
 - `.cost`: average rate less the return after losses, points a year, from `pricing.run`
 - `.deals`: deals, from `pricing.run`
 - `.interest_share`: interest collected, share of balance at cutoff, from `pricing.run`
+- `.late_valued`: return with loans bought back while 60 or more days late valued as late loans, from `pricing.run`
 - `.loans`: loans, from `pricing.run`
 - `.loss_share`: net loss, share of balance at cutoff, from `pricing.run`
 - `.open_marked_down`: return with open loans marked down, from `pricing.run`
@@ -3251,18 +4270,18 @@ Returns after losses.
 - `.return_low`: lower end of the 95% interval, from `pricing.run`
 - `.treasury`: 2-year Treasury yield, from `pricing.run`
 
-| `pricing.score.` | `.after_fee` | `.after_fee_high` | `.after_fee_low` | `.all_open_paid` | `.balance` | `.charged` | `.charged_off_share` | `.cost` | `.deals` | `.interest_share` | `.loans` | `.loss_share` | `.open_marked_down` | `.recoveries_unscaled` | `.recovery_rate` | `.return` | `.return_high` | `.return_low` | `.treasury` |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| under_500 | 7.0% | 7.9% | 6.1% | 10.6% | $5.2 billion | 20.3% | 34.1% | 10.1 points | 206 | 37.6% | 291,874 | 16.6% | 9.6% | 10.3% | 43.8% | 10.2% | 11.2% | 9.4% | 1.9% |
-| 500_to_539 | 7.4% | 8.0% | 6.8% | 10.8% | $13.1 billion | 18.9% | 29.9% | 8.4 points | 220 | 35.4% | 689,613 | 14.0% | 10.0% | 10.5% | 45.2% | 10.5% | 11.1% | 9.9% | 1.9% |
-| 540_to_579 | 7.1% | 7.6% | 6.6% | 10.4% | $25.1 billion | 17.6% | 27.0% | 7.5 points | 223 | 32.8% | 1,243,149 | 12.3% | 9.6% | 10.1% | 45.4% | 10.1% | 10.6% | 9.6% | 1.9% |
-| 580_to_619 | 7.1% | 7.5% | 6.7% | 10.1% | $32.9 billion | 15.9% | 22.1% | 6.0 points | 251 | 29.4% | 1,566,114 | 9.9% | 9.4% | 9.9% | 46.3% | 9.9% | 10.2% | 9.5% | 1.9% |
-| 620_to_659 | 6.7% | 7.0% | 6.5% | 9.0% | $29.9 billion | 12.9% | 14.8% | 4.1 points | 312 | 23.7% | 1,406,144 | 6.6% | 8.6% | 8.9% | 47.1% | 8.9% | 9.1% | 8.6% | 2.0% |
-| 660_to_699 | 6.0% | 6.1% | 5.8% | 7.5% | $27.9 billion | 9.5% | 7.6% | 2.1 points | 328 | 17.1% | 1,377,592 | 3.3% | 7.3% | 7.4% | 50.0% | 7.4% | 7.6% | 7.2% | 2.1% |
-| 700_to_739 | 4.7% | 4.9% | 4.5% | 6.0% | $29.1 billion | 6.9% | 3.8% | 1.0 points | 336 | 12.5% | 1,407,450 | 1.5% | 5.9% | 5.9% | 53.6% | 5.9% | 6.1% | 5.7% | 2.2% |
-| 740_to_779 | 4.0% | 4.2% | 3.8% | 5.1% | $24.2 billion | 5.5% | 1.9% | 0.5 points | 336 | 10.0% | 1,170,525 | 0.7% | 5.1% | 5.0% | 56.1% | 5.1% | 5.3% | 4.9% | 2.3% |
-| 780_and_up | 3.3% | 3.5% | 3.2% | 4.4% | $39.9 billion | 4.6% | 0.8% | 0.2 points | 335 | 8.0% | 1,978,989 | 0.3% | 4.4% | 4.3% | 59.0% | 4.4% | 4.5% | 4.2% | 2.3% |
-| no_score | 8.5% | 9.0% | 8.0% | 11.6% | $11.2 billion | 18.7% | 23.0% | 7.2 points | 243 | 30.3% | 651,252 | 10.3% | 11.2% | 11.4% | 46.1% | 11.4% | 12.0% | 10.8% | 2.0% |
+| `pricing.score.` | `.after_fee` | `.after_fee_high` | `.after_fee_low` | `.all_open_paid` | `.balance` | `.by_lender_high` | `.by_lender_low` | `.charged` | `.charged_off_share` | `.cost` | `.deals` | `.interest_share` | `.late_valued` | `.loans` | `.loss_share` | `.open_marked_down` | `.recoveries_unscaled` | `.recovery_rate` | `.return` | `.return_high` | `.return_low` | `.treasury` |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| under_500 | 7.0% | 7.9% | 6.1% | 10.6% | $5.2 billion | 11.2% | 7.9% | 20.3% | 34.1% | 10.1 points | 206 | 37.6% | 9.6% | 291,874 | 16.6% | 9.6% | 10.3% | 43.7% | 10.2% | 11.2% | 9.4% | 1.9% |
+| 500_to_539 | 7.4% | 8.0% | 6.8% | 10.8% | $13.1 billion | 11.3% | 8.5% | 18.9% | 29.9% | 8.4 points | 220 | 35.4% | 10.0% | 689,613 | 14.0% | 10.0% | 10.5% | 45.2% | 10.5% | 11.1% | 9.9% | 1.9% |
+| 540_to_579 | 7.1% | 7.7% | 6.6% | 10.4% | $25.1 billion | 11.0% | 8.1% | 17.6% | 27.0% | 7.4 points | 223 | 32.8% | 9.8% | 1,243,149 | 12.4% | 9.6% | 10.2% | 45.4% | 10.1% | 10.6% | 9.6% | 1.9% |
+| 580_to_619 | 7.1% | 7.5% | 6.7% | 10.1% | $32.9 billion | 10.7% | 8.6% | 15.9% | 22.1% | 6.0 points | 251 | 29.4% | 9.6% | 1,566,114 | 9.9% | 9.5% | 9.9% | 46.2% | 9.9% | 10.2% | 9.5% | 1.9% |
+| 620_to_659 | 6.8% | 7.0% | 6.5% | 9.1% | $29.9 billion | 9.4% | 8.1% | 12.9% | 14.8% | 4.0 points | 312 | 23.7% | 8.8% | 1,406,144 | 6.6% | 8.6% | 8.9% | 47.0% | 8.9% | 9.1% | 8.7% | 2.0% |
+| 660_to_699 | 6.0% | 6.2% | 5.8% | 7.5% | $27.9 billion | 8.0% | 6.6% | 9.5% | 7.6% | 2.0 points | 328 | 17.1% | 7.4% | 1,377,592 | 3.3% | 7.3% | 7.4% | 49.9% | 7.5% | 7.6% | 7.3% | 2.1% |
+| 700_to_739 | 4.8% | 5.0% | 4.6% | 6.0% | $29.1 billion | 6.7% | 5.2% | 6.9% | 3.8% | 0.9 points | 336 | 12.5% | 5.9% | 1,407,450 | 1.5% | 5.9% | 5.9% | 53.6% | 6.0% | 6.2% | 5.7% | 2.2% |
+| 740_to_779 | 4.0% | 4.2% | 3.8% | 5.1% | $24.2 billion | 5.6% | 4.6% | 5.5% | 1.9% | 0.4 points | 336 | 10.0% | 5.1% | 1,170,525 | 0.7% | 5.1% | 5.1% | 56.1% | 5.1% | 5.3% | 4.9% | 2.3% |
+| 780_and_up | 3.3% | 3.5% | 3.2% | 4.4% | $39.9 billion | 4.8% | 4.2% | 4.6% | 0.8% | 0.2 points | 335 | 8.0% | 4.4% | 1,978,989 | 0.3% | 4.4% | 4.4% | 58.9% | 4.4% | 4.6% | 4.2% | 2.3% |
+| no_score | 8.5% | 9.0% | 8.0% | 11.6% | $11.2 billion | 12.4% | 8.2% | 18.7% | 23.0% | 7.2 points | 243 | 30.3% | 10.6% | 651,252 | 10.3% | 11.2% | 11.4% | 46.1% | 11.4% | 12.0% | 10.8% | 2.0% |
 
 ### pricing.score_by_rate
 
@@ -3281,13 +4300,13 @@ Returns after losses.
 | under_500.18%_to_20% | 12.6% | 11.2% |
 | under_500.20%_to_22% | 16.7% | 11.1% |
 | under_500.22%_to_24% | 19.6% | 11.2% |
-| under_500.24%_to_26% | 24.3% | 9.6% |
-| under_500.26%_to_28% | 26.7% | 10.1% |
+| under_500.24%_to_26% | 24.4% | 9.5% |
+| under_500.26%_to_28% | 26.8% | 10.1% |
 | under_500.28%_and_up | 36.6% | 4.8% |
 | 500_to_539.4%_to_6% | 0.4% | 5.0% |
 | 500_to_539.6%_to_8% | 1.3% | 6.4% |
-| 500_to_539.8%_to_10% | 2.6% | 7.7% |
-| 500_to_539.10%_to_12% | 3.5% | 9.2% |
+| 500_to_539.8%_to_10% | 2.6% | 7.8% |
+| 500_to_539.10%_to_12% | 3.5% | 9.3% |
 | 500_to_539.12%_to_14% | 4.8% | 10.5% |
 | 500_to_539.14%_to_16% | 6.6% | 11.4% |
 | 500_to_539.16%_to_18% | 9.2% | 11.8% |
@@ -3295,27 +4314,27 @@ Returns after losses.
 | 500_to_539.20%_to_22% | 16.2% | 11.3% |
 | 500_to_539.22%_to_24% | 19.3% | 11.3% |
 | 500_to_539.24%_to_26% | 24.7% | 9.4% |
-| 500_to_539.26%_to_28% | 28.0% | 8.9% |
+| 500_to_539.26%_to_28% | 28.1% | 8.9% |
 | 500_to_539.28%_and_up | 38.2% | 3.0% |
 | 500_to_539.under_4% | 0.1% | 3.5% |
 | 540_to_579.4%_to_6% | 0.5% | 4.9% |
 | 540_to_579.6%_to_8% | 1.3% | 6.5% |
-| 540_to_579.8%_to_10% | 2.1% | 7.9% |
-| 540_to_579.10%_to_12% | 3.4% | 9.2% |
+| 540_to_579.8%_to_10% | 2.1% | 8.0% |
+| 540_to_579.10%_to_12% | 3.4% | 9.3% |
 | 540_to_579.12%_to_14% | 4.8% | 10.3% |
 | 540_to_579.14%_to_16% | 6.9% | 11.1% |
 | 540_to_579.16%_to_18% | 9.7% | 11.4% |
 | 540_to_579.18%_to_20% | 13.0% | 11.0% |
 | 540_to_579.20%_to_22% | 16.9% | 10.8% |
-| 540_to_579.22%_to_24% | 20.8% | 10.2% |
+| 540_to_579.22%_to_24% | 20.9% | 10.2% |
 | 540_to_579.24%_to_26% | 26.6% | 7.9% |
 | 540_to_579.26%_to_28% | 30.8% | 6.6% |
 | 540_to_579.28%_and_up | 39.0% | 1.4% |
 | 540_to_579.under_4% | 0.3% | 3.3% |
-| 580_to_619.4%_to_6% | 0.8% | 4.8% |
-| 580_to_619.6%_to_8% | 1.2% | 6.5% |
-| 580_to_619.8%_to_10% | 2.2% | 7.9% |
-| 580_to_619.10%_to_12% | 3.4% | 9.1% |
+| 580_to_619.4%_to_6% | 0.8% | 4.9% |
+| 580_to_619.6%_to_8% | 1.2% | 6.6% |
+| 580_to_619.8%_to_10% | 2.2% | 8.0% |
+| 580_to_619.10%_to_12% | 3.4% | 9.2% |
 | 580_to_619.12%_to_14% | 5.1% | 10.1% |
 | 580_to_619.14%_to_16% | 7.2% | 10.8% |
 | 580_to_619.16%_to_18% | 9.9% | 11.1% |
@@ -3326,12 +4345,12 @@ Returns after losses.
 | 580_to_619.26%_to_28% | 30.1% | 6.6% |
 | 580_to_619.28%_and_up | 37.1% | 2.8% |
 | 580_to_619.under_4% | 0.6% | 3.0% |
-| 620_to_659.4%_to_6% | 0.8% | 4.8% |
+| 620_to_659.4%_to_6% | 0.8% | 4.9% |
 | 620_to_659.6%_to_8% | 1.2% | 6.5% |
-| 620_to_659.8%_to_10% | 2.2% | 7.8% |
+| 620_to_659.8%_to_10% | 2.2% | 7.9% |
 | 620_to_659.10%_to_12% | 3.7% | 8.9% |
 | 620_to_659.12%_to_14% | 5.5% | 9.8% |
-| 620_to_659.14%_to_16% | 7.7% | 10.4% |
+| 620_to_659.14%_to_16% | 7.7% | 10.5% |
 | 620_to_659.16%_to_18% | 10.2% | 10.7% |
 | 620_to_659.18%_to_20% | 13.8% | 10.2% |
 | 620_to_659.20%_to_22% | 17.0% | 10.1% |
@@ -3339,13 +4358,13 @@ Returns after losses.
 | 620_to_659.24%_to_26% | 24.6% | 8.2% |
 | 620_to_659.26%_to_28% | 29.5% | 6.6% |
 | 620_to_659.28%_and_up | 35.5% | 2.9% |
-| 620_to_659.under_4% | 0.5% | 3.0% |
+| 620_to_659.under_4% | 0.5% | 3.1% |
 | 660_to_699.4%_to_6% | 0.6% | 4.9% |
-| 660_to_699.6%_to_8% | 1.2% | 6.3% |
+| 660_to_699.6%_to_8% | 1.2% | 6.4% |
 | 660_to_699.8%_to_10% | 2.1% | 7.8% |
-| 660_to_699.10%_to_12% | 3.5% | 8.8% |
+| 660_to_699.10%_to_12% | 3.5% | 8.9% |
 | 660_to_699.12%_to_14% | 5.5% | 9.7% |
-| 660_to_699.14%_to_16% | 7.4% | 10.4% |
+| 660_to_699.14%_to_16% | 7.5% | 10.4% |
 | 660_to_699.16%_to_18% | 9.6% | 10.8% |
 | 660_to_699.18%_to_20% | 13.0% | 10.4% |
 | 660_to_699.20%_to_22% | 16.3% | 9.9% |
@@ -3353,9 +4372,9 @@ Returns after losses.
 | 660_to_699.24%_to_26% | 25.0% | 7.3% |
 | 660_to_699.26%_to_28% | 29.2% | 6.1% |
 | 660_to_699.under_4% | 0.3% | 3.2% |
-| 700_to_739.4%_to_6% | 0.5% | 4.8% |
-| 700_to_739.6%_to_8% | 1.1% | 6.3% |
-| 700_to_739.8%_to_10% | 1.8% | 7.8% |
+| 700_to_739.4%_to_6% | 0.5% | 4.9% |
+| 700_to_739.6%_to_8% | 1.1% | 6.4% |
+| 700_to_739.8%_to_10% | 1.8% | 7.9% |
 | 700_to_739.10%_to_12% | 3.2% | 9.0% |
 | 700_to_739.12%_to_14% | 4.8% | 10.0% |
 | 700_to_739.14%_to_16% | 7.0% | 10.5% |
@@ -3365,9 +4384,9 @@ Returns after losses.
 | 700_to_739.22%_to_24% | 20.7% | 8.3% |
 | 700_to_739.24%_to_26% | 25.4% | 6.1% |
 | 700_to_739.under_4% | 0.2% | 3.2% |
-| 740_to_779.4%_to_6% | 0.4% | 4.8% |
+| 740_to_779.4%_to_6% | 0.4% | 4.9% |
 | 740_to_779.6%_to_8% | 0.8% | 6.4% |
-| 740_to_779.8%_to_10% | 1.6% | 7.9% |
+| 740_to_779.8%_to_10% | 1.6% | 8.0% |
 | 740_to_779.10%_to_12% | 3.1% | 9.0% |
 | 740_to_779.12%_to_14% | 4.7% | 10.0% |
 | 740_to_779.14%_to_16% | 7.1% | 10.3% |
@@ -3381,13 +4400,13 @@ Returns after losses.
 | 780_and_up.10%_to_12% | 3.6% | 8.7% |
 | 780_and_up.12%_to_14% | 5.9% | 9.4% |
 | 780_and_up.14%_to_16% | 8.3% | 9.7% |
-| 780_and_up.under_4% | 0.1% | 3.1% |
+| 780_and_up.under_4% | 0.1% | 3.2% |
 | no_score.4%_to_6% | 0.3% | 5.1% |
 | no_score.6%_to_8% | 0.7% | 6.7% |
 | no_score.8%_to_10% | 1.4% | 8.2% |
-| no_score.10%_to_12% | 2.2% | 9.7% |
-| no_score.12%_to_14% | 2.8% | 11.2% |
-| no_score.14%_to_16% | 4.2% | 12.3% |
+| no_score.10%_to_12% | 2.2% | 9.8% |
+| no_score.12%_to_14% | 2.8% | 11.4% |
+| no_score.14%_to_16% | 4.2% | 12.4% |
 | no_score.16%_to_18% | 5.2% | 13.5% |
 | no_score.18%_to_20% | 9.2% | 12.3% |
 | no_score.20%_to_22% | 11.8% | 13.0% |
@@ -3409,7 +4428,8 @@ Returns after losses.
 | `pricing.within.` | `.above` | `.best` | `.deals` | `.gap` | `.high` | `.low` |
 |---|---|---|---|---|---|---|
 | AmeriCredit | 13.5% | 12.8% | 20 | 0.6 points | 2.4 points | -1.4 points |
-| Carvana | 12.7% | 10.4% | 12 | 2.3 points | 3.7 points | -0.4 points |
+| Bridgecrest | 3.5% | 7.3% | 1 |  |  |  |
+| Carvana | 12.4% | 10.2% | 12 | 2.2 points | 3.6 points | -0.6 points |
 | Drive | 10.9% | 11.4% | 17 | -0.6 points | 0.5 points | -1.6 points |
 | Exeter | 5.0% | 9.7% | 16 | -4.8 points | -3.1 points | -6.6 points |
 | Santander_Drive | 9.9% | 11.4% | 32 | -1.5 points | -0.6 points | -2.5 points |
@@ -3426,6 +4446,7 @@ Returns after losses.
 - `.cost`: average rate less the return after losses, points a year, from `pricing.run`
 - `.deals`: deals, from `pricing.run`
 - `.interest_share`: interest collected, share of balance at cutoff, from `pricing.run`
+- `.late_valued`: return with loans bought back while 60 or more days late valued as late loans, from `pricing.run`
 - `.loans`: loans, from `pricing.run`
 - `.loss_share`: net loss, share of balance at cutoff, from `pricing.run`
 - `.open_marked_down`: return with open loans marked down, from `pricing.run`
@@ -3436,16 +4457,16 @@ Returns after losses.
 - `.return_low`: lower end of the 95% interval, from `pricing.run`
 - `.treasury`: 2-year Treasury yield, from `pricing.run`
 
-| `pricing.year.` | `.after_fee` | `.after_fee_high` | `.after_fee_low` | `.all_open_paid` | `.balance` | `.charged` | `.charged_off_share` | `.cost` | `.deals` | `.interest_share` | `.loans` | `.loss_share` | `.open_marked_down` | `.recoveries_unscaled` | `.recovery_rate` | `.return` | `.return_high` | `.return_low` | `.treasury` |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 2017 | 5.2% | 5.8% | 4.6% | 7.2% | $24.8 billion | 10.4% | 12.5% | 3.3 points | 40 | 19.3% | 1,469,087 | 5.8% | 7.1% | 7.1% | 46.2% | 7.1% | 7.9% | 6.2% | 1.3% |
-| 2018 | 6.0% | 6.5% | 5.5% | 8.3% | $29.6 billion | 12.0% | 13.8% | 3.8 points | 48 | 21.9% | 1,639,504 | 6.1% | 8.2% | 8.2% | 50.9% | 8.2% | 9.0% | 7.4% | 2.4% |
-| 2019 | 6.5% | 7.2% | 5.8% | 8.5% | $29.3 billion | 10.5% | 8.9% | 2.1 points | 48 | 19.3% | 1,622,222 | 3.6% | 8.4% | 8.4% | 54.1% | 8.4% | 9.5% | 7.3% | 2.1% |
-| 2020 | 7.3% | 8.2% | 6.2% | 9.3% | $26.1 billion | 11.0% | 8.5% | 1.8 points | 42 | 19.8% | 1,364,781 | 2.8% | 9.2% | 9.3% | 58.2% | 9.3% | 10.6% | 7.7% | 0.5% |
-| 2021 | 6.2% | 6.8% | 5.6% | 8.6% | $43.2 billion | 12.5% | 15.9% | 4.1 points | 51 | 22.4% | 2,128,347 | 6.5% | 8.2% | 8.4% | 48.2% | 8.4% | 9.2% | 7.6% | 0.2% |
-| 2022 | 4.1% | 4.6% | 3.6% | 6.2% | $43.9 billion | 10.7% | 16.4% | 4.7 points | 52 | 19.7% | 1,894,304 | 7.8% | 5.7% | 6.0% | 40.4% | 6.0% | 6.6% | 5.4% | 2.6% |
-| 2023 | 5.9% | 6.4% | 5.3% | 7.9% | $39.4 billion | 11.6% | 13.5% | 3.9 points | 52 | 20.9% | 1,613,658 | 6.4% | 7.0% | 7.6% | 40.8% | 7.6% | 8.3% | 6.9% | 4.6% |
-| 2024 | 6.2% | 7.2% | 6.0% | 7.3% | $2.1 billion | 8.3% | 5.2% | 1.0 points | 3 | 13.9% | 50,799 | 1.6% | 7.1% | 6.6% | 64.3% | 7.2% | 8.2% | 7.0% | 4.7% |
+| `pricing.year.` | `.after_fee` | `.after_fee_high` | `.after_fee_low` | `.all_open_paid` | `.balance` | `.charged` | `.charged_off_share` | `.cost` | `.deals` | `.interest_share` | `.late_valued` | `.loans` | `.loss_share` | `.open_marked_down` | `.recoveries_unscaled` | `.recovery_rate` | `.return` | `.return_high` | `.return_low` | `.treasury` |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2017 | 5.2% | 5.8% | 4.7% | 7.2% | $24.8 billion | 10.4% | 12.5% | 3.2 points | 40 | 19.3% | 6.9% | 1,469,087 | 5.8% | 7.1% | 7.2% | 46.2% | 7.2% | 7.9% | 6.3% | 1.3% |
+| 2018 | 6.1% | 6.6% | 5.5% | 8.4% | $29.6 billion | 12.0% | 13.8% | 3.7 points | 48 | 21.9% | 7.9% | 1,639,504 | 6.1% | 8.2% | 8.3% | 50.9% | 8.3% | 9.0% | 7.5% | 2.4% |
+| 2019 | 6.6% | 7.3% | 5.8% | 8.6% | $29.3 billion | 10.5% | 8.9% | 2.1 points | 48 | 19.3% | 8.3% | 1,622,222 | 3.6% | 8.4% | 8.5% | 54.1% | 8.5% | 9.5% | 7.3% | 2.1% |
+| 2020 | 7.4% | 8.3% | 6.3% | 9.4% | $26.1 billion | 11.0% | 8.5% | 1.7 points | 42 | 19.8% | 9.2% | 1,364,781 | 2.8% | 9.2% | 9.3% | 58.2% | 9.3% | 10.6% | 7.8% | 0.5% |
+| 2021 | 6.2% | 6.8% | 5.6% | 8.6% | $43.2 billion | 12.5% | 15.9% | 4.1 points | 51 | 22.4% | 8.3% | 2,128,347 | 6.5% | 8.2% | 8.4% | 48.1% | 8.4% | 9.2% | 7.5% | 0.2% |
+| 2022 | 4.1% | 4.6% | 3.6% | 6.2% | $43.9 billion | 10.7% | 16.4% | 4.7 points | 52 | 19.7% | 5.9% | 1,894,304 | 7.8% | 5.7% | 6.0% | 40.4% | 6.0% | 6.6% | 5.4% | 2.6% |
+| 2023 | 5.9% | 6.4% | 5.3% | 7.9% | $39.4 billion | 11.6% | 13.5% | 3.9 points | 52 | 20.9% | 7.5% | 1,613,658 | 6.4% | 7.0% | 7.6% | 40.8% | 7.6% | 8.3% | 6.9% | 4.6% |
+| 2024 | 6.2% | 7.2% | 6.0% | 7.3% | $2.1 billion | 8.3% | 5.2% | 1.0 points | 3 | 13.9% | 7.2% | 50,799 | 1.6% | 7.1% | 6.6% | 64.3% | 7.2% | 8.2% | 7.0% | 4.7% |
 
 ### pricing.year_points
 
@@ -3471,11 +4492,11 @@ Returns after losses.
 
 | `pricing.year_points.` | `.under_4%` | `.4%_to_6%` | `.6%_to_8%` | `.8%_to_10%` | `.10%_to_12%` | `.12%_to_14%` | `.14%_to_16%` | `.16%_to_18%` | `.18%_to_20%` | `.20%_to_22%` | `.22%_to_24%` | `.24%_to_26%` | `.26%_to_28%` | `.28%_and_up` | `.break_even` | `.deals` | `.peak` | `.peak_return` | `.treasury` |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 2017 | 3.0% | 4.6% | 6.1% | 7.4% | 8.9% | 9.9% | 10.9% | 11.0% | 10.1% | 10.0% | 9.3% | 7.7% | 9.0% |  | none | 40 | 16% to 18% | 11.0% | 1.3% |
-| 2018 | 3.2% | 4.7% | 6.3% | 7.8% | 9.1% | 10.5% | 11.5% | 11.6% | 10.7% | 11.4% | 11.1% | 9.9% | 9.5% |  | none | 48 | 16% to 18% | 11.6% | 2.4% |
-| 2019 | 3.4% | 4.9% | 6.6% | 8.2% | 9.5% | 10.8% | 12.1% | 12.7% | 12.4% | 13.4% | 13.6% | 12.8% | 12.1% | 12.7% | none | 48 | 22% to 24% | 13.6% | 2.1% |
-| 2020 | 3.2% | 5.0% | 6.6% | 8.3% | 9.8% | 11.3% | 12.7% | 13.7% | 14.3% | 15.3% | 16.2% | 16.3% | 16.5% | 14.6% | none | 42 | 26% to 28% | 16.5% | 0.5% |
-| 2021 | 3.2% | 4.9% | 6.4% | 7.9% | 9.0% | 10.1% | 10.8% | 11.4% | 11.5% | 11.4% | 11.8% | 10.9% | 11.2% | 6.8% | none | 51 | 22% to 24% | 11.8% | 0.2% |
+| 2017 | 3.0% | 4.7% | 6.2% | 7.6% | 9.0% | 10.0% | 10.9% | 11.0% | 10.1% | 10.0% | 9.3% | 7.7% | 9.0% |  | none | 40 | 16% to 18% | 11.0% | 1.3% |
+| 2018 | 3.2% | 4.8% | 6.4% | 7.9% | 9.3% | 10.6% | 11.5% | 11.6% | 10.7% | 11.4% | 11.1% | 9.9% | 9.5% |  | none | 48 | 16% to 18% | 11.6% | 2.4% |
+| 2019 | 3.4% | 5.0% | 6.6% | 8.3% | 9.6% | 10.9% | 12.2% | 12.8% | 12.4% | 13.4% | 13.6% | 12.8% | 12.1% | 12.7% | none | 48 | 22% to 24% | 13.6% | 2.1% |
+| 2020 | 3.3% | 5.0% | 6.7% | 8.4% | 9.9% | 11.4% | 12.7% | 13.8% | 14.3% | 15.3% | 16.2% | 16.3% | 16.5% | 14.6% | none | 42 | 26% to 28% | 16.5% | 0.5% |
+| 2021 | 3.2% | 4.9% | 6.4% | 8.0% | 9.0% | 10.1% | 10.8% | 11.3% | 11.5% | 11.4% | 11.7% | 10.8% | 11.2% | 6.8% | none | 51 | 22% to 24% | 11.7% | 0.2% |
 | 2022 | 3.1% | 4.8% | 6.2% | 7.4% | 8.2% | 8.7% | 8.9% | 8.8% | 7.5% | 6.4% | 5.3% | 2.0% | 0.4% | -4.3% | 24% | 52 | 14% to 16% | 8.9% | 2.6% |
 | 2023 | 3.1% | 4.9% | 6.5% | 7.9% | 9.1% | 10.0% | 10.6% | 10.9% | 10.7% | 9.9% | 9.3% | 8.1% | 7.3% | 5.2% | none | 52 | 16% to 18% | 10.9% | 4.6% |
 | 2024 | 3.0% | 4.7% | 6.6% | 7.8% | 8.8% | 9.9% |  |  |  |  |  |  |  |  | none | 3 | 12% to 14% | 9.9% | 4.7% |
@@ -3504,16 +4525,61 @@ Returns after losses.
 
 | `pricing.year_points.` | `.under_4%` | `.4%_to_6%` | `.6%_to_8%` | `.8%_to_10%` | `.10%_to_12%` | `.12%_to_14%` | `.14%_to_16%` | `.16%_to_18%` | `.18%_to_20%` | `.20%_to_22%` | `.22%_to_24%` | `.24%_to_26%` | `.26%_to_28%` | `.28%_and_up` | `.break_even` | `.deals` | `.peak` | `.peak_return` | `.treasury` |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| after_fee.2017 | 1.9% | 3.6% | 5.0% | 6.1% | 7.0% | 7.9% | 8.1% | 7.8% | 6.6% | 6.4% | 5.8% | 4.0% | 5.2% |  | none | 40 | 14% to 16% | 8.1% | 1.3% |
-| after_fee.2018 | 2.1% | 3.7% | 5.1% | 6.3% | 7.2% | 8.2% | 8.7% | 8.3% | 7.2% | 7.9% | 7.5% | 6.3% | 5.9% |  | none | 48 | 14% to 16% | 8.7% | 2.4% |
-| after_fee.2019 | 2.4% | 3.9% | 5.4% | 6.9% | 7.9% | 8.8% | 9.6% | 9.6% | 8.8% | 9.7% | 10.0% | 9.1% | 8.4% | 9.1% | none | 48 | 22% to 24% | 10.0% | 2.1% |
-| after_fee.2020 | 2.2% | 3.9% | 5.4% | 6.9% | 7.9% | 9.1% | 10.1% | 10.7% | 11.0% | 11.9% | 12.7% | 12.9% | 13.1% | 11.3% | none | 42 | 26% to 28% | 13.1% | 0.5% |
-| after_fee.2021 | 2.2% | 3.8% | 5.0% | 6.3% | 7.0% | 7.6% | 7.9% | 8.2% | 8.2% | 8.1% | 8.4% | 7.5% | 7.9% | 3.5% | none | 51 | 22% to 24% | 8.4% | 0.2% |
+| after_fee.2017 | 2.0% | 3.7% | 5.1% | 6.3% | 7.2% | 8.0% | 8.1% | 7.8% | 6.6% | 6.4% | 5.8% | 4.0% | 5.2% |  | none | 40 | 14% to 16% | 8.1% | 1.3% |
+| after_fee.2018 | 2.2% | 3.7% | 5.2% | 6.5% | 7.3% | 8.3% | 8.7% | 8.3% | 7.2% | 7.9% | 7.5% | 6.3% | 5.9% |  | none | 48 | 14% to 16% | 8.7% | 2.4% |
+| after_fee.2019 | 2.4% | 3.9% | 5.5% | 7.0% | 8.0% | 8.9% | 9.7% | 9.6% | 8.8% | 9.7% | 10.0% | 9.1% | 8.4% | 9.1% | none | 48 | 22% to 24% | 10.0% | 2.1% |
+| after_fee.2020 | 2.2% | 3.9% | 5.5% | 7.0% | 8.0% | 9.2% | 10.1% | 10.7% | 11.0% | 11.9% | 12.7% | 12.9% | 13.1% | 11.3% | none | 42 | 26% to 28% | 13.1% | 0.5% |
+| after_fee.2021 | 2.2% | 3.8% | 5.1% | 6.4% | 7.0% | 7.6% | 8.0% | 8.2% | 8.2% | 8.1% | 8.4% | 7.4% | 7.9% | 3.5% | none | 51 | 22% to 24% | 8.4% | 0.2% |
 | after_fee.2022 | 2.1% | 3.7% | 4.9% | 5.6% | 6.0% | 6.2% | 6.3% | 5.9% | 4.4% | 3.2% | 2.1% | -1.2% | -2.9% | -7.6% | 22% | 52 | 14% to 16% | 6.3% | 2.6% |
 | after_fee.2023 | 2.1% | 3.9% | 5.5% | 6.7% | 7.4% | 8.0% | 8.3% | 8.3% | 7.8% | 6.8% | 6.1% | 4.9% | 4.0% | 1.9% | 26% | 52 | 16% to 18% | 8.3% | 4.6% |
 | after_fee.2024 | 2.0% | 3.7% | 5.6% | 6.8% | 7.8% | 8.8% |  |  |  |  |  |  |  |  | none | 3 | 12% to 14% | 8.8% | 4.7% |
-| same_lenders.2018 | 3.2% | 4.7% | 6.3% | 7.8% | 9.1% | 10.6% | 11.7% | 12.2% | 11.9% | 12.7% | 12.8% | 11.4% | 11.2% |  | none | 42 | 22% to 24% | 12.8% | 2.4% |
+| late_valued.2017 | 3.0% | 4.7% | 6.2% | 7.6% | 9.0% | 10.0% | 10.7% | 10.6% | 9.4% | 9.0% | 7.8% | 5.7% | 5.8% |  | none | 40 | 14% to 16% | 10.7% | 1.3% |
+| late_valued.2018 | 3.2% | 4.8% | 6.4% | 7.9% | 9.2% | 10.6% | 11.3% | 11.1% | 9.7% | 10.2% | 9.3% | 7.4% | 5.5% |  | none | 48 | 14% to 16% | 11.3% | 2.4% |
+| late_valued.2019 | 3.4% | 5.0% | 6.6% | 8.3% | 9.6% | 10.9% | 12.1% | 12.5% | 11.9% | 12.7% | 12.6% | 11.3% | 9.6% | 9.5% | none | 48 | 20% to 22% | 12.7% | 2.1% |
+| late_valued.2020 | 3.3% | 5.0% | 6.7% | 8.4% | 9.8% | 11.4% | 12.7% | 13.6% | 14.0% | 15.0% | 15.7% | 15.7% | 15.9% | 14.2% | none | 42 | 26% to 28% | 15.9% | 0.5% |
+| late_valued.2021 | 3.2% | 4.9% | 6.4% | 8.0% | 9.0% | 10.0% | 10.7% | 11.2% | 11.3% | 11.1% | 11.4% | 10.5% | 10.9% | 6.6% | none | 51 | 22% to 24% | 11.4% | 0.2% |
+| late_valued.2022 | 3.1% | 4.8% | 6.2% | 7.4% | 8.2% | 8.6% | 8.7% | 8.5% | 7.1% | 5.8% | 4.5% | 1.1% | -0.5% | -5.0% | 24% | 52 | 14% to 16% | 8.7% | 2.6% |
+| late_valued.2023 | 3.1% | 4.9% | 6.5% | 7.9% | 9.1% | 10.0% | 10.5% | 10.7% | 10.4% | 9.5% | 8.9% | 7.5% | 6.7% | 4.3% | 28% | 52 | 16% to 18% | 10.7% | 4.6% |
+| late_valued.2024 | 3.0% | 4.7% | 6.6% | 7.8% | 8.8% | 9.9% |  |  |  |  |  |  |  |  | none | 3 | 12% to 14% | 9.9% | 4.7% |
+| same_lenders.2018 | 3.2% | 4.8% | 6.4% | 7.9% | 9.3% | 10.7% | 11.8% | 12.3% | 11.9% | 12.7% | 12.8% | 11.4% | 11.2% |  | none | 42 | 22% to 24% | 12.8% | 2.4% |
 | same_lenders.2023 | 3.1% | 4.9% | 6.5% | 7.9% | 9.1% | 10.0% | 10.6% | 10.9% | 11.0% | 11.0% | 11.1% | 10.3% | 11.0% | 9.8% | none | 42 | 22% to 24% | 11.1% | 4.6% |
+
+### pricing.year_points
+
+- `.under_4%`: yearly return after losses, from `pricing.run`
+- `.4%_to_6%`: yearly return after losses, from `pricing.run`
+- `.6%_to_8%`: yearly return after losses, from `pricing.run`
+- `.8%_to_10%`: yearly return after losses, from `pricing.run`
+- `.10%_to_12%`: yearly return after losses, from `pricing.run`
+- `.12%_to_14%`: yearly return after losses, from `pricing.run`
+- `.14%_to_16%`: yearly return after losses, from `pricing.run`
+- `.16%_to_18%`: yearly return after losses, from `pricing.run`
+- `.18%_to_20%`: yearly return after losses, from `pricing.run`
+- `.20%_to_22%`: yearly return after losses, from `pricing.run`
+- `.22%_to_24%`: yearly return after losses, from `pricing.run`
+- `.24%_to_26%`: yearly return after losses, from `pricing.run`
+- `.26%_to_28%`: yearly return after losses, from `pricing.run`
+- `.28%_and_up`: yearly return after losses, from `pricing.run`
+- `.break_even`: rate from which every band returned less than the Treasury yield, from `pricing.run`
+- `.deals`: deals judged, from `pricing.run`
+- `.peak`: rate band with the highest return after losses, from `pricing.run`
+- `.peak_return`: its return, from `pricing.run`
+- `.treasury`: 2-year Treasury yield, weighted by balance, from `pricing.run`
+
+| `pricing.year_points.` | `.under_4%` | `.4%_to_6%` | `.6%_to_8%` | `.8%_to_10%` | `.10%_to_12%` | `.12%_to_14%` | `.14%_to_16%` | `.16%_to_18%` | `.18%_to_20%` | `.20%_to_22%` | `.22%_to_24%` | `.24%_to_26%` | `.26%_to_28%` | `.28%_and_up` | `.break_even` | `.deals` | `.peak` | `.peak_return` | `.treasury` |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| late_valued.after_fee.2017 | 2.0% | 3.7% | 5.1% | 6.2% | 7.1% | 7.9% | 7.9% | 7.4% | 5.9% | 5.5% | 4.3% | 2.1% | 2.2% |  | none | 40 | 12% to 14% | 7.9% | 1.3% |
+| late_valued.after_fee.2018 | 2.2% | 3.7% | 5.2% | 6.4% | 7.3% | 8.2% | 8.6% | 7.9% | 6.2% | 6.7% | 5.7% | 3.8% | 2.0% |  | 26% | 48 | 14% to 16% | 8.6% | 2.4% |
+| late_valued.after_fee.2019 | 2.4% | 3.9% | 5.5% | 7.0% | 7.9% | 8.9% | 9.5% | 9.4% | 8.3% | 9.1% | 9.0% | 7.7% | 6.1% | 6.1% | none | 48 | 14% to 16% | 9.5% | 2.1% |
+| late_valued.after_fee.2020 | 2.2% | 3.9% | 5.5% | 7.0% | 8.0% | 9.2% | 10.0% | 10.6% | 10.8% | 11.6% | 12.3% | 12.3% | 12.5% | 10.9% | none | 42 | 26% to 28% | 12.5% | 0.5% |
+| late_valued.after_fee.2021 | 2.2% | 3.8% | 5.1% | 6.3% | 7.0% | 7.6% | 7.9% | 8.1% | 8.0% | 7.8% | 8.1% | 7.1% | 7.7% | 3.3% | none | 51 | 22% to 24% | 8.1% | 0.2% |
+| late_valued.after_fee.2022 | 2.1% | 3.7% | 4.9% | 5.6% | 6.0% | 6.1% | 6.1% | 5.7% | 4.0% | 2.7% | 1.4% | -2.1% | -3.8% | -8.3% | 22% | 52 | 12% to 14% | 6.1% | 2.6% |
+| late_valued.after_fee.2023 | 2.1% | 3.9% | 5.5% | 6.7% | 7.4% | 8.0% | 8.2% | 8.1% | 7.5% | 6.4% | 5.7% | 4.3% | 3.4% | 1.0% | 24% | 52 | 14% to 16% | 8.2% | 4.6% |
+| late_valued.after_fee.2024 | 2.0% | 3.7% | 5.6% | 6.8% | 7.8% | 8.8% |  |  |  |  |  |  |  |  | none | 3 | 12% to 14% | 8.8% | 4.7% |
+| same_lenders.after_fee.2018 | 2.2% | 3.7% | 5.2% | 6.5% | 7.5% | 8.7% | 9.5% | 9.6% | 9.0% | 9.8% | 9.9% | 8.5% | 8.2% |  | none | 42 | 22% to 24% | 9.9% | 2.4% |
+| same_lenders.after_fee.2023 | 2.1% | 3.9% | 5.5% | 6.7% | 7.4% | 8.0% | 8.3% | 8.4% | 8.2% | 8.0% | 8.1% | 7.1% | 7.8% | 6.7% | none | 42 | 16% to 18% | 8.4% | 4.6% |
+| same_lenders.late_valued.2018 | 3.2% | 4.8% | 6.4% | 7.9% | 9.2% | 10.6% | 11.6% | 11.9% | 11.1% | 11.8% | 11.3% | 9.3% | 7.8% |  | none | 42 | 16% to 18% | 11.9% | 2.4% |
+| same_lenders.late_valued.2023 | 3.1% | 4.9% | 6.5% | 7.9% | 9.1% | 10.0% | 10.5% | 10.7% | 10.6% | 10.4% | 10.3% | 9.2% | 9.5% | 7.6% | none | 42 | 16% to 18% | 10.7% | 4.6% |
 
 
 ## rule
@@ -3544,46 +4610,46 @@ How far the answers move without one lender, or with a part of the loss forecast
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `stress.24.charge_offs_down.error` | 0.86 points | 0.00856688 | `risk.stress.score_changes` | average miss, charge-offs 10% less likely |
-| `stress.24.charge_offs_down.moves` | -0.24 points | -0.00241082 | `risk.stress.score_changes` | average change in the loan model's forecast, charge-offs 10% less likely |
-| `stress.24.charge_offs_up.error` | 1.04 points | 0.0104159 | `risk.stress.score_changes` | average miss, charge-offs 10% more likely |
-| `stress.24.charge_offs_up.moves` | 0.24 points | 0.00235505 | `risk.stress.score_changes` | average change in the loan model's forecast, charge-offs 10% more likely |
-| `stress.24.payoffs_down.error` | 0.97 points | 0.00967449 | `risk.stress.score_changes` | average miss, payoffs 20% less likely |
-| `stress.24.payoffs_down.moves` | 0.09 points | 0.000888179 | `risk.stress.score_changes` | average change in the loan model's forecast, payoffs 20% less likely |
-| `stress.24.payoffs_up.error` | 0.90 points | 0.00903213 | `risk.stress.score_changes` | average miss, payoffs 20% more likely |
-| `stress.24.payoffs_up.moves` | -0.09 points | -0.000852262 | `risk.stress.score_changes` | average change in the loan model's forecast, payoffs 20% more likely |
-| `stress.24.recoveries_down.error` | 1.04 points | 0.0103827 | `risk.stress.score_changes` | average miss, 5 points less of each charge-off recovered |
-| `stress.24.recoveries_down.moves` | 0.25 points | 0.00250248 | `risk.stress.score_changes` | average change in the loan model's forecast, 5 points less of each charge-off recovered |
-| `stress.24.recoveries_up.error` | 0.87 points | 0.00869751 | `risk.stress.score_changes` | average miss, 5 points more of each charge-off recovered |
-| `stress.24.recoveries_up.moves` | -0.25 points | -0.00250248 | `risk.stress.score_changes` | average change in the loan model's forecast, 5 points more of each charge-off recovered |
-| `stress.36.charge_offs_down.error` | 1.21 points | 0.0120778 | `risk.stress.score_changes` | average miss, charge-offs 10% less likely |
-| `stress.36.charge_offs_down.moves` | -0.27 points | -0.00272349 | `risk.stress.score_changes` | average change in the loan model's forecast, charge-offs 10% less likely |
-| `stress.36.charge_offs_up.error` | 1.39 points | 0.0138647 | `risk.stress.score_changes` | average miss, charge-offs 10% more likely |
-| `stress.36.charge_offs_up.moves` | 0.26 points | 0.00264171 | `risk.stress.score_changes` | average change in the loan model's forecast, charge-offs 10% more likely |
-| `stress.36.payoffs_down.error` | 1.33 points | 0.0132784 | `risk.stress.score_changes` | average miss, payoffs 20% less likely |
-| `stress.36.payoffs_down.moves` | 0.15 points | 0.00149509 | `risk.stress.score_changes` | average change in the loan model's forecast, payoffs 20% less likely |
-| `stress.36.payoffs_up.error` | 1.25 points | 0.0124503 | `risk.stress.score_changes` | average miss, payoffs 20% more likely |
-| `stress.36.payoffs_up.moves` | -0.14 points | -0.00140058 | `risk.stress.score_changes` | average change in the loan model's forecast, payoffs 20% more likely |
-| `stress.36.recoveries_down.error` | 1.40 points | 0.013952 | `risk.stress.score_changes` | average miss, 5 points less of each charge-off recovered |
-| `stress.36.recoveries_down.moves` | 0.30 points | 0.0029823 | `risk.stress.score_changes` | average change in the loan model's forecast, 5 points less of each charge-off recovered |
-| `stress.36.recoveries_up.error` | 1.22 points | 0.0121577 | `risk.stress.score_changes` | average miss, 5 points more of each charge-off recovered |
-| `stress.36.recoveries_up.moves` | -0.30 points | -0.0029823 | `risk.stress.score_changes` | average change in the loan model's forecast, 5 points more of each charge-off recovered |
-| `stress.every_input.24.auc` | 0.799 | 0.799365 | `risk.stress.every_input` | AUC inside a deal of the scorecard with every input |
-| `stress.every_input.24.boosted_auc` | +0.012 | 0.011634 | `risk.stress.every_input` | gradient boosting less the scorecard with every input, AUC inside a deal |
-| `stress.every_input.24.boosted_auc_high` | +0.012 | 0.0124982 | `risk.stress.every_input` | gradient boosting less the scorecard with every input, AUC inside a deal, upper end |
-| `stress.every_input.24.boosted_auc_low` | +0.011 | 0.0108393 | `risk.stress.every_input` | gradient boosting less the scorecard with every input, AUC inside a deal, lower end of the 95% interval |
-| `stress.every_input.24.boosted_log_loss` | -0.0022 | -0.00215428 | `risk.stress.every_input` | gradient boosting less the scorecard with every input, log loss |
-| `stress.every_input.24.boosted_log_loss_high` | -0.0017 | -0.00168164 | `risk.stress.every_input` | gradient boosting less the scorecard with every input, log loss, upper end |
-| `stress.every_input.24.boosted_log_loss_low` | -0.0027 | -0.00270144 | `risk.stress.every_input` | gradient boosting less the scorecard with every input, log loss, lower end of the 95% interval |
-| `stress.every_input.24.gain` | +0.0012 | 0.0012149 | `risk.stress.every_input` | the same less the scorecard as the study uses it |
-| `stress.every_input.36.auc` | 0.801 | 0.800549 | `risk.stress.every_input` | AUC inside a deal of the scorecard with every input |
-| `stress.every_input.36.boosted_auc` | +0.011 | 0.0105685 | `risk.stress.every_input` | gradient boosting less the scorecard with every input, AUC inside a deal |
-| `stress.every_input.36.boosted_auc_high` | +0.011 | 0.0113553 | `risk.stress.every_input` | gradient boosting less the scorecard with every input, AUC inside a deal, upper end |
-| `stress.every_input.36.boosted_auc_low` | +0.010 | 0.00967487 | `risk.stress.every_input` | gradient boosting less the scorecard with every input, AUC inside a deal, lower end of the 95% interval |
-| `stress.every_input.36.boosted_log_loss` | -0.0022 | -0.00219849 | `risk.stress.every_input` | gradient boosting less the scorecard with every input, log loss |
-| `stress.every_input.36.boosted_log_loss_high` | -0.0015 | -0.00151732 | `risk.stress.every_input` | gradient boosting less the scorecard with every input, log loss, upper end |
-| `stress.every_input.36.boosted_log_loss_low` | -0.0028 | -0.00277355 | `risk.stress.every_input` | gradient boosting less the scorecard with every input, log loss, lower end of the 95% interval |
-| `stress.every_input.36.gain` | +0.0013 | 0.00129237 | `risk.stress.every_input` | the same less the scorecard as the study uses it |
+| `stress.24.charge_offs_down.error` | 0.86 points | 0.00857283 | `risk.stress.score_changes` | average miss, charge-offs 10% less likely |
+| `stress.24.charge_offs_down.moves` | -0.24 points | -0.00241097 | `risk.stress.score_changes` | average change in the loan model's forecast, charge-offs 10% less likely |
+| `stress.24.charge_offs_up.error` | 1.04 points | 0.0103883 | `risk.stress.score_changes` | average miss, charge-offs 10% more likely |
+| `stress.24.charge_offs_up.moves` | 0.24 points | 0.00235548 | `risk.stress.score_changes` | average change in the loan model's forecast, charge-offs 10% more likely |
+| `stress.24.payoffs_down.error` | 0.97 points | 0.00965479 | `risk.stress.score_changes` | average miss, payoffs 20% less likely |
+| `stress.24.payoffs_down.moves` | 0.09 points | 0.000888644 | `risk.stress.score_changes` | average change in the loan model's forecast, payoffs 20% less likely |
+| `stress.24.payoffs_up.error` | 0.90 points | 0.00902869 | `risk.stress.score_changes` | average miss, payoffs 20% more likely |
+| `stress.24.payoffs_up.moves` | -0.09 points | -0.000852605 | `risk.stress.score_changes` | average change in the loan model's forecast, payoffs 20% more likely |
+| `stress.24.recoveries_down.error` | 1.04 points | 0.0103552 | `risk.stress.score_changes` | average miss, 5 points less of each charge-off recovered |
+| `stress.24.recoveries_down.moves` | 0.25 points | 0.00250166 | `risk.stress.score_changes` | average change in the loan model's forecast, 5 points less of each charge-off recovered |
+| `stress.24.recoveries_up.error` | 0.87 points | 0.00871269 | `risk.stress.score_changes` | average miss, 5 points more of each charge-off recovered |
+| `stress.24.recoveries_up.moves` | -0.25 points | -0.00250166 | `risk.stress.score_changes` | average change in the loan model's forecast, 5 points more of each charge-off recovered |
+| `stress.36.charge_offs_down.error` | 1.21 points | 0.0120602 | `risk.stress.score_changes` | average miss, charge-offs 10% less likely |
+| `stress.36.charge_offs_down.moves` | -0.27 points | -0.00273024 | `risk.stress.score_changes` | average change in the loan model's forecast, charge-offs 10% less likely |
+| `stress.36.charge_offs_up.error` | 1.38 points | 0.0138246 | `risk.stress.score_changes` | average miss, charge-offs 10% more likely |
+| `stress.36.charge_offs_up.moves` | 0.26 points | 0.00264835 | `risk.stress.score_changes` | average change in the loan model's forecast, charge-offs 10% more likely |
+| `stress.36.payoffs_down.error` | 1.32 points | 0.0132495 | `risk.stress.score_changes` | average miss, payoffs 20% less likely |
+| `stress.36.payoffs_down.moves` | 0.15 points | 0.0014991 | `risk.stress.score_changes` | average change in the loan model's forecast, payoffs 20% less likely |
+| `stress.36.payoffs_up.error` | 1.24 points | 0.0124192 | `risk.stress.score_changes` | average miss, payoffs 20% more likely |
+| `stress.36.payoffs_up.moves` | -0.14 points | -0.00140406 | `risk.stress.score_changes` | average change in the loan model's forecast, payoffs 20% more likely |
+| `stress.36.recoveries_down.error` | 1.39 points | 0.0139083 | `risk.stress.score_changes` | average miss, 5 points less of each charge-off recovered |
+| `stress.36.recoveries_down.moves` | 0.30 points | 0.00298936 | `risk.stress.score_changes` | average change in the loan model's forecast, 5 points less of each charge-off recovered |
+| `stress.36.recoveries_up.error` | 1.21 points | 0.0121489 | `risk.stress.score_changes` | average miss, 5 points more of each charge-off recovered |
+| `stress.36.recoveries_up.moves` | -0.30 points | -0.00298936 | `risk.stress.score_changes` | average change in the loan model's forecast, 5 points more of each charge-off recovered |
+| `stress.every_input.24.auc` | 0.800 | 0.799619 | `risk.stress.every_input` | AUC inside a deal of the scorecard with every input |
+| `stress.every_input.24.boosted_auc` | +0.012 | 0.0116252 | `risk.stress.every_input` | gradient boosting less the scorecard with every input, AUC inside a deal |
+| `stress.every_input.24.boosted_auc_high` | +0.012 | 0.0124476 | `risk.stress.every_input` | gradient boosting less the scorecard with every input, AUC inside a deal, upper end |
+| `stress.every_input.24.boosted_auc_low` | +0.011 | 0.0108346 | `risk.stress.every_input` | gradient boosting less the scorecard with every input, AUC inside a deal, lower end of the 95% interval |
+| `stress.every_input.24.boosted_log_loss` | -0.0021 | -0.00214683 | `risk.stress.every_input` | gradient boosting less the scorecard with every input, log loss |
+| `stress.every_input.24.boosted_log_loss_high` | -0.0017 | -0.00168515 | `risk.stress.every_input` | gradient boosting less the scorecard with every input, log loss, upper end |
+| `stress.every_input.24.boosted_log_loss_low` | -0.0027 | -0.00269543 | `risk.stress.every_input` | gradient boosting less the scorecard with every input, log loss, lower end of the 95% interval |
+| `stress.every_input.24.gain` | +0.0012 | 0.0012168 | `risk.stress.every_input` | the same less the scorecard as the study uses it |
+| `stress.every_input.36.auc` | 0.801 | 0.800854 | `risk.stress.every_input` | AUC inside a deal of the scorecard with every input |
+| `stress.every_input.36.boosted_auc` | +0.010 | 0.0104148 | `risk.stress.every_input` | gradient boosting less the scorecard with every input, AUC inside a deal |
+| `stress.every_input.36.boosted_auc_high` | +0.011 | 0.0111609 | `risk.stress.every_input` | gradient boosting less the scorecard with every input, AUC inside a deal, upper end |
+| `stress.every_input.36.boosted_auc_low` | +0.010 | 0.00956065 | `risk.stress.every_input` | gradient boosting less the scorecard with every input, AUC inside a deal, lower end of the 95% interval |
+| `stress.every_input.36.boosted_log_loss` | -0.0022 | -0.00223348 | `risk.stress.every_input` | gradient boosting less the scorecard with every input, log loss |
+| `stress.every_input.36.boosted_log_loss_high` | -0.0016 | -0.0015709 | `risk.stress.every_input` | gradient boosting less the scorecard with every input, log loss, upper end |
+| `stress.every_input.36.boosted_log_loss_low` | -0.0028 | -0.00278583 | `risk.stress.every_input` | gradient boosting less the scorecard with every input, log loss, lower end of the 95% interval |
+| `stress.every_input.36.gain` | +0.0013 | 0.00129141 | `risk.stress.every_input` | the same less the scorecard as the study uses it |
 | `stress.inputs` | 20 | 20 | `risk.stress.run` | facts about a loan the boosted model uses |
 | `stress.scorecard_inputs` | 18 | 18 | `risk.stress.run` | how many of them the scorecard uses |
 | `stress.watch.auc` | 0.75 | 0.75 | `risk.stress.watch` | limit: the average AUC inside a deal |
@@ -3593,16 +4659,16 @@ How far the answers move without one lender, or with a part of the loss forecast
 | `stress.watch.ratio_high` | 1.33 | 1.33 | `risk.stress.watch` | the same, upper limit |
 | `stress.watch.ratio_low` | 0.75 | 0.75 | `risk.stress.watch` | limit: charge-offs that happened over charge-offs expected |
 | `stress.watch.tripped` | 4 | 4 | `risk.stress.watch` | half-years whose charge-offs were outside the limits |
-| `stress.without_one.auc.high` | 0.0134 | 0.0134188 | `risk.stress.spread` | AUC inside a deal, gradient boosting less scorecard, largest with one lender left out |
-| `stress.without_one.auc.low` | 0.0122 | 0.0121743 | `risk.stress.spread` | AUC inside a deal, gradient boosting less scorecard, smallest with one lender left out |
-| `stress.without_one.d_less_c_24.high` | -0.16 points | -0.00155681 | `risk.stress.spread` | the model's average miss less that of the lender's recent deals, month 24, largest with one lender left out |
-| `stress.without_one.d_less_c_24.low` | -0.21 points | -0.00208245 | `risk.stress.spread` | the model's average miss less that of the lender's recent deals, month 24, smallest with one lender left out |
-| `stress.without_one.d_less_c_36.high` | -0.27 points | -0.00271156 | `risk.stress.spread` | the model's average miss less that of the lender's recent deals, month 36, largest with one lender left out |
-| `stress.without_one.d_less_c_36.low` | -0.53 points | -0.00525061 | `risk.stress.spread` | the model's average miss less that of the lender's recent deals, month 36, smallest with one lender left out |
-| `stress.without_one.log_loss.high` | -0.00231 | -0.00230693 | `risk.stress.spread` | log loss, gradient boosting less scorecard, largest with one lender left out |
-| `stress.without_one.log_loss.low` | -0.00268 | -0.00268051 | `risk.stress.spread` | log loss, gradient boosting less scorecard, smallest with one lender left out |
-| `stress.without_one.scorecard_auc.high` | 0.808 | 0.80811 | `risk.stress.spread` | the scorecard's AUC inside a deal, largest with one lender left out |
-| `stress.without_one.scorecard_auc.low` | 0.790 | 0.790276 | `risk.stress.spread` | the scorecard's AUC inside a deal, smallest with one lender left out |
+| `stress.without_one.auc.high` | 0.0134 | 0.0133944 | `risk.stress.spread` | AUC inside a deal, gradient boosting less scorecard, largest with one lender left out |
+| `stress.without_one.auc.low` | 0.0122 | 0.0121747 | `risk.stress.spread` | AUC inside a deal, gradient boosting less scorecard, smallest with one lender left out |
+| `stress.without_one.d_less_c_24.high` | -0.16 points | -0.00155343 | `risk.stress.spread` | the model's average miss less that of the lender's recent deals, month 24, largest with one lender left out |
+| `stress.without_one.d_less_c_24.low` | -0.21 points | -0.00211307 | `risk.stress.spread` | the model's average miss less that of the lender's recent deals, month 24, smallest with one lender left out |
+| `stress.without_one.d_less_c_36.high` | -0.27 points | -0.00265095 | `risk.stress.spread` | the model's average miss less that of the lender's recent deals, month 36, largest with one lender left out |
+| `stress.without_one.d_less_c_36.low` | -0.53 points | -0.0052829 | `risk.stress.spread` | the model's average miss less that of the lender's recent deals, month 36, smallest with one lender left out |
+| `stress.without_one.log_loss.high` | -0.00231 | -0.00231388 | `risk.stress.spread` | log loss, gradient boosting less scorecard, largest with one lender left out |
+| `stress.without_one.log_loss.low` | -0.00267 | -0.00267119 | `risk.stress.spread` | log loss, gradient boosting less scorecard, smallest with one lender left out |
+| `stress.without_one.scorecard_auc.high` | 0.808 | 0.808383 | `risk.stress.spread` | the scorecard's AUC inside a deal, largest with one lender left out |
+| `stress.without_one.scorecard_auc.low` | 0.791 | 0.790544 | `risk.stress.spread` | the scorecard's AUC inside a deal, smallest with one lender left out |
 
 ### stress.without_one
 
@@ -3625,44 +4691,45 @@ The search for information from after the sale.
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
 | `trace.deals` | 253 | 253 | `risk.trace.run` | test deals traced |
-| `trace.everyone.1_to_6` | 0.832 | 0.831712 | `risk.trace.run` | average AUC inside a deal, all test deals, charge-offs in months 1 to 6, against loans not charged off by month 24 |
-| `trace.everyone.7_to_12` | 0.817 | 0.81686 | `risk.trace.run` | average AUC inside a deal, all test deals, charge-offs in months 7 to 12, against loans not charged off by month 24 |
-| `trace.everyone.13_to_24` | 0.803 | 0.802836 | `risk.trace.run` | average AUC inside a deal, all test deals, charge-offs in months 13 to 24, against loans not charged off by month 24 |
-| `trace.everyone.all` | 0.811 | 0.811055 | `risk.trace.run` | average AUC inside a deal, all test deals, as scored |
-| `trace.everyone.on_time` | 0.797 | 0.796671 | `risk.trace.run` | average AUC inside a deal, all test deals, among loans that were on time at the cutoff |
-| `trace.everyone.same_score` | 0.765 | 0.764845 | `risk.trace.run` | average AUC inside a deal, all test deals, among loans in the same credit score band |
-| `trace.everyone.shuffled` | 0.499 | 0.498505 | `risk.trace.run` | average AUC inside a deal, all test deals, with each deal's outcomes shuffled among its loans |
-| `trace.everyone.without_days_late` | 0.797 | 0.79704 | `risk.trace.run` | average AUC inside a deal, all test deals, with days late at the cutoff hidden from the model |
-| `trace.everyone.without_moving` | 0.782 | 0.781852 | `risk.trace.run` | average AUC inside a deal, all test deals, with everything that changes as a loan is paid hidden: days late, share still owed, months left, months since it was made |
+| `trace.everyone.1_to_6` | 0.833 | 0.83272 | `risk.trace.run` | average AUC inside a deal, all test deals, charge-offs in months 1 to 6, against loans not charged off by month 24 |
+| `trace.everyone.7_to_12` | 0.817 | 0.817157 | `risk.trace.run` | average AUC inside a deal, all test deals, charge-offs in months 7 to 12, against loans not charged off by month 24 |
+| `trace.everyone.13_to_24` | 0.803 | 0.802927 | `risk.trace.run` | average AUC inside a deal, all test deals, charge-offs in months 13 to 24, against loans not charged off by month 24 |
+| `trace.everyone.all` | 0.811 | 0.811344 | `risk.trace.run` | average AUC inside a deal, all test deals, as scored |
+| `trace.everyone.on_time` | 0.797 | 0.796615 | `risk.trace.run` | average AUC inside a deal, all test deals, among loans that were on time at the cutoff |
+| `trace.everyone.same_score` | 0.765 | 0.76516 | `risk.trace.run` | average AUC inside a deal, all test deals, among loans in the same credit score band |
+| `trace.everyone.shuffled` | 0.499 | 0.498747 | `risk.trace.run` | average AUC inside a deal, all test deals, with each deal's outcomes shuffled among its loans |
+| `trace.everyone.without_days_late` | 0.797 | 0.796961 | `risk.trace.run` | average AUC inside a deal, all test deals, with days late at the cutoff hidden from the model |
+| `trace.everyone.without_moving` | 0.784 | 0.783708 | `risk.trace.run` | average AUC inside a deal, all test deals, with everything that changes as a loan is paid hidden: days late, share still owed, months left, months since it was made |
 | `trace.filed_by_the_sale` | 253 | 253 | `risk.trace.run` | deals whose inputs come from a file that was public on or before the day of the sale |
-| `trace.loans` | 4,877,820 | 4877820 | `risk.trace.run` | loans, up to 20,000 from each deal |
-| `trace.near_prime.1_to_6` | 0.793 | 0.793372 | `risk.trace.run` | average AUC inside a deal, near-prime pools, charge-offs in months 1 to 6, against loans not charged off by month 24 |
-| `trace.near_prime.7_to_12` | 0.771 | 0.771402 | `risk.trace.run` | average AUC inside a deal, near-prime pools, charge-offs in months 7 to 12, against loans not charged off by month 24 |
-| `trace.near_prime.13_to_24` | 0.755 | 0.755149 | `risk.trace.run` | average AUC inside a deal, near-prime pools, charge-offs in months 13 to 24, against loans not charged off by month 24 |
-| `trace.near_prime.all` | 0.766 | 0.766244 | `risk.trace.run` | average AUC inside a deal, near-prime pools, as scored |
-| `trace.near_prime.on_time` | 0.743 | 0.74293 | `risk.trace.run` | average AUC inside a deal, near-prime pools, among loans that were on time at the cutoff |
-| `trace.near_prime.same_score` | 0.724 | 0.724386 | `risk.trace.run` | average AUC inside a deal, near-prime pools, among loans in the same credit score band |
-| `trace.near_prime.shuffled` | 0.500 | 0.500052 | `risk.trace.run` | average AUC inside a deal, near-prime pools, with each deal's outcomes shuffled among its loans |
-| `trace.near_prime.without_days_late` | 0.728 | 0.727922 | `risk.trace.run` | average AUC inside a deal, near-prime pools, with days late at the cutoff hidden from the model |
-| `trace.near_prime.without_moving` | 0.695 | 0.695071 | `risk.trace.run` | average AUC inside a deal, near-prime pools, with everything that changes as a loan is paid hidden: days late, share still owed, months left, months since it was made |
-| `trace.prime.1_to_6` | 0.866 | 0.865664 | `risk.trace.run` | average AUC inside a deal, prime pools, charge-offs in months 1 to 6, against loans not charged off by month 24 |
-| `trace.prime.7_to_12` | 0.861 | 0.860579 | `risk.trace.run` | average AUC inside a deal, prime pools, charge-offs in months 7 to 12, against loans not charged off by month 24 |
-| `trace.prime.13_to_24` | 0.854 | 0.854451 | `risk.trace.run` | average AUC inside a deal, prime pools, charge-offs in months 13 to 24, against loans not charged off by month 24 |
-| `trace.prime.all` | 0.857 | 0.857393 | `risk.trace.run` | average AUC inside a deal, prime pools, as scored |
-| `trace.prime.on_time` | 0.845 | 0.844651 | `risk.trace.run` | average AUC inside a deal, prime pools, among loans that were on time at the cutoff |
-| `trace.prime.same_score` | 0.795 | 0.794878 | `risk.trace.run` | average AUC inside a deal, prime pools, among loans in the same credit score band |
-| `trace.prime.shuffled` | 0.498 | 0.49823 | `risk.trace.run` | average AUC inside a deal, prime pools, with each deal's outcomes shuffled among its loans |
-| `trace.prime.without_days_late` | 0.845 | 0.844717 | `risk.trace.run` | average AUC inside a deal, prime pools, with days late at the cutoff hidden from the model |
-| `trace.prime.without_moving` | 0.834 | 0.83435 | `risk.trace.run` | average AUC inside a deal, prime pools, with everything that changes as a loan is paid hidden: days late, share still owed, months left, months since it was made |
-| `trace.subprime.1_to_6` | 0.760 | 0.759911 | `risk.trace.run` | average AUC inside a deal, subprime pools, charge-offs in months 1 to 6, against loans not charged off by month 24 |
-| `trace.subprime.7_to_12` | 0.718 | 0.718415 | `risk.trace.run` | average AUC inside a deal, subprime pools, charge-offs in months 7 to 12, against loans not charged off by month 24 |
-| `trace.subprime.13_to_24` | 0.685 | 0.684998 | `risk.trace.run` | average AUC inside a deal, subprime pools, charge-offs in months 13 to 24, against loans not charged off by month 24 |
-| `trace.subprime.all` | 0.705 | 0.704727 | `risk.trace.run` | average AUC inside a deal, subprime pools, as scored |
-| `trace.subprime.on_time` | 0.688 | 0.687507 | `risk.trace.run` | average AUC inside a deal, subprime pools, among loans that were on time at the cutoff |
-| `trace.subprime.same_score` | 0.696 | 0.696387 | `risk.trace.run` | average AUC inside a deal, subprime pools, among loans in the same credit score band |
-| `trace.subprime.shuffled` | 0.499 | 0.499083 | `risk.trace.run` | average AUC inside a deal, subprime pools, with each deal's outcomes shuffled among its loans |
-| `trace.subprime.without_days_late` | 0.689 | 0.688559 | `risk.trace.run` | average AUC inside a deal, subprime pools, with days late at the cutoff hidden from the model |
-| `trace.subprime.without_moving` | 0.663 | 0.66283 | `risk.trace.run` | average AUC inside a deal, subprime pools, with everything that changes as a loan is paid hidden: days late, share still owed, months left, months since it was made |
+| `trace.loans` | 4,875,722 | 4875722 | `risk.trace.run` | loans, up to 20,000 from each deal |
+| `trace.near_prime.1_to_6` | 0.796 | 0.796153 | `risk.trace.run` | average AUC inside a deal, near-prime pools, charge-offs in months 1 to 6, against loans not charged off by month 24 |
+| `trace.near_prime.7_to_12` | 0.771 | 0.771464 | `risk.trace.run` | average AUC inside a deal, near-prime pools, charge-offs in months 7 to 12, against loans not charged off by month 24 |
+| `trace.near_prime.13_to_24` | 0.754 | 0.754399 | `risk.trace.run` | average AUC inside a deal, near-prime pools, charge-offs in months 13 to 24, against loans not charged off by month 24 |
+| `trace.near_prime.all` | 0.766 | 0.766128 | `risk.trace.run` | average AUC inside a deal, near-prime pools, as scored |
+| `trace.near_prime.on_time` | 0.743 | 0.742663 | `risk.trace.run` | average AUC inside a deal, near-prime pools, among loans that were on time at the cutoff |
+| `trace.near_prime.same_score` | 0.724 | 0.724136 | `risk.trace.run` | average AUC inside a deal, near-prime pools, among loans in the same credit score band |
+| `trace.near_prime.shuffled` | 0.500 | 0.500449 | `risk.trace.run` | average AUC inside a deal, near-prime pools, with each deal's outcomes shuffled among its loans |
+| `trace.near_prime.without_days_late` | 0.728 | 0.727808 | `risk.trace.run` | average AUC inside a deal, near-prime pools, with days late at the cutoff hidden from the model |
+| `trace.near_prime.without_moving` | 0.693 | 0.692538 | `risk.trace.run` | average AUC inside a deal, near-prime pools, with everything that changes as a loan is paid hidden: days late, share still owed, months left, months since it was made |
+| `trace.nothing_later` | 253 | 253 | `risk.trace.run` | deals whose inputs stay the same when every number filed after the sale is replaced by a random one |
+| `trace.prime.1_to_6` | 0.866 | 0.866492 | `risk.trace.run` | average AUC inside a deal, prime pools, charge-offs in months 1 to 6, against loans not charged off by month 24 |
+| `trace.prime.7_to_12` | 0.861 | 0.860851 | `risk.trace.run` | average AUC inside a deal, prime pools, charge-offs in months 7 to 12, against loans not charged off by month 24 |
+| `trace.prime.13_to_24` | 0.855 | 0.854737 | `risk.trace.run` | average AUC inside a deal, prime pools, charge-offs in months 13 to 24, against loans not charged off by month 24 |
+| `trace.prime.all` | 0.858 | 0.857797 | `risk.trace.run` | average AUC inside a deal, prime pools, as scored |
+| `trace.prime.on_time` | 0.845 | 0.844816 | `risk.trace.run` | average AUC inside a deal, prime pools, among loans that were on time at the cutoff |
+| `trace.prime.same_score` | 0.795 | 0.795282 | `risk.trace.run` | average AUC inside a deal, prime pools, among loans in the same credit score band |
+| `trace.prime.shuffled` | 0.498 | 0.498486 | `risk.trace.run` | average AUC inside a deal, prime pools, with each deal's outcomes shuffled among its loans |
+| `trace.prime.without_days_late` | 0.845 | 0.844864 | `risk.trace.run` | average AUC inside a deal, prime pools, with days late at the cutoff hidden from the model |
+| `trace.prime.without_moving` | 0.837 | 0.837036 | `risk.trace.run` | average AUC inside a deal, prime pools, with everything that changes as a loan is paid hidden: days late, share still owed, months left, months since it was made |
+| `trace.subprime.1_to_6` | 0.761 | 0.761237 | `risk.trace.run` | average AUC inside a deal, subprime pools, charge-offs in months 1 to 6, against loans not charged off by month 24 |
+| `trace.subprime.7_to_12` | 0.719 | 0.718781 | `risk.trace.run` | average AUC inside a deal, subprime pools, charge-offs in months 7 to 12, against loans not charged off by month 24 |
+| `trace.subprime.13_to_24` | 0.685 | 0.684668 | `risk.trace.run` | average AUC inside a deal, subprime pools, charge-offs in months 13 to 24, against loans not charged off by month 24 |
+| `trace.subprime.all` | 0.705 | 0.70476 | `risk.trace.run` | average AUC inside a deal, subprime pools, as scored |
+| `trace.subprime.on_time` | 0.687 | 0.686949 | `risk.trace.run` | average AUC inside a deal, subprime pools, among loans that were on time at the cutoff |
+| `trace.subprime.same_score` | 0.697 | 0.696517 | `risk.trace.run` | average AUC inside a deal, subprime pools, among loans in the same credit score band |
+| `trace.subprime.shuffled` | 0.499 | 0.499288 | `risk.trace.run` | average AUC inside a deal, subprime pools, with each deal's outcomes shuffled among its loans |
+| `trace.subprime.without_days_late` | 0.688 | 0.687955 | `risk.trace.run` | average AUC inside a deal, subprime pools, with days late at the cutoff hidden from the model |
+| `trace.subprime.without_moving` | 0.663 | 0.662924 | `risk.trace.run` | average AUC inside a deal, subprime pools, with everything that changes as a loan is paid hidden: days late, share still owed, months left, months since it was made |
 
 ### trace
 
@@ -3691,11 +4758,11 @@ The same work done again in R.
 | `validation.endings.lenders_same` | 24 | 24 | `rcheck.register` | lender programs where every loan does |
 | `validation.endings.loans` | 29,886,757 | 29886757 | `rcheck.register` | loans followed again in R |
 | `validation.endings.same` | 99.999% | 0.999989 | `rcheck.register` | loans that end the same way in the same month |
-| `validation.scores.auc_python` | 0.798 | 0.79815 | `rcheck.register` | average AUC inside a deal at 24 months, Python |
-| `validation.scores.auc_r` | 0.798 | 0.79815 | `rcheck.register` | average AUC inside a deal at 24 months, R |
+| `validation.scores.auc_python` | 0.798 | 0.798402 | `rcheck.register` | average AUC inside a deal at 24 months, Python |
+| `validation.scores.auc_r` | 0.798 | 0.798402 | `rcheck.register` | average AUC inside a deal at 24 months, R |
 | `validation.scores.deals` | 253 | 253 | `rcheck.register` | test deals scored again in R |
-| `validation.scores.loans` | 14,432,990 | 14432990 | `rcheck.register` | loans in them with a known outcome at 24 months |
-| `validation.scores.worst_gap_auc` | under 0.000001 | 1.6e-07 | `rcheck.register` | largest gap in a deal's AUC |
+| `validation.scores.loans` | 14,445,911 | 14445911 | `rcheck.register` | loans in them with a known outcome at 24 months |
+| `validation.scores.worst_gap_auc` | under 0.000001 | 1e-07 | `rcheck.register` | largest gap in a deal's AUC |
 | `validation.scores.worst_gap_expected` | 0.000002 points | 1.9e-08 | `rcheck.register` | largest gap in a deal's average chance of a charge-off |
 | `validation.scores.worst_gap_loan` | 0.00002 points | 2.4e-07 | `rcheck.register` | largest gap in any one loan's chance of a charge-off |
 | `validation.weights.count` | 1,386 | 1386 | `rcheck.register` | weights compared, over all of those dates |
