@@ -100,8 +100,8 @@ def _inflate(body: memoryview, step: int) -> Iterator[bytes]:
         piece = z.decompress(z.unconsumed_tail, step)
 
 
-def fetch_loans(client, path: str) -> tuple[list[tuple[Entry, bytes]], int]:
-    """Each loan file's entry and packed bytes from a filing's zip, and the zip's full size."""
+def fetch_loans(client, path: str, pick=pick_loans) -> tuple[list[tuple[Entry, bytes]], int]:
+    """Each loan file's entry and packed bytes from a filing's zip, and the zip's full size. `pick` can ask for other files."""
     tail = client.get(path, byte_range=-TAIL)
     if tail.status_code == 206:
         total = int(tail.headers["Content-Range"].rsplit("/", 1)[1])
@@ -109,7 +109,7 @@ def fetch_loans(client, path: str) -> tuple[list[tuple[Entry, bytes]], int]:
         total = len(tail.content)                # a small zip can come back whole
     first = total - len(tail.content)
     out = []
-    for entry in pick_loans(list_entries(tail.content, total)):
+    for entry in pick(list_entries(tail.content, total)):
         if entry.offset >= first:
             out.append((entry, tail.content[entry.offset - first:entry.end - first]))
             continue
