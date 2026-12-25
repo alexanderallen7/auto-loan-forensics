@@ -173,6 +173,10 @@ def test_the_best_rate_is_looked_for_again_without_each_lender(world, tmp_path, 
     res = Results(tmp_path / "again.json")
     pricing.run(res, world, draws=20)
     assert res.value("pricing.within.count") == 0 and "pricing.within.Lender_A.gap" not in res.entries
+    # They are named all the same, with what their loans returned and no interval.
+    assert (res.value("pricing.within.few"), res.text("pricing.within.few_names")) == (2, "Lender A and Lender B")
+    assert res.value("pricing.within.Lender_B.above") == pytest.approx(0.018, abs=1e-3) and res.value("pricing.within.Lender_B.best") == pytest.approx(0.114, abs=1e-3)
+    assert res.value("pricing.within.Lender_B.deals") == 4 and "pricing.within.Lender_B.low" not in res.entries
 
 
 def test_the_flat_stretch_is_every_band_within_a_point_of_the_best():

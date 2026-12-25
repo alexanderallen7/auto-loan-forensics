@@ -424,7 +424,8 @@ def listed(names: list[str]) -> str:
 
 def lender_checks(sample: pd.DataFrame, cube: pd.DataFrame, weights: np.ndarray, draws: int) -> dict:
     """Does the best rate depend on one lender? The return by rate band without each lender in turn. And
-    inside each lender, its loans above the flat stretch against its own loans in the best band."""
+    inside each lender, its loans above the flat stretch against its own loans in the best band. A lender with
+    enough loans of both kinds and too few deals is only named, with its two returns."""
     rate, lenders = positions(cube, "rate_band", RATE_NAMES), sample.lender_name.to_numpy()
     cash = follow(sample, cube, rate, RATE_NAMES)
 
@@ -436,7 +437,7 @@ def lender_checks(sample: pd.DataFrame, cube: pd.DataFrame, weights: np.ndarray,
     usable = np.isfinite(whole)
     best, top = int(np.nanargmax(whole)), int(np.flatnonzero(usable)[-1])
     first, last = flat_stretch(whole, usable)
-    out = {"best": best, "top": top, "first": first, "last": last, "return": whole, "without": {}, "within": {}}
+    out = {"best": best, "top": top, "first": first, "last": last, "return": whole, "without": {}, "within": {}, "few": {}}
     for name in sorted(set(lenders)):
         got = by_band(lenders != name)
         if np.isfinite(got).any():
@@ -452,9 +453,13 @@ def lender_checks(sample: pd.DataFrame, cube: pd.DataFrame, weights: np.ndarray,
     for name in sorted(set(lenders)):
         mine = (lenders == name)[None].astype(float)
         held_by = int((pairs.out[mine[0] > 0] > 0).all(axis=1).sum())             # its deals with loans on both sides
-        if held_by < ENOUGH_DEALS or ((mine @ pairs.loans)[0] < config.MIN_BAND_LOANS).any():
+        if ((mine @ pairs.loans)[0] < config.MIN_BAND_LOANS).any():
             continue
-        (at_best, above), many = after_losses(pairs, mine)[0], after_losses(pairs, own * mine)
+        at_best, above = after_losses(pairs, mine)[0]
+        if held_by < ENOUGH_DEALS:
+            out["few"][name] = {"best": float(at_best), "above": float(above), "deals": held_by}
+            continue
+        many = after_losses(pairs, own * mine)
         low, high = interval(many[:, 1] - many[:, 0])
         out["within"][name] = {"best": float(at_best), "above": float(above), "gap": float(above - at_best), "low": float(low), "high": float(high),
                                "loans": int((mine @ pairs.loans)[0, 1]), "deals": held_by}
@@ -494,9 +499,11 @@ def register_lender_checks(add, got: dict) -> dict:
     for kind, names in lean(got["within"]).items():
         add(f"within.{kind}", len(names), fmt_int(len(names)), f"lenders whose high-rate loans returned {'neither clearly more nor less' if kind == 'unclear' else f'clearly {kind}'}")
         add(f"within.{kind}_names", listed(names), listed(names), "those lenders")
+    add("within.few", len(got["few"]), fmt_int(len(got["few"])), f"lenders with that many loans of both kinds in fewer than {ENOUGH_DEALS} deals"), add("within.few_names", listed(list(got["few"])), listed(list(got["few"])), "those lenders")
     for name, r in got["within"].items():
         for key in ("gap", "low", "high"):
             add(f"within.{slug(name)}.{key}", r[key], fmt_points(r[key]), {"gap": what, "low": "lower end of the 95% interval", "high": "upper end of the 95% interval"}[key])
+    for name, r in (got["within"] | got["few"]).items():
         add(f"within.{slug(name)}.above", r["above"], fmt_pct(r["above"]), f"return on its loans above {fmt_pct(floor(last + 1), 0)}"), add(f"within.{slug(name)}.best", r["best"], fmt_pct(r["best"]), f"return on its loans at {RATE_NAMES[best]}")
         add(f"within.{slug(name)}.deals", r["deals"], fmt_int(r["deals"]), "its deals with loans both there and above that rate")
     return site
