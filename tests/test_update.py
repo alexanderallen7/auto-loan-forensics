@@ -84,7 +84,7 @@ def place(tmp_path, quiet):  # noqa: F811
     shape = (3, A.BANDS, A.BUCKETS, A.STAGES, A.PARTS)
     rate = np.zeros(shape) + np.array([0.002, 0.01, 0.05, 0.2, 0.4])[None, None, :, None, None]
     folder.mkdir()
-    (folder / "table.json").write_text(json.dumps({"made": str(STUDY_DAY), "through": NOVEMBER, "settings": {"window": 48, "lender": 1.0, "deal": 0.75}, "ranges": {"12": [0.6, 1.5], "24": [0.6, 1.5], "60": [0.5, 1.6]},
+    (folder / "table.json").write_text(json.dumps({"made": str(STUDY_DAY), "through": NOVEMBER, "settings": {"window": 48, "lender": 1.0, "deal": 0.75}, "ranges": {k: [[-0.4, 0.5], [-0.5, 0.6]] for k in ("12", "24", "60")},
                                                    "rate": rate.tolist(), "held": np.full(shape, 1e6).tolist(), "late_back": np.full((3, A.STAGES, A.PARTS), 0.05).tolist()}), encoding="utf-8")
     first = {"toyota-2025-c": FIRST, "toyota-2025-d": FIRST, "toyota-2023-a": "2023-01"}
     deals = [{"deal": d, "lender": "toyota", "credit_group": "prime", "sec_cik": str(CIK[d]), "pool_usd": str(POOL), "first_month": first[d], "first_age": "1", "ended": str(d not in OPEN)} for d in sorted(CIK)]

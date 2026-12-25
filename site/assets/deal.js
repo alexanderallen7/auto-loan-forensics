@@ -19,7 +19,8 @@
       const at = m === 0 ? a.net : a[`at_${m}`], edge = m <= 12 ? 12 : m <= 24 ? 24 : 60, whole = a[`at_${edge}`] - a.net;
       return whole > 0 ? a.net + (at - a.net) * ((a[`${side}_${edge}`] - a.net) / whole) : at;
     };
-    return stops.map((m) => [last + m, m === 0 ? a.net : a[`at_${m}`], scale(m, "low"), scale(m, "high")]);
+    let top = 0;                                                                  // the top never falls further out
+    return stops.map((m) => [last + m, m === 0 ? a.net : a[`at_${m}`], scale(m, "low"), (top = Math.max(top, scale(m, "high")))]);
   }
   function lossChart(el, d, opts = {}) {
     const real = actual(d), next = ahead(d), series = [...forecasts(d), { key: "actual", name: "What happened", color: C.red, width: 3.2, points: opts.upto ? real.filter((p) => p[0] <= opts.upto) : real }];
@@ -38,7 +39,7 @@
     const f = A.frame(el, { height: 290, margin: { top: 12, right: 12, bottom: 46, left: 46 }, label: `Share of loans paying, late, charged off and paid off, by month, for ${d.name}` });
     const end = d3.max(rows, (r) => r.age), x = d3.scaleLinear().domain([0, end]).range([0, f.w]), y = d3.scaleLinear().domain([0, 1]).range([f.h, 0]);
     A.axisLeft(f, y, { format: d3.format(".0%"), values: [0, 0.25, 0.5, 0.75, 1] });
-    A.axisBottom(f, x, { title: "Months since cutoff", values: d3.range(0, end + 1, 12) });
+    A.axisBottom(f, x, { title: "Months since cutoff", values: A.monthTicks(end), format: d3.format("d") });
     const stack = d3.stack().keys(WENT.map(([k]) => k))(rows), area = d3.area().x((p) => x(p.data.age)).y0((p) => y(p[0])).y1((p) => y(p[1]));
     f.g.selectAll("path.layer").data(stack).join("path").attr("class", "layer").attr("d", area).attr("fill", (s) => WENT.find(([k]) => k === s.key)[2]).attr("stroke", C.paper).attr("stroke-width", 1.5);
     const rule = f.g.append("line").attr("y1", 0).attr("y2", f.h).attr("stroke", C.ink).style("display", "none");

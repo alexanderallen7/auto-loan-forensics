@@ -14,7 +14,9 @@
     const link = (href, text) => `<a href="${href}">${text}</a>`;
     $("#d-status").innerHTML = `${KEEPS[d.keeps] || ""} ${d.reconciles ? "" : "This deal's loan files do not match its own reports closely enough, so it is left out of the results."} ${d.prospectus ? `${link(d.prospectus, "Read the prospectus")}, or see` : "See"} ${link(`lender-${d.lender}.html`, `all ${lenderName} deals`)}.`;
     D.legend("#l-deal", d);
-    $("#d-source").innerHTML = `Source: monthly reports (Form 10-D) and prospectus (Form 424B) on SEC EDGAR. The forecasts use only what was public on the day the deal was sold.${d.published && d.published.sentence ? ` The lender's words: <span class="example">"${safe(d.published.sentence)}"</span>` : ""}`;
+    $("#d-range").hidden = !d.ahead;
+    if (d.ahead) $("#d-range").innerHTML = `My forecast from here was made ${fmt.date(d.ahead.made)}. The shaded area is a range wide enough for eight deals in ten on each past date, and <a href="open.html#held">how well it held</a> is on the open deals page.`;
+    $("#d-source").innerHTML = `Source: monthly reports (Form 10-D) and prospectus (Form 424B) on SEC EDGAR. The forecasts made at the sale use only what was public that day.${d.published && d.published.sentence ? ` The lender's words: <span class="example">"${safe(d.published.sentence)}"</span>` : ""}`;
     A.responsive("#c-deal", () => D.lossChart("#c-deal", d));
     D.monthly("#t-deal", d);
     A.legend("#l-went", D.WENT.map(([, name, color]) => ({ name, color })));

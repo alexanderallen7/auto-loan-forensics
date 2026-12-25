@@ -15,7 +15,7 @@
   </div>
   <figure>
     <p class="figure-title" id="o-title">Lost so far, and the forecast for the end of the deal</p>
-    <p class="figure-sub">The blue line is the range that held eight times in ten on past dates. Select a deal to see it month by month.</p>
+    <p class="figure-sub">The blue line is a range wide enough for eight deals in ten on each past date I could check. Select a deal to see it month by month.</p>
     <ul class="legend" id="l-open"></ul>
     <div class="chart" id="c-open"></div>
     <details class="numbers" id="t-open"></details>
@@ -65,6 +65,14 @@
   <p class="source">Points are percentage points of the money lent. A minus sign in the difference means my forecast missed by less.</p>
   {{ holds(v('open.month12.bias') < 0 and v('open.month24.bias') < 0 and v('open.end.bias') < 0, 'the forecasts for open deals ran low') }}
   <div class="prose"><p>The last column shows which way I missed. My forecasts ran low: losses since 2024 came in above what earlier deals pointed to, by {{ r('open.month12.bias_size') }} over the next year on average.</p></div>
+
+  <h2 id="held">How well the ranges held</h2>
+  {{ holds(v('open.held.month12.share') > 0.79 and v('open.held.month24.share') < 0.75 and v('open.held.end.share') < 0.8, 'the ranges held eight times in ten a year out and less often after that') }}
+  {{ holds(v('open.held.month12.above') + v('open.held.month12.share') > 0.97 and v('open.held.end.above') + v('open.held.end.share') > 0.97, 'the misses came in above the range') }}
+  <div class="prose">
+    <p>Deals tend to miss together, so each range is as wide as the misses on the worst past date. I tried the same thing on the dates since 2024, drawing each range only from what was known that day. The losses that came fell inside it for {{ r('open.held.month12.share') }} of forecasts a year ahead, {{ r('open.held.month24.share') }} two years ahead and {{ r('open.held.end.share') }} at the end of the deal. Nearly all the rest came in above it.</p>
+    <p>So a range is about right for a year and too narrow after that, and the risk is on the high side. My first version was much worse, and the <a href="{{ repo('docs/plan.md') }}">plan's log</a> says how.</p>
+  </div>
 
   {% call details("How a forecast is made") %}
   <div class="prose">

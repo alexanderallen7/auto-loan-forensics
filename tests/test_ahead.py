@@ -92,3 +92,69 @@ def test_ratios_are_pulled_toward_one():
 
 def test_reports_come_out_in_the_middle_of_the_next_month():
     assert A.last_public(dt.date(2024, 1, 1)) == A.period_of(dt.date(2023, 11, 1)) and A.last_public(dt.date(2024, 1, 25)) == A.period_of(dt.date(2023, 12, 1))
+
+
+# ------------------------------------------------------------------------------- the range around a forecast
+JANUARY, JULY = dt.date(2020, 1, 1), dt.date(2020, 7, 1)
+
+
+def past(day, age, shift, deals=40, months=12):
+    """Forty forecasts of 4 points still to come. Each deal's losses miss by up to a tenth of that, plus a shift they share."""
+    misses = shift + (np.arange(deals) - (deals - 1) / 2) / (5 * deals)
+    return pd.DataFrame({"day": day, "deal": [f"deal-{i}" for i in range(deals)], "months": months, "age": age, "net": 0.01, "forecast": 0.05, "actual": 0.05 + misses * (0.04 + A.FLOOR)})
+
+
+def test_a_range_is_as_wide_as_the_worst_past_date():
+    """Deals miss together, so the date on which they all ran half as high again sets the top and the other date the bottom."""
+    calm, bad = past(JANUARY, 20, 0.0), past(JULY, 20, 0.5)
+    low, high = A.spread(pd.concat([calm, bad]))[12][1]
+    edge = np.quantile((np.arange(40) - 19.5) / 200, 0.9)
+    assert (low, high) == (pytest.approx(-edge), pytest.approx(0.5 + edge))
+
+
+def test_deals_in_their_first_year_have_a_range_of_their_own():
+    got = A.spread(pd.concat([past(JANUARY, 5, 0.8), past(JANUARY, 30, -0.3)]))[12]
+    assert got[0][0] > 0.7 and got[1][1] < -0.2
+
+
+def test_a_date_with_few_deals_of_an_age_does_not_set_the_range():
+    few = past(JULY, 5, 3.0, deals=10)
+    got = A.spread(pd.concat([past(JANUARY, 5, 0.1), past(JANUARY, 30, 0.1), few]))[12]
+    assert got[0][1] < 0.3
+    only = A.spread(pd.concat([past(JANUARY, 30, 0.1), few]))[12]                # no date has enough young deals, so deals of any age count
+    assert only[0] == A.spread(pd.concat([past(JANUARY, 30, 0.1), few]).assign(age=30))[12][1]
+
+
+def test_the_top_of_a_range_never_falls_further_out():
+    """A loss already taken seldom comes back, and the last forecasts to come due are of old deals with little left to miss."""
+    now = pd.DataFrame({"deal": [0], "name": ["deal"], "age": [6], "month": [6], "net": [0.02], "balance": [1.0]})
+    h = types.SimpleNamespace(pool=np.array([1.0]), lender=np.array(["lender"]), group=np.array([0]), names=["deal"], book={})
+    ahead_ = np.array([[0, 0.01, 0.02, 0.04, 0.05, 0.06, 0.065, 0.07]])
+    ranges = {"12": [[-0.4, 0.9], [-0.9, 0.1]], "24": [[-0.5, 1.5], [-0.9, 0.1]], "60": [[-0.6, 0.9], [-0.9, 0.1]]}
+    r = A.laid_out(h, JULY, now, ahead_, np.ones(1), np.ones(1), {"lender": 0, "deal": 0}, ranges).iloc[0]
+    assert r.high_12 == pytest.approx(0.06 + 0.041 * 0.9) and r.high_24 == pytest.approx(0.08 + 0.061 * 1.5)
+    assert r.high_60 == r.high_24 > 0.09 + 0.071 * 0.9 and r.low_60 == pytest.approx(0.09 - 0.071 * 0.6)
+    young = A.laid_out(h, JULY, now.assign(net=0.0001), ahead_ / 100, np.ones(1), np.ones(1), {"lender": 0, "deal": 0}, {k: [[-0.9, 1], [-0.9, 1]] for k in ranges}).iloc[0]
+    assert young.low_60 == 0                                                     # a pool can't have lost less than nothing
+
+
+def test_a_range_is_tried_with_only_what_was_known_that_day(world):
+    """Losses reported after the day are multiplied by nine. The range drawn that day may not move."""
+    h, day = A.load(world.deals), dt.date(2019, 7, 1)
+    rows = pd.concat([pd.DataFrame({"day": dt.date(2018, 1, 1), "deal": [n for n in h.names for _ in A.LOOK], "months": [m for _ in h.names for m in A.LOOK], "age": 6, "net": 0.012,
+                                    "forecast": 0.03 + np.arange(DEALS * 3) / 9000, "actual": np.nan})])
+    known = A.known(h, rows, day)
+    assert set(known.months) == {12} and len(known) == sum(d.filed[17] <= np.datetime64(day) for d in h.book.values()) > 5
+    for name, d in list(h.book.items()):
+        h.book[name] = FS.Deal(**{**d.__dict__, "net": np.where(d.filed > np.datetime64(day), d.net * 9, d.net)})
+    pd.testing.assert_frame_equal(known, A.known(h, rows, day))
+    assert A.spread(known) == A.spread(A.known(h, rows, day))
+
+
+def test_how_often_a_range_held_is_counted_on_later_dates(world):
+    """Drawn from a calm date, the range misses every deal of a date on which all of them ran far above it."""
+    h = A.load(world.deals)
+    first = pd.DataFrame({"day": dt.date(2018, 1, 1), "deal": h.names, "months": 12, "age": 6, "net": 0.012, "forecast": 0.036 + np.linspace(-0.001, 0.001, DEALS), "actual": 0.036})
+    later = lambda actual: first.assign(day=dt.date(2019, 7, 1), age=20, net=0.04, forecast=0.064, actual=actual)
+    assert A.held(h, pd.concat([first, later(0.064)]), [dt.date(2019, 7, 1)])[12] == {"forecasts": DEALS, "held": 1.0, "above": 0.0}
+    assert A.held(h, pd.concat([first, later(0.09)]), [dt.date(2019, 7, 1)])[12] == {"forecasts": DEALS, "held": 0.0, "above": 1.0}

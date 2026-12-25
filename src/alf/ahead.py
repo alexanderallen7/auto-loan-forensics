@@ -327,15 +327,59 @@ def backtest(h: History, chosen: dict, days: list[dt.date] | None = None) -> pd.
     return pd.concat(out, ignore_index=True)
 
 
-def spread(rows: pd.DataFrame) -> dict[int, tuple[float, float]]:
-    """How far the losses that came ran from the losses forecast: the 10th and 90th percentile of the ratio."""
+# ------------------------------------------------------------------------------- the range around a forecast
+FLOOR = 0.001                                       # misses are measured against the losses still to come plus a tenth of a point of the pool
+ENOUGH = 20                                         # a date needs this many deals of an age to help set the range
+
+
+def yet(net, forecast) -> np.ndarray:
+    """What a miss is measured against."""
+    return np.maximum(np.asarray(forecast, float) - np.asarray(net, float), 0) + FLOOR
+
+
+def spread(rows: pd.DataFrame) -> dict[int, list[list[float]]]:
+    """How far losses came in from the forecast on the worst past date, for deals in their first year and for older ones.
+
+    Deals tend to miss together, so the dates count and not the deals: the range holds for eight deals in ten on
+    every past date by itself. Its low end is the lowest 10th percentile of any date, its high end the highest 90th."""
     out = {}
-    for months, part in rows[rows.actual.notna()].groupby("months"):
-        ahead_ = (part.forecast - part.net).to_numpy()
-        keep = ahead_ > 0.001                                                   # a tenth of a point or more still to come
-        r = (part.actual - part.net).to_numpy()[keep] / ahead_[keep]
-        out[int(months)] = (float(np.quantile(r, 0.1)), float(np.quantile(r, 0.9)))
+    for months, part in rows[rows.actual.notna()].reset_index(drop=True).groupby("months"):
+        miss, young = ((part.actual - part.forecast) / yet(part.net, part.forecast)), part.age <= YEAR
+        ends = lambda some: [some.quantile(0.1), some.quantile(0.9)]
+        def worst(some: pd.Series) -> list | None:
+            days = [ends(x) for _, x in some.groupby(part.day) if len(x) >= ENOUGH]
+            return [min(d[0] for d in days), max(d[1] for d in days)] if days else None
+        out[int(months)] = [[float(x) for x in worst(miss[own]) or worst(miss) or ends(miss)] for own in (young, ~young)]
     return out
+
+
+def band(age, net, forecast, pairs, before=None) -> tuple[np.ndarray, np.ndarray]:
+    """The two ends of the range around a forecast. Its top never falls further out, and a pool can't have lost less than nothing."""
+    low, high = np.asarray(pairs, float)[np.where(np.asarray(age) <= YEAR, 0, 1)].T
+    net, forecast, size = np.asarray(net, float), np.asarray(forecast, float), yet(net, forecast)
+    top = forecast + size * high
+    return np.maximum(forecast + size * low, np.minimum(net, 0)), top if before is None else np.maximum(top, before)
+
+
+def known(h: History, rows: pd.DataFrame, day: dt.date) -> pd.DataFrame:
+    """The forecasts from before a day that had come due by then, with what their deals had lost."""
+    past = rows[rows.day < day]
+    actual = [h.book[r.deal].at(r.age + r.months, day) for r in past.itertuples(index=False)]
+    return past.assign(actual=np.array([np.nan if v is None else v for v in actual], float)).dropna(subset=["actual"])
+
+
+def held(h: History, rows: pd.DataFrame, days: list[dt.date]) -> dict[int, dict]:
+    """How often losses fell inside a range drawn, on each of these days, only from forecasts that had come due by then."""
+    out = []
+    for day in days:
+        ranges, now, top = spread(known(h, rows, day)), rows[rows.day == day].sort_values("deal"), None
+        for months in (m for m in LOOK if m in ranges):
+            part = now[now.months == months]
+            low, top = band(part.age, part.net, part.forecast, ranges[months], top)
+            out.append(part.assign(low=low, high=top))
+    t = pd.concat(out).dropna(subset=["actual"])
+    t = t.assign(above=t.actual > t.high, held=(t.actual >= t.low) & (t.actual <= t.high))
+    return {int(m): {"forecasts": len(p), "held": float(p.held.mean()), "above": float(p.above.mean())} for m, p in t.groupby("months")}
 
 
 def run(res: Results, deals: pd.DataFrame, draws: int = config.FORECAST_DRAWS) -> tuple[dict, History, dict]:
@@ -367,9 +411,15 @@ def run(res: Results, deals: pd.DataFrame, draws: int = config.FORECAST_DRAWS) -
             add(f"{key}.{part}", got[part], fmt_signed(got[part]), "average miss less the benchmark's, with a 95% interval")
         add(f"{key}.bias", got["bias"], fmt_signed(got["bias"]), "average forecast less actual"), add(f"{key}.bias_size", abs(got["bias"]), fmt_points(abs(got["bias"]), 2), "the same without its sign"), add(f"{key}.actual", got["actual"], fmt_pct(got["actual"], 2), "average actual net loss")
         out["by_group"][str(months)] = {g: {"forecasts": len(p), "miss": float((p.forecast - p.actual).abs().mean()), "benchmark": float((p.benchmark - p.actual).abs().mean())} for g, p in some.groupby("group")}
-    out["spread"] = {str(k): v for k, v in spread(pd.concat([early, late])).items()}
-    for k, (low, high) in out["spread"].items():
-        add(f"spread.{'end' if int(k) == END else 'month' + k}.low", low, fmt_num(low, 2), "losses that came over losses forecast, 10th percentile"), add(f"spread.{'end' if int(k) == END else 'month' + k}.high", high, fmt_num(high, 2), "90th percentile")
+    both = pd.concat([early, late], ignore_index=True)
+    out["spread"], out["held"] = {str(k): v for k, v in spread(both).items()}, {str(k): v for k, v in held(h, both, test_days(h)).items()}
+    key = lambda k: "end" if int(k) == END else f"month{k}"
+    for k, pairs in out["spread"].items():
+        for who, words, (low, high) in zip(("first_year", "later"), ("deals in their first year", "older deals"), pairs):
+            add(f"spread.{key(k)}.{who}.low", low, fmt_num(low, 2), f"low end of the range for {words}: the miss, over the losses still to come plus 0.1 points"), add(f"spread.{key(k)}.{who}.high", high, fmt_num(high, 2), f"high end of the range for {words}")
+    for k, got in out["held"].items():
+        add(f"held.{key(k)}.share", got["held"], fmt_pct(got["held"], 0), "forecasts since 2024 whose losses fell inside a range drawn only from what was known on their day")
+        add(f"held.{key(k)}.above", got["above"], fmt_pct(got["above"], 0), "losses came in above it"), add(f"held.{key(k)}.forecasts", got["forecasts"], fmt_int(got["forecasts"]), "forecasts checked")
     return out, h, chosen
 
 
@@ -379,9 +429,10 @@ def laid_out(h: History, day: dt.date, now: pd.DataFrame, ahead_: np.ndarray, le
     out = pd.DataFrame({"made": day, "deal": now.name, "lender": h.lender[now.deal], "age": now.age, "month": now.month, "net": now.net, "lender_ratio": lender, "deal_ratio": itself})
     for months in ENDS[1:]:
         out[f"at_{months}"] = at(path, months)
+    top = None
     for months in LOOK:
-        low, high = ranges[str(months)]
-        out[f"low_{months}"], out[f"high_{months}"] = now.net + (out[f"at_{months}"] - now.net) * low, now.net + (out[f"at_{months}"] - now.net) * high
+        out[f"low_{months}"], top = band(now.age, now.net, out[f"at_{months}"], ranges[str(months)], top)
+        out[f"high_{months}"] = top
     for months in (*SOON, *LOOK):
         out[f"benchmark_{months}"] = developed(h, day, now, months)
     return out

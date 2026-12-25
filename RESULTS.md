@@ -19,7 +19,7 @@ Every other key is a study number and changes only when the study is rerun.
 - [lender](#lender): every lender program. 387 numbers.
 - [live](#live): the weekly update. 5 numbers.
 - [model](#model): models of which loans would be charged off. 1,187 numbers.
-- [open](#open): forecasts for deals that are still running. 42 numbers.
+- [open](#open): forecasts for deals that are still running. 57 numbers.
 - [plan](#plan): changes to the analysis plan. 4 numbers.
 - [powerbi](#powerbi): the Power BI report. 1,273 numbers.
 - [pricing](#pricing): returns after losses. 2,239 numbers.
@@ -2023,6 +2023,15 @@ Forecasts for deals that are still running.
 | `open.files.deals` | 243 | 243 | `live.against` | open deals forecast twice: from the weekly job's small files, and from every loan file |
 | `open.files.typical` | 0.006 points | 5.84015e-05 | `live.against` | average difference |
 | `open.files.worst` | 0.12 points | 0.00117642 | `live.against` | largest difference between the two, at any number of months ahead |
+| `open.held.end.above` | 24% | 0.241573 | `ahead.run` | losses came in above it |
+| `open.held.end.forecasts` | 356 | 356 | `ahead.run` | forecasts checked |
+| `open.held.end.share` | 76% | 0.758427 | `ahead.run` | forecasts since 2024 whose losses fell inside a range drawn only from what was known on their day |
+| `open.held.month12.above` | 20% | 0.195489 | `ahead.run` | losses came in above it |
+| `open.held.month12.forecasts` | 798 | 798 | `ahead.run` | forecasts checked |
+| `open.held.month12.share` | 80% | 0.804511 | `ahead.run` | forecasts since 2024 whose losses fell inside a range drawn only from what was known on their day |
+| `open.held.month24.above` | 31% | 0.312397 | `ahead.run` | losses came in above it |
+| `open.held.month24.forecasts` | 605 | 605 | `ahead.run` | forecasts checked |
+| `open.held.month24.share` | 69% | 0.687603 | `ahead.run` | forecasts since 2024 whose losses fell inside a range drawn only from what was known on their day |
 | `open.month12.actual` | 4.11% | 0.0411305 | `ahead.run` | average actual net loss |
 | `open.month12.benchmark` | 0.46 points | 0.00458371 | `ahead.run` | the development factor's average miss |
 | `open.month12.bias` | -0.27 points | -0.00266559 | `ahead.run` | average forecast less actual |
@@ -2046,12 +2055,18 @@ Forecasts for deals that are still running.
 | `open.settings.deal` | 0.75 | 0.75 | `ahead.run` | weight on the deal's own ratio |
 | `open.settings.lender` | 1.00 | 1 | `ahead.run` | weight on the lender's ratio to the table |
 | `open.settings.window` | 48 | 48 | `ahead.run` | months of start dates the loss table looks back over |
-| `open.spread.end.high` | 1.83 | 1.83332 | `ahead.run` | 90th percentile |
-| `open.spread.end.low` | 0.02 | 0.0165707 | `ahead.run` | losses that came over losses forecast, 10th percentile |
-| `open.spread.month12.high` | 1.79 | 1.78972 | `ahead.run` | 90th percentile |
-| `open.spread.month12.low` | 0.35 | 0.345687 | `ahead.run` | losses that came over losses forecast, 10th percentile |
-| `open.spread.month24.high` | 2.09 | 2.09217 | `ahead.run` | 90th percentile |
-| `open.spread.month24.low` | 0.11 | 0.112736 | `ahead.run` | losses that came over losses forecast, 10th percentile |
+| `open.spread.end.first_year.high` | 1.30 | 1.30307 | `ahead.run` | high end of the range for deals in their first year |
+| `open.spread.end.first_year.low` | -0.64 | -0.638879 | `ahead.run` | low end of the range for deals in their first year: the miss, over the losses still to come plus 0.1 points |
+| `open.spread.end.later.high` | 0.97 | 0.967486 | `ahead.run` | high end of the range for older deals |
+| `open.spread.end.later.low` | -0.91 | -0.914789 | `ahead.run` | low end of the range for older deals: the miss, over the losses still to come plus 0.1 points |
+| `open.spread.month12.first_year.high` | 0.99 | 0.985272 | `ahead.run` | high end of the range for deals in their first year |
+| `open.spread.month12.first_year.low` | -0.47 | -0.46653 | `ahead.run` | low end of the range for deals in their first year: the miss, over the losses still to come plus 0.1 points |
+| `open.spread.month12.later.high` | 1.05 | 1.04513 | `ahead.run` | high end of the range for older deals |
+| `open.spread.month12.later.low` | -0.71 | -0.707586 | `ahead.run` | low end of the range for older deals: the miss, over the losses still to come plus 0.1 points |
+| `open.spread.month24.first_year.high` | 1.53 | 1.53039 | `ahead.run` | high end of the range for deals in their first year |
+| `open.spread.month24.first_year.low` | -0.60 | -0.597952 | `ahead.run` | low end of the range for deals in their first year: the miss, over the losses still to come plus 0.1 points |
+| `open.spread.month24.later.high` | 1.33 | 1.32794 | `ahead.run` | high end of the range for older deals |
+| `open.spread.month24.later.low` | -0.87 | -0.874728 | `ahead.run` | low end of the range for older deals: the miss, over the losses still to come plus 0.1 points |
 
 
 ## plan
@@ -2060,9 +2075,9 @@ Changes to the analysis plan.
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `plan.changes` | 37 | 37 | `docs/plan.md` | changes to the plan |
-| `plan.changes_after` | 16 | 16 | `docs/plan.md` | changes made after a trial run or a result |
-| `plan.changes_full` | 2 | 2 | `docs/plan.md` | changes made after the full result |
+| `plan.changes` | 39 | 39 | `docs/plan.md` | changes to the plan |
+| `plan.changes_after` | 18 | 18 | `docs/plan.md` | changes made after a trial run or a result |
+| `plan.changes_full` | 4 | 4 | `docs/plan.md` | changes made after the full result |
 | `plan.changes_trial` | 14 | 14 | `docs/plan.md` | changes made after a trial run on part of the data, before the full result |
 
 

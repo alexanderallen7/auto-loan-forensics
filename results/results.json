@@ -231,7 +231,7 @@
   "note": "the same with the files put up at each sale, all loans, average month",
   "source": "crosscheck.loantape",
   "text": "98.8%",
-  "value": 0.987590714036571
+  "value": 0.9875907140365711
  },
  "crosscheck.all.late_30.average_gap": {
   "note": "average difference from LoanTape's rate, all loans, over 117 months",
@@ -249,13 +249,13 @@
   "note": "average difference from LoanTape's rate, all loans, over 117 months, counting the files put up at each sale as they appear to",
   "source": "crosscheck.loantape",
   "text": "0.07 points",
-  "value": 0.0006902644707518947
+  "value": 0.0006902644707518941
  },
  "crosscheck.all.late_30_their_way.widest_year": {
   "note": "widest yearly average difference, in 2025, counting the files put up at each sale as they appear to",
   "source": "crosscheck.loantape",
   "text": "0.12 points",
-  "value": 0.0011885233136516994
+  "value": 0.0011885233136516935
  },
  "crosscheck.all.late_60.average_gap": {
   "note": "average difference from LoanTape's rate, all loans, over 117 months",
@@ -273,13 +273,13 @@
   "note": "average difference from LoanTape's rate, all loans, over 117 months, counting the files put up at each sale as they appear to",
   "source": "crosscheck.loantape",
   "text": "0.02 points",
-  "value": 0.00024746608290132584
+  "value": 0.0002474660829013257
  },
  "crosscheck.all.late_60_their_way.widest_year": {
   "note": "widest yearly average difference, in 2025, counting the files put up at each sale as they appear to",
   "source": "crosscheck.loantape",
   "text": "0.05 points",
-  "value": 0.00047985814353816047
+  "value": 0.00047985814353815787
  },
  "crosscheck.charge_offs.deals": {
   "note": "deals whose charge-offs could be checked",
@@ -345,7 +345,7 @@
   "note": "the same with the files put up at each sale, prime loans, average month",
   "source": "crosscheck.loantape",
   "text": "98.0%",
-  "value": 0.9800079786875241
+  "value": 0.9800079786875242
  },
  "crosscheck.prime.late_30.average_gap": {
   "note": "average difference from LoanTape's rate, prime loans, over 117 months",
@@ -363,13 +363,13 @@
   "note": "average difference from LoanTape's rate, prime loans, over 117 months, counting the files put up at each sale as they appear to",
   "source": "crosscheck.loantape",
   "text": "0.02 points",
-  "value": 0.00018540119762341744
+  "value": 0.00018540119762341754
  },
  "crosscheck.prime.late_30_their_way.widest_year": {
   "note": "widest yearly average difference, in 2026, counting the files put up at each sale as they appear to",
   "source": "crosscheck.loantape",
   "text": "0.02 points",
-  "value": 0.0002336995056577308
+  "value": 0.00023369950565772945
  },
  "crosscheck.prime.late_60.average_gap": {
   "note": "average difference from LoanTape's rate, prime loans, over 117 months",
@@ -393,7 +393,7 @@
   "note": "widest yearly average difference, in 2026, counting the files put up at each sale as they appear to",
   "source": "crosscheck.loantape",
   "text": "0.01 points",
-  "value": 9.388803585785017e-05
+  "value": 9.388803585784979e-05
  },
  "crosscheck.subprime.balance": {
   "note": "this project's balance over theirs, subprime loans, average month",
@@ -423,13 +423,13 @@
   "note": "average difference from LoanTape's rate, subprime loans, over 117 months, counting the files put up at each sale as they appear to",
   "source": "crosscheck.loantape",
   "text": "0.12 points",
-  "value": 0.0011878188694873955
+  "value": 0.0011878188694874013
  },
  "crosscheck.subprime.late_30_their_way.widest_year": {
   "note": "widest yearly average difference, in 2024, counting the files put up at each sale as they appear to",
   "source": "crosscheck.loantape",
   "text": "0.17 points",
-  "value": 0.0016918448447304432
+  "value": 0.0016918448447304178
  },
  "crosscheck.subprime.late_60.average_gap": {
   "note": "average difference from LoanTape's rate, subprime loans, over 117 months",
@@ -447,13 +447,13 @@
   "note": "average difference from LoanTape's rate, subprime loans, over 117 months, counting the files put up at each sale as they appear to",
   "source": "crosscheck.loantape",
   "text": "0.04 points",
-  "value": 0.0003696975130812692
+  "value": 0.0003696975130812714
  },
  "crosscheck.subprime.late_60_their_way.widest_year": {
   "note": "widest yearly average difference, in 2024, counting the files put up at each sale as they appear to",
   "source": "crosscheck.loantape",
   "text": "0.06 points",
-  "value": 0.0006163158224955408
+  "value": 0.0006163158224955327
  },
  "data.charged_off": {
   "note": "loans charged off",
@@ -44081,6 +44081,60 @@
   "text": "0.12 points",
   "value": 0.0011764247791908183
  },
+ "open.held.end.above": {
+  "note": "losses came in above it",
+  "source": "ahead.run",
+  "text": "24%",
+  "value": 0.24157303370786518
+ },
+ "open.held.end.forecasts": {
+  "note": "forecasts checked",
+  "source": "ahead.run",
+  "text": "356",
+  "value": 356
+ },
+ "open.held.end.share": {
+  "note": "forecasts since 2024 whose losses fell inside a range drawn only from what was known on their day",
+  "source": "ahead.run",
+  "text": "76%",
+  "value": 0.7584269662921348
+ },
+ "open.held.month12.above": {
+  "note": "losses came in above it",
+  "source": "ahead.run",
+  "text": "20%",
+  "value": 0.19548872180451127
+ },
+ "open.held.month12.forecasts": {
+  "note": "forecasts checked",
+  "source": "ahead.run",
+  "text": "798",
+  "value": 798
+ },
+ "open.held.month12.share": {
+  "note": "forecasts since 2024 whose losses fell inside a range drawn only from what was known on their day",
+  "source": "ahead.run",
+  "text": "80%",
+  "value": 0.8045112781954887
+ },
+ "open.held.month24.above": {
+  "note": "losses came in above it",
+  "source": "ahead.run",
+  "text": "31%",
+  "value": 0.31239669421487604
+ },
+ "open.held.month24.forecasts": {
+  "note": "forecasts checked",
+  "source": "ahead.run",
+  "text": "605",
+  "value": 605
+ },
+ "open.held.month24.share": {
+  "note": "forecasts since 2024 whose losses fell inside a range drawn only from what was known on their day",
+  "source": "ahead.run",
+  "text": "69%",
+  "value": 0.687603305785124
+ },
  "open.month12.actual": {
   "note": "average actual net loss",
   "source": "ahead.run",
@@ -44219,59 +44273,95 @@
   "text": "48",
   "value": 48
  },
- "open.spread.end.high": {
-  "note": "90th percentile",
+ "open.spread.end.first_year.high": {
+  "note": "high end of the range for deals in their first year",
   "source": "ahead.run",
-  "text": "1.83",
-  "value": 1.833317620937471
+  "text": "1.30",
+  "value": 1.3030734724372612
  },
- "open.spread.end.low": {
-  "note": "losses that came over losses forecast, 10th percentile",
+ "open.spread.end.first_year.low": {
+  "note": "low end of the range for deals in their first year: the miss, over the losses still to come plus 0.1 points",
   "source": "ahead.run",
-  "text": "0.02",
-  "value": 0.016570674885276245
+  "text": "-0.64",
+  "value": -0.6388793896746583
  },
- "open.spread.month12.high": {
-  "note": "90th percentile",
+ "open.spread.end.later.high": {
+  "note": "high end of the range for older deals",
   "source": "ahead.run",
-  "text": "1.79",
-  "value": 1.789715091284863
+  "text": "0.97",
+  "value": 0.9674857563931425
  },
- "open.spread.month12.low": {
-  "note": "losses that came over losses forecast, 10th percentile",
+ "open.spread.end.later.low": {
+  "note": "low end of the range for older deals: the miss, over the losses still to come plus 0.1 points",
   "source": "ahead.run",
-  "text": "0.35",
-  "value": 0.34568696445556846
+  "text": "-0.91",
+  "value": -0.9147888434087175
  },
- "open.spread.month24.high": {
-  "note": "90th percentile",
+ "open.spread.month12.first_year.high": {
+  "note": "high end of the range for deals in their first year",
   "source": "ahead.run",
-  "text": "2.09",
-  "value": 2.092174475972543
+  "text": "0.99",
+  "value": 0.9852722839420408
  },
- "open.spread.month24.low": {
-  "note": "losses that came over losses forecast, 10th percentile",
+ "open.spread.month12.first_year.low": {
+  "note": "low end of the range for deals in their first year: the miss, over the losses still to come plus 0.1 points",
   "source": "ahead.run",
-  "text": "0.11",
-  "value": 0.11273610969707304
+  "text": "-0.47",
+  "value": -0.4665301360600269
+ },
+ "open.spread.month12.later.high": {
+  "note": "high end of the range for older deals",
+  "source": "ahead.run",
+  "text": "1.05",
+  "value": 1.0451314517148933
+ },
+ "open.spread.month12.later.low": {
+  "note": "low end of the range for older deals: the miss, over the losses still to come plus 0.1 points",
+  "source": "ahead.run",
+  "text": "-0.71",
+  "value": -0.7075855395629315
+ },
+ "open.spread.month24.first_year.high": {
+  "note": "high end of the range for deals in their first year",
+  "source": "ahead.run",
+  "text": "1.53",
+  "value": 1.5303929568682098
+ },
+ "open.spread.month24.first_year.low": {
+  "note": "low end of the range for deals in their first year: the miss, over the losses still to come plus 0.1 points",
+  "source": "ahead.run",
+  "text": "-0.60",
+  "value": -0.5979521299269865
+ },
+ "open.spread.month24.later.high": {
+  "note": "high end of the range for older deals",
+  "source": "ahead.run",
+  "text": "1.33",
+  "value": 1.3279409474002077
+ },
+ "open.spread.month24.later.low": {
+  "note": "low end of the range for older deals: the miss, over the losses still to come plus 0.1 points",
+  "source": "ahead.run",
+  "text": "-0.87",
+  "value": -0.8747278334863917
  },
  "plan.changes": {
   "note": "changes to the plan",
   "source": "docs/plan.md",
-  "text": "37",
-  "value": 37
+  "text": "39",
+  "value": 39
  },
  "plan.changes_after": {
   "note": "changes made after a trial run or a result",
   "source": "docs/plan.md",
-  "text": "16",
-  "value": 16
+  "text": "18",
+  "value": 18
  },
  "plan.changes_full": {
   "note": "changes made after the full result",
   "source": "docs/plan.md",
-  "text": "2",
-  "value": 2
+  "text": "4",
+  "value": 4
  },
  "plan.changes_trial": {
   "note": "changes made after a trial run on part of the data, before the full result",

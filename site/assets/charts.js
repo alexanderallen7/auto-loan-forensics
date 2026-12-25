@@ -147,14 +147,17 @@
     put("charged", fmt.pct(last("charged"))), put("cost", fmt.points(last("charged") - last("return"))), put("kept", fmt.pct(last("return"))), put("treasury", fmt.pct(last("treasury")));
   }
 
+  /* Every year on a long axis, every half year on a middling one, every month on a short one. */
+  const monthTicks = (last) => d3.range(0, last + 1, last > 40 ? 12 : last > 9 ? 6 : 1);
+
   // ------------------------------------------------------------------ losses by month, with any forecasts
   /* series: [{name, color, width, dash, points: [[age, share]]}]. The first one drives the tooltip. */
   function losses(el, series, opts = {}) {
     const f = frame(el, { height: opts.height || ((w) => Math.max(280, Math.min(400, w * 0.48))), margin: Object.assign({ top: 30, right: opts.right || 16, bottom: 46, left: 46 }, opts.margin || {}), label: opts.label });
     const all = series.flatMap((s) => s.points), x = d3.scaleLinear().domain([0, opts.months || d3.max(all, (p) => p[0])]).range([0, f.w]);
-    const y = d3.scaleLinear().domain([Math.min(0, d3.min(all, (p) => p[1])), opts.top || Math.max(0.002, d3.max(all, (p) => p[1]) * 1.06)]).nice().range([f.h, 0]);
+    const highest = Math.max(d3.max(all, (p) => p[1]), d3.max(opts.band || [], (p) => p[2]) || 0), y = d3.scaleLinear().domain([Math.min(0, d3.min(all, (p) => p[1])), opts.top || Math.max(0.002, highest * 1.06)]).nice().range([f.h, 0]);
     axisLeft(f, y, { format: (v) => `${round(v * 100, 2)}%`, title: opts.yTitle ?? "Net loss, share of the money lent" });
-    axisBottom(f, x, { title: "Months since the deal's cutoff date", values: d3.range(0, x.domain()[1] + 1, x.domain()[1] > 40 ? 12 : x.domain()[1] > 9 ? 6 : 1), format: d3.format("d") });
+    axisBottom(f, x, { title: "Months since the deal's cutoff date", values: monthTicks(x.domain()[1]), format: d3.format("d") });
     if (opts.band) f.g.append("path").attr("d", d3.area().x((p) => x(p[0])).y0((p) => y(p[1])).y1((p) => y(p[2]))(opts.band)).attr("fill", C.blue).attr("opacity", 0.13);
     const line = d3.line().x((p) => x(p[0])).y((p) => y(p[1]));
     series.forEach((s) => {
@@ -256,5 +259,5 @@
   const table = (t) => t.rows.map((r) => Object.fromEntries(t.columns.map((c, i) => [c, r[i]])));
   const EDGAR = (cik, accession) => `https://www.sec.gov/Archives/edgar/data/${cik}/${accession.replace(/-/g, "")}/${accession}-index.htm`;
 
-  window.ALF = { C, fmt, round, frame, responsive, axisBottom, gridBottom, axisLeft, zero, reference, legend, numbers, wedge, WEDGE_COLUMNS, boxes, losses, endLabels, heat, returnColor, dumbbell, intervals, bars, hover, showTip, hideTip, json, failed, table, EDGAR, $ };
+  window.ALF = { C, fmt, round, frame, responsive, axisBottom, gridBottom, axisLeft, zero, reference, legend, numbers, wedge, WEDGE_COLUMNS, boxes, losses, endLabels, monthTicks, heat, returnColor, dumbbell, intervals, bars, hover, showTip, hideTip, json, failed, table, EDGAR, $ };
 })();

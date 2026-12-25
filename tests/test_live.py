@@ -14,7 +14,7 @@ from alf import live
 from test_ahead import FIRST, MONTHS, world  # noqa: F401
 
 DAY = dt.date(2019, 7, 1)
-STUDY = {"settings": {"window": 48, "lender": 1.0, "deal": 0.75}, "spread": {"12": [0.6, 1.5], "24": [0.6, 1.5], "60": [0.5, 1.6]}}
+STUDY = {"settings": {"window": 48, "lender": 1.0, "deal": 0.75}, "spread": {k: [[-0.4, 0.5], [-0.5, 0.6]] for k in ("12", "24", "60")}}
 
 
 def mid_month(period: int) -> dt.date:
