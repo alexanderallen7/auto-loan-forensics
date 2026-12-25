@@ -121,6 +121,17 @@ def test_the_notes_under_the_bonds_fit_beside_the_table_to_their_right(tmp_path)
     assert len(X.bond_notes(Results(tmp_path / "none.json"))) == 2
 
 
+def test_what_is_measured_is_what_the_notes_look_for(tmp_path, monkeypatch):
+    from alf.results import Results
+    deals = pd.DataFrame({"deal": ["a", "b", "c"], "kind": ["Subprime", "Near-prime", "Prime"], "owed_12": -0.05, "owed_24": [-0.092, -0.084, -0.042], "owed_36": np.nan, "simple": 0.31, "released": 0.30})
+    reads = pd.DataFrame({"deal": ["a"], "scenario": ["Base"], "class": [0], "read": [0.300], "exact": [0.301]})
+    monkeypatch.setattr(X, "compared", lambda book, every: (deals, reads))
+    res = Results(tmp_path / "none.json")
+    X.measure(res, None)
+    lines = X.bond_notes(res)
+    assert "9.2 points" in lines[1] and "4.2 in the middle prime deal" in lines[1] and "1.0 points lower in the middle deal" in lines[2]
+
+
 def test_the_bond_model_is_held_against_the_trusts_reports():
     deals, reads = X.compared(small_book(), every=1)
     one = deals.set_index("deal").loc["One 2022-1"]
