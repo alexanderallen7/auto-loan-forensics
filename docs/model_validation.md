@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Models | A loan scorecard, gradient boosting on the same loans, a loss forecast on the day a deal is sold, and a loss forecast for deals still running |
-| Data and version | 501 deals, 29.9 million loans, filings to December 23, 2026. Model code at commit 1aec9cd |
+| Data and version | 501 deals, 29.9 million loans, filings to December 23, 2026. Model code at commit cf3a60a |
 | Standard followed | [SR 26-2](https://www.federalreserve.gov/supervisionreg/srletters/sr2602.htm), Revised Guidance on Model Risk Management, April 17, 2026. It replaced SR 11-7 |
 | Owner | Alex Allen. Nobody outside the project has reviewed the models |
 

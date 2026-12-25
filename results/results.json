@@ -50678,8 +50678,8 @@
  "model.version": {
   "note": "the commit that holds the code of the models as they were fit",
   "source": "repo.version_of",
-  "text": "1aec9cd",
-  "value": "1aec9cd"
+  "text": "cf3a60a",
+  "value": "cf3a60a"
  },
  "open.end.actual": {
   "note": "average actual net loss",

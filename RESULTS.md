@@ -2217,7 +2217,7 @@ Models of which loans would be charged off.
 | `model.unsubsidized.24.subprime.score.auc` | 0.549 | 0.549334 | `risk.evidence.unsubsidized` | AUC inside a deal, credit score alone |
 | `model.unsubsidized.24.subprime.scorecard.auc` | 0.695 | 0.694511 | `risk.evidence.unsubsidized` | AUC inside a deal, scorecard |
 | `model.unsubsidized.24.subprime.scorecard_no_rate.auc` | 0.663 | 0.662872 | `risk.evidence.unsubsidized` | AUC inside a deal, scorecard without the rate |
-| `model.version` | 1aec9cd | 1aec9cd | `repo.version_of` | the commit that holds the code of the models as they were fit |
+| `model.version` | cf3a60a | cf3a60a | `repo.version_of` | the commit that holds the code of the models as they were fit |
 
 ### model.24
 
