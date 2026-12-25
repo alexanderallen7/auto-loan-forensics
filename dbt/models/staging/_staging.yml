@@ -40,6 +40,9 @@ models:
     description: One row per deal and month from the deal's own report.
   - name: stg_deal_files
     description: One row per deal and month added up from the loan files. Month 0 is the cutoff.
+    columns:
+      - name: sold_first_cents
+        description: Principal booked in the month a loan was charged off. Ford, BMW and a few others book the sale of the car there and write off only the rest.
   - name: stg_forecasts
     description: One row per deal with what its lender published about losses.
     columns:

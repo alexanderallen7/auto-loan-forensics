@@ -72,14 +72,16 @@ def _cash(keys: tuple[str, ...]) -> str:
         select 0::smallint as "month", {by}, count(*)::int loans, sum(opening_balance)::bigint balance,
                sum(case when days_late_0 >= 60 then opening_balance else 0 end)::bigint late_balance, 0::bigint interest, 0::bigint principal,
                0::bigint recovery, 0::bigint repurchase, 0::bigint chargeoff, 0::bigint adjustment, 0::int charged_off_loans,
-               0::bigint bought_late, 0::int bought_late_loans, 0::bigint other,
+               0::bigint bought_late, 0::int bought_late_loans, 0::bigint other, 0::bigint sold_first,
                sum(opening_balance * coalesce(rate, 0) / 1e6)::bigint promised                            -- a year's interest at the loans' own rates
         from l where opening_balance > 0 group by all
         union all
         select "month", {by}, sum((balance > 0)::int)::int, sum(balance)::bigint, sum(case when days_late >= 60 then balance else 0 end)::bigint,
                sum(interest)::bigint, sum(principal)::bigint, sum(recovery)::bigint, sum(repurchase)::bigint, sum(chargeoff)::bigint, sum(adjustment)::bigint,
                sum((ending = {R.CHARGED_OFF} and end_month = "month")::int)::int,
-               sum(bought_late)::bigint, sum((bought_late > 0)::int)::int, sum(other)::bigint, 0::bigint
+               sum(bought_late)::bigint, sum((bought_late > 0)::int)::int, sum(other)::bigint,
+               sum(case when ending = {R.CHARGED_OFF} and end_month = "month" then principal else 0 end)::bigint,        -- at some lenders, what the car sold for
+               0::bigint
         from m group by all"""
 
 

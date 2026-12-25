@@ -79,6 +79,8 @@ models:
         description: Balance on loans 60 or more days late.
       - name: recovered
         description: Charge-offs less net loss, so it holds whatever the report took off its loss total.
+      - name: sold_first
+        description: Principal booked in the month a loan was charged off, from the loan files. At lenders that write off only what is left after the car is sold, it is mostly the sale price.
       - name: planned_net_loss_to_date
         description: The loss the lender published for this age, in dollars. Blank when it published none.
   - name: fct_loan_group

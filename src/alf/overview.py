@@ -33,6 +33,37 @@ def deal_name(deal: str, lender: str, lender_name: str) -> str:
     return f"{lender_name} {deal[len(lender) + 1:].upper()}"
 
 
+def trust_name(filed: str) -> str:
+    """The trust's name as most of its filings have it. A few were typed in capitals, one with a stray space."""
+    words, number = re.fullmatch(r"(.*?)\s*(\d{4}-\s*\w+)?", filed).groups()
+    return f"{words.title() if words.isupper() and len(words) > 12 else words} {(number or '').replace(' ', '')}".strip()
+
+
+def stepped_in(paid_in: pd.DataFrame) -> dict[str, dict]:
+    """What a lender or its affiliate put into each deal after the sale: cash, the years it came in, and servicing fees given up.
+    `paid_in` is read from the monthly reports (ingest/bonds.py)."""
+    out = {}
+    for deal, part in paid_in[paid_in.source == "lender"].groupby("deal", sort=False):
+        cash = part[part.what == "cash"]
+        out[deal] = {"cash": float(cash.amount.sum()), "years": sorted({int(str(day)[:4]) for day in cash.paid_on}), "fees": float(part[part.what == "fee"].amount.sum())}
+    return out
+
+
+def set_aside(deal: str) -> dict:
+    """What a deal's loan files hold that its losses don't show: dollars paid for loans bought back while 60 or more days late, how
+    many loans that was, and principal booked in the month a loan was charged off, which is mostly the sale of the car."""
+    t = pq.read_table(cubes.OUT / "cash_rate_score" / f"{deal}.parquet", columns=["month", "bought_late", "bought_late_loans", "sold_first"]).to_pandas()
+    t = t[t.month > 0]
+    loans = int(t.bought_late_loans.sum())
+    return {"late": float(t.bought_late.sum()) / 100, "late_loans": loans if loans >= config.MIN_GROUP else None, "sold_first": float(t.sold_first.sum()) / 100}
+
+
+def came_back(charged_off: float, recovered: float, sold_first: float) -> float | None:
+    """The share of a charged-off balance that came back. Some lenders book the sale of the car as principal and write off only the
+    rest, so that principal goes back on both sides. None where the reports print no charge-offs, only what is left of them."""
+    return float((recovered + sold_first) / (charged_off + sold_first)) if charged_off > 0 else None
+
+
 def in_words(day: dt.date) -> str:
     return f"{day:%B} {day.day}, {day.year}"
 
@@ -175,8 +206,8 @@ def notes_read(res: Results, path=None) -> None:
         res.add("data.notes_read", n, fmt_int(n), "overview.notes_read", "deals whose lender's notes on its loan file were read")
 
 
-def lenders(res: Results, deals: pd.DataFrame) -> list[dict]:
-    """One row per lender, in order of dollars."""
+def lenders(res: Results, deals: pd.DataFrame, given: dict[str, dict] | None = None) -> list[dict]:
+    """One row per lender, in order of dollars. `given` is what lenders put into their deals, from `stepped_in`."""
     out = []
     old = judged(deals)
     for slug, part in deals.groupby("lender"):
@@ -200,6 +231,10 @@ def lenders(res: Results, deals: pd.DataFrame) -> list[dict]:
         row["fee"] = weigh(part.assign(servicing_fee=part.servicing_fee), "servicing_fee")
         if row["fee"]:
             add("fee", row["fee"], fmt_pct(row["fee"], 2), "yearly servicing fee")
+        for key, note in (("cash", "cash its affiliate put into its deals after they were sold"), ("fees", "servicing fees it gave up")):
+            some = [g[key] for d in part.deal if (g := (given or {}).get(d)) and g[key] > 0]
+            if some:
+                add(f"gave.{key}", sum(some), fmt_big(sum(some)), note), add(f"gave.{key}_deals", len(some), fmt_int(len(some)), f"deals: {note}")
         row["group"] = "subprime" if (row["score"] or 0) < config.SUBPRIME_BELOW else "near-prime" if row["score"] < config.PRIME_FROM else "prime"
         out.append(row)
     return sorted(out, key=lambda r: -r["pool"])
@@ -224,14 +259,16 @@ def at_last_report(r: dict) -> dict:
     return {"age": told - int(r["first_period"]) + int(r["first_months"]), "last": month_in_words(told), "late_60": float(seen.late_60) if seen.loans >= config.MIN_GROUP else None}
 
 
-def each_deal(res: Results, deals: pd.DataFrame) -> list[dict]:
+def each_deal(res: Results, deals: pd.DataFrame, given: dict[str, dict] | None = None) -> list[dict]:
     out = []
     for r in deals.sort_values(["sold", "deal"]).to_dict("records"):
         add = lambda key, value, text, note: res.add(f"deal.{r['deal']}.{key}", value, text, "overview.each_deal", note)
         row = {k: r[k] for k in ("deal", "lender", "sold", "cutoff", "credit_group", "loans", "pool", "score", "rate", "term", "ltv", "used_share", "subsidized_share", "no_score_share", "keeps",
                                  "published_life", "published_to_call", "months", "ended", "reconciles", "net_loss", "net_loss_share", "pool_left", "servicing_fee", "cik", "trust", "prospectus")}
         row = {k: None if isinstance(v, float) and v != v else v for k, v in row.items()}
-        row |= {"name": deal_name(r["deal"], r["lender"], r["lender_name"]), **at_last_report(r)}
+        aside, gave = set_aside(r["deal"]), (given or {}).get(r["deal"], {})
+        row |= {"name": deal_name(r["deal"], r["lender"], r["lender_name"]), "trust": trust_name(r["trust"]), **at_last_report(r), "sold_first": aside["sold_first"],
+                "helped": {"late": aside["late"], "late_loans": aside["late_loans"], "cash": gave.get("cash", 0.0), "years": gave.get("years", []), "fees": gave.get("fees", 0.0)}}
         add("loans", int(r["loans"]), fmt_int(r["loans"]), "loans at cutoff"), add("pool", float(r["pool"]), fmt_big(r["pool"]), "balance at cutoff")
         latest(add, row)
         for key, note in (("score", "average credit score"), ("rate", "average interest rate"), ("published_life", "the lender's published loss assumption for the life of the deal"),
@@ -265,11 +302,12 @@ def left_out(res: Results, deals: pd.DataFrame, checks: list[dict]) -> list[dict
     return out
 
 
-def run(res: Results, deals: pd.DataFrame, found: int | None = None) -> dict:
+def run(res: Results, deals: pd.DataFrame, found: int | None = None, paid_in: pd.DataFrame | None = None) -> dict:
     for prefix in ("data.", "lender.", "deal.", "rule.", "left_out.", "plan."):
         res.drop_prefix(prefix)
     rules(res), not_deals(res), changes(res), notes_read(res), before_the_deal(res, deals)
     if found is None:
         from . import jobs
         found = len(jobs.by_deal(jobs.ALL_FORMS))
-    return {"sizes": sizes(res, deals, found, deals.lender.nunique()), "lenders": lenders(res, deals), "deals": each_deal(res, deals)}
+    given = {} if paid_in is None else stepped_in(paid_in)
+    return {"sizes": sizes(res, deals, found, deals.lender.nunique()), "lenders": lenders(res, deals, given), "deals": each_deal(res, deals, given)}

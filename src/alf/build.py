@@ -182,14 +182,15 @@ def ahead(args) -> None:
 def sitedata(args) -> None:
     """How much data there is, each lender and deal in numbers, the checks, and every file the site draws from."""
     from . import cases, crosscheck, foresight as F, overview, sitedata as S
+    from .ingest import bonds as B
     from .risk import study
     res, deals = Results.load(), table()
     checks = pq.read_table(jobs.CHECKS).to_pylist()
-    facts = overview.run(res, deals)
+    facts = overview.run(res, deals, paid_in=pd.read_parquet(B.PAID_IN))
     keep("left_out", overview.left_out(res, deals, checks))
     crosscheck.run(res, deals, checks)
     book = F.load(deals)
-    cases.run(res, deals, book)
+    cases.run(res, deals, book, facts["deals"])
     res.save()
     S.run(res, deals, facts, pd.read_parquet(OPEN), pd.read_parquet(AT_SALE), jobs.say)
     jobs.say(f"site data: {len(res.entries):,} numbers registered in all")

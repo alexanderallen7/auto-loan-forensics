@@ -31,6 +31,7 @@ OUT = config.DATA / "warehouse"
 DEALS_A_FILE = 50
 LOAN_COLUMNS = ("loan", "opening_balance", "rate", "score", "term", "amount", "vehicle_value", "new_used", "subvented", "days_late_0", "ending", "end_month",
                 "total_interest", "total_principal", "total_chargeoff", "total_recovery", "total_repurchase", "last_balance")
+FILE_MONTHS = ("deal", "month", "open_loans", "balance_cents", "late_60_cents", "interest_cents", "principal_cents", "charged_off_cents", "recovered_cents", "bought_back_cents", "sold_first_cents")
 CENTS = {"charged_off": "charged_off", "recovered": "recovered", "net_loss": "net_loss", "cum_net_loss": "cum_net_loss", "pool_end": "pool_end"}
 
 
@@ -63,17 +64,20 @@ def report_months(names: list[str]) -> pd.DataFrame:
 
 
 def file_months(names: list[str]) -> pd.DataFrame:
-    """The loan files by month, with the balance 60 or more days late. Month 0 is the cutoff."""
+    """The loan files by month, with the balance 60 or more days late. Month 0 is the cutoff. `sold_first` is principal booked in the
+    month a loan was charged off. Ford, BMW and a few others book the sale of the car there and write off only the rest."""
     con = duckdb.connect()
     files = lambda folder: "[" + ", ".join("'" + str(folder / f"{d}.parquet").replace("\\", "/") + "'" for d in names) + "]"
     deal = "parse_filename(filename, true)"
     return con.sql(f"""
         with late as (select {deal} deal, "month", sum(loans) filter (bucket >= 0)::bigint open_loans, sum(balance) filter (bucket >= 0)::bigint balance_cents, coalesce(sum(balance) filter (bucket >= 3), 0)::bigint late_60_cents
                       from read_parquet({files(cubes.OUT / 'late')}, filename = true) group by all),
+             first as (select {deal} deal, "month", sum(sold_first)::bigint sold_first from read_parquet({files(cubes.OUT / 'cash_rate_score')}, filename = true) group by all),
              pool as (select deal, "month"::smallint "month", interest, principal, chargeoff, recovery, repurchase from read_parquet({files(R.POOL)}))
         select deal, "month"::int "month", open_loans, balance_cents, late_60_cents, coalesce(interest, 0)::bigint interest_cents, coalesce(principal, 0)::bigint principal_cents,
-               coalesce(chargeoff, 0)::bigint charged_off_cents, coalesce(recovery, 0)::bigint recovered_cents, coalesce(repurchase, 0)::bigint bought_back_cents
-        from late left join pool using (deal, "month") order by all""").df()
+               coalesce(chargeoff, 0)::bigint charged_off_cents, coalesce(recovery, 0)::bigint recovered_cents, coalesce(repurchase, 0)::bigint bought_back_cents,
+               coalesce(sold_first, 0)::bigint sold_first_cents
+        from late left join pool using (deal, "month") left join first using (deal, "month") order by all""").df()
 
 
 def group_months(names: list[str], out: Path) -> int:

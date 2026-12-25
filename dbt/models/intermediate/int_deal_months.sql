@@ -14,7 +14,8 @@ with both_sources as (
         f.balance_cents,
         f.late_60_cents,
         f.interest_cents,
-        f.principal_cents
+        f.principal_cents,
+        f.sold_first_cents
     from {{ ref('stg_deal_reports') }} as r
     full outer join (select * from {{ ref('stg_deal_files') }} where month > 0) as f
         on r.deal = f.deal and r.period = f.period
@@ -56,6 +57,7 @@ select
     m.late_60_cents,
     m.interest_cents,
     m.principal_cents,
+    coalesce(m.sold_first_cents, 0) as sold_first_cents,
     coalesce(m.charged_off_cents, 0) as charged_off_cents,
     coalesce(m.charged_off_cents, 0) - m.net_loss_month_cents as recovered_cents,
     m.net_loss_month_cents as net_loss_cents,

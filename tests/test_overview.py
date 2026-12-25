@@ -32,6 +32,38 @@ def deals(tmp_path, monkeypatch) -> pd.DataFrame:
                          for n, c, a in (("b-2022-1", dt.date(2021, 12, 31), 40), ("a-2020-1", dt.date(2020, 3, 31), 60), ("c-2026-1", dt.date(2025, 11, 30), 9))])
 
 
+def test_a_trusts_name_reads_the_same_however_it_was_typed_into_the_filing():
+    assert overview.trust_name("ALLY AUTO RECEIVABLES TRUST 2025- 1") == "Ally Auto Receivables Trust 2025-1"
+    assert overview.trust_name("WORLD OMNI AUTO RECEIVABLES TRUST 2018-C") == "World Omni Auto Receivables Trust 2018-C"
+    for fine in ("BMW Vehicle Owner Trust 2022-A", "CarMax Auto Owner Trust 2021-4", "USAA Auto Owner Trust 2019-1", "GM Financial Consumer Automobile Receivables Trust 2019-2"):
+        assert overview.trust_name(fine) == fine
+
+
+def test_what_a_lender_put_into_a_deal_is_added_up_by_kind():
+    """Honda's yield supplement accounts were filled at the sale, so they are not the lender stepping in later."""
+    paid = pd.DataFrame([("e-2022-2", 13, "lender", "cash", 5.0, "2023-03-30"), ("e-2022-2", 53, "lender", "cash", 16.0, "2026-09-15"), ("e-2022-2", 11, "lender", "fee", 4.0, None),
+                         ("e-2022-1", 13, "lender", "fee", 3.0, None), ("h-2020-1", 5, "account", "cash", 9.0, None)], columns=["deal", "month", "source", "what", "amount", "paid_on"])
+    assert overview.stepped_in(paid) == {"e-2022-2": {"cash": 21.0, "years": [2023, 2026], "fees": 4.0}, "e-2022-1": {"cash": 0.0, "years": [], "fees": 3.0}}
+
+
+def test_how_much_of_a_charged_off_balance_came_back():
+    """The same loan at two lenders: $100 owed, and the car sold for $60. One writes off 100 and recovers 60, the other books the
+    sale as principal and writes off 40. A report that prints only what is left after recoveries gives no answer."""
+    assert overview.came_back(charged_off=100, recovered=60, sold_first=0) == overview.came_back(charged_off=40, recovered=0, sold_first=60) == pytest.approx(0.6)
+    assert overview.came_back(charged_off=0, recovered=0, sold_first=60) is None
+
+
+def test_loans_bought_back_while_late_are_added_up_for_each_deal(tmp_path, monkeypatch):
+    """Two rate bands and three months. Month zero is the cutoff, before anything can be bought. Under 30 loans, only the money is given."""
+    monkeypatch.setattr(overview.cubes, "OUT", tmp_path)
+    (tmp_path / "cash_rate_score").mkdir()
+    rows = [(0, 0, 0, 0), (4, 500_000_00, 25, 40_00), (5, 300_000_00, 15, 10_00)]
+    pd.DataFrame(rows, columns=["month", "bought_late", "bought_late_loans", "sold_first"]).to_parquet(tmp_path / "cash_rate_score" / "s-2022-1.parquet")
+    assert overview.set_aside("s-2022-1") == {"late": 800_000.0, "late_loans": 40, "sold_first": 50.0}
+    pd.DataFrame(rows[:2], columns=["month", "bought_late", "bought_late_loans", "sold_first"]).to_parquet(tmp_path / "cash_rate_score" / "s-2022-2.parquet")
+    assert overview.set_aside("s-2022-2") == {"late": 500_000.0, "late_loans": None, "sold_first": 40.0}
+
+
 def test_a_loan_is_counted_once_however_many_deals_it_was_in(deals, tmp_path):
     res = Results(tmp_path / "r.json")
     overview.before_the_deal(res, deals)

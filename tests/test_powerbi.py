@@ -76,6 +76,22 @@ def test_power_bi_works_out_the_same_numbers_as_the_study():
     assert len(named) > 2500 and not off, off[:10]
 
 
+def test_losses_are_set_against_the_published_number_once_a_deal_has_a_year_behind_it():
+    part = pd.DataFrame(dict(deal=["old", "old", "young", "silent"], pool_sold=[1000.0, 0.0, 1000.0, 1000.0], net_loss=[10.0, 20.0, 9.0, 5.0], planned_net_loss=[20.0, 20.0, 1.0, float("nan")],
+                             charged_off=[40.0, 40.0, 20.0, 0.0], recovered=[10.0, 20.0, 11.0, 0.0], sold_first=[0.0, 20.0, 0.0, 0.0]))
+    got = P.losses(part, {"old"})
+    assert got["against"] == pytest.approx(30 / 40) and got["published"] == 1 and got["net"] == pytest.approx(44 / 3000)
+    assert P.losses(part[part.deal == "young"], {"old"})["against"] is None
+
+
+def test_the_sale_of_the_car_counts_as_money_back_even_when_it_is_booked_as_principal():
+    """Two lenders with the same bad loan: $100 owed and a car sold for $60. One writes off 100 and recovers 60, the other writes off 40."""
+    row = dict(deal="x", pool_sold=1000.0, net_loss=40.0, planned_net_loss=0.0)
+    first, second = (pd.DataFrame([{**row, "charged_off": a, "recovered": b, "sold_first": c}]) for a, b, c in ((100.0, 60.0, 0.0), (40.0, 0.0, 60.0)))
+    assert P.losses(first, set())["back"] == P.losses(second, set())["back"] == pytest.approx(0.6)
+    assert P.losses(second.assign(charged_off=0.0), set())["back"] is None           # Ally's reports give only what is left after recoveries
+
+
 def test_a_wrong_figure_stops_the_build(tmp_path):
     res = Results(tmp_path / "results.json")
     res.add("a.return", 0.0772, "7.7%", "x"), res.add("a.loans", 1000, "1,000", "x"), res.add("powerbi.old", 1, "1", "x")

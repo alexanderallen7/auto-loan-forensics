@@ -15,6 +15,7 @@ select
     {{ dollars('m.principal_cents') }} as principal,
     {{ dollars('m.charged_off_cents') }} as charged_off,
     {{ dollars('m.recovered_cents') }} as recovered,
+    {{ dollars('m.sold_first_cents') }} as sold_first,
     {{ dollars('m.net_loss_cents') }} as net_loss,
     {{ dollars('m.net_loss_to_date_cents') }} as net_loss_to_date,
     {{ dollars('m.planned_to_date_cents') }} as planned_net_loss_to_date,

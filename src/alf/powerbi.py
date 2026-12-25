@@ -17,7 +17,9 @@ import numpy as np
 import pandas as pd
 
 from . import config, jobs, returns, warehouse
-from .results import Results, fmt_big, fmt_int, fmt_pct, fmt_points, slug
+from .foresight import SETTLED
+from .overview import came_back
+from .results import Results, fmt_big, fmt_int, fmt_pct, slug
 
 OUT = config.ROOT / "powerbi" / "data"
 DATABASE = warehouse.OUT / "auto_loans.duckdb"
@@ -114,6 +116,14 @@ def _share(top: float, bottom: float) -> float | None:
     return float(top / bottom) if bottom else None
 
 
+def losses(part: pd.DataFrame, settled: set[str]) -> dict[str, float | None]:
+    """A lender's or a deal's losses: against the pool, against the published numbers of the deals in `settled`, and how much of a
+    charged-off balance came back."""
+    planned, off, first = part[part.deal.isin(settled)], part.charged_off.sum(), part.sold_first.sum()
+    return {"net": _share(part.net_loss.sum(), part.pool_sold.sum()), "against": _share(planned.net_loss.sum(), planned.planned_net_loss.sum()), "published": int(planned.deal.nunique()),
+            "back": came_back(off, part.recovered.sum(), first)}
+
+
 def figures(folder: Path = OUT) -> list[Figure]:
     """Every figure on the report's four pages as it opens, worked out from the report's own files."""
     read = lambda name: pd.read_parquet(folder / f"{name}.parquet")
@@ -122,20 +132,16 @@ def figures(folder: Path = OUT) -> list[Figure]:
     done = days.month_end[days.most_deals_reported == "Yes"]
     latest = months.month_end[months.month_end.isin(done)].max()
     before = (pd.Timestamp(latest) - pd.DateOffset(years=1) + pd.offsets.MonthEnd(0)).date()
-    publishes = set(deals.deal[deals.has_published_loss == "Yes"])
+    settled = set(deals.deal[(deals.has_published_loss == "Yes") & (deals.months_since_cutoff >= SETTLED)])
     out: list[Figure] = []
 
     def late(part: pd.DataFrame, day) -> float | None:
         some = part[part.month_end == day]
         return _share(some.late_60_balance.sum(), some.loan_balance.sum())
 
-    def losses(part: pd.DataFrame) -> dict[str, float | None]:
-        planned = part[part.deal.isin(publishes)]
-        return {"net": _share(part.net_loss.sum(), part.pool_sold.sum()), "against": _share(planned.net_loss.sum(), planned.planned_net_loss.sum()), "back": _share(part.recovered.sum(), part.charged_off.sum())}
-
     # The overview, and the total row of the lender table
     rate = lambda part: _share(part.year_of_interest.sum(), part.opening_balance.sum())
-    all_losses, last, then = losses(months), late(months, latest), late(months, before)
+    all_losses, last, then = losses(months, settled), late(months, latest), late(months, before)
     page = "Overview"
     out += [Figure(page, "Deals", "all deals", months.deal.nunique(), "data.deals"), Figure(page, "Loans sold", "all deals", int(groups.loans.sum()), "data.loans"), Figure(page, "Pool sold", "all deals", float(months.pool_sold.sum()), "data.pool"),
             Figure(page, "Average rate", "all deals", rate(groups), "powerbi.all.rate", True), Figure(page, "Net loss so far", "all deals", float(months.net_loss.sum()), "data.net_loss"),
@@ -149,34 +155,35 @@ def figures(folder: Path = OUT) -> list[Figure]:
         out.append(Figure(page, "60+ days late", kind, late(part, latest), f"powerbi.kind.{slug(kind)}.late_60", True))
 
     page = "Lenders"
-    out += [Figure(page, "Loss against plan", "all deals", all_losses["against"], "powerbi.all.against_published", True), Figure(page, "Recovery rate", "all deals", all_losses["back"], "powerbi.all.recovery_rate", True)]
+    out += [Figure(page, "Loss against published", "all deals", all_losses["against"], "powerbi.all.against_published", True), Figure(page, "Deals set against published", "all deals", all_losses["published"], "powerbi.all.published_deals", True),
+            Figure(page, "Recovery rate", "all deals", all_losses["back"], "powerbi.all.recovery_rate", True)]
     names = dict(zip(lenders.lender, lenders.lender_name))
     for lender, part in months.groupby("lender"):
-        name, mine = names[lender], losses(part)
+        name, mine = names[lender], losses(part, settled)
         cash = _pricing(whole[whole.lender == lender], FLOORS["lender"]) if (whole.lender == lender).any() else {"return": None, "treasury": None}
         own, priced = f"powerbi.lender.{lender}", f"pricing.lender.{slug(name)}"
         out += [Figure(page, "Deals", name, part.deal.nunique(), f"lender.{lender}.deals"), Figure(page, "Pool sold", name, float(part.pool_sold.sum()), f"lender.{lender}.pool"),
                 Figure(page, "Average rate", name, rate(groups[groups.lender == lender]), f"lender.{lender}.rate"), Figure(page, "Net loss rate", name, mine["net"], f"{own}.net_loss_share", True),
-                Figure(page, "Loss against plan", name, mine["against"], f"{own}.against_published", True), Figure(page, "60+ days late", name, late(part, latest), f"{own}.late_60", True),
+                Figure(page, "Loss against published", name, mine["against"], f"{own}.against_published", True), Figure(page, "Deals set against published", name, mine["published"] or None, f"{own}.published_deals", True), Figure(page, "60+ days late", name, late(part, latest), f"{own}.late_60", True),
                 Figure(page, "60+ days late a year earlier", name, late(part, before) if late(part, latest) is not None or (part.month_end == before).any() else None, f"{own}.late_60_year_earlier", True),
                 Figure(page, "Recovery rate", name, mine["back"], f"{own}.recovery_rate", True), Figure(page, "Return after losses", name, cash["return"], f"{priced}.return")]
         if cash["return"] is not None:
-            out.append(Figure(page, "Return over Treasuries", name, round(cash["return"] - cash["treasury"], 3) + 0.0, f"{own}.over_treasury", True))
+            out.append(Figure(page, "Return over Treasuries", name, round((cash["return"] - cash["treasury"]) * 100, 1) + 0.0, f"{own}.over_treasury", True))
 
     # One deal, for every deal it can be opened for
     page = "One deal"
     by_deal = dict(tuple(months.groupby("deal")))
     for d in deals.itertuples():
-        mine, own, known = losses(by_deal[d.deal]), f"powerbi.deal.{d.deal}", f"deal.{d.deal}"
+        mine, own, known = losses(by_deal[d.deal], settled), f"powerbi.deal.{d.deal}", f"deal.{d.deal}"
         blank = lambda x: None if x is None or x != x else float(x)
         out += [Figure(page, "Deal pool", d.deal_name, float(d.pool), f"{known}.pool"), Figure(page, "Deal average rate", d.deal_name, float(d.average_rate), f"{known}.rate"),
                 Figure(page, "Deal average score", d.deal_name, blank(d.average_score), f"{known}.score"), Figure(page, "Net loss rate", d.deal_name, mine["net"], f"{known}.net_loss_share"),
                 Figure(page, "Published loss over the deal's life", d.deal_name, blank(d.published_loss), f"{known}.published_life"),
                 Figure(page, "Published loss by now", d.deal_name, blank(d.planned_net_loss / d.pool), f"{own}.published_by_now", True),
-                Figure(page, "Loss against plan", d.deal_name, mine["against"], f"{own}.against_published", True), Figure(page, "Recovery rate", d.deal_name, mine["back"], f"{own}.recovery_rate", True)]
+                Figure(page, "Loss against published", d.deal_name, mine["against"], f"{own}.against_published", True), Figure(page, "Recovery rate", d.deal_name, mine["back"], f"{own}.recovery_rate", True)]
 
     page = "Pricing"
-    shown = {"return": "Return after losses", "charged": "Interest rate charged", "treasury": "Treasury yield", "cost": "Lost to charge-offs", "loans": "Loans judged", "charged_off_share": "Share charged off"}
+    shown = {"return": "Return after losses", "charged": "Interest rate charged", "treasury": "Treasury yield", "cost": "Lost to unpaid loans", "loans": "Loans judged", "charged_off_share": "Share charged off"}
     for key, value in _pricing(whole, FLOORS["lender"]).items():
         out.append(Figure(page, shown[key], "all loans", value, f"pricing.all.{key}"))
     named = {"rate": rates[~rates.rate_band.isin(LAST_BANDS)], "score": scores[scores.score_band != 99]}
@@ -221,7 +228,7 @@ def points(folder: Path = OUT) -> list[Figure]:
     return out
 
 
-SAY = {"rate": lambda v: fmt_pct(v), "net_loss_share": lambda v: fmt_pct(v), "against_published": lambda v: fmt_pct(v), "recovery_rate": lambda v: fmt_pct(v), "published_by_now": lambda v: fmt_pct(v), "over_treasury": fmt_points,
+SAY = {"rate": lambda v: fmt_pct(v), "net_loss_share": lambda v: fmt_pct(v), "against_published": lambda v: fmt_pct(v), "recovery_rate": lambda v: fmt_pct(v), "published_by_now": lambda v: fmt_pct(v), "over_treasury": lambda v: f"{v:+.1f} points", "published_deals": fmt_int,
        "late_60": lambda v: fmt_pct(v, 2), "late_60_year_earlier": lambda v: fmt_pct(v, 2), "late_60_change": lambda v: f"{v:+.2f}", "net_loss_12_months": fmt_big, "net_loss_12_months_before": fmt_big, "net_loss_change": lambda v: f"{v:+.1%}"}
 # Cash is kept in whole dollars, and the few loans in a rate and score group too small to show are left out of
 # the rows by band. So a return may differ from the study's in the fifth decimal, and never in the digit shown.

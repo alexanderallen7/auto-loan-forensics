@@ -110,6 +110,23 @@ def test_monthly_tables_add_up_to_the_loans(tmp_path, monkeypatch):
     assert [(r["start"], r["bucket"], r["stretch"], r["chargeoff"], r["recovery"]) for r in ahead] == [(0, 3, 0, 2000_00, 700_00)]
 
 
+def test_a_car_sold_before_the_charge_off_shows_as_principal_in_that_month(tmp_path, monkeypatch):
+    """Ford books the sale of the car as principal and writes off only the rest. The tables keep that principal by itself."""
+    for module, name in ((R, "LOANS"), (R, "MONTHS"), (cubes, "OUT")):
+        monkeypatch.setattr(module, name, tmp_path / name.lower())
+        (tmp_path / name.lower()).mkdir()
+    monkeypatch.setattr(R, "notes_of", lambda deal: {"months": 3})
+    pq.write_table(pa.table({"loan": pa.array([0, 1], pa.int32()), "rate": [180_000] * 2, "score": [600] * 2, "amount": [10_000_00] * 2, "vehicle_value": [9_000_00] * 2, "new_used": [2] * 2, "subvented": [1] * 2,
+                             "opening_balance": [1000_00] * 2, "days_late_0": [0] * 2, "ending": [R.CHARGED_OFF, R.PAID_OFF], "end_month": [2, 2], "last_month": [3, 2]}), tmp_path / "loans" / "d.parquet")
+    zero = dict.fromkeys(("interest", "principal", "other", "adjustment", "chargeoff", "recovery", "repo_proceeds", "repurchase"), 0)
+    pq.write_table(pa.Table.from_pylist([dict(zero, loan=0, month=1, balance=950_00, principal=50_00, days_late=65), dict(zero, loan=0, month=2, balance=0, principal=600_00, chargeoff=350_00, days_late=0),
+                                         dict(zero, loan=0, month=3, balance=0, recovery=40_00, days_late=0), dict(zero, loan=1, month=1, balance=900_00, principal=100_00, days_late=0),
+                                         dict(zero, loan=1, month=2, balance=0, principal=900_00, days_late=0)]), tmp_path / "months" / "d.parquet")
+    cubes.build("d", threads=1)
+    for table in ("cash_rate_score", "cash_rate_ltv"):
+        assert pq.read_table(tmp_path / "out" / table / "d.parquet").to_pandas().groupby("month").sold_first.sum().tolist() == [0, 0, 600_00, 0]
+
+
 def test_loans_bought_back_while_late_are_added_up_by_themselves(tmp_path, monkeypatch):
     """Four loans go back to the lender: one 65 days late the month before, one that was late at the cutoff, one on time, and one
     65 days late as the deal is called. The last one is put back as open, and the third says nothing about losses."""
