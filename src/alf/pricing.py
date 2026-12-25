@@ -528,17 +528,18 @@ def register_late_buybacks(add, sample: pd.DataFrame, cube: pd.DataFrame, rates:
     add("late_buybacks.amount", paid, fmt_big(paid), f"paid at full price {note}, in the deals judged"), add("late_buybacks.loans", int(c.bought_late_loans.sum()), fmt_int(c.bought_late_loans.sum()), "loans bought back that way")
     add("late_buybacks.deals", deals_with(c), fmt_int(deals_with(c)), "deals where that happened"), add("late_buybacks.share", paid / float(c.repurchase.sum()), fmt_pct(paid / c.repurchase.sum(), 0), "share of all the money paid for loans bought back")
     add("late_buybacks.early", early(c), fmt_pct(early(c), 0), f"share of it paid in a deal's monthly files {EARLY[0]} to {EARLY[1]}")
-    lenders = {}
-    for who in sorted(set(name)):
+    lenders, did = {}, [who for who in sorted(set(name)) if c.bought_late[name == who].sum() > 0]
+    for who in did:
         some = c[name == who]
-        if (got := float(some.bought_late.sum())) > 0:
-            lenders[who] = {"amount": got, "loans": int(some.bought_late_loans.sum()), "deals": deals_with(some), "share": got / float(some.repurchase.sum()), "early": early(some)}
-            key = f"late_buybacks.{slug(who)}"
-            add(f"{key}.amount", got, fmt_big(got), f"{who}: paid at full price {note}"), add(f"{key}.deals", lenders[who]["deals"], fmt_int(lenders[who]["deals"]), "deals where that happened")
-            if lenders[who]["loans"] >= config.MIN_GROUP:
-                add(f"{key}.loans", lenders[who]["loans"], fmt_int(lenders[who]["loans"]), "loans bought back that way")
-                add(f"{key}.share", lenders[who]["share"], fmt_pct(lenders[who]["share"], 0), "share of what it paid for loans bought back"), add(f"{key}.early", lenders[who]["early"], fmt_pct(lenders[who]["early"], 0), f"share of it paid in monthly files {EARLY[0]} to {EARLY[1]}")
-    add("late_buybacks.lenders", len(lenders), fmt_int(len(lenders)), "lenders that did")
+        got, loans = float(some.bought_late.sum()), int(some.bought_late_loans.sum())
+        if loans < config.MIN_GROUP:                                       # in the totals, and too few to show by themselves
+            continue
+        lenders[who] = {"amount": got, "loans": loans, "deals": deals_with(some), "share": got / float(some.repurchase.sum()), "early": early(some)}
+        key = f"late_buybacks.{slug(who)}"
+        add(f"{key}.amount", got, fmt_big(got), f"{who}: paid at full price {note}"), add(f"{key}.deals", lenders[who]["deals"], fmt_int(lenders[who]["deals"]), "deals where that happened")
+        add(f"{key}.loans", loans, fmt_int(loans), "loans bought back that way")
+        add(f"{key}.share", lenders[who]["share"], fmt_pct(lenders[who]["share"], 0), "share of what it paid for loans bought back"), add(f"{key}.early", lenders[who]["early"], fmt_pct(lenders[who]["early"], 0), f"share of it paid in monthly files {EARLY[0]} to {EARLY[1]}")
+    add("late_buybacks.lenders", len(did), fmt_int(len(did)), "lenders that did")
     top = pd.Series({k: v["amount"] for k, v in lenders.items()}).nlargest(2)
     add("late_buybacks.top_names", listed(list(top.index)), listed(list(top.index)), "the lenders that paid the most"), add("late_buybacks.top_share", float(top.sum() / paid), fmt_pct(top.sum() / paid, 0), "their share of it")
     late = "with those loans valued as late loans"
@@ -701,7 +702,7 @@ def run(res: Results, deals: pd.DataFrame, draws: int = config.RETURN_DRAWS, bon
     for what, one, rows in (("score_by_rate", one_score, CUTS["score"][2]), ("lender_by_rate", one_lender, lenders)):
         count, got, loss, safe = (np.array(x) for x in zip(*(one(i) for i in range(len(rows)))))
         enough = count >= config.MIN_BAND_LOANS
-        out[what] = {"rows": rows, "columns": RATE_NAMES, "loans": count.astype(int).tolist(), "return": [[round(float(x), config.PLACES) if s and x == x else None for x, s in zip(a, b)] for a, b in zip(got, enough)],
+        out[what] = {"rows": rows, "columns": RATE_NAMES, "loans": [[int(n) if n >= config.MIN_GROUP else None for n in a] for a in count], "return": [[round(float(x), config.PLACES) if s and x == x else None for x, s in zip(a, b)] for a, b in zip(got, enough)],
                      "loss": [[round(float(x), config.PLACES) if s and x == x else None for x, s in zip(a, b)] for a, b in zip(loss, enough)],
                      "treasury": [[round(float(x), config.PLACES) if s and x == x else None for x, s in zip(a, b)] for a, b in zip(safe, enough)]}
         for i, a in enumerate(rows):

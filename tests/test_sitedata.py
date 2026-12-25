@@ -5,7 +5,7 @@ import json
 import pandas as pd
 import pytest
 
-from alf import cubes, sitedata
+from alf import config, cubes, sitedata
 
 DAY = dt.date(2026, 12, 24)
 
@@ -57,3 +57,8 @@ def test_every_open_deal_says_when_its_forecast_was_made():
 @pytest.mark.parametrize("last, ended, reach", [(10, False, 48), (30, False, 54), (90, False, 96), (30, True, 48), (60, True, 60)])
 def test_the_curves_of_an_open_deal_run_past_its_last_report(last, ended, reach):
     assert sitedata.reach(last, ended) == reach
+
+
+def test_no_file_the_study_leaves_shows_a_small_group():
+    """The site build checks site/data. The files in results/data are public too."""
+    assert sitedata.small_groups(config.RESULTS_JSON.parent / "data") == []

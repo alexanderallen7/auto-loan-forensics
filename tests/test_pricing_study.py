@@ -56,16 +56,21 @@ def test_buybacks_are_shown_beside_the_main_result(world, tmp_path):
     assert out["buybacks"]["deals"] == 1 and out["buybacks"]["more"] == 0 and list(out["buybacks"]["lenders"]) == ["Lender A"]
 
 
+def buy_back_late(folder, deals, loans, months=(4, 6)):
+    """Lenders pay full price for some loans at 27% that are 60 days late, in the months given."""
+    for deal in deals:
+        for t in ("cash_rate_score", "cash_rate_ltv"):
+            cube = pd.read_parquet(folder / t / f"{deal}.parquet")
+            some = cube.rate_band.eq(12) & cube.month.between(*months)
+            cube["bought_late"], cube["bought_late_loans"], cube["other"] = np.where(some, cube.chargeoff * 2, 0.0), np.where(some, loans, 0), np.where(cube.month > 0, cube.balance * 0.0005, 0.0)
+            cube["repurchase"] += cube.bought_late
+            cube.to_parquet(folder / t / f"{deal}.parquet")
+
+
 def test_loans_bought_back_late_are_counted_both_ways(world, tmp_path):
     """Lender A buys back a fifth of what its loans at 27% write off, at full price and while they are 60 days late, in months 4 to 6."""
     mine = world[:8][world[:8].lender == "a"]
-    for r in mine.itertuples():
-        for t in ("cash_rate_score", "cash_rate_ltv"):
-            cube = pd.read_parquet(tmp_path / t / f"{r.deal}.parquet")
-            some = cube.rate_band.eq(12) & cube.month.between(4, 6)
-            cube["bought_late"], cube["bought_late_loans"], cube["other"] = np.where(some, cube.chargeoff * 2, 0.0), np.where(some, 7, 0), np.where(cube.month > 0, cube.balance * 0.0005, 0.0)
-            cube["repurchase"] += cube.bought_late
-            cube.to_parquet(tmp_path / t / f"{r.deal}.parquet")
+    buy_back_late(tmp_path, mine.deal, 7)
     res = Results(tmp_path / "results.json")
     out = pricing.run(res, world, draws=40)
     say, value = res.text, res.value
@@ -79,6 +84,30 @@ def test_loans_bought_back_late_are_counted_both_ways(world, tmp_path):
     # Late fees and the like are money the returns leave out.
     assert value("pricing.other_money.return") > value("pricing.all.return") and value("pricing.other_money.more") == pytest.approx(value("pricing.other_money.return") - value("pricing.all.return"))
     assert out["late_buybacks"]["return"][12] < out["cuts"]["rate"][-1]["return"]
+
+
+def test_a_lender_that_bought_back_a_few_late_loans_has_no_row(world, tmp_path):
+    """Lender B buys back four. They are in the totals, and four loans are too small a group to show."""
+    deals = world[:8]
+    buy_back_late(tmp_path, deals[deals.lender == "a"].deal, 7), buy_back_late(tmp_path, deals[deals.lender == "b"].deal[:1], 2, (5, 5))
+    res = Results(tmp_path / "results.json")
+    out = pricing.run(res, world, draws=20)
+    assert res.value("pricing.late_buybacks.loans") == 4 * 3 * 2 * 7 + 4 and res.value("pricing.late_buybacks.lenders") == 2 and res.value("pricing.late_buybacks.deals") == 5
+    assert "pricing.late_buybacks.Lender_A.amount" in res.entries and not [k for k in res.entries if k.startswith("pricing.late_buybacks.Lender_B")]
+    assert list(out["late_buybacks"]["lenders"]) == ["Lender A"]
+
+
+def test_the_tables_by_rate_hold_back_a_count_under_thirty(world, tmp_path):
+    """Lender B has eight loans at 27%. The file these tables go into is public, so it leaves that count blank."""
+    for deal in world[:8][world[:8].lender == "b"].deal:
+        for t in ("cash_rate_score", "cash_rate_ltv"):
+            cube = pd.read_parquet(tmp_path / t / f"{deal}.parquet")
+            cube["loans"] = np.where(cube.rate_band.eq(12) & cube.loans.gt(0), 1, cube.loans)
+            cube.to_parquet(tmp_path / t / f"{deal}.parquet")
+    out = pricing.run(Results(tmp_path / "results.json"), world, draws=20)
+    table = out["lender_by_rate"]
+    a, b = (table["loans"][table["rows"].index(name)] for name in ("Lender A", "Lender B"))
+    assert b[12] is None and a[12] > 1000 and b[6] > 1000 and sitedata.rates(out)["lender_by_rate"]["loans"] == table["loans"]
 
 
 def test_bands_are_compared_inside_a_lender_and_year_too(world, tmp_path):

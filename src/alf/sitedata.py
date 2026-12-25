@@ -172,7 +172,7 @@ def rates(out: dict) -> dict:
     """The study's main tables for question 1, with only the columns the page draws."""
     keep = ("group", "deals", "loans", "balance", "charged", "return", "return_low", "return_high", "after_fee", "treasury", "loss_share", "interest_share", "charged_off_share")
     cuts = {name: [{k: r.get(k) for k in keep} for r in rows if r["loans"] >= config.MIN_GROUP] for name, rows in out["cuts"].items()}
-    grid = lambda g: {"rows": g["rows"], "columns": g["columns"], "loans": [[n if n >= config.MIN_GROUP else None for n in row] for row in g["loans"]], "return": g["return"], "loss": g["loss"], "treasury": g["treasury"]}
+    grid = lambda g: {k: g[k] for k in ("rows", "columns", "loans", "return", "loss", "treasury")}
     return {"all": {k: out["all"].get(k) for k in keep if k != "group"}, "cuts": cuts, "score_by_rate": grid(out["score_by_rate"]), "lender_by_rate": grid(out["lender_by_rate"]),
             "without_top_lender": out["without_top_lender"], "flat": out["flat"], "by_year": out["by_year"], "moved": out["moved"], "same_lenders": out.get("same_lenders", []), "rate_bands": out["rate_bands"], "rate_edges": out["rate_edges"]}
 

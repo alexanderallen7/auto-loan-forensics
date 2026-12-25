@@ -22,7 +22,7 @@ Every other key is a study number and changes only when the study is rerun.
 - [open](#open): forecasts for deals that are still running. 75 numbers.
 - [plan](#plan): changes to the analysis plan. 4 numbers.
 - [powerbi](#powerbi): the Power BI report. 1,260 numbers.
-- [pricing](#pricing): returns after losses. 3,141 numbers.
+- [pricing](#pricing): returns after losses. 3,137 numbers.
 - [rule](#rule): limits fixed in the plan or the code. 14 numbers.
 - [stress](#stress): how far the answers move without one lender, or with a part of the loss forecast off. 69 numbers.
 - [trace](#trace): the search for information from after the sale. 44 numbers.
@@ -3591,9 +3591,7 @@ Returns after losses.
 | `pricing.late_buybacks.Carvana.amount` | $1.4 million | 1.43952e+06 | `pricing.run` | Carvana: paid at full price for loans 60 or more days late the month before the lender bought them back |
 | `pricing.late_buybacks.Drive.amount` | $684.8 million | 6.84796e+08 | `pricing.run` | Drive: paid at full price for loans 60 or more days late the month before the lender bought them back |
 | `pricing.late_buybacks.Exeter.amount` | $12.9 million | 1.28536e+07 | `pricing.run` | Exeter: paid at full price for loans 60 or more days late the month before the lender bought them back |
-| `pricing.late_buybacks.Fifth_Third.amount` | $31,850 | 31849.9 | `pricing.run` | Fifth Third: paid at full price for loans 60 or more days late the month before the lender bought them back |
 | `pricing.late_buybacks.Ford_Credit.amount` | $1.6 million | 1.59341e+06 | `pricing.run` | Ford Credit: paid at full price for loans 60 or more days late the month before the lender bought them back |
-| `pricing.late_buybacks.Mercedes-Benz.amount` | $98,960 | 98959.7 | `pricing.run` | Mercedes-Benz: paid at full price for loans 60 or more days late the month before the lender bought them back |
 | `pricing.late_buybacks.Santander_Drive.amount` | $644.5 million | 6.44496e+08 | `pricing.run` | Santander Drive: paid at full price for loans 60 or more days late the month before the lender bought them back |
 | `pricing.late_buybacks.Toyota.amount` | $511,756 | 511756 | `pricing.run` | Toyota: paid at full price for loans 60 or more days late the month before the lender bought them back |
 | `pricing.late_buybacks.amount` | $1.4 billion | 1.35477e+09 | `pricing.run` | paid at full price for loans 60 or more days late the month before the lender bought them back, in the deals judged |
@@ -3875,9 +3873,7 @@ Returns after losses.
 | Carvana | 11 | 34% | 64 | 2% |
 | Drive | 17 | 92% | 33,159 | 80% |
 | Exeter | 16 | 25% | 667 | 12% |
-| Fifth_Third | 1 |  |  |  |
 | Ford_Credit | 17 | 5% | 54 | 9% |
-| Mercedes-Benz | 2 |  |  |  |
 | Santander_Drive | 32 | 94% | 27,983 | 80% |
 | Toyota | 23 | 17% | 62 | 6% |
 

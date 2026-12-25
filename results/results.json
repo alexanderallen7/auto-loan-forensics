@@ -59873,18 +59873,6 @@
   "text": "12%",
   "value": 0.12273162320414951
  },
- "pricing.late_buybacks.Fifth_Third.amount": {
-  "note": "Fifth Third: paid at full price for loans 60 or more days late the month before the lender bought them back",
-  "source": "pricing.run",
-  "text": "$31,850",
-  "value": 31849.93
- },
- "pricing.late_buybacks.Fifth_Third.deals": {
-  "note": "deals where that happened",
-  "source": "pricing.run",
-  "text": "1",
-  "value": 1
- },
  "pricing.late_buybacks.Ford_Credit.amount": {
   "note": "Ford Credit: paid at full price for loans 60 or more days late the month before the lender bought them back",
   "source": "pricing.run",
@@ -59914,18 +59902,6 @@
   "source": "pricing.run",
   "text": "9%",
   "value": 0.08528300646047234
- },
- "pricing.late_buybacks.Mercedes-Benz.amount": {
-  "note": "Mercedes-Benz: paid at full price for loans 60 or more days late the month before the lender bought them back",
-  "source": "pricing.run",
-  "text": "$98,960",
-  "value": 98959.68
- },
- "pricing.late_buybacks.Mercedes-Benz.deals": {
-  "note": "deals where that happened",
-  "source": "pricing.run",
-  "text": "2",
-  "value": 2
  },
  "pricing.late_buybacks.Santander_Drive.amount": {
   "note": "Santander Drive: paid at full price for loans 60 or more days late the month before the lender bought them back",
