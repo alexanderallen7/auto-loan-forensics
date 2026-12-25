@@ -135,3 +135,177 @@ def test_a_report_with_no_month_on_it_gets_the_month_before_it_was_filed():
     import pandas as pd
     got = B.dated(pd.DataFrame({"filed": [dt.date(2026, 11, 24), dt.date(2026, 12, 22), dt.date(2026, 1, 15)], "period": [None, dt.date(2026, 11, 30), None]}))
     assert list(got) == [dt.date(2026, 10, 31), dt.date(2026, 11, 30), dt.date(2025, 12, 31)]
+
+
+# Honda's yield supplement account --------------------------------------------------------------------
+
+def account(begins: float, paid_in: float, ends: float, back: float = 0.0) -> str:
+    """The lines Honda prints about it. In a deal's last month the whole balance goes in and most of it goes back."""
+    return "\n".join([f"Yield Supplement Account Deposit | {money(900.0)}", f"Yield Supplement Deposit | {money(paid_in + back)}", "Reconciliation of Reserve Account | Reconciliation of Yield Supplement Account",
+                      f"Beginning Reserve Account Balance | {money(50.0)} | Beginning Yield Supplement Account Balance | {money(begins)}",
+                      f"Release of Reserve to Seller | 0.00 | Release of Yield Supplement Account Balance to Seller | {money(back)}",
+                      f"Ending Reserve Account Balance | {money(50.0)} | Ending Yield Supplement Account Balance | {money(ends)}"])
+
+
+def test_the_supplement_account_is_followed_by_its_own_balance():
+    """Honda 2019-1 dated two reports October 2019, and another deal's report was filed under Honda 2023-2."""
+    right = [account(900.0, 300.0, 605.0), account(605.0, 200.0, 409.0), account(409.0, 150.0, 260.0), account(260.0, 100.0, 0.0, back=161.0)]
+    assert B.supplement(right) == [300.0, 200.0, 150.0, 100.0]
+    assert B.supplement([right[2], right[0], account(777.0, 50.0, 730.0), right[1], right[1], right[3]]) == [300.0, 200.0, 150.0, 100.0]
+    assert B.supplement(right[:2]) == [300.0, 200.0]                              # a deal still running
+
+
+def test_a_deal_without_a_supplement_account_has_none():
+    assert B.supplement(["Yield Supplement Overcollateralization Amount | 12,000,000.00", "Reserve account | 50.00"]) == []
+
+
+# What is still owed in a later month ---------------------------------------------------------------
+
+LEFT = 31_250_000.25                                   # of A-3, with A-1 and A-2 gone and B and C untouched
+OWED = LEFT + SOLD["B"] + SOLD["C"]
+
+
+def by_line() -> list[str]:
+    return ["{10} Original Note Balance | {10} | 50,000,000.00 | 300,000,000.00", f"{{11}} Beginning of period Note Balance | {{11}} | | | 40,000,000.00 | 90,000,000.00", f"{{19}} End of period Note Balance | {{19}} | | | {money(LEFT)} | {money(OWED)}"]
+
+
+def in_two_lines() -> list[str]:
+    """AmeriCredit and GM Financial break the line after the first classes, and round to dollars."""
+    return [f"{{16}} | End of period Note Balance | {{16}} | 0 | 0 | {LEFT:,.0f}", f"{{23}} | End of period Note Balance | {{23}} | 30,000,000 | 20,000,000 | {OWED:,.0f}"]
+
+
+def dated_lines() -> list[str]:
+    """World Omni: the total first, then each class."""
+    return ["Note Balance @ 01/17/23 | 90,000,000.00", f"Note Balance @ 02/15/23 | {money(OWED)}", "Note Balance @ 01/17/23 | 40,000,000.00", f"Note Balance @ 02/15/23 | {money(LEFT)}", "Note Balance @ 01/17/23 | 30,000,000.00", "Note Balance @ 02/15/23 | 30,000,000.00"]
+
+
+def after_all() -> list[str]:
+    """Carvana's deals of 2021 that pay every class at once."""
+    return ["Original Aggregate Note Balance | (23) | 300,000,000.00", f"(31) | Aggregate Note Balance after all distributions {{sum of (24:29)}} | (31) | {money(OWED)}"]
+
+
+def after_all_in_one_line() -> list[str]:
+    return [f"(32) 5,750,000.00 (33) Aggregate Note Balance after all distributions {{sum of (25:30)}} (33) {money(OWED)} (34) Specified Reserve Amount (34) 5,750,000.00"]
+
+
+def with_interest_between() -> list[str]:
+    """Ally: sold, began with, principal, interest, both, left. Its next table is about interest alone."""
+    return ["A-2 | 02007NAB4 | 120,000,000.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00", f"A-3 | 02007NAC2 | 80,000,000.00 | 40,000,000.00 | 8,749,999.75 | 115,000.00 | 8,864,999.75 | {money(LEFT)}",
+            "B | 02007NAE8 | 30,000,000.00 | 30,000,000.00 | 0.00 | 102,500.00 | 102,500.00 | 30,000,000.00", "C | 02007NAF5 | 20,000,000.00 | 20,000,000.00 | 0.00 | 87,500.00 | 87,500.00 | 20,000,000.00",
+            "A-2 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00", "A-3 | 0.00 | 115,000.00 | 0.00 | 115,000.00 | 0.00"]
+
+
+def with_a_share() -> list[str]:
+    """Fifth Third: the share of the class still owed, then what it began with, was paid and has left."""
+    return [f"Class A-3 Notes | 39.1% | $40,000,000.00 | $8,749,999.75 | ${money(LEFT)}", "Class B Notes | 100.0% | $30,000,000.00 | $0.00 | $30,000,000.00", "Class C Notes | 100.0% | $20,000,000.00 | $0.00 | $20,000,000.00"]
+
+
+def summed() -> list[str]:
+    return [f"d. Class A-3 Note Balance | 40,000,000.00 | {money(LEFT)}", f"i. Note Balance (sum a - h) | 90,000,000.00 | {money(OWED)}"]
+
+
+def with_factors() -> list[str]:
+    return [f"Class A-3 Notes | 40,000,000.00 | 0.5000000 | {money(LEFT)} | {LEFT / SOLD['A-3']:.7f} | 8,749,999.75", "Class B Notes | 30,000,000.00 | 1.0000000 | 30,000,000.00 | 1.0000000 | -", "Class C Notes | 20,000,000.00 | 1.0000000 | 20,000,000.00 | 1.0000000 | -"]
+
+
+def after_payment() -> list[str]:
+    """Carvana. The words come after the class."""
+    return [f"(32) | Class A-3 Note Balance after Class A-3 Monthly Principal Payment | (32) | {money(LEFT)}", "(44) | Class B Note Balance after Class B Monthly Principal Payment | (44) | 30,000,000.00", "(50) | Class C Note Balance after Class C Monthly Principal Payment | (50) | 20,000,000.00"]
+
+
+def before_less_paid() -> list[str]:
+    return [f"Class A-2 Notes | 120,000,000.00 | - | - | -", f"Class A-3 Notes | 80,000,000.00 | 40,000,000.00 | 8,749,999.75 | {money(LEFT)}", "Class B Notes | 30,000,000.00 | 30,000,000.00 | - | 30,000,000.00", "Class C Notes | 20,000,000.00 | 20,000,000.00 | - | 20,000,000.00"]
+
+
+def one_long_line() -> list[str]:
+    """Carvana from 2023 on."""
+    return ["Collections 1.00 " + " ".join(f"({i}) Class {c} Note Balance after Class {c} Monthly Principal Payment ({i}) {money(x)} ({i + 1}) Class {c} Pool Factor ({i + 1}) 39.06%"
+                                           for i, c, x in ((26, "A-2", 0.0), (32, "A-3", LEFT), (44, "B", SOLD["B"]), (50, "C", SOLD["C"])))]
+
+
+def with_a_rate_per_thousand() -> list[str]:
+    """BMW. What each bond got follows the balances, and reads like one more of them."""
+    return [f"Class A-3 Notes | 40,000,000.00 | 8,749,999.75 | {money(LEFT)} | 56.78 | 0.68", "Class B Notes | 30,000,000.00 | - | 30,000,000.00 | 0.00 | 1.00", "Class C Notes | 20,000,000.00 | - | 20,000,000.00 | 0.00 | 1.00"]
+
+
+@pytest.mark.parametrize("layout", [by_line, in_two_lines, dated_lines, after_all, after_all_in_one_line, with_interest_between, with_a_share, summed, with_factors, after_payment, before_less_paid, one_long_line, with_a_rate_per_thousand])
+def test_each_layout_tells_what_the_bonds_are_still_owed(layout):
+    assert B.still_owed(layout(), SOLD) == pytest.approx(OWED, abs=1)
+
+
+def test_the_two_halves_of_a_class_are_paid_side_by_side():
+    sold = {"A-1": 50e6, "A-2a": 80e6, "A-2b": 40e6, "A-3": 60e6}
+    rows = ["Class A-2-A Notes | 80,000,000.00 | 20,000,000.00 | 5,000,000.00 | 15,000,000.00 | 0.1875000", "Class A-2-B Notes | 40,000,000.00 | 10,000,000.00 | 2,500,000.00 | 7,500,000.00 | 0.1875000",
+            "Class A-3 Notes | 60,000,000.00 | 60,000,000.00 | - | 60,000,000.00 | 1.0000000"]
+    assert B.still_owed(rows, sold) == pytest.approx(82.5e6)
+    assert B.still_owed([rows[0], rows[2]], sold) is None                                                                   # one half was not read
+
+
+def test_what_is_owed_has_to_fit_a_deal_that_pays_from_the_top():
+    assert B.still_owed([f"i. Note Balance (sum a - h) | 1.00 | {money(sum(SOLD.values()) + 5)}"], SOLD) is None             # more than was sold
+    assert B.still_owed([with_factors()[0], with_factors()[2]], SOLD) is None                                               # B is missing below a class still being paid
+    assert B.still_owed([f"Class A-3 Notes | 40,000,000.00 | 8,749,999.75 | {money(LEFT)}", "Class B Notes | 21,000,000.00 | 1,000,000.00 | 20,000,000.00", with_factors()[2]], SOLD) is None      # B paid ahead of its turn
+    assert B.still_owed(["Class A-1 | 1.20%"], SOLD) is None
+    assert B.still_owed([with_factors()[2]], SOLD) is None                                                                  # C owes everything, and nothing says the rest are gone
+    assert B.still_owed([f"Class {c} Notes | {money(SOLD[c])} | 0.00 | 0.00 | 0.00 | 0.0000000" for c in ("A-1", "A-2", "A-3", "B")] + [with_factors()[2]], SOLD) == SOLD["C"]
+    assert B.still_owed(["Class C Notes | 2.33% | $17,125.50 | $- | $17,125.50"], SOLD) is None                             # interest, laid out like a balance
+
+
+
+# Cash the lender paid in ---------------------------------------------------------------------------
+
+def cash_note(amount: str, day: str) -> str:
+    return (f"{{72}} | Reserve Account deposit from EFCAR, LLC | {{72}} | ${amount}.00\nA capital contribution of ${amount} was made by EFCAR, LLC to Exeter Automobile Receivables Trust 2022-2 on {day} "
+            "by deposit of such amount into the Reserve Account in accordance with the Capital Contribution Agreement among Exeter Finance LLC,\nEFCAR, LLC, as reflected on line 72 of this certificate.")
+
+
+FEE_NOTE = ("For administrative convenience, the reported Base Servicing Fee has been reduced by the amount of a capital contribution being made by EFCAR, LLC to Exeter Automobile Receivables Trust 2022-2 on the "
+            "Distribution Date, in accordance with the terms of a\nCapital Contribution Agreement. If no such capital contribution were made on the Distribution Date, the reported Base Servicing Fee would have been $1,496.")
+
+
+def reports(*rows: tuple):
+    import datetime as dt
+    import pandas as pd
+    day = dt.date.fromisoformat
+    return pd.DataFrame([{"period": day(p), "filed": day(f), "accession": a, "text": t} for p, f, a, t in rows])
+
+
+def test_cash_a_lender_paid_in_counts_once_in_the_first_month_that_reports_it():
+    """Exeter's April 2023 reports print March's note again, and a report can be split into several documents."""
+    import datetime as dt
+    t = reports(("2023-04-30", "2023-05-26", "c", cash_note("5,500,000", "March 30, 2023")), ("2023-03-31", "2023-04-28", "b", "Page 1"), ("2023-03-31", "2023-04-28", "b", cash_note("5,500,000", "March 30, 2023")),
+                ("2025-07-31", "2025-08-26", "d", cash_note("6,000,000", "August 13, 2025")))
+    got = B.contributions(t)
+    assert [(g["period"], g["amount"], g["paid_on"], g["accession"], g["what"]) for g in got] == [(2023 * 12 + 2, 5_500_000.0, dt.date(2023, 3, 30), "b", "cash"), (2025 * 12 + 6, 6_000_000.0, dt.date(2025, 8, 13), "d", "cash")]
+
+
+def test_a_fee_the_lender_gave_up_is_the_months_own():
+    """Both of Exeter's reports print January's fee, so the amount is worked out from the balance and not read."""
+    got = B.contributions(reports(("2023-01-31", "2023-02-28", "a", FEE_NOTE), ("2023-02-28", "2023-03-28", "b", FEE_NOTE)))
+    assert [(g["period"], g["what"], g["amount"], g["paid_on"]) for g in got] == [(2023 * 12, "fee", None, None), (2023 * 12 + 1, "fee", None, None)]
+
+
+def test_other_mentions_of_contributions_are_not_cash():
+    assert B.contributions(reports(("2023-01-31", "2023-02-28", "a", "receivables purchased pursuant to Receivables Contribution Agreement | (6) | 1 | $9,634.70"))) == []
+
+
+def test_what_is_owed_month_by_month_takes_the_last_filing_that_can_be_read():
+    text = "\n".join
+    t = reports(("2022-01-31", "2022-02-20", "a", text(by_line())), ("2022-02-28", "2022-03-20", "b", "a page with no balances"), ("2022-01-31", "2022-02-25", "c", text(by_line()).replace(money(OWED), money(OWED - 100))),
+                ("2022-01-31", "2022-02-26", "d", "a correction that shows only the loans"))
+    assert B.owed_by_month(t, SOLD, first=2022 * 12) == {1: OWED - 100}
+
+
+def test_everything_paid_in_is_stored_by_month(tmp_path, monkeypatch):
+    import pandas as pd
+    monkeypatch.setattr(B.D, "REPORTS", tmp_path), monkeypatch.setattr(B, "one", lambda deal, pool: ([{"deal": deal, "class": c, "rank": i + 1, "original": v} for i, (c, v) in enumerate(SOLD.items())], ""))
+    monkeypatch.setattr(B, "DEAL_MONTHS", tmp_path / "months"), (tmp_path / "months").mkdir()
+    pd.DataFrame({"period": [2023 * 12, 2023 * 12 + 1], "pool_start": [120e6, 110e6]}).to_parquet(tmp_path / "months" / "e.parquet")
+    reports(("2023-01-31", "2023-02-28", "a", FEE_NOTE), ("2023-02-28", "2023-03-28", "b", FEE_NOTE + "\n" + cash_note("2,000,000", "March 13, 2023"))).to_parquet(tmp_path / "e.parquet")
+    reports(("2023-01-31", "2023-02-28", "x", account(900.0, 300.0, 605.0) + "\n" + "\n".join(by_line())), ("2023-02-28", "2023-03-28", "y", account(605.0, 200.0, 409.0))).to_parquet(tmp_path / "h.parquet")
+    deals = pd.DataFrame({"deal": ["e", "h"], "pool": [320e6, 320e6], "first_period": [2023 * 12, 2023 * 12], "servicing_fee": [0.03, 0.01]})
+    B.build(deals, tmp_path / "out" / "bonds.parquet", workers=1)
+    got = pd.read_parquet(tmp_path / "out" / B.PAID_IN.name)
+    assert got[["deal", "month", "source", "what", "amount"]].values.tolist() == [["e", 1, "lender", "fee", 300_000.0], ["e", 2, "lender", "fee", 275_000.0], ["e", 2, "lender", "cash", 2_000_000.0],
+                                                                                  ["h", 1, "account", "cash", 300.0], ["h", 2, "account", "cash", 200.0]]
+    assert pd.read_parquet(tmp_path / "out" / B.OWED.name).values.tolist() == [["h", 1, OWED]]

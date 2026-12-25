@@ -26,12 +26,15 @@ from .overview import deal_name, judged
 from .results import Results, fmt_big, fmt_int, fmt_pct
 
 PATH = config.ROOT / "excel" / "Auto_Loan_Deal_Model.xlsx"
-T, SLOTS, LEVELS = M.MONTHS, 8, len(M.LEVELS)       # rows for months, bond classes and loss levels
+T, SLOTS, LEVELS, FINER = M.MONTHS, 8, len(M.LEVELS), M.BETWEEN       # rows for months, bond classes, loss levels, and the finer ones between two of them
+AGES = (12, 24, 36)                                # months at which the bonds still owed are held against the trusts' reports
+EVERY = 5                                          # one deal in five has its break-evens searched for exactly
 KINDS = {"subprime": "Subprime", "near-prime": "Near-prime", "prime": "Prime"}
 START_WITH = "santander-drive-2022-1"
 FRONT = ("Start", "Deal", "Plan vs actual", "Cash flow", "Scenarios", "Bonds", "Lenders", "Checks", "Notes")
 WORKING = ("Engine", "Break-even", "Chart data")
 STORED = ("Deals", "Months", "Plans", "Bond classes", "Python results", "Results")
+ONE_PAGE = ("Start", "Deal", "Scenarios", "Bonds", "Lenders")      # printed on one page, so no chart is cut in two
 SITE = "https://alexanderallen7.github.io/auto-loan-forensics/"
 
 INK, SECOND, RULE, WASH, SLIP = "#16233F", "#4F5B74", "#C7CFDC", "#F2F5F9", "#FFF1A8"
@@ -68,12 +71,15 @@ def in_model(deals: pd.DataFrame) -> pd.DataFrame:
     return deals[deals.reconciles & deals.credit_group.notna()]
 
 
-def collect(deals: pd.DataFrame, ahead: pd.DataFrame, bonds: pd.DataFrame, told: dict[str, dict]) -> Book:
+def collect(deals: pd.DataFrame, ahead: pd.DataFrame, bonds: pd.DataFrame, told: dict[str, dict], paid_in: pd.DataFrame, owed: pd.DataFrame) -> Book:
+    """`paid_in` and `owed` come from the monthly reports too (ingest/bonds.py): cash from outside the loans, and
+    what the bonds were still owed."""
     deals = in_model(deals).copy()
+    helped, still = dict(list(paid_in.groupby("deal"))), {d: g.set_index("month").owed for d, g in owed.groupby("deal")}
     deals["name"] = [deal_name(r.deal, r.lender, r.lender_name) for r in deals.itertuples()]
     deals["old"] = judged(deals)
     deals = deals.iloc[sorted(range(len(deals)), key=lambda i: natural(deals.name.iloc[i]))].reset_index(drop=True)
-    past = {r.deal: M.history(r) for r in deals.itertuples()}
+    past = {r.deal: M.history(r, helped.get(r.deal)) for r in deals.itertuples()}
     run = M.run_off(deals, past)
     forecasts = {r["deal"]: r for r in ahead.to_dict("records")}
     sold = {d: g.sort_values("rank") for d, g in bonds.groupby("deal")}
@@ -83,6 +89,7 @@ def collect(deals: pd.DataFrame, ahead: pd.DataFrame, bonds: pd.DataFrame, told:
         base = M.base_case(r, past[r.deal], forecasts.get(r.deal), run)
         curve = foresight.published_curve(told.get(r.deal, {}), r.cutoff, r.sold)
         cls = sold.get(r.deal)
+        given = helped.get(r.deal)
         held = 0.0 if cls is None or cls.reserve.isna().all() else float(cls.reserve.iloc[0])
         rates = runs[r.name] = M.rates(base, r.pool, r.servicing_fee, int(r.first_months), held)
         if cls is not None:
@@ -91,9 +98,11 @@ def collect(deals: pd.DataFrame, ahead: pd.DataFrame, bonds: pd.DataFrame, told:
                      "Status": "Ended" if r.ended else "Still reporting", "Old enough to judge": "Yes" if r.old else "No", "Cutoff": r.cutoff,
                      "First month ends": month_end(int(r.first_period)), "First month covers": int(r.first_months), "Loans": int(r.loans), "Balance": round(float(r.pool), 2),
                      "Average rate": r.rate, "Average score": r.score, "Used cars": r.used_share, "Servicing fee": r.servicing_fee, "Balance left": r.pool_left,
-                     "Published loss": r.published_life, "Published to early payoff": r.published_to_call, "Reserve account": held, "Net loss": r.net_loss})
+                     "Published loss": r.published_life, "Published to early payoff": r.published_to_call, "Reserve account": held, "Net loss": r.net_loss,
+                     "Paid in by the lender": 0.0 if given is None else float(given.amount[given.source == "lender"].sum())})
         months.append(pd.DataFrame({"Deal": r.name, "Month": base.month, "Source": base.source, "Opening": base.opening, "Regular principal": base.regular, "Paid off early": base.payoffs,
-                                    "Charged off": base.charged_off, "Other changes": base.other, "Closing": base.closing, "Interest": base.interest, "Recoveries": base.recovered}))
+                                    "Charged off": base.charged_off, "Other changes": base.other, "Closing": base.closing, "Interest": base.interest, "Other cash paid in": base.outside, "Recoveries": base.recovered,
+                                    "Bonds owed, reported": base.month.map(still.get(r.deal, pd.Series(dtype=float))).astype(float).where(base.source == "Reported")}))
         if curve is not None:
             plans.append({"Deal": r.name, **{f"M{a}": round(float(curve[a]), 7) for a in range(1, T + 1)}})
         if cls is not None:
@@ -101,7 +110,7 @@ def collect(deals: pd.DataFrame, ahead: pd.DataFrame, bonds: pd.DataFrame, told:
                         for c in cls.rename(columns={"class": "Class"}).itertuples()]
         line = {"Deal": r.name}
         for s in M.SCENARIOS:
-            got = M.cash(rates, s)
+            got = M.cash(rates, s, cls)
             line[f"{s.name} net loss"], line[f"{s.name} interest"] = got["net_loss"].sum(), got["interest"].sum()
             paid = M.pay(got, cls) if cls is not None else None
             line[f"{s.name} to principal"] = None if paid is None else paid["paid"][-1]
@@ -116,7 +125,56 @@ def collect(deals: pd.DataFrame, ahead: pd.DataFrame, bonds: pd.DataFrame, told:
     return book
 
 
-def register(res: Results, deals: pd.DataFrame, book: Book) -> None:
+def compared(book: Book, every: int = EVERY) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Two looks at the bond model. For each deal: what the base case leaves its bonds owed, less what its trust
+    reported, as a share of the pool, and the lowest class's break-even with the simple payment order and with cash
+    let go to the lender at the deal's own reported cushion. And for one deal in `every`: each break-even read
+    between loss levels beside the exact one."""
+    kinds, base = dict(zip(book.deals.Deal, book.deals["Kind of pool"])), M.SCENARIOS[0]
+    rows, reads = [], []
+    for i, (name, t) in enumerate(book.months.groupby("Deal", sort=False)):
+        classes = book.bonds.get(name)
+        if classes is None:
+            continue
+        r = book.rates[name]
+        owed = t.set_index("Month")["Bonds owed, reported"].dropna().to_dict()
+        ours = M.pay(M.cash(r, base, classes), classes)["owed"].sum(axis=1)
+        keep = M.cushion(t[["Month", "Closing", "Source"]].rename(columns=str.lower), owed)
+        simple = M.break_even(r, classes, base)[0]
+        rows.append({"deal": name, "kind": kinds[name], **{f"owed_{a}": (ours[a - 1] - owed[a]) / r.pool if a in owed else np.nan for a in AGES},
+                     "simple": simple[-1], "released": np.nan if keep is None else M.break_even(r, classes, base, keep=keep)[0][-1]})
+        if i % every == 0:
+            for s in M.SCENARIOS:
+                read = simple if s is base else M.break_even(r, classes, s)[0]
+                reads += [{"deal": name, "scenario": s.name, "class": k, "read": x, "exact": M.break_even_exactly(r, k, classes, s)} for k, x in enumerate(read)]
+    return pd.DataFrame(rows), pd.DataFrame(reads)
+
+
+def measure(res: Results, book: Book, every: int = EVERY) -> None:
+    """How far the simple bond model is from the trusts' own reports, and how closely it reads a break-even."""
+    deals, reads = compared(book, every)
+    add = lambda key, value, text, note: res.add(f"excel.{key}", value, text, "excel.measure", note)
+    points = lambda x: f"{abs(x) * 100:.1f}"
+    for age in AGES:
+        for kind in KINDS.values():
+            part = deals[deals.kind == kind][f"owed_{age}"].dropna()
+            if len(part):
+                key = f"owed.{age}.{slug(kind)}"
+                add(f"{key}.deals", len(part), fmt_int(len(part)), f"{kind.lower()} deals whose report for month {age} says what the bonds are owed")
+                add(f"{key}.ahead", float(-part.median()), points(part.median()), f"points of the pool by which the Excel model has paid the bonds down further than the trust's report after {age} months, middle {kind.lower()} deal")
+    cost = (deals.simple - deals.released).dropna()
+    if len(cost):
+        add("cushion.deals", len(cost), fmt_int(len(cost)), "deals whose lowest class's break-even was also worked out with cash let go at the deal's own reported cushion")
+        add("cushion.middle", float(cost.median()), f"{cost.median() * 100:.1f}", "points of the pool that takes off the lowest class's break-even, middle deal")
+        add("cushion.one_in_twenty", float(cost.quantile(0.95)), f"{cost.quantile(0.95) * 100:.1f}", "points it takes off in the deal that nineteen in twenty stay under")
+        add("cushion.most", float(cost.max()), f"{cost.max() * 100:.1f}", "points it takes off where it takes off the most")
+    gap = (reads["read"] - reads.exact).dropna()
+    add("exact.deals", reads.deal.nunique(), fmt_int(reads.deal.nunique()), "deals whose break-evens were also searched for exactly"), add("exact.compared", len(gap), fmt_int(len(gap)), "break-evens compared with exact ones, in all three scenarios")
+    add("exact.close", float((gap.abs() <= 0.0025).mean()), fmt_pct((gap.abs() <= 0.0025).mean(), 1), "share of them within a quarter of a point of the pool")
+    add("exact.worst", float(gap.abs().max()), f"{gap.abs().max() * 100:.1f}", "points of the pool the farthest of them was off")
+
+
+def register(res: Results, deals: pd.DataFrame, book: Book, paid_in: pd.DataFrame | None = None) -> None:
     """The workbook's totals, added up from the deals table and not from the workbook, so that it can be checked."""
     res.drop_prefix("excel.")
     add = lambda key, value, text, note: res.add(f"excel.{key}", value, text, "excel.register", note)
@@ -137,6 +195,11 @@ def register(res: Results, deals: pd.DataFrame, book: Book) -> None:
     add("with_bonds", len(holding), fmt_int(len(holding)), "deals with their bond classes in the Excel model")
     lenders = book.deals[book.deals.Deal.isin(holding)].Lender.nunique()
     add("lenders_with_bonds", int(lenders), fmt_int(lenders), "lender programs among them")
+    paid_in = pd.DataFrame({"deal": [], "source": [], "what": [], "amount": []}) if paid_in is None else paid_in[paid_in.deal.isin(good.deal)]
+    lender = paid_in[paid_in.source == "lender"]
+    for key, part, note in (("all", paid_in, "cash that reached the trusts from outside their loans"), ("account", paid_in[paid_in.source == "account"], "of it from Honda's yield supplement accounts"), ("lender", lender, "of it from the lender's own affiliate, fees it gave up included"),
+                            ("lender_cash", lender[lender.what == "cash"], "of it in cash"), ("lender_fees", lender[lender.what == "fee"], "of it in servicing fees given up")):
+        add(f"paid_in.{key}", float(part.amount.sum()), fmt_big(part.amount.sum()), note), add(f"paid_in.{key}_deals", int(part.deal.nunique()), fmt_int(part.deal.nunique()), f"deals: {note}")
     add("with_plan", len(book.plans), fmt_int(len(book.plans)), "deals with a published loss curve in the Excel model")
     for x in M.SCENARIOS:
         name = x.name.lower()
@@ -164,7 +227,7 @@ class Writer:
     def sheet(self, name: str, tab: str):
         ws = self.book.add_worksheet(name)
         ws.hide_gridlines(2), ws.set_tab_color(tab), ws.set_default_row(16)
-        ws.set_landscape(), ws.fit_to_pages(1, 0), ws.set_paper(1), ws.set_margins(0.4, 0.4, 0.5, 0.5)
+        ws.set_landscape(), ws.fit_to_pages(1, int(name in ONE_PAGE)), ws.set_paper(1), ws.set_margins(0.4, 0.4, 0.5, 0.5)
         ws.set_footer("&L&8Auto loan deal model&C&8&A&R&8Page &P of &N")
         return ws
 
@@ -228,9 +291,10 @@ def table(w: Writer, ws, name: str, frame: pd.DataFrame, top: int, formats: dict
     ws.freeze_panes(top + 1, 1)
 
 
-def run(res: Results, deals: pd.DataFrame, ahead: pd.DataFrame, bonds: pd.DataFrame, told: dict[str, dict], path: Path = PATH) -> Book:
-    book = collect(deals, ahead, bonds, told)
-    register(res, deals, book)
+def run(res: Results, deals: pd.DataFrame, ahead: pd.DataFrame, bonds: pd.DataFrame, told: dict[str, dict], paid_in: pd.DataFrame, owed: pd.DataFrame, path: Path = PATH) -> Book:
+    book = collect(deals, ahead, bonds, told, paid_in, owed)
+    register(res, deals, book, paid_in)
+    measure(res, book)
     write(path, book, res, max(deals.last_filed))
     return book
 
@@ -255,7 +319,7 @@ def write(path: Path, book: Book, res: Results, made: dt.date) -> None:
     plan_sheet(w, sheets["Plan vs actual"])
     cash_sheet(w, sheets["Cash flow"], e)
     scenario_sheet(w, sheets["Scenarios"], e)
-    bond_sheet(w, sheets["Bonds"], e, g)
+    bond_sheet(w, sheets["Bonds"], e, g, res)
     chart_data(w, sheets["Chart data"], e)
     deal_sheet(w, sheets["Deal"], e)
     lender_sheet(w, sheets["Lenders"], book)
@@ -273,21 +337,21 @@ TOP = 3                                            # the header row of every dat
 
 def data_sheets(w: Writer, sheets: dict, book: Book, res: Results) -> None:
     title = lambda ws, words, note: (ws.set_row(0, 22), ws.write("A1", words, w.look(font_size=14, bold=True, font_color=INK)), ws.write("A2", note, w.look(font_color=SECOND)))
-    money = {c: "#,##0.00;(#,##0.00);\"-\"" for c in ("Opening", "Regular principal", "Paid off early", "Charged off", "Other changes", "Closing", "Interest", "Recoveries")}
+    money = {c: "#,##0.00;(#,##0.00);\"-\"" for c in ("Opening", "Regular principal", "Paid off early", "Charged off", "Other changes", "Closing", "Interest", "Other cash paid in", "Recoveries", "Bonds owed, reported")}
 
     ws = sheets["Deals"]
     title(ws, "Deals", "One row for each deal, from its loan files, monthly reports and prospectus. The last four columns are worked out here.")
     reported = 'SUMIFS(Months[{0}],Months[Deal],[@Deal],Months[Source],"Reported")'
     table(w, ws, "Deals", book.deals, TOP, {"Sold": DAY, "Cutoff": DAY, "First month ends": DAY, "Loans": WHOLE, "Balance": MONEY, "Average rate": SHARE2, "Average score": "0", "Used cars": SHARE, "Servicing fee": SHARE2,
-                                            "Balance left": SHARE, "Published loss": SHARE2, "Published to early payoff": SHARE2, "Reserve account": MONEY, "Net loss": MONEY},
+                                            "Balance left": SHARE, "Published loss": SHARE2, "Published to early payoff": SHARE2, "Reserve account": MONEY, "Net loss": MONEY, "Paid in by the lender": MONEY},
           {"Net loss share": ("=IF([@Balance]>0,[@[Net loss]]/[@Balance],0)", SHARE2), "Net loss from months": (f"={reported.format('Charged off')}-{reported.format('Recoveries')}", MONEY),
            "Bond classes": ("=COUNTIF(Classes[Deal],[@Deal])", WHOLE), "Months": ("=COUNTIF(Months[Deal],[@Deal])", WHOLE)})
-    w.widths(ws, A=26, B=24, C_H=15, I_Z=14, M=18, U_X=17), ws.set_row(TOP, 30)
+    w.widths(ws, A=26, B=24, C_H=15, I_Z=14, M=18, U_Z=17), ws.set_row(TOP, 30)
 
     ws = sheets["Months"]
-    title(ws, "Months", "Money in and out of each pool, month by month. Rows marked Forecast are this project's forecast for deals still reporting.")
+    title(ws, "Months", "Money in and out of each pool, month by month. Rows marked Forecast are this project's forecast for deals still reporting. The last column is what the trust's report says its bonds are owed, and is empty where that can't be read.")
     table(w, ws, "Months", book.months, TOP, {"Month": "0", **money})
-    w.widths(ws, A=26, B_C=11, D_K=18)
+    w.widths(ws, A=26, B_C=11, D_M=18)
 
     ws = sheets["Plans"]
     title(ws, "Plans", "The loss assumption each lender published with the deal: cumulative net loss, share of the balance at cutoff, by months since the cutoff.")
@@ -323,14 +387,14 @@ def inputs(w: Writer, sheets: dict, book: Book) -> None:
                       "First_month_covers": "Engine!$C$7", "First_row": "Engine!$C$8", "Months_reported": "Engine!$C$9", "Months_in_base": "Engine!$C$10", "Opening_balance": "Engine!$C$11", "Bought_at": "Engine!$C$12",
                       "Reserve_account": "Engine!$C$13", "Plan_row": "Engine!$C$14", "Loss_multiple": "Scenarios!$C$8:$E$8", "Recovery_haircut": "Scenarios!$C$9:$E$9", "Payoff_speed": "Scenarios!$C$10:$E$10",
                       "Scenario_names": "Scenarios!$C$7:$E$7", "Bond_sold_for": f"Bonds!$C$9:$C${8 + SLOTS}", "Bond_rate": f"Bonds!$D$9:$D${8 + SLOTS}", "Bond_through": f"Bonds!$E$9:$E${8 + SLOTS}",
-                      "Bonds_total": f"Bonds!$C${9 + SLOTS}", "Checks_result": "Checks!$C$5"}.items():
+                      "Bonds_total": f"Bonds!$C${9 + SLOTS}", "Lowest_pays": "'Break-even'!$C$9", "Checks_result": "Checks!$C$5"}.items():
         w.name(name, ref)
 
 
 # --------------------------------------------------------------------------------------------- engine
 ROW = 20                                           # the first month's row on the Engine sheet, as Excel counts
-RATES = [("Regular principal", "Regular principal"), ("Paid off early", "Paid off early"), ("Charged off", "Charged off"), ("Other changes", "Other changes"), ("Interest", "Interest"), ("Recoveries", "Recoveries")]
-FLOWS = ["Opening balance", "Regular principal", "Paid off early", "Charged off", "Other changes", "Bought at the end", "Closing balance", "Interest", "Recoveries", "Servicing fee", "Cash after the fee", "Net loss",
+RATES = [("Regular principal", "Regular principal"), ("Paid off early", "Paid off early"), ("Charged off", "Charged off"), ("Other changes", "Other changes"), ("Interest", "Interest"), ("Other cash paid in", "Other cash paid in"), ("Recoveries", "Recoveries")]
+FLOWS = ["Opening balance", "Regular principal", "Paid off early", "Charged off", "Other changes", "Bought at the end", "Closing balance", "Interest", "Other cash paid in", "Recoveries", "Servicing fee", "Cash after the fee", "Net loss",
          "From the reserve account", "Bond interest", "Principal paid, running total", "Left for the lender"]
 
 
@@ -407,22 +471,26 @@ def engine(w: Writer, ws) -> Engine:
             at = lambda f: f"{c[f]}{r}"
             before = lambda f: f"{c[f]}{r - 1}"
             left = f"MAX(0,{o}-{at('Regular principal')}-{at('Paid off early')}-{at('Charged off')}-{o}*{rate['Other changes']}{r})"
+            came = f"{at('Regular principal')}+{at('Paid off early')}+{at('Interest')}+{at('Other cash paid in')}+{at('Recoveries')}-{at('Servicing fee')}"
+            paid = "0" if t == 0 else before("Principal paid, running total")
+            clears = f"{paid}+MAX(0,{came}+{left}+Reserve_account)-{coupon(paid)}>=Bonds_total-0.5"
             formula = {
                 "Opening balance": "=Opening_balance" if t == 0 else f"={before('Closing balance')}",
                 "Regular principal": f"={o}*{rate['Regular principal']}{r}",
                 "Paid off early": f"=MIN({o}-{at('Regular principal')},{o}*{rate['Paid off early']}{r}*{speed})",
                 "Charged off": f"=MIN({o}-{at('Regular principal')}-{at('Paid off early')},{o}*{rate['Charged off']}{r}*{multiple})",
                 "Other changes": f"={o}-{at('Regular principal')}-{at('Paid off early')}-{at('Charged off')}-{left}",
-                "Bought at the end": f"=IF(OR($B{r}={T},AND($B{r}>=Months_in_base,{left}<=Bought_at+0.5)),{left},0)",
+                "Bought at the end": f"={left}" if t == T - 1 else f"=IF($B{r}<Months_in_base,0,IF({left}>Bought_at+0.5,0,IF({clears},{left},0)))",
                 "Closing balance": f"={left}-{at('Bought at the end')}",
                 "Interest": f"={o}*{rate['Interest']}{r}",
+                "Other cash paid in": f"={o}*{rate['Other cash paid in']}{r}",
                 "Recoveries": f"={o}*{rate['Recoveries']}{r}*{multiple}*(1-{haircut})*IF({o}*{rate['Charged off']}{r}*{multiple}>0,{at('Charged off')}/({o}*{rate['Charged off']}{r}*{multiple}),1)",
                 "Servicing fee": f"={o}*$C{r}",
-                "Cash after the fee": f"={at('Regular principal')}+{at('Paid off early')}+{at('Bought at the end')}+{at('Interest')}+{at('Recoveries')}-{at('Servicing fee')}",
+                "Cash after the fee": f"={came}+{at('Bought at the end')}",
                 "Net loss": f"={at('Charged off')}-{at('Recoveries')}",
                 "From the reserve account": f"=IF(AND({o}>0,{at('Closing balance')}<=0),Reserve_account,0)",
-                "Bond interest": f"=MIN(MAX({at('Cash after the fee')}+{at('From the reserve account')},0),{coupon('0' if t == 0 else before('Principal paid, running total'))})",
-                "Principal paid, running total": f"={'0' if t == 0 else before('Principal paid, running total')}+MAX({at('Cash after the fee')}+{at('From the reserve account')},0)-{at('Bond interest')}",
+                "Bond interest": f"=MIN(MAX({at('Cash after the fee')}+{at('From the reserve account')},0),{coupon(paid)})",
+                "Principal paid, running total": f"={paid}+MAX({at('Cash after the fee')}+{at('From the reserve account')},0)-{at('Bond interest')}",
                 "Left for the lender": f"=MAX(0,{at('Principal paid, running total')}-Bonds_total)-{'0' if t == 0 else 'MAX(0,' + before('Principal paid, running total') + '-Bonds_total)'}",
             }
             for j, f in enumerate(FLOWS):
@@ -439,7 +507,8 @@ def coupon(paid: str) -> str:
 
 # ----------------------------------------------------------------------------------- break-even grid
 GRID_ROW = 15                                      # the first month's row on the Break-even sheet, under the opening line
-HELP = ["Share paid down", "Share left to lose", "Charged off", "Other changes", "Interest less fee", "Recovered of a loss", "Recovered with no loss"]
+EXTRA_CASH = "Interest and other cash, less fee"
+HELP = ["Share paid down", "Share left to lose", "Charged off", "Other changes", EXTRA_CASH, "Recovered of a loss", "Recovered with no loss"]
 
 
 @dataclass
@@ -454,14 +523,17 @@ class Grid:
 
 def break_even_grid(w: Writer, ws) -> Grid:
     """Two columns for each level of loss: the pool's balance and the principal paid so far. Payoff speed and
-    recoveries are the picked scenario's. One more pair runs the picked scenario itself, as a check."""
-    w.widths(ws, A=2, B=40), ws.set_column(2, 90, 15)
+    recoveries are the picked scenario's. Nine more levels lie between the two the lowest class falls between. The
+    last pair runs the picked scenario itself, as a check."""
+    w.widths(ws, A=2, B=40), ws.set_column(2, 2 + len(HELP) + 2 * (LEVELS + FINER + 1), 15)
     w.title(ws, "Break-even")
-    w.words(ws, "E2", "The pool and the bonds at one level of loss after another. The Bonds sheet reads each class's break-even between the two levels on either side of it.")
+    w.words(ws, "E2", "The pool and the bonds at one level of loss after another. The Bonds sheet reads each class's break-even from them.")
     head = w.look(bold=True, font_color=INK, bg_color=WASH, bottom=1, bottom_color=INK, text_wrap=True, valign="bottom")
     labels = ["Loss tried, share of the balance at cutoff", "Times the base case's losses", "Net loss that gives, share of the balance", "Cash that reached principal"]
     for i, words in enumerate(labels):
         ws.write(4 + i, 1, words, w.look(bold=i > 1))
+    ws.write(8, 1, "Levels that pay the lowest class in full", w.look())
+    w.put(ws, 8, 2, f"={levels_paid(FIRST_PASS, 'Bonds_total', LEVELS, 'Bonds!')}", w.look(num_format="0"))
     ws.set_row(GRID_ROW - 3, 42)
     ws.write(GRID_ROW - 3, 1, "Month", head), ws.write(GRID_ROW - 2, 1, "Start", w.look())
     for j, words in enumerate(HELP):
@@ -476,7 +548,7 @@ def break_even_grid(w: Writer, ws) -> Grid:
         link = lambda words: f"Engine!{used[words]}{s}"
         ws.write_number(r - 1, 1, t + 1, w.look(num_format="0", align="left"))
         formulas = {"Share paid down": f"={link('Regular principal')}+MIN(1-{link('Regular principal')},{link('Paid off early')}*{speed})", "Share left to lose": f"=1-{h['Share paid down']}{r}", "Charged off": f"={link('Charged off')}",
-                    "Other changes": f"={link('Other changes')}", "Interest less fee": f"={link('Interest')}-Engine!C{s}", "Recovered of a loss": f"=IF({link('Charged off')}>0,{link('Recoveries')}*(1-{haircut})/{link('Charged off')},0)",
+                    "Other changes": f"={link('Other changes')}", EXTRA_CASH: f"={link('Interest')}+{link('Other cash paid in')}-Engine!C{s}", "Recovered of a loss": f"=IF({link('Charged off')}>0,{link('Recoveries')}*(1-{haircut})/{link('Charged off')},0)",
                     "Recovered with no loss": f"=IF({link('Charged off')}>0,0,{link('Recoveries')}*(1-{haircut}))"}
         for j, words in enumerate(HELP):
             w.put(ws, r - 1, 2 + j, formulas[words], share)
@@ -485,11 +557,16 @@ def break_even_grid(w: Writer, ws) -> Grid:
     ws.set_column(start - 1, start - 1, 2)
     at = lambda words, r: f"${h[words]}{r}"
     span = lambda words: f"${h[words]}${first}:${h[words]}${last}"
-    for k in range(LEVELS + 1):
+    first_levels = f"${xl_col_to_name(start)}$5:${xl_col_to_name(start + 2 * (LEVELS - 1))}$5"
+    level = lambda nth: f"INDEX({first_levels},2*{nth}-1)"
+    for k in range(LEVELS + FINER + 1):
         b, c = xl_col_to_name(start + 2 * k), xl_col_to_name(start + 2 * k + 1)
         pairs.append((b, c))
-        if k < LEVELS:
-            ws.write_number(4, start + 2 * k, M.LEVELS[k], w.look(num_format=SHARE, font_color=TYPED))
+        if k < LEVELS + FINER:
+            if k < LEVELS:
+                ws.write_number(4, start + 2 * k, M.LEVELS[k], w.look(num_format=SHARE, font_color=TYPED))
+            else:
+                w.put(ws, 4, start + 2 * k, f"=IF(OR(Lowest_pays=0,Lowest_pays={LEVELS}),0,{level('Lowest_pays')}+({level('(Lowest_pays+1)')}-{level('Lowest_pays')})*{k - LEVELS + 1}/{FINER + 1})", w.look(num_format=SHARE2))
             w.put(ws, 5, start + 2 * k, f"=IF(SUM({ENGINE_NET})>0,{b}5/(SUM({ENGINE_NET})/Balance_at_cutoff),0)", w.look(num_format=TIMES))
         else:
             ws.write(4, start + 2 * k, "Picked scenario", w.look(bold=True))
@@ -501,16 +578,27 @@ def break_even_grid(w: Writer, ws) -> Grid:
             was, paid = f"{b}{r - 1}", f"{c}{r - 1}"
             lost = f"MIN({at('Share left to lose', r)},{at('Charged off', r)}*{b}$6)"
             rest = f"MAX(0,{at('Share left to lose', r)}-{lost}-{at('Other changes', r)})"
-            w.put(ws, r - 1, start + 2 * k, f"=IF(OR($B{r}={T},AND($B{r}>=Months_in_base,{was}*{rest}<=Bought_at+0.5)),0,{was}*{rest})", dollars)
-            got = f"{was}*({at('Share paid down', r)}+{rest}+{at('Interest less fee', r)}+{at('Recovered with no loss', r)}*{b}$6+{at('Recovered of a loss', r)}*{lost})-{b}{r}+IF(AND({was}>0,{b}{r}<=0),Reserve_account,0)"
+            came = f"{was}*({at('Share paid down', r)}+{rest}+{at(EXTRA_CASH, r)}+{at('Recovered with no loss', r)}*{b}$6+{at('Recovered of a loss', r)}*{lost})"
+            clears = f"{paid}+MAX(0,{came}+Reserve_account)-{coupon(paid)}>=Bonds_total-0.5"
+            w.put(ws, r - 1, start + 2 * k, "=0" if t == T - 1 else f"=IF($B{r}<Months_in_base,{was}*{rest},IF({was}*{rest}>Bought_at+0.5,{was}*{rest},IF({clears},0,{was}*{rest})))", dollars)
+            got = f"{came}-{b}{r}+IF(AND({was}>0,{b}{r}<=0),Reserve_account,0)"
             w.put(ws, r - 1, start + 2 * k + 1, f"={paid}+MAX(0,MAX(0,{got})-{coupon(paid)})", dollars)
         cap, off = span("Share left to lose"), f"{span('Charged off')}*{b}$6"
         w.put(ws, 6, start + 2 * k, f"=SUMPRODUCT({b}{first - 1}:{b}{last - 1},(({cap}<{off})*{cap}+({cap}>={off})*{off})*(1-{span('Recovered of a loss')})-{span('Recovered with no loss')}*{b}$6)/Balance_at_cutoff", w.look(num_format=SHARE2, bold=True))
         w.put(ws, 7, start + 2 * k, f"={c}{last}", w.look(num_format=MONEY, bold=True))
     ws.freeze_panes(GRID_ROW - 1, 2)
-    pick = lambda row: ",".join(f"'Break-even'!{b}{row}" for b, _ in pairs[:LEVELS])
-    x = pairs[LEVELS][0]
+    pick = lambda row: ",".join(f"'Break-even'!{b}{row}" for b, _ in pairs[:-1])
+    x = pairs[-1][0]
     return Grid(pick(5), pick(7), pick(8), pick(6), f"'Break-even'!{x}8", f"'Break-even'!{x}7")
+
+
+FIRST_PASS, SECOND_PASS = (9, 8 + LEVELS), (11 + LEVELS, 10 + LEVELS + FINER)      # their rows on the Bonds sheet
+
+
+def levels_paid(rows: tuple[int, int], need: str, most: int, sheet: str = "") -> str:
+    """How many levels come before the first one that leaves `need` short. (Counting every level that pays is not the
+    same: where a pool is wiped out within months, its total loss can come down again at the highest levels.)"""
+    return f"IFERROR(MATCH(1,INDEX(--({sheet}$O${rows[0]}:$O${rows[1]}<{need}-0.5),0),0)-1,{most})"
 
 
 ENGINE_NET = "Engine!${0}${1}:${0}${2}".format(xl_col_to_name(3 + 2 * len(RATES) + 1 + FLOWS.index("Net loss")), ROW, ROW + T - 1)
@@ -524,11 +612,11 @@ PLAN_ROW = 14                                      # the heading row on Plan vs 
 def plan_sheet(w: Writer, ws) -> None:
     w.widths(ws, A=2, B_C=10, D=11, E_G=14, H=10, I=13, J_L=15, M=10, N=13, O=3)
     w.title(ws, "Plan vs actual", "=Deal_picked")
-    w.words(ws, "B5", "The plan is the loss assumption the lender published when it sold the deal. Actual is the net loss in the deal's monthly reports.")
+    w.words(ws, "B5", "The plan is the loss assumption the lender published when it sold the deal, an accounting input and not a promise. Actual is the net loss in the deal's monthly reports.")
     ws.write("B6", "Flag a gap of more than", w.look())
     ws.write("E6", 0.10, w.look(num_format="0%", font_color=TYPED, bg_color=SLIP, border=1, border_color=AXIS)), ws.write("F6", "of the plan", w.look())
     ws.data_validation("E6", {"validate": "decimal", "criteria": "between", "minimum": 0, "maximum": 10, "error_title": "Flags", "error_message": "Enter a share, such as 10%."})
-    w.put(ws, "B8", '=IF(Plan_row=0,"The lender published no loss curve for this deal, so there is no plan to compare with.","Through the last report, losses are "&TEXT(ABS(M12),"0%")&IF(L12>0," above"," below")&" the published curve.")',
+    w.put(ws, "B8", '=IF(Plan_row=0,"The lender published no loss curve for this deal, so there is no plan to compare with.",IF(J12<=0,"The published curve shows no losses yet at this age.",IF(ABS(M12)<0.005,"Through the last report, losses are in line with the published curve.","Through the last report, losses are "&TEXT(ABS(M12),"0%")&IF(L12>0," above"," below")&" the published curve.")))',
                      w.look(bold=True, font_size=12, font_color=INK))
     band = w.look(bold=True, font_color="#FFFFFF", bg_color=INK, align="center")
     ws.merge_range("E10:I10", "Month by month", band), ws.merge_range("J10:N10", "Running total", band)
@@ -571,15 +659,15 @@ CASH = [f for f in FLOWS if f != "Principal paid, running total"]
 
 def cash_sheet(w: Writer, ws, e: Engine) -> None:
     n = len(CASH)
-    w.widths(ws, A=2, B_C=10, D=11), ws.set_column(4, 4 + n, 14.5)
+    w.widths(ws, A=2, B_C=10, D=11), ws.set_column(4, 5 + n, 14.5)
     w.title(ws, "Cash flow", PICKED)
     w.words(ws, "B5", "Money in and out of the pool each month, and who gets it. Reported months come from the deal's filings. Forecast months are this project's own, and any month after those repeats the last six months' rates.")
     w.words(ws, "B6", "A scenario changes the reported months too. It asks what the whole deal would have paid had losses run at another level from the start.")
-    w.heading(ws, f"B{CASH_ROW - 1}:{xl_col_to_name(4 + n)}{CASH_ROW - 1}", ["Month", "Month end", "Source", *CASH, "Bonds still owed"], (0, 1, 2), valign="bottom")
+    w.heading(ws, f"B{CASH_ROW - 1}:{xl_col_to_name(5 + n)}{CASH_ROW - 1}", ["Month", "Month end", "Source", *CASH, "Bonds still owed", "Bonds still owed, trust's report"], (0, 1, 2), valign="bottom")
     ws.set_row(CASH_ROW - 2, 42)
     line = dict(bold=True, bg_color=WASH)
     r0, r1 = CASH_ROW, CASH_ROW + T - 1
-    for j in range(4 + n):
+    for j in range(5 + n):
         ws.write(CASH_ROW - 4, 1 + j, "Whole deal" if j == 0 else "", w.look(**line))
     for j, f in enumerate(CASH):
         c = xl_col_to_name(4 + j)
@@ -594,7 +682,14 @@ def cash_sheet(w: Writer, ws, e: Engine) -> None:
         for j, f in enumerate(CASH):
             w.put(ws, r - 1, 4 + j, f"={e.picked(f, s)}", link)
         w.put(ws, r - 1, 4 + n, f"=MAX(0,Bonds_total-{e.picked('Principal paid, running total', s)})", link)
+        w.put(ws, r - 1, 5 + n, f'=IF(B{r}>Months_reported,"",{reported_owed(f"B{r}")})', link)
     ws.freeze_panes(CASH_ROW - 1, 4), ws.repeat_rows(CASH_ROW - 2)
+
+
+def reported_owed(month: str) -> str:
+    """What the trust's report for a month says its bonds are owed."""
+    cell = f"INDEX(Months[Bonds owed, reported],First_row+{month}-1)"
+    return f'IF({cell}="","Not read",{cell})'
 
 
 def scenario_sheet(w: Writer, ws, e: Engine) -> None:
@@ -602,8 +697,8 @@ def scenario_sheet(w: Writer, ws, e: Engine) -> None:
     w.title(ws, "Scenarios", "=Deal_picked")
     w.words(ws, "B5", "Change the yellow cells. The base case is what the deal's filings show, so its settings stay as they are.")
     w.heading(ws, "B7:E7", ["Settings", *(s.name for s in M.SCENARIOS)])
-    rows = [("Losses, times the base case", [s.losses for s in M.SCENARIOS], TIMES, 50, "Multiplies every month's charge-offs, and the recoveries that follow them."),
-            ("Recoveries that do not come in", [s.haircut for s in M.SCENARIOS], "0%", 1, "The share of recoveries lost, for example because used cars sell for less."),
+    rows = [("Each month's loss rate, times the base case", [s.losses for s in M.SCENARIOS], TIMES, 50, "Multiplies the share charged off each month. The deal's total comes to more or less than that, because the balance changes too."),
+            ("Recoveries that do not come in", [s.haircut for s in M.SCENARIOS], "0%", 1, "For example because used cars sell for less. Ford and BMW take the car's sale off before they charge a loan off, so there this touches only later money."),
             ("Early payoffs, times the base case", [s.payoffs for s in M.SCENARIOS], TIMES, 10, "Fewer early payoffs leave more loans open, to pay interest and to default.")]
     for i, (label, values, shape, most, why) in enumerate(rows):
         ws.write(7 + i, 1, label, w.look())
@@ -621,17 +716,32 @@ def scenario_sheet(w: Writer, ws, e: Engine) -> None:
              ("Net loss, share of the balance at cutoff", ratio, w.look(num_format=SHARE2, bold=True)), ("Interest collected", lambda k: total(k, "Interest"), money), ("Servicing fee", lambda k: total(k, "Servicing fee"), money),
              ("Cash after the fee", lambda k: total(k, "Cash after the fee"), money), ("Paid to the bonds as interest", lambda k: total(k, "Bond interest"), money),
              ("Paid to the bonds as principal", lambda k: f"=MIN(Bonds_total,{paid(k)})", money), ("Left for the lender", lambda k: total(k, "Left for the lender"), under),
-             ("Bonds never paid back", lambda k: f"=MAX(0,Bonds_total-{paid(k)})", strong), ("Months until the pool is gone", lambda k: f'=COUNTIF({e.cells(k, "Opening balance")},">0")', w.look(num_format="0"))]
+             ("Bonds never paid back", lambda k: f"=MAX(0,Bonds_total-{paid(k)})", strong), ("Months until the last loan is paid or bought", lambda k: f'=COUNTIF({e.cells(k, "Opening balance")},">0")', w.look(num_format="0")),
+             ("Last loans, bought by the lender", lambda k: total(k, "Bought at the end"), money)]
     for i, (label, formula, look) in enumerate(lines):
         ws.write(12 + i, 1, label, w.look(bold=look in (under, strong) or "share" in label))
         for k in range(3):
             w.put(ws, 12 + i, 2 + k, formula(k), look)
     ws.conditional_format("C23:E23", {"type": "cell", "criteria": ">", "value": 0.5, "format": w.book.add_format({"font_color": RED})})
-    w.put(ws, "B26", '=IF(Bonds_total>0,"The payment order is simplified. The Bonds sheet says how.","This deal\'s bond classes are not on file, so the lines about bonds do not apply.")', w.look(font_color=SECOND))
+    w.put(ws, "B27", '=IF(Bonds_total>0,"What is left for the lender counts the last loans it bought, at their balance. The payment order is simplified, and the Bonds sheet says how.","This deal\'s bond classes are not on file, so the lines about bonds do not apply.")', w.look(font_color=SECOND))
 
 
-def bond_sheet(w: Writer, ws, e: Engine, g: Grid) -> None:
-    w.widths(ws, A=2, B=12, C=17, D=9, E=19, F=16, G_I=16, J_K=14, L=3, M_P=15)
+FITS = 200                                       # characters of a note that fit on the Bonds sheet before the loss levels
+
+
+def bond_notes(res: Results) -> list[str]:
+    """What is simplified in the bond model and how much it moves the answer."""
+    say = lambda key: res.text(f"excel.{key}")
+    lines = ["Real deals let the lender take cash out once the cushion reaches a target, draw on the reserve account in any month that falls short, and change the order when losses run high."]
+    if all(f"excel.owed.24.{k}.ahead" in res.entries for k in ("subprime", "prime")):
+        lines.append(f"This model lets nothing out, so it pays bonds down faster. After 24 months it is {say('owed.24.subprime.ahead')} points of the balance ahead of the trust's report in the middle subprime deal and {say('owed.24.prime.ahead')} in the middle prime deal.")
+    if "excel.cushion.middle" in res.entries:
+        lines.append(f"With cash let out at each deal's own pace, the lowest class's break-even is {say('cushion.middle')} points lower in the middle deal and over {say('cushion.one_in_twenty')} points lower in one deal in twenty.")
+    return lines + ["These describe the loans and the size of the classes. They are not a rating or a forecast of default. Classes the lender kept count as bonds, and a class with no rate earns no interest."]
+
+
+def bond_sheet(w: Writer, ws, e: Engine, g: Grid, res: Results) -> None:
+    w.widths(ws, A=2, B=12, C_D=17, E=19, F=16, G_I=16, J_K=14, L=3, M_P=15, Q=3, R=10, S_T=15)
     w.title(ws, "Bonds", PICKED)
     w.words(ws, "B5", "How much the pool can lose before each class stops getting all its principal back. Early payoffs and recoveries are the picked scenario's.")
     ws.write("B6", "Simplified: the fee first, then interest on every class, then principal from the top class down, and nothing to the lender until every class is paid.", w.look(bold=True, font_color=INK))
@@ -639,9 +749,11 @@ def bond_sheet(w: Writer, ws, e: Engine, g: Grid) -> None:
     ws.set_row(7, 30)
     first = 9
     w.heading(ws, "M8:P8", ["Losses tried, times the base", "Net loss", "Cash to principal", "Classes paid in full"], valign="bottom")
-    r0, r1 = first, first + LEVELS - 1
-    for k in range(LEVELS):
-        r = first + k
+    w.heading(ws, f"M{SECOND_PASS[0] - 1}:P{SECOND_PASS[0] - 1}", f"{FINER} more, where the lowest class stops being paid")
+    w.heading(ws, "R8:T8", ["Class", "Levels that pay it", f"Of the {FINER} finer ones"], valign="bottom")
+    r0, r1 = FIRST_PASS
+    for k in range(LEVELS + FINER):
+        r = first + k if k < LEVELS else SECOND_PASS[0] + k - LEVELS
         for j, (cells, shape) in enumerate(((g.multiples, TIMES), (g.results, SHARE2), (g.paid, MONEY))):
             w.put(ws, r - 1, 12 + j, f"={cells.split(',')[k]}", w.look(num_format=shape, font_color=LINK))
         w.put(ws, r - 1, 15, f'=IF(Bonds_total>0,SUMPRODUCT((Bond_sold_for>0)*(Bond_through<=O{r}+0.5)),"")', w.look(num_format="0"))
@@ -657,13 +769,15 @@ def bond_sheet(w: Writer, ws, e: Engine, g: Grid) -> None:
         w.put(ws, r - 1, 5, f'=IF({here},1-E{r}/Balance_at_cutoff,"")', w.look(num_format=SHARE))
         for k in range(3):
             w.put(ws, r - 1, 6 + k, f"=IF({here},MIN(C{r},MAX(0,E{r}-Engine!${e.block[k]['Principal paid, running total']}${e.last})),\"\")", w.look(num_format=MONEY, font_color=LINK))
-        # The levels before the first one that leaves the class short, then the point between that one and the last
-        # that paid. (Counting every level that pays is not the same: where a pool is wiped out within months, its
-        # total loss can come down again at the highest levels.)
-        cash, loss = f"$O${r0}:$O${r1}", f"$N${r0}:$N${r1}"
-        k = f"IFERROR(MATCH(1,INDEX(--({cash}<E{r}),0),0)-1,{LEVELS})"
+        # Where the last loans stop paying off every bond, the lender stops buying them, the pool runs on, and the
+        # loss jumps. The lowest class stops being paid right there, so it gets the last finer level that pays it.
+        # A class above it lies on the straight line between its two levels.
+        cash, loss, finer = f"$O${r0}:$O${r1}", f"$N${r0}:$N${r1}", f"$N${SECOND_PASS[0]}:$N${SECOND_PASS[1]}"
+        k, n = f"S{r}", f"T{r}"
+        w.put(ws, r - 1, 17, f"=B{r}", w.look())
+        w.put(ws, r - 1, 18, f'=IF({here},{levels_paid(FIRST_PASS, f"E{r}", LEVELS)},"")', w.look(num_format="0")), w.put(ws, r - 1, 19, f'=IF({here},IF({k}=Lowest_pays,{levels_paid(SECOND_PASS, f"E{r}", FINER)},""),"")', w.look(num_format="0"))
         between = f"INDEX({loss},{k})+(INDEX({cash},{k})-E{r})/(INDEX({cash},{k})-INDEX({cash},{k}+1))*(INDEX({loss},{k}+1)-INDEX({loss},{k}))"
-        w.put(ws, r - 1, 9, f'=IF(NOT({here}),"",IF({k}=0,"Not covered",IF({k}={LEVELS},"Over "&TEXT(N${r1},"0%"),{between})))', w.look(num_format=SHARE, bold=True, align="right"))
+        w.put(ws, r - 1, 9, f'=IF(NOT({here}),"",IF({k}=0,"Not covered",IF({k}={LEVELS},"Over "&TEXT(N${r1},"0%"),IF({k}=Lowest_pays,IF({n}=0,INDEX({loss},{k}),INDEX({finer},{n})),{between}))))', w.look(num_format=SHARE, bold=True, align="right"))
         w.put(ws, r - 1, 10, f'=IF(ISNUMBER(J{r}),IF(Scenarios!$C$16>0,J{r}/Scenarios!$C$16,""),"")', w.look(num_format=TIMES))
     r = first + SLOTS
     line = dict(bold=True, top=1, top_color=INK)
@@ -674,12 +788,24 @@ def bond_sheet(w: Writer, ws, e: Engine, g: Grid) -> None:
         w.put(ws, r - 1, j, f"=SUM({c}{first}:{c}{r - 1})", w.look(num_format=MONEY, **line))
     w.put(ws, r - 1, 5, '=IF(Bonds_total>0,1-Bonds_total/Balance_at_cutoff,"")', w.look(num_format=SHARE, **line))
     w.put(ws, r + 1, 1, '=IF(Bonds_total>0,"Behind the bonds sits a reserve account of "&TEXT(Reserve_account,"$#,##0")&". The model adds it in the month the pool runs out.","This deal\'s bond classes are not on file.")', w.look())
-    for i, line in enumerate(("Real deals let the lender take cash out once the cushion reaches a target, draw on the reserve account in any month that falls short, and change the order when losses run high.",
-                              "So these break-evens describe the loans and the size of the classes. They are not a rating or a forecast of default.",
-                              "Classes the lender kept count as bonds here. A class with no rate is one its report shows earning no interest.")):
-        ws.write(r + 2 + i, 1, line, w.look(font_color=SECOND))
+    given = lookup("Paid in by the lender")
+    account = f"(SUMIFS(Months[Other cash paid in],Months[Deal],Deal_picked)-{given})"
+    w.put(ws, r + 2, 1, f'=IF({given}>0,"The lender\'s affiliate has put "&TEXT({given},"$#,##0")&" into this trust, in cash or by giving up its fee. The model counts it, and without it these break-evens would be lower.",'
+                        f'IF({account}>0.5,"A yield supplement account, cash set aside at the sale, adds "&TEXT({account},"$#,##0")&" over the deal\'s life.",""))', w.look())
+    for i, line in enumerate(bond_notes(res)):
+        ws.write(r + 3 + i, 1, line, w.look(font_color=SECOND))
+    w.heading(ws, f"B{OWED_ROW}:F{OWED_ROW}", ["Month", "Owed, this model", "Owed, trust's report", "Model less report", "Share of balance"], valign="bottom")
+    ws.set_row(OWED_ROW - 1, 30)
+    ws.write(f"G{OWED_ROW}", "Bonds still owed in the base case, beside the deal's own monthly reports", w.look(font_color=SECOND, indent=1))
+    for i in range(len(AGES) + 1):
+        r = OWED_ROW + 1 + i
+        w.put(ws, r - 1, 1, f"={AGES[0]}*ROWS(B${OWED_ROW + 1}:B{r})" if i < len(AGES) else "=Months_reported", w.look(num_format="0", align="left"))
+        w.put(ws, r - 1, 2, f'=IF(B{r}>Months_reported,"",MAX(0,Bonds_total-INDEX({e.cells(0, "Principal paid, running total")},B{r})))', w.look(num_format=MONEY, font_color=LINK))
+        w.put(ws, r - 1, 3, f'=IF(B{r}>Months_reported,"",{reported_owed(f"B{r}")})', w.look(num_format=MONEY, font_color=LINK, align="right"))
+        w.put(ws, r - 1, 4, f'=IF(AND(ISNUMBER(C{r}),ISNUMBER(D{r})),C{r}-D{r},"")', w.look(num_format=MONEY)), w.put(ws, r - 1, 5, f'=IF(ISNUMBER(E{r}),E{r}/Balance_at_cutoff,"")', w.look(num_format=SHARE))
 
 
+OWED_ROW = 26                                      # the heading over the balances in the trust's reports, on Bonds
 CHART_ROW = 6                                      # the first month's row on Chart data
 
 
@@ -692,6 +818,8 @@ def chart_data(w: Writer, ws, e: Engine) -> None:
     w.heading(ws, "B5:N5", ["Month", "Months since cutoff, reported", "Reported", "Months since cutoff, plan", "Lender's published curve", "Months since cutoff, picked", "Picked scenario", "Months since cutoff", "Base", "Downside", "Severe",
                             "Balance, base, $ millions", "Balance, picked, $ millions"], valign="bottom")
     w.heading(ws, "P5:T5", ["Class", "Break-even loss", "Base loss", "Downside loss", "Severe loss"], valign="bottom")
+    for k, s in enumerate(M.SCENARIOS):                       # the lines lie close together on a prime deal, so the legend gives the numbers
+        w.put(ws, 4, 17 + k, f'="{s.name} loss, "&TEXT(Scenarios!{"CDE"[k]}16,"0.0%")', w.look(bold=True, font_color=INK, bg_color=WASH, bottom=1, bottom_color=INK, text_wrap=True, align="right", valign="bottom"))
     ws.set_row(4, 42)
     count, since, link = w.look(num_format="0", align="left"), w.look(num_format="0"), w.look(num_format=SHARE2, font_color=LINK)
     plan = lambda column, months: f"INDEX('Plan vs actual'!${column}${PLAN_ROW + 1}:${column}${PLAN_ROW + T},MIN($B{{r}},{months}))/Balance_at_cutoff"
@@ -728,6 +856,8 @@ def deal_sheet(w: Writer, ws, e: Engine) -> None:
     ws.write("E5", "Checks", name), w.put(ws, "F5", "=Checks_result", w.look(bold=True, font_color=LINK))
     status(w, ws, "F5")
     w.put(ws, "E6", '=IF(Months_in_base>Months_reported,"The last "&IF(Months_in_base-Months_reported=1,"month of the base case is",(Months_in_base-Months_reported)&" months of the base case are")&" this project\'s forecast.","The base case is what happened. The deal has ended.")', w.look(font_color=SECOND))
+    given = lookup("Paid in by the lender")
+    w.put(ws, "E7", f'=IF({given}>0,"The lender\'s affiliate has put "&TEXT({given},"$#,##0")&" into this trust, in cash or by giving up its fee.","")', w.look(font_color=SECOND))
     w.heading(ws, "B8:C8", "The pool")
     facts = [("Lender", lookup("Lender"), None), ("Kind of pool", lookup("Kind of pool"), None), ("Sold", lookup("Sold"), DAY), ("Loans", lookup("Loans"), WHOLE), ("Balance at cutoff", "Balance_at_cutoff", MONEY), ("Average interest rate", lookup("Average rate"), SHARE2),
              ("Average credit score", lookup("Average score"), "0"), ("Share on used cars", lookup("Used cars"), "0%"), ("Servicing fee, a year", "Fee_a_year", SHARE2), ("Status", lookup("Status"), None),
@@ -743,7 +873,7 @@ def deal_sheet(w: Writer, ws, e: Engine) -> None:
     w.heading(ws, "E14:E14", "Over the life of the deal")
     head = w.look(bold=True, font_color=INK, bg_color=WASH, bottom=1, bottom_color=INK, align="right")
     w.put(ws, "F14", "=Scenario_picked", head), ws.write("G14", "Base", head)
-    lines = [("Net loss", 15, MONEY), ("Share of the balance at cutoff", 16, SHARE2), ("Interest collected", 17, MONEY), ("Left for the lender after the bonds", 22, MONEY), ("Bonds never paid back", 23, MONEY), ("Months until the pool is gone", 24, "0")]
+    lines = [("Net loss", 15, MONEY), ("Share of the balance at cutoff", 16, SHARE2), ("Interest collected", 17, MONEY), ("Left for the lender after the bonds", 22, MONEY), ("Bonds never paid back", 23, MONEY), ("Months until the last loan is paid or bought", 24, "0")]
     for i, (label, row, shape) in enumerate(lines):
         ws.write(14 + i, 4, label, w.look(bold=i == 1))
         for c, source in (("F", f"INDEX(Scenarios!C{row}:E{row},Scenario_number)"), ("G", f"Scenarios!C{row}")):
@@ -803,6 +933,8 @@ def checks_sheet(w: Writer, ws, book: Book, e: Engine, g: Grid) -> None:
           "The Plans sheet against RESULTS.md. Some lenders' curves run to the last loan and some to the expected early payoff of the bonds", 0.006, unless=no_plan)
     check("Base case, balance at the end", f"INDEX({e.cells(0, 'Closing balance')},Months_in_base)+INDEX({e.cells(0, 'Bought at the end')},Months_in_base)", "INDEX(Months[Closing],First_row+Months_in_base-1)", "The Engine rebuilds the balance from monthly rates, and has to land on the Months sheet's")
     check("Base case, net loss", "Scenarios!C15", "SUMIFS(Months[Charged off],Months[Deal],Deal_picked)-SUMIFS(Months[Recoveries],Months[Deal],Deal_picked)", "The Engine against the Months sheet")
+    ended = f'{lookup("Status")}="Ended"'
+    check("Base case, bonds left unpaid by a deal that has ended", "Scenarios!C23", "0", "A deal doesn't end before its bonds are paid, so the base case has to pay them too", unless=(f"NOT(AND(Bonds_total>0,{ended}))", "Still reporting"))
     for k, s in enumerate(M.SCENARIOS):
         check(f"{s.name}, every dollar of the balance accounted for", "+".join(f"SUM({e.cells(k, f)})" for f in ("Regular principal", "Paid off early", "Charged off", "Other changes", "Bought at the end")), "Opening_balance",
               "Principal, charge-offs, other changes and the last purchase, against the opening balance")
@@ -830,6 +962,8 @@ def checks_sheet(w: Writer, ws, book: Book, e: Engine, g: Grid) -> None:
     check("Loans", "SUM(Deals[Loans])", known('"excel.loans"'), "The Deals sheet against RESULTS.md", shape=counts)
     check("Balance at cutoff", "SUM(Deals[Balance])", known('"excel.pool"'), "The Deals sheet against RESULTS.md")
     check("Net loss so far", f"{reported.format('Charged off')}-{reported.format('Recoveries')}", known('"excel.net_loss"'), "Every reported month added up, against RESULTS.md")
+    check("Other cash paid in", reported.format("Other cash paid in"), known('"excel.paid_in.all"'), "Every reported month added up, against RESULTS.md")
+    check("Paid in by a lender's affiliate", "SUM(Deals[Paid in by the lender])", known('"excel.paid_in.lender"'), "The Deals sheet against RESULTS.md")
     check("Deal-months", "ROWS(Months[Deal])", known('"excel.months"'), "Rows on the Months sheet against RESULTS.md", shape=counts)
     check("Deals with a published curve", "SUMPRODUCT(--(COUNTIF(Deals[Deal],Plans[Deal])>0))", known('"excel.with_plan"'), "The Plans sheet against RESULTS.md", shape=counts)
     check("Deals with bond classes", "SUMPRODUCT(--(Deals[Bond classes]>0))", known('"excel.with_bonds"'), "The Bond classes sheet against RESULTS.md", shape=counts)
@@ -839,9 +973,9 @@ def checks_sheet(w: Writer, ws, book: Book, e: Engine, g: Grid) -> None:
     check("PivotTable, balance of every lender", w.pivot("Balance at cutoff"), "SUM(Deals[Balance])", "The PivotTable's grand total against the Deals sheet, when no button on it is pressed", unless=slicer)
     check("PivotTable, net loss of every lender", w.pivot("Net loss so far"), "SUM(Deals[Net loss])", "The same for the net loss", unless=slicer)
     last = lambda column: xl_col_to_name(column)
-    grid, blocks = last(2 + len(HELP) + 2 * (LEVELS + 1)), last(2 + 2 * len(RATES) + 3 * (len(FLOWS) + 1))
-    calculated = (f"Engine!$C$4:${blocks}${ROW + T - 1}", f"'Break-even'!$C$5:${grid}${GRID_ROW + T - 1}", f"'Plan vs actual'!$B$8:$N${PLAN_ROW + T}", f"'Cash flow'!$B$8:${last(4 + len(CASH))}${CASH_ROW + T - 1}",
-                  "Scenarios!$B$7:$E$26", "Deal!$B$6:$G$20", f"Bonds!$B$9:$P${8 + LEVELS}", f"'Chart data'!$B${CHART_ROW}:$T${CHART_ROW + T - 1}")
+    grid, blocks = last(2 + len(HELP) + 2 * (LEVELS + FINER + 1)), last(2 + 2 * len(RATES) + 3 * (len(FLOWS) + 1))
+    calculated = (f"Engine!$C$4:${blocks}${ROW + T - 1}", f"'Break-even'!$C$5:${grid}${GRID_ROW + T - 1}", f"'Plan vs actual'!$B$8:$N${PLAN_ROW + T}", f"'Cash flow'!$B$8:${last(5 + len(CASH))}${CASH_ROW + T - 1}",
+                  "Scenarios!$B$7:$E$27", "Deal!$B$6:$G$20", f"Bonds!$B$9:$T${SECOND_PASS[1]}", f"'Chart data'!$B${CHART_ROW}:$T${CHART_ROW + T - 1}")
     errors = "+".join(f"SUMPRODUCT(--ISERROR({cells}))" for cells in calculated)
     check("Cells with an error", errors, "0", "On every sheet that calculates", shape=counts)
 
@@ -861,7 +995,8 @@ def checks_sheet(w: Writer, ws, book: Book, e: Engine, g: Grid) -> None:
 def notes_sheet(w: Writer, ws, book: Book, res: Results, made: dt.date) -> None:
     w.widths(ws, A=2, B=30, C=120)
     w.title(ws, "Notes", "Where the numbers come from, and what is simplified")
-    n = {k: res.text(f"excel.{k}") for k in ("deals", "with_bonds", "with_plan", "lenders_with_bonds", "without_scores")}
+    n = {k: res.text(f"excel.{k}") for k in ("deals", "with_bonds", "with_plan", "lenders_with_bonds", "without_scores", "paid_in.account", "paid_in.account_deals", "paid_in.lender_cash", "paid_in.lender_cash_deals", "paid_in.lender_fees",
+                                             "paid_in.lender_fees_deals", "exact.deals", "exact.compared", "exact.close", "exact.worst")}
     without = sorted(set(book.deals.Deal) - set(book.bonds))
     lines = [
         ("Sources", "Public filings on SEC.gov: the monthly loan files (Form ABS-EE), the monthly deal reports (Form 10-D) and the prospectuses (Form 424B). The sheets hold sums over whole pools and no single loans."),
@@ -869,14 +1004,15 @@ def notes_sheet(w: Writer, ws, book: Book, res: Results, made: dt.date) -> None:
          + (f", and so are {n['without_scores']} deals whose loans come without credit scores." if n["without_scores"] != "0" else ".")),
         ("Charge-offs and recoveries", "Charge-offs are the ones in the deal's monthly report. Recoveries are those less the change in the report's running total of net losses, so the months add up to the published figure. The record ends with the last report. In Santander Drive and Drive deals they include what Santander paid for loans it had already charged off."),
         ("Principal and interest", "Added up from the loan files. Paid off early is principal from loans that reached a zero balance that month without a loss, plus loans the lender bought back. Other changes is whatever else moved the balance."),
+        ("Other cash paid in", f"Cash that reached a trust from outside its loans, in the month it came. Honda's deals hold a yield supplement account, cash set aside at the sale because most of their loans pay less interest than the bonds: {n['paid_in.account']} so far in {n['paid_in.account_deals']} deals. Exeter's affiliate, EFCAR, LLC, put {n['paid_in.lender_cash']} of cash into {n['paid_in.lender_cash_deals']} deals sold in 2022 and gave up {n['paid_in.lender_fees']} of servicing fees on {n['paid_in.lender_fees_deals']}, as notes in their monthly reports say. In a scenario both keep their share of the balance."),
         ("Forecast months", "For a deal still reporting, the months ahead are this project's forecast. Losses follow the method on the site's Open deals page. The pool shrinks the way the lender's earlier deals did at the same age."),
-        ("The end of a deal", "Lenders buy the last loans once little is left. The model does that in the first month, at or after the end of the base case, when the balance is no higher than where the real deal ended. For a deal still reporting it uses the middle of the lender's earlier deals. Losses stop there, so the loss over the life of an open deal is a little lower here than the site's forecast, which follows the pool to its last loan."),
+        ("The end of a deal", "Lenders buy the last loans once little is left. The model does that in the first month, at or after the end of the base case, when the balance is no higher than where the real deal ended and that pays every class in full. Otherwise the pool runs on. For a deal still reporting it uses the middle of the lender's earlier deals. Losses stop there, so the loss over the life of an open deal is a little lower here than the site's forecast, which follows the pool to its last loan."),
         ("What a scenario does", "It multiplies every month's losses, takes a share off recoveries, and speeds up or slows down early payoffs, from the first month on. Interest and regular principal keep their share of the balance. A pool that outlasts the base case goes on at the average rates of its last six months."),
         ("Bonds", f"{n['with_bonds']} deals from {n['lenders_with_bonds']} lender programs have their classes on file, with balances, rates and the reserve account from each deal's first monthly report. " + (f"Without them: {', '.join(without)}." if without else "That is every deal here.")),
         ("Payment order", "Simplified. The fee, then interest on every class, then principal from the top class down, with nothing to the lender until every class is paid, and the reserve account added in the month the pool runs out. Real deals have targets, triggers and other uses of the reserve account. A floating class uses the rate of the fixed class sold beside it."),
-        ("Break-even loss", f"The model runs the pool at {LEVELS} levels of loss and reads each class's break-even between the two levels on either side of it."),
+        ("Break-even loss", f"The model runs the pool at {LEVELS} levels of loss, then at {FINER} more between the two where the lowest class stops being paid. That class gets the last level that still pays it, and the others are read between the two levels on either side of them. For {n['exact.deals']} deals I also searched for the exact answer: {n['exact.close']} of {n['exact.compared']} break-evens were within a quarter of a point of the balance, and the farthest was {n['exact.worst']} points off."),
         ("Published loss curves", f"{n['with_plan']} deals have one. A lender publishes it only when it keeps the bottom slice of the deal under the risk retention rule. It is an accounting assumption and not a promise."),
-        ("Not included", "Taxes, trustee fees, late fees, swaps and yield supplement accounts."),
+        ("Not included", "Taxes, trustee fees, late fees and swaps."),
         ("Data through", f"{made:%B} {made.day}, {made.year}. Built by src/alf/excel.py in the project's repository, where src/alf/dealmodel.py is the same model in Python."),
     ]
     for i, (label, words) in enumerate(lines):
@@ -889,7 +1025,8 @@ def start_sheet(w: Writer, ws, book: Book, res: Results, made: dt.date) -> None:
     d = book.deals
     w.title(ws, "Auto loan deal model", f"{res.text('excel.deals')} car loan deals sold from {min(d.Sold).year} to {max(d.Sold).year}, holding {res.text('excel.pool')} of loans, from public SEC filings. Pick one and the whole workbook follows.", 22)
     w.heading(ws, "B5:C5", "How to use it")
-    for i, words in enumerate(("Go to the Deal sheet and pick a deal in the yellow cell.", "Pick a scenario below it. Base is what happened. Downside and severe have higher losses.", "Change the yellow cells on Scenarios to try your own numbers. Nothing else needs typing.")):
+    for i, words in enumerate(("Go to the Deal sheet and pick a deal in the yellow cell.", "Pick a scenario below it. Base is what the reports show, with this project's forecast for months still ahead. Downside and severe have higher losses.",
+                               "Change the yellow cells on Scenarios to try your own numbers. Nothing is locked, so if you type over a formula, download the file again.")):
         ws.write(5 + i, 1, f"Step {i + 1}", w.look(bold=True, font_color=INK)), ws.write(5 + i, 2, words, w.look())
     w.heading(ws, "B10:C10", "What is where")
     where = {"Deal": "The picker, the deal's facts, its losses and its balance", "Plan vs actual": "Losses each month against the curve the lender published, in dollars and percent, with flags", "Cash flow": "Money in and out of the pool by month, and what is left over",
@@ -930,14 +1067,14 @@ def charts(w: Writer, sheets: dict) -> None:
 
     told, plan = ("Reported", "C", "D", RED), ("Lender's published curve", "E", "F", GOLD)
     put = lambda sheet, cell, chart, alt: sheets[sheet].insert_chart(cell, chart, {"description": alt, "object_position": 2})
-    put("Deal", "B23", lines([("Picked scenario", "G", "H", BLUE), told, plan], "Cumulative net loss", since, share, "0%", 458, 330), "Cumulative net loss by month: the picked scenario, what was reported, and the curve the lender published")
+    put("Deal", "B23", lines([("Picked scenario", "G", "H", BLUE), told, plan], "Cumulative net loss", since, share, "0.00%", 458, 330), "Cumulative net loss by month: the picked scenario, what was reported, and the curve the lender published")
     put("Deal", "E23", lines([("Base", "I", "M", AXIS), ("Picked scenario", "I", "N", BLUE)], "Balance still owed on the loans", since, "Millions of dollars", "$#,##0", 603, 330), "The pool's balance by month in the base case and the picked scenario")
-    put("Plan vs actual", "P10", lines([told, plan], "Losses against the plan", since, share, "0%", 560, 340), "Cumulative net loss by month against the curve the lender published")
-    put("Scenarios", "B28", lines([("Base", "I", "J", AXIS), ("Downside", "I", "K", BLUE), ("Severe", "I", "L", RED)], "Cumulative net loss", since, share, "0%", 700, 330), "Cumulative net loss by month in each of the three scenarios")
+    put("Plan vs actual", "P10", lines([told, plan], "Losses against the plan", since, share, "0.00%", 560, 340), "Cumulative net loss by month against the curve the lender published")
+    put("Scenarios", "B29", lines([("Base", "I", "J", AXIS), ("Downside", "I", "K", BLUE), ("Severe", "I", "L", RED)], "Cumulative net loss", since, share, "0.00%", 700, 330), "Cumulative net loss by month in each of the three scenarios")
     bars = w.book.add_chart({"type": "column"})
     bars.add_series({"name": "Break-even loss", "categories": cells("P", SLOTS), "values": cells("Q", SLOTS), "fill": {"color": BLUE}, "gap": 80})
     levels = w.book.add_chart({"type": "line"})
-    for name, column, color in (("Base loss", "R", AXIS), ("Downside loss", "S", SECOND), ("Severe loss", "T", RED)):
-        levels.add_series({"name": name, "categories": cells("P", SLOTS), "values": cells(column, SLOTS), "line": {"color": color, "width": 2.25}, "marker": {"type": "none"}})
+    for column, color in (("R", AXIS), ("S", SECOND), ("T", RED)):
+        levels.add_series({"name": f"='Chart data'!${column}$5", "categories": cells("P", SLOTS), "values": cells(column, SLOTS), "line": {"color": color, "width": 2.25}, "marker": {"type": "none"}})
     bars.combine(levels)
-    put("Bonds", "B24", dress(bars, "What each class can take, against each scenario's loss", "Bond class, from the first paid to the last", share, "0%", 1010, 330), "Break-even loss of each bond class, with the net loss in each scenario as lines")
+    put("Bonds", "B33", dress(bars, "What each class can take, against each scenario's loss", "Bond class, from the first paid to the last", share, "0%", 1010, 330), "Break-even loss of each bond class, with the net loss in each scenario as lines")

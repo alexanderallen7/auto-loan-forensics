@@ -15,12 +15,20 @@ deal counts only if
 A floating-rate class then takes the rate of the fixed class sold beside it.
 
 The reserve account's balance is the amount its lines agree on, if that is 0.05% to 5% of the pool.
+
+Two kinds of cash reach the bonds without coming from the loans. Honda's deals hold one more account: most of
+their loans carry a rate below what the bonds pay, and cash set aside at the sale makes up the difference every
+month. (Other lenders sell fewer bonds against such loans.) And Exeter's affiliate put cash of its own into six
+deals sold in 2022, and gave up a servicing fee or two, which only the notes under their reports say.
+
+What the classes together are still owed is read from every later report too, to hold the deal model against.
 """
 from __future__ import annotations
 
 import calendar
 import datetime as dt
 import re
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -29,8 +37,11 @@ import pyarrow.parquet as pq
 
 from .. import config
 from . import documents as D
+from .deal_months import DEAL_MONTHS
 
 OUT = config.LAKE / "bonds.parquet"
+PAID_IN = config.LAKE / "paid_in.parquet"
+OWED = config.LAKE / "owed.parquet"
 CLASS = r"(A\s*-?\s*\d(?:\s*-?\s*[ab])?|[A-F])"
 LABEL = re.compile(rf"^(?:[\[{{(]?\d{{1,3}}[\]}})]?\.?\s*\|?\s*){{0,2}}(?:[a-z]\.\s*)?(original\s+)?(?:(class)\s*)?{CLASS}(?![\w-])(?!\s*(?:,|and\b|&))(.*)$", re.I)
 AMOUNT = re.compile(r"^\$?\s*(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d{7,}(?:\.\d+)?)$")
@@ -47,6 +58,11 @@ SMALLEST = 1_000_000                                   # no class is smaller
 LONG_LINE = 400
 RESERVE = re.compile(r"\breserve (?:account|acct|fund|amount|balance)|\bcash reserve", re.I)
 IN_RESERVE = re.compile(r"(?:beginning of period|ending) reserve account balance\s*\(\d+\)\s*([\d,]+\.\d\d)", re.I)
+ACCOUNT = {k: re.compile(words + r"\s*\|\s*\$?([\d,]+\.\d\d)", re.I) for k, words in (
+    ("begins", "beginning yield supplement account balance"), ("ends", "ending yield supplement account balance"), ("put in", "yield supplement deposit"),
+    ("given back", "release of yield supplement account balance to seller"))}
+GIVEN = re.compile(r"capital contribution of \$([\d,]+(?:\.\d\d)?) was made by [^|\n]{3,80}? to [^|\n]{3,120}? on ([A-Z][a-z]+ \d{1,2}, \d{4})")
+FEE_GIVEN_UP = re.compile(r"servicing fee has been reduced by the amount of a capital contribution", re.I)
 RESERVE_ROWS = 9                                       # Hyundai names the account in a heading and not in the rows under it
 
 
@@ -301,6 +317,106 @@ def reserve(rows: list[str], pool: float) -> float | None:
     return best if best is not None and (seen[best] > 1 or best in called) else None
 
 
+# --------------------------------------------------------------------------------- the supplement account
+def supplement(reports: list[str]) -> list[float]:
+    """What the account paid toward each month's bonds, less what went back to the lender at the end. A month's
+    report is the one that begins with the balance the month before ended with, whatever date it carries."""
+    months = {}
+    for text in reports:
+        got = {k: rx.search(text) for k, rx in ACCOUNT.items()}
+        if all(got.values()):
+            line = {k: float(m.group(1).replace(",", "")) for k, m in got.items()}
+            months[line["begins"]] = line
+    out, balance = [], max(months, default=None)
+    while line := months.pop(balance, None):
+        out.append(round(line["put in"] - line["given back"], 2))
+        balance = line["ends"]
+    return out
+
+
+# -------------------------------------------------------------------------------- cash from the lender itself
+def contributions(t: pd.DataFrame) -> list[dict]:
+    """What the lender or its affiliate put into the trust, from the notes under its reports: each payment once, in
+    the first month whose report shows it. A fee that was given up comes without an amount, because the reports go on
+    printing the first month's."""
+    out, seen = [], set()
+    for (period, accession), part in sorted(t.groupby(["period", "accession"]), key=lambda g: (g[0][0], g[1].filed.iloc[0])):
+        text, n = "\n".join(part.text), period.year * 12 + period.month - 1
+        found = [("fee", None, None)] if FEE_GIVEN_UP.search(text) else []
+        found += [("cash", float(m.group(1).replace(",", "")), dt.datetime.strptime(m.group(2), "%B %d, %Y").date()) for m in GIVEN.finditer(text)]
+        for what, amount, day in found:
+            key = (what, amount, day or n)
+            if key not in seen:
+                seen.add(key)
+                out.append({"period": n, "what": what, "amount": amount, "paid_on": day, "accession": accession})
+    return out
+
+
+# ----------------------------------------------------------------------------- what is owed in a later month
+WHOLE = (re.compile(r"end of period notes? balance", re.I), re.compile(r"note balance \(sum", re.I))          # lines that end with every class together
+TOGETHER = re.compile(r"aggregate note balance after all distributions\s*(?:\{[^}]*\})?[\s|]*\(\d+\)[\s|]*\$?([\d,]+\.\d\d)", re.I)
+ON_DAY = re.compile(r"^note balance @ (\d\d)/(\d\d)/(\d\d)\s*\|", re.I)
+AFTER = re.compile(rf"class\s+{CLASS}\s+note balance after class\s+\S+\s+monthly principal payment[\s|]*\(\d+\)[\s|]*\$?([\d,]+\.\d\d)", re.I)
+ANY_AMOUNT = re.compile(r"^\$?\s*\(?(\d{1,3}(?:,\d{3})+(?:\.\d\d)?|\d+\.\d\d|0)\)?$")
+NOTHING = re.compile(r"^\$?\s*[-\u2013\u2014]$")
+
+
+def still_owed(rows: list[str], sold: dict[str, float]) -> float | None:
+    """What all the classes together are owed after a month's payment, or None if the report can't be read. A deal
+    pays from the top class down, so the one being paid can owe any part of what it was sold for, and every class
+    below it has to owe all of it. When nothing is left out of the paying class either, the report has to say that
+    the ones above it are gone."""
+    total, best = sum(sold.values()), [float(m.group(1).replace(",", "")) for m in TOGETHER.finditer(" ".join(rows))]
+    number = lambda c: 0.0 if NOTHING.match(c) else float(m.group(1).replace(",", "")) if (m := ANY_AMOUNT.match(c)) else None
+    days = {}
+    for line in rows:
+        cells = cells_of(re.sub(r"^\(\d+\)\s*\|\s*", "", line.strip()))
+        got = [x for c in cells[1:] if (x := number(c)) is not None]
+        if got and any(rx.search(line) for rx in WHOLE):
+            best.append(got[-1])
+        if got and (m := ON_DAY.match(line.strip())):
+            days.setdefault((m.group(3), m.group(1), m.group(2)), []).append(got[-1])
+    if days:
+        best.append(max(days[max(days)]))
+    if best:
+        return max(best) if 0 <= max(best) <= total + 1 else None
+    found = {name(m.group(1)): float(m.group(2).replace(",", "")) for m in AFTER.finditer(" ".join(rows))}
+    for cls, original, cells in labeled(rows):
+        if cls not in sold or cls in found or original:
+            continue
+        got = [x for c in cells if c and (x := number(c)) is not None]
+        shares = [c for c in cells if re.fullmatch(r"[01]\.\d{5,8}", c)]
+        by_factor = [x for x in got if any(abs(x / sold[cls] - float(f)) <= 0.51 / 10 ** len(f[2:]) for f in shares[-1:])]
+        about = [float(c[:-1]) / 100 for c in cells if re.fullmatch(r"[\d.]+%", c)]
+        less = [z for i, (x, y) in enumerate(zip(got, got[1:])) for z in dict.fromkeys(got[i + 2:i + 3] + got[-1:])          # began with, paid, left
+                if 0.01 * sold[cls] < x <= sold[cls] + 1 and abs(x - y - z) < 0.011 and all(abs(z / sold[cls] - a) < 0.0006 for a in about)]
+        if by_factor or less:
+            found[cls] = (by_factor or less)[-1]
+    steps: dict[str, list[str]] = {}                       # A-2a and A-2b are paid side by side
+    for cls in sorted(sold, key=order):
+        steps.setdefault(cls[:3], []).append(cls)
+    steps = list(steps.values())
+    paying = next((i for i, step in enumerate(steps) if any(found.get(c, 0.0) > 0 for c in step)), None)
+    if paying is None or any(c not in found for c in steps[paying]) or any(abs(found.get(c, -1.0) - sold[c]) > 1 for step in steps[paying + 1:] for c in step):
+        return None
+    untouched = all(abs(found[c] - sold[c]) <= 1 for c in steps[paying])
+    if untouched and any(c not in found for step in steps[:paying] for c in step):
+        return None
+    return sum(found[c] for step in steps[paying:] for c in step)
+
+
+def owed_by_month(t: pd.DataFrame, sold: dict[str, float], first: int) -> dict[int, float]:
+    """Every month's balance of all the classes together, from the last filing for the month that can be read."""
+    out = {}
+    for period, part in t.groupby("period"):
+        for _, report in sorted(part.groupby("accession"), key=lambda g: g[1].filed.iloc[0], reverse=True):
+            owed = still_owed("\n".join(report.text).split("\n"), sold)
+            if owed is not None:
+                out[period.year * 12 + period.month - 1 - first + 1] = owed
+                break
+    return dict(sorted(out.items()))
+
+
 # ------------------------------------------------------------------------------------------------ a deal
 def dated(t: pd.DataFrame) -> pd.Series:
     """The month each report covers. One that doesn't say covers the month before it was filed."""
@@ -350,15 +466,33 @@ def one(deal: str, pool: float) -> tuple[list[dict], str]:
     return [], why
 
 
-def build(pools: dict[str, float], out: Path | None = None) -> tuple[pd.DataFrame, dict[str, str]]:
-    rows, reasons = [], {}
-    for deal, pool in sorted(pools.items()):
-        if not (D.REPORTS / f"{deal}.parquet").exists():
-            continue
-        got, why = one(deal, pool)
-        rows += got
-        if why:
-            reasons[deal] = why
-    t = pd.DataFrame(rows)
-    t.to_parquet(out or OUT, index=False)
-    return t, reasons
+def everything(job: tuple) -> dict:
+    """One deal's classes, the cash that came from elsewhere, and what its bonds were owed month by month."""
+    deal, pool, first, fee = job
+    rows, why = one(deal, pool)
+    t = pq.read_table(D.REPORTS / f"{deal}.parquet").to_pandas()
+    t["period"] = dated(t)
+    line = {"deal": deal, "paid_on": None, "accession": ""}
+    paid_in = [line | {"month": i + 1, "source": "account", "what": "cash", "amount": x} for i, x in enumerate(supplement(["\n".join(g.text) for _, g in t.groupby("accession")]))]
+    for given in contributions(t):
+        if given["amount"] is None:                        # a month's fee on the balance the month began with
+            began = pq.read_table(DEAL_MONTHS / f"{deal}.parquet", columns=["period", "pool_start"]).to_pandas().set_index("period").pool_start
+            given["amount"] = round(float(began[given["period"]]) * fee / 12, 2)
+        paid_in.append(line | {"source": "lender", "month": given.pop("period") - first + 1} | given)
+    owed = owed_by_month(t, {r["class"]: r["original"] for r in rows}, first) if rows else {}
+    return {"rows": rows, "why": why, "paid_in": paid_in, "owed": [{"deal": deal, "month": m, "owed": x} for m, x in owed.items()]}
+
+
+def build(deals: pd.DataFrame, out: Path = OUT, workers: int = 3) -> tuple[pd.DataFrame, dict[str, str]]:
+    work = [(r.deal, r.pool, int(r.first_period), r.servicing_fee) for r in deals.sort_values("deal").itertuples() if (D.REPORTS / f"{r.deal}.parquet").exists()]
+    if workers > 1:
+        with ProcessPoolExecutor(workers) as pool:
+            got = list(pool.map(everything, work, chunksize=4))
+    else:
+        got = [everything(job) for job in work]
+    out.parent.mkdir(parents=True, exist_ok=True)
+    t = pd.DataFrame([r for g in got for r in g["rows"]])
+    t.to_parquet(out, index=False)
+    pd.DataFrame([r for g in got for r in g["paid_in"]], columns=["deal", "month", "source", "what", "amount", "paid_on", "accession"]).to_parquet(out.with_name(PAID_IN.name), index=False)
+    pd.DataFrame([r for g in got for r in g["owed"]], columns=["deal", "month", "owed"]).to_parquet(out.with_name(OWED.name), index=False)
+    return t, {job[0]: g["why"] for job, g in zip(work, got) if g["why"]}

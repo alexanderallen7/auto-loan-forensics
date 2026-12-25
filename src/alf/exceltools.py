@@ -156,14 +156,14 @@ def _twin(book: X.Book, name: str) -> list[dict]:
     r, classes = book.rates[name], book.bonds.get(name)
     out = []
     for s in M.SCENARIOS:
-        got = M.cash(r, s)
+        got = M.cash(r, s, classes)
         paid = M.pay(got, classes) if classes is not None else None
         total = 0.0 if classes is None else float(classes.original.sum())
         end = 0.0 if paid is None else paid["paid"][-1]
         rows = [got["charged_off"].sum(), got["recovered"].sum(), got["net_loss"].sum(), got["net_loss"].sum() / r.pool, got["interest"].sum(), got["fee"].sum(), got["cash"].sum()]
         rows += [None] * 4 if paid is None else [paid["interest"].sum(), min(total, end), paid["left_over"].sum(), max(0.0, total - end)]
         low = M.break_even(r, classes, s)[0] if classes is not None else np.array([])
-        out.append({"rows": rows + [int((got["opening"] > 0).sum())], "owed": [] if paid is None else paid["owed"][-1].tolist(), "break_even": low.tolist()})
+        out.append({"rows": rows + [int((got["opening"] > 0).sum()), got["called"].sum()], "owed": [] if paid is None else paid["owed"][-1].tolist(), "break_even": low.tolist()})
     return out
 
 
@@ -203,7 +203,7 @@ def compare(wb, name: str, want: list[dict]) -> dict:
     for k, s in enumerate(M.SCENARIOS):
         deal.Range("C6").Value = s.name
         if k == 0:                                           # these two show all three scenarios at once
-            for i, row in enumerate(results.Range("C13:E24").Value2):
+            for i, row in enumerate(results.Range("C13:E25").Value2):
                 for j, theirs in enumerate(row):
                     if want[j]["rows"][i] is not None:
                         match(f"{M.SCENARIOS[j].name}, Scenarios row {13 + i}", theirs, want[j]["rows"][i], 1e-6 if i == 3 else 0.5, "dollars")
