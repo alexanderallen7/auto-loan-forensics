@@ -103,6 +103,12 @@ def test_loss_charts_show_hundredths_of_a_percent(written):
     assert len(losses) == 3 and all('formatCode="0.00%"' in c and 'formatCode="0%"' not in c for c in losses)
 
 
+def test_a_month_with_no_planned_loss_says_so(written):
+    """A published curve is level before the first losses and after the last, and falls where late recoveries outrun the charge-offs, as CarMax's do at the end."""
+    flags = [written["Plan vs actual"][f"{column}{X.PLAN_ROW + 40}"].value for column in "IN"]
+    assert all('"No loss planned"' in f and "yet" not in f for f in flags)
+
+
 def test_the_notes_under_the_bonds_fit_beside_the_table_to_their_right(tmp_path):
     """They run across empty cells and would be cut off at column M, where the loss levels start."""
     from alf.results import Results
