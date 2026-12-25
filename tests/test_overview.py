@@ -54,14 +54,16 @@ def test_how_much_of_a_charged_off_balance_came_back():
 
 
 def test_loans_bought_back_while_late_are_added_up_for_each_deal(tmp_path, monkeypatch):
-    """Two rate bands and three months. Month zero is the cutoff, before anything can be bought. Under 30 loans, only the money is given."""
+    """Two rate bands and three months. Month zero is the cutoff, before anything can be bought. Under 30 loans, neither the count nor the money is given."""
     monkeypatch.setattr(overview.cubes, "OUT", tmp_path)
     (tmp_path / "cash_rate_score").mkdir()
     rows = [(0, 0, 0, 0), (4, 500_000_00, 25, 40_00), (5, 300_000_00, 15, 10_00)]
     pd.DataFrame(rows, columns=["month", "bought_late", "bought_late_loans", "sold_first"]).to_parquet(tmp_path / "cash_rate_score" / "s-2022-1.parquet")
     assert overview.set_aside("s-2022-1") == {"late": 800_000.0, "late_loans": 40, "sold_first": 50.0}
     pd.DataFrame(rows[:2], columns=["month", "bought_late", "bought_late_loans", "sold_first"]).to_parquet(tmp_path / "cash_rate_score" / "s-2022-2.parquet")
-    assert overview.set_aside("s-2022-2") == {"late": 500_000.0, "late_loans": None, "sold_first": 40.0}
+    assert overview.set_aside("s-2022-2") == {"late": None, "late_loans": None, "sold_first": 40.0}               # too few loans to show what they cost
+    pd.DataFrame([(1, 0, 0, 0)], columns=["month", "bought_late", "bought_late_loans", "sold_first"]).to_parquet(tmp_path / "cash_rate_score" / "s-2022-3.parquet")
+    assert overview.set_aside("s-2022-3") == {"late": 0.0, "late_loans": None, "sold_first": 0.0}
 
 
 def test_a_loan_is_counted_once_however_many_deals_it_was_in(deals, tmp_path):

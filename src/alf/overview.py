@@ -54,8 +54,9 @@ def set_aside(deal: str) -> dict:
     many loans that was, and principal booked in the month a loan was charged off, which is mostly the sale of the car."""
     t = pq.read_table(cubes.OUT / "cash_rate_score" / f"{deal}.parquet", columns=["month", "bought_late", "bought_late_loans", "sold_first"]).to_pandas()
     t = t[t.month > 0]
-    loans = int(t.bought_late_loans.sum())
-    return {"late": float(t.bought_late.sum()) / 100, "late_loans": loans if loans >= config.MIN_GROUP else None, "sold_first": float(t.sold_first.sum()) / 100}
+    loans, paid = int(t.bought_late_loans.sum()), float(t.bought_late.sum()) / 100
+    enough = loans >= config.MIN_GROUP                                     # fewer are left blank, and so is what they cost
+    return {"late": paid if enough or not loans else None, "late_loans": loans if enough else None, "sold_first": float(t.sold_first.sum()) / 100}
 
 
 def came_back(charged_off: float, recovered: float, sold_first: float) -> float | None:
