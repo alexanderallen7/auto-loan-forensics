@@ -61,3 +61,31 @@ def test_the_comparison_with_the_reports_skips_deals_that_give_none(tmp_path):
     row = lambda ours, theirs, passes: {"charge_offs_ours": ours, "charge_offs_theirs": theirs, "charge_offs_pass": passes, "net_loss_ours": ours, "net_loss_theirs": theirs, "net_loss_pass": passes}
     X.reports(res, [row(101e6, 100e6, True), row(300e6, 300e6, True), row(5e6, None, None)])
     assert res.value("crosscheck.charge_offs.deals") == 2 and res.text("crosscheck.charge_offs.ours") == "$401.0 million" and res.value("crosscheck.net_loss.middle_gap") == pytest.approx(0.005)
+
+
+def test_interest_everything_collected_and_missing_money_are_added_up(tmp_path):
+    res = Results(tmp_path / "r.json")
+    row = lambda kind, ours, theirs, missing: {"charge_offs_ours": 1.0, "charge_offs_theirs": 1.0, "charge_offs_pass": True, "net_loss_ours": 1.0, "net_loss_theirs": 1.0, "net_loss_pass": True,
+                                               "came_in": kind, "came_in_ours": ours, "came_in_theirs": theirs, "money_missing": missing, "pool": 500e6}
+    X.reports(res, [row("interest", 101e6, 100e6, 0.001), row("interest", 303e6, 300e6, 0.0), row("collected", 95e6, 100e6, 0.002), row(None, 0.0, 0.0, 0.0)])
+    assert [res.text(f"crosscheck.interest.{k}") for k in ("ours", "theirs", "deals", "gap")] == ["$404.0 million", "$400.0 million", "2", "1.0%"]
+    assert res.text("crosscheck.collected.deals") == "1" and res.value("crosscheck.collected.gap") == pytest.approx(0.05)
+    assert res.value("crosscheck.missing.share") == pytest.approx(0.00075) and res.text("crosscheck.missing.worst") == "0.20%"
+
+
+def test_a_lender_that_stops_counting_days_once_the_car_is_back_is_found(tmp_path, monkeypatch):
+    """Lender A's loans show no days late after the car is taken back. Lender B's go on counting."""
+    monkeypatch.setattr(X.R, "MONTHS", tmp_path), monkeypatch.setattr(X.config, "MIN_GROUP", 2)
+    back, not_back = 1, 0
+    month = lambda deal, rows: pd.DataFrame(rows, columns=["balance", "days_late", "flags"]).assign(loan=range(len(rows)), month=1).to_parquet(tmp_path / f"{deal}.parquet")
+    month("a-1", [(900_00, 0, not_back), (60_00, 75, not_back), (20_00, 0, back), (10_00, -1, back), (0, 0, back)])
+    month("b-1", [(900_00, 0, not_back), (60_00, 75, not_back), (30_00, 95, back | 2), (10_00, 0, back)])
+    month("c-1", [(900_00, 0, not_back), (50_00, 0, back)])                                                          # one loan is too few to show
+    month("d-1", [(900_000, 0, not_back), (600_000, 75, not_back), (300, 0, back), (300, 0, back)])                  # nothing to speak of
+    deals = pd.DataFrame({"deal": ["a-1", "b-1", "c-1", "d-1"], "lender": ["a", "b", "c", "d"], "lender_name": ["Lender A", "Lender B", "Lender C", "Lender D"]})
+    res = Results(tmp_path / "r.json")
+    t = X.taken_back(res, deals).set_index("lender")
+    assert t.loc["a", "uncounted"] == pytest.approx(30 / 990) and t.loc["a", "late_60"] == pytest.approx(60 / 990) and t.loc["a", "stops"]
+    assert t.loc["b", "late_60"] == pytest.approx(90 / 1000) and not t.loc[["b", "c", "d"], "stops"].any()
+    assert res.value("crosscheck.taken_back.lenders") == 1 and (res.value("crosscheck.taken_back.names"), res.text("crosscheck.taken_back.names")) == ("a", "Lender A")
+    assert res.text("crosscheck.taken_back.a.uncounted") == "3.03%" and "crosscheck.taken_back.b.uncounted" not in res.entries and res.text("crosscheck.taken_back.most.name") == "Lender A"

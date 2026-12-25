@@ -34,7 +34,7 @@
     </figure>
     <figure>
       <p class="figure-title">Balance 60 or more days late</p>
-      <p class="figure-sub">Share of the balance still open at each month end.</p>
+      <p class="figure-sub" id="s-late" data-stops="{{ v('crosscheck.taken_back.names') }}">Share of the balance still open at each month end.<span hidden> This lender stops counting the days once a car has been taken back, so those loans are left out.</span></p>
       <div class="chart" id="c-late"></div>
       <p class="source">Source: loan files (Exhibit 102) on SEC EDGAR.</p>
     </figure>

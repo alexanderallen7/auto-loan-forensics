@@ -23,6 +23,7 @@
     const counted = d.hundred.paying.length - 1;                                  // months whose loans were counted, one by one, in the full study
     $("#d-behind").textContent = counted < d.months.age.length ? ` Counted through month ${d.months.age[counted - 1]}, when the whole loan history was last read.` : "";
     A.responsive("#c-went", () => D.wentChart("#c-went", d));
+    $("#s-late span").hidden = !$("#s-late").dataset.stops.split(",").includes(d.lender);
     A.responsive("#c-late", () => D.lateChart("#c-late", d));
     $("#d-rates").hidden = !d.bands;
     if (d.bands) A.json("data/picker.json").then((menu) => { A.boxes("#d-boxes", d.bands); A.responsive("#c-bands", () => A.wedge("#c-bands", d.bands, menu.bands, { label: `Interest charged and return after losses in ${d.name}` })); });

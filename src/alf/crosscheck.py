@@ -15,13 +15,14 @@ import numpy as np
 import pandas as pd
 import pyarrow.parquet as pq
 
-from . import cubes
+from . import config, cubes
 from .groups import SCORE_NAMES, SCORE_OK
 from .ingest import loans as L
 from .ingest import outside
 from .ingest import rules as R
 from .results import Results, fmt_big, fmt_int, fmt_pct, fmt_points
 
+STOPS, MATTERS = 0.9, 0.01                         # of the balance on cars taken back, shown with no days late; and beside what is shown as late
 PRIME = SCORE_NAMES.index("660 to 699")             # their line between subprime and prime is 660, and so is an edge of the bands here
 GROUPS = {"All": "all", "Prime": "prime", "Subprime": "subprime"}
 
@@ -92,9 +93,47 @@ def reports(res: Results, checks: list[dict]) -> None:
         add("ours", float(g[f"{key}_ours"].sum()), fmt_big(g[f"{key}_ours"].sum()), f"{words} in the loan files, deals checked")
         add("theirs", float(g[f"{key}_theirs"].sum()), fmt_big(g[f"{key}_theirs"].sum()), f"{words} in the monthly reports, same deals and months")
         add("deals", len(g), fmt_int(len(g)), f"deals whose {words} could be checked")
+    if "came_in" not in t:
+        return
+    add = lambda name, value, text, note: res.add(f"crosscheck.{name}", value, text, "crosscheck.reports", note)
+    for kind, words in (("interest", "interest collected"), ("collected", "everything collected, on deals whose reports print no line for interest")):
+        g = t[(t.came_in == kind) & (t.came_in_theirs > 0)]
+        ours, theirs = float(g.came_in_ours.sum()), float(g.came_in_theirs.sum())
+        add(f"{kind}.ours", ours, fmt_big(ours), f"{words}, loan files"), add(f"{kind}.theirs", theirs, fmt_big(theirs), f"{words}, monthly reports, same months")
+        add(f"{kind}.deals", len(g), fmt_int(len(g)), f"deals compared on {words}")
+        add(f"{kind}.gap", abs(ours / theirs - 1), fmt_pct(abs(ours / theirs - 1), 1), f"difference in {words}, share of the reports' total")
+    share = float((t.money_missing * t.pool).sum() / t.pool.sum())
+    add("missing.share", share, fmt_pct(share, 3), "loan balances with no payment, loss or buyback to show for them, share of every pool")
+    add("missing.worst", float(t.money_missing.max()), fmt_pct(t.money_missing.max(), 2), "the same on the deal where it is largest, share of its pool")
+
+
+def taken_back(res: Results, deals: pd.DataFrame) -> pd.DataFrame:
+    """Loans that still show a balance after the car has been taken back. Some lenders go on counting the days they
+    are late. Others stop, in the loan files and in the monthly reports, so their share of late loans reads low."""
+    con = duckdb.connect(config={"threads": 4, "memory_limit": "2GB"})
+    t = con.execute("""select parse_filename(filename, true) deal, sum(balance)::double balance, sum(case when days_late >= 60 then balance else 0 end)::double late,
+                              sum(case when flags & 1 = 1 then balance else 0 end)::double back, sum(case when flags & 1 = 1 and days_late < 1 then balance else 0 end)::double uncounted,
+                              count(distinct case when flags & 1 = 1 and days_late < 1 then loan end) loans
+                       from read_parquet(?, filename=true) where balance > 0 group by 1""", [[str(R.MONTHS / f"{d}.parquet").replace("\\", "/") for d in deals.deal]]).df()
+    t = t.merge(deals[["deal", "lender", "lender_name"]], on="deal").groupby(["lender", "lender_name"], as_index=False)[["balance", "late", "back", "uncounted", "loans"]].sum()
+    t = t.assign(stops=(t.loans >= config.MIN_GROUP) & (t.uncounted > STOPS * t.back) & (t.uncounted > MATTERS * t.late), late_60=t.late / t.balance, uncounted=t.uncounted / t.balance)
+    add = lambda key, value, text, note: res.add(f"crosscheck.taken_back.{key}", value, text, "crosscheck.taken_back", note)
+    some = t[t.stops].sort_values("lender_name")
+    names = list(some.lender_name)
+    add("lenders", len(some), fmt_int(len(some)), "lenders whose loans show no days late once the car has been taken back")
+    add("names", ",".join(some.lender), " and ".join([", ".join(names[:-1]), names[-1]] if len(names) > 1 else names), "those lenders")
+    for r in some.itertuples():
+        add(f"{r.lender}.uncounted", r.uncounted, fmt_pct(r.uncounted, 2), f"{r.lender_name}: balance of loans whose car has been taken back and that show no days late, share of balances over all months")
+        add(f"{r.lender}.late_60", r.late_60, fmt_pct(r.late_60, 2), f"{r.lender_name}: balance shown 60 or more days late, share of balances over all months")
+    if len(some):
+        most = some.loc[(some.uncounted / some.late_60).idxmax()]
+        add("most.name", most.lender_name, most.lender_name, "the lender where those loans are largest beside the ones shown as late")
+        add("most.uncounted", most.uncounted, fmt_pct(most.uncounted, 2), "the same balance at that lender"), add("most.late_60", most.late_60, fmt_pct(most.late_60, 2), "what that lender shows 60 or more days late")
+    return t
 
 
 def run(res: Results, deals: pd.DataFrame, checks: list[dict]) -> pd.DataFrame:
     res.drop_prefix("crosscheck.")
     reports(res, checks)
+    taken_back(res, deals)
     return loantape(res, list(deals.deal))
