@@ -15,13 +15,15 @@ the same credit group went on to lose from the same age, per dollar lost by then
 from __future__ import annotations
 
 import datetime as dt
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
 import pandas as pd
 import pyarrow.parquet as pq
 
 from . import config, cubes, foresight, pricing
+from .ingest import deal_months as D
+from .ingest import loans as L
 from .ingest.deal_months import period_of
 from .results import Results, fmt_int, fmt_num, fmt_pct, fmt_points, fmt_signed
 
@@ -89,24 +91,39 @@ class History:
     first_period: np.ndarray                        # the period of month 1
     first_months: np.ndarray
     book: dict[str, foresight.Deal]
-    late: pd.DataFrame                              # deal (position), month, band, bucket, balance
-    off: np.ndarray                                 # deal x month: charge-offs, dollars. Month 0 is the cutoff
-    starts: State                                   # every third month of every deal
-    start_deal: np.ndarray
-    start_month: np.ndarray
-    lost: np.ndarray                                # aligned with starts.balance, by stretch
-    back: np.ndarray
-    late_back: np.ndarray                           # by start and stretch
+    # The rest comes from the loan files, and the weekly job does without it.
+    late: pd.DataFrame | None = None                # deal (position), month, band, bucket, balance
+    off: np.ndarray | None = None                   # deal x month: charge-offs, dollars. Month 0 is the cutoff
+    scale: np.ndarray | None = None                 # deal x month: recoveries in the reports over those in the loan files, as far as that month
+    starts: State | None = None                     # every third month of every deal
+    start_deal: np.ndarray | None = None
+    start_month: np.ndarray | None = None
+    lost: np.ndarray | None = None                  # aligned with starts.balance, by stretch. Recoveries here are the loan files' own
+    back: np.ndarray | None = None
+    late_lost: np.ndarray | None = None             # by start and stretch, on loans written off before the start
+    late_back: np.ndarray | None = None
+
+
+def both_out(deal: str, d: foresight.Deal, first_period: int, first_months: int) -> np.ndarray:
+    """The day each month's report and its loan file were both public."""
+    t = pq.read_table(L.FILES / f"{deal}.parquet", columns=["period", "filed", "role"]).to_pandas()
+    filed = t[t.role == "month"].groupby("period").filed.max()
+    files = np.array([filed.get(first_period + age - first_months, dt.date.min) for age in d.age], "datetime64[D]")
+    return np.maximum.accumulate(np.maximum(d.filed, files))
 
 
 def load(deals: pd.DataFrame) -> History:
     deals = deals[deals.credit_group.notna()].sort_values("deal").reset_index(drop=True)
-    late, ahead = [], []
+    late, ahead, scale = [], [], []
     for i, r in enumerate(deals.itertuples()):
         a = pq.read_table(cubes.OUT / "late" / f"{r.deal}.parquet").to_pandas()
         b = pq.read_table(cubes.OUT / "ahead" / f"{r.deal}.parquet").to_pandas()
-        b["recovery"] = b.recovery * (r.recovery_scale if pd.notna(r.recovery_scale) else 1.0)
         late.append(a.assign(deal=i)), ahead.append(b.assign(deal=i))
+        ours = a[a.month > 0].groupby("month").recovery.sum() / 100
+        told = pq.read_table(D.DEAL_MONTHS / f"{r.deal}.parquet", columns=["period", "recovered"]).to_pandas()
+        told = told.assign(month=told.period - r.first_period + 1).set_index("month").recovered
+        shared = [m for m in ours.index if m in told.index]
+        scale.append(pd.Series(D.running_scale([told[m] for m in shared], [ours[m] for m in shared]), shared, float))
     late, ahead = pd.concat(late, ignore_index=True), pd.concat(ahead, ignore_index=True)
     off = np.zeros((len(deals), int(late.month.max()) + 1))
     np.add.at(off, (late.deal.to_numpy(), late.month.to_numpy(int)), late.chargeoff.to_numpy(float) / 100)
@@ -114,20 +131,24 @@ def load(deals: pd.DataFrame) -> History:
     late = pd.DataFrame({"deal": late.deal, "month": late.month.astype(int), "band": late.score_band.astype(int) + 1, "bucket": late.bucket.astype(int),
                          "loans": late.loans, "balance": late.balance / 100}).reset_index(drop=True)
     group = np.array([GROUPS.index(g) for g in deals.credit_group])
+    told = foresight.load(deals)
+    book = {r.deal: replace(told[r.deal], filed=both_out(r.deal, told[r.deal], r.first_period, r.first_months)) for r in deals.itertuples() if r.deal in told}
     h = History(list(deals.deal), deals.lender.to_numpy(str), group, deals["pool"].to_numpy(float), deals.first_period.to_numpy(int), deals.first_months.to_numpy(int),
-                foresight.load(deals), late, off, None, None, None, None, None, None)
+                book, late, off, np.array([s.reindex(range(off.shape[1])).ffill().fillna(1.0) for s in scale]))
     at_start = late[late.month % cubes.EVERY == 0]
     keys = at_start[["deal", "month"]].drop_duplicates().reset_index(drop=True)
     h.start_deal, h.start_month = keys.deal.to_numpy(), keys.month.to_numpy()
     h.starts = state(h, h.start_deal, h.start_month)
     place = {k: i for i, k in enumerate(zip(h.starts.row, h.starts.band, h.starts.bucket))}
     row = {k: i for i, k in enumerate(zip(h.start_deal, h.start_month))}
-    h.lost, h.back, h.late_back = np.zeros((len(h.starts.row), PARTS)), np.zeros((len(h.starts.row), PARTS)), np.zeros((len(keys), PARTS))
+    h.lost, h.back = np.zeros((len(h.starts.row), PARTS)), np.zeros((len(h.starts.row), PARTS))
+    h.late_lost, h.late_back = np.zeros((len(keys), PARTS)), np.zeros((len(keys), PARTS))
     ahead = ahead[ahead.stretch < PARTS]
     for d, m, band, bucket, j, lost, back in zip(ahead.deal, ahead.start, ahead.score_band, ahead.bucket, ahead.stretch, ahead.chargeoff, ahead.recovery):
         r = row[d, m]
         if bucket < 0:
-            h.late_back[r, j] += (back - lost) / 100              # a returned loan's charge-off, taken back
+            h.late_lost[r, j] += lost / 100                       # a returned loan's charge-off, taken back
+            h.late_back[r, j] += back / 100
         else:
             i = place[r, band + 1, bucket]
             h.lost[i, j] += lost / 100
@@ -148,21 +169,36 @@ def state(h: History, deal: np.ndarray, month: np.ndarray) -> State:
     return State(got.row.to_numpy(), got.band.to_numpy(), got.bucket.to_numpy(), got.balance.to_numpy(float), h.group[deal], stage_of(age_at(h, deal, month)), written)
 
 
-def last_public(day: dt.date) -> int:
-    """The last month whose reports are out: they are filed in the middle of the next month."""
+def due(day: dt.date) -> int:
+    """The last month whose reports should be out by a day: they are filed in the middle of the next month."""
     return period_of(day) - (1 if day.day >= 21 else 2)
 
 
-def fit(h: History, period: int, window: int) -> Table:
-    """The table, from every start month whose stretch had ended by `period`."""
-    s = h.starts
+def last_public(h: History, day: dt.date) -> np.ndarray:
+    """For each deal, the last month that had been filed by a day. A deal that had ended by then loses nothing more, so every month due counts."""
+    out = np.zeros(len(h.names), int)
+    for i, name in enumerate(h.names):
+        if (d := h.book.get(name)) is not None and (age := d.seen(day)) > 0:
+            out[i] = due(day) if d.ended and age >= d.last else h.first_period[i] + age - h.first_months[i]
+    return out
+
+
+def scales(h: History, day: dt.date) -> np.ndarray:
+    """For each deal, the recoveries its reports had shown by a day over those its loan files show to the same month."""
+    month = np.clip(last_public(h, day) - h.first_period + 1, 0, h.scale.shape[1] - 1)
+    return h.scale[np.arange(len(h.names)), month]
+
+
+def fit(h: History, day: dt.date, window: int) -> Table:
+    """The table, from every start month whose stretch had ended, and been filed, by a day."""
+    s, scale = h.starts, scales(h, day)[h.start_deal][:, None]
     begin = (h.first_period[h.start_deal] + h.start_month - 1)[:, None]
-    ok = (begin + ENDS[1:] <= period) & (begin + ENDS[1:] > period - window)
+    ok = (begin + ENDS[1:] <= last_public(h, day)[h.start_deal][:, None]) & (begin + ENDS[1:] > due(day) - window)
     use = ok[s.row]
     shape = (len(GROUPS), BANDS, BUCKETS, STAGES)
     cell = np.ravel_multi_index((s.group[s.row], s.band, s.bucket, s.stage[s.row]), shape)
     add = lambda x: np.stack([np.bincount(cell, x[:, j] * use[:, j], minlength=np.prod(shape)) for j in range(PARTS)], axis=1).reshape(*shape, PARTS)
-    held, lost, back = add(np.repeat(s.balance[:, None], PARTS, axis=1)), add(h.lost), add(h.back)
+    held, lost, back = add(np.repeat(s.balance[:, None], PARTS, axis=1)), add(h.lost), add(h.back * scale[s.row])
     rates = []
     for x in (lost, back):
         with np.errstate(invalid="ignore", divide="ignore"):
@@ -172,16 +208,10 @@ def fit(h: History, period: int, window: int) -> Table:
             rates.append((x + PULL * everyone[None]) / (held + PULL))
     place = np.ravel_multi_index((s.group, s.stage), (len(GROUPS), STAGES))
     total = lambda x: np.stack([np.bincount(place, x[:, j] * ok[:, j], minlength=len(GROUPS) * STAGES) for j in range(PARTS)], axis=1).reshape(len(GROUPS), STAGES, PARTS)
-    base, got = total(np.repeat(s.written[:, None], PARTS, axis=1)), total(h.late_back)
+    base, got = total(np.repeat(s.written[:, None], PARTS, axis=1)), total(h.late_back * scale - h.late_lost)
     with np.errstate(invalid="ignore", divide="ignore"):
         late_back = np.where(base > 0, got / base, 0.0)
     return Table(rates[0], rates[1], late_back, held)
-
-
-def covered(h: History, period: int) -> int:
-    """How many months ahead the table can speak for: the longest stretch some start month has completed."""
-    begin = h.first_period[h.start_deal] + h.start_month - 1
-    return int(max((e for e in ENDS[1:] if (begin + e <= period).any()), default=0))
 
 
 # ------------------------------------------------------------------------------- forecasts on a day
@@ -213,10 +243,10 @@ def on(h: History, day: dt.date) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def lately(h: History, period: int, deal: np.ndarray, month: np.ndarray) -> np.ndarray:
+def lately(h: History, day: dt.date, deal: np.ndarray, month: np.ndarray) -> np.ndarray:
     """Which start months the lender's ratio covers: their next 12 months were public, and ended within the last two years."""
     begin = h.first_period[deal] + month - 1
-    return (begin + YEAR <= period) & (begin + YEAR > period - 2 * YEAR)
+    return (begin + YEAR <= last_public(h, day)[deal]) & (begin + YEAR > due(day) - 2 * YEAR)
 
 
 def year_before(month: np.ndarray) -> np.ndarray:
@@ -245,10 +275,9 @@ def ratios(h: History, now: pd.DataFrame, ds: np.ndarray, ms: np.ndarray, hoped:
 
 def paths(h: History, day: dt.date, window: int, now: pd.DataFrame) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """For each deal in `now`: the table's losses ahead, and the lender's and the deal's ratio to the table."""
-    period = last_public(day)
-    t = fit(h, period, window)
+    t = fit(h, day, window)
     deal, month = now.deal.to_numpy(), now.month.to_numpy()
-    some, then = lately(h, period, h.start_deal, h.start_month), year_before(month)
+    some, then = lately(h, day, h.start_deal, h.start_month), year_before(month)
     ds, ms = h.start_deal[some], h.start_month[some]
     hoped = at(expected(t, state(h, ds, ms)), YEAR)
     before = at(expected(t, state(h, deal, then)), now.age.to_numpy() - age_at(h, deal, then))

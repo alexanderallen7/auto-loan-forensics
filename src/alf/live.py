@@ -36,7 +36,7 @@ LIVE = config.ROOT / "live"
 MONTHS = config.SITE_SRC / "data" / "csv" / "deal_months.csv"
 MONTH_COLUMNS = ("deal", "month", "filed", "balance_left_usd", "charged_off_usd", "recovered_usd", "net_loss_to_date_usd", "sec_accession")
 SHARES = (*(f"at_{m}" for m in A.ENDS[1:]), *(f"{side}_{m}" for m in A.LOOK for side in ("low", "high")), *(f"benchmark_{m}" for m in (*A.SOON, *A.LOOK)))
-COLUMNS = {"deals": ("deal", "lender", "credit_group", "sec_cik", "pool_usd", "first_month", "first_age", "ended"),
+COLUMNS = {"deals": ("deal", "lender", "credit_group", "sec_cik", "pool_usd", "first_month", "first_age", "ended", "published_loss_share"),
            "state": ("deal", "month", "score_from", "score_to", "late_from", "late_to", "loans", "balance_usd"),
            "starts": ("deal", "month", "in_3", "in_6", "in_12", "in_18"),
            "files": ("deal", "month", "filed", "sec_accession", "sha256", "open_loans", "balance_usd", "late_60_usd", "charged_off_usd"),
@@ -220,8 +220,7 @@ def history(store: Store) -> A.History:
         book[r["deal"]] = foresight.Deal(r["deal"], r["lender"], r["credit_group"] or None, None, None, pool, r["ended"] == "True", age,
                                          np.array([float(m["net_loss_to_date_usd"]) for m in rows]) / pool, blank, blank, filed, None)
     each = lambda name, kind: np.array([kind(r[name]) for r in scored])
-    return A.History([r["deal"] for r in scored], each("lender", str), each("credit_group", A.GROUPS.index), each("pool_usd", float), each("first_month", period_of), each("first_age", int),
-                     book, *[None] * 8)
+    return A.History([r["deal"] for r in scored], each("lender", str), each("credit_group", A.GROUPS.index), each("pool_usd", float), each("first_month", period_of), each("first_age", int), book)
 
 
 def forecast(store: Store, h: A.History, day: dt.date) -> pd.DataFrame:
@@ -238,7 +237,7 @@ def forecast(store: Store, h: A.History, day: dt.date) -> pd.DataFrame:
     ds = np.array([place[r["deal"]] for r in starts], int)
     ms = np.array([period_of(r["month"]) for r in starts], int) - h.first_period[ds] + 1
     hoped = np.array([[0.0, *(float(r[f"in_{m}"]) for m in cubes.STRETCHES[:4]), *[float(r["in_18"])] * (A.PARTS - 4)] for r in starts]).reshape(-1, A.PARTS + 1)
-    some, row = A.lately(h, A.last_public(day), ds, ms), {(int(d), int(m)): i for i, (d, m) in enumerate(zip(ds, ms))}
+    some, row = A.lately(h, day, ds, ms), {(int(d), int(m)): i for i, (d, m) in enumerate(zip(ds, ms))}
     deal, then = now.deal.to_numpy(), A.year_before(now.month.to_numpy())
     known = [row.get((int(d), int(m))) for d, m in zip(deal, then)]
     since = np.stack([np.full(A.PARTS + 1, np.nan) if i is None else hoped[i] for i in known])
@@ -272,6 +271,15 @@ def current(store: Store) -> pd.DataFrame:
     last = {r["deal"]: r for r in store.forecasts if r["deal"] in lender}
     t = _numbers(list(last.values()))
     return t.assign(lender=[lender[d] for d in t.deal])
+
+
+def beside_published(store: Store) -> dict[str, int]:
+    """The open deals whose lender published a loss for their whole life: how many have lost more than that already, and how
+    many are forecast to by the end."""
+    told, now = {r["deal"]: float(r["published_loss_share"]) for r in store.deals if r["published_loss_share"]}, current(store)
+    now = now[now.deal.isin(told)]
+    number = now.deal.map(told).to_numpy(float)
+    return {"deals": len(now), "above": int((now.net > number).sum()), "above_end": int((now[f"at_{A.END}"] > number).sum())}
 
 
 def scores(store: Store, h: A.History) -> pd.DataFrame:
@@ -328,9 +336,9 @@ def file_row(deal: str, period: int, filed, accession: str, sha256: str, open_lo
 def export(h: A.History, deals: pd.DataFrame, study: dict, day: dt.date, files: pd.DataFrame, filings: pd.DataFrame, folder: Path | None = None, months: Path | None = None) -> Store:
     """Write the small files from the full history, using what was public on a day. `study` is what ahead.run returned, `files`
     the open deals' loan files over the last year (last_year) and `filings` the SEC's list of what they filed."""
-    folder, period = Path(folder or LIVE), A.last_public(day)
+    folder, period = Path(folder or LIVE), A.due(day)
     settings = {k: study["settings"][k] for k in ("window", "lender", "deal")}
-    t = A.fit(h, period, settings["window"])
+    t = A.fit(h, day, settings["window"])
     folder.mkdir(parents=True, exist_ok=True)
     digits = lambda x, n: json.loads(json.dumps(x.tolist()), parse_float=lambda s: float(f"{float(s):.{n}g}"))
     (folder / "table.json").write_text(json.dumps({"made": str(day), "through": month_text(period), "settings": settings, "ranges": {k: list(v) for k, v in study["spread"].items()}, "rate": digits(t.loss - t.back, 7),
@@ -339,7 +347,7 @@ def export(h: A.History, deals: pd.DataFrame, study: dict, day: dt.date, files: 
     known = {deal: rows.period.max() for deal, rows in files.groupby("deal")}
     ended = {r.deal: bool(r.ended) and r.last_filed <= day for r in deals.itertuples()}
     store.deals = [{"deal": r.deal, "lender": r.lender, "credit_group": r.credit_group or "", "sec_cik": str(int(r.cik)), "pool_usd": str(round(float(r.pool), 2)), "first_month": month_text(int(r.first_period)),
-                    "first_age": str(int(r.first_months)), "ended": str(ended[r.deal])} for r in deals.sort_values("deal").itertuples()]
+                    "first_age": str(int(r.first_months)), "ended": str(ended[r.deal]), "published_loss_share": said(getattr(r, "published_life", None))} for r in deals.sort_values("deal").itertuples()]
     store.files = [file_row(r.deal, r.period, r.filed, r.accession, r.sha256, r.open_loans, r.balance, r.late_60, r.charged_off) for r in files.sort_values(["deal", "period"]).itertuples()]
     recent = filings[(filings.filed <= day) & (filings.filed > day - dt.timedelta(days=LOOKED))].sort_values(["filed", "deal", "accession"])
     store.filings = [{"deal": r.deal, "form": r.form, "filed": str(r.filed)[:10], "sec_accession": r.accession, "read_on": str(day), "became": "in the study"} for r in recent.itertuples()]

@@ -114,10 +114,8 @@ def _row(deal: str, prospectus: dict, check: dict, filings: list[dict], last_fil
     earned = first_length([{**r, "month": r["period"] - notes["first_period"] + 1} for r in files.values()], notes["opening_balance"])
     clock = clock_starts(zero, [d for d in (cutoff, file_begins) if d < first_end], first_end, earned)
     stretch, first_months = round(months_between(clock, first_end), 4), max(1, round(months_between(cutoff, first_end)))
-    shared = [r for r in reports if r["period"] in files]
-    told = sum(r["recovered"] or 0 for r in shared if r["recovered"] is not None)
-    ours = sum(files[r["period"]]["recovery"] for r in shared if r["recovered"] is not None) / 100
-    scale = round(told / ours, 6) if ours > 0 and told > 0 and len([r for r in shared if r["recovered"] is not None]) >= 0.9 * len(shared) else None
+    shared = sorted((r for r in reports if r["period"] in files), key=lambda r: r["period"])
+    scale = (D.running_scale([r["recovered"] for r in shared], [files[r["period"]]["recovery"] / 100 for r in shared]) or [None])[-1]
     last = max((r for r in reports), key=lambda r: r["period"])
     newest = max(r["filed"] for r in filings)
     ended = (last_filing - newest).days > QUIET_DAYS or (last["pool_end"] is not None and last["pool_end"] <= 0)
@@ -128,7 +126,7 @@ def _row(deal: str, prospectus: dict, check: dict, filings: list[dict], last_fil
             "first_period": notes["first_period"], "first_stretch": stretch, "first_months": first_months, "months": notes["months"],
             "age": notes["months"] - 1 + first_months, "last_period": notes["first_period"] + notes["months"] - 1,
             "last_filed": newest, "ended": ended, "pool": size, "loans": notes["loans"], **pool, "credit_group": credit_group(pool["score"]),
-            "servicing_fee": D.yearly_fee(reports) or notes.get("servicing_fee"), "servicing_fee_in_file": notes.get("servicing_fee"), "recovery_scale": scale,
+            "servicing_fee": D.yearly_fee(reports) or notes.get("servicing_fee"), "servicing_fee_in_file": notes.get("servicing_fee"), "recovery_scale": None if scale is None else round(scale, 6),
             "bought_after_loss": bought_after_loss(lender.slug, reports),
             "net_loss": last["cum_net_loss"], "net_loss_share": None if last["cum_net_loss"] is None or not size else last["cum_net_loss"] / size,
             "pool_left": None if last["pool_end"] is None or not size else last["pool_end"] / size,

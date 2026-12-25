@@ -22,6 +22,9 @@ BACK = 0.4
 def world(tmp_path, monkeypatch):
     """Twelve deals of one lender, one sold every other month, whose balances lose exactly RATE in every stretch."""
     monkeypatch.setattr(cubes, "OUT", tmp_path)
+    for module, name in ((A.D, "DEAL_MONTHS"), (A.L, "FILES")):
+        monkeypatch.setattr(module, name, tmp_path / name)
+        (tmp_path / name).mkdir()
     table, book = [], {}
     for i in range(DEALS):
         name, first = f"lender-2017-{i}", FIRST + 2 * i
@@ -41,15 +44,17 @@ def world(tmp_path, monkeypatch):
         table.append({"deal": name, "lender": "lender", "credit_group": "subprime", "pool": 118e6, "first_period": first, "first_months": 1, "recovery_scale": 1.0})
         age = np.arange(1, MONTHS + 1)
         filed = np.array([np.datetime64(dt.date((first + a) // 12, (first + a) % 12 + 1, 15)) for a in age - 1 + 0], "datetime64[D]") + np.timedelta64(31, "D")
+        pd.DataFrame({"period": first + age - 1, "recovered": np.nan}).to_parquet(tmp_path / "DEAL_MONTHS" / f"{name}.parquet")
+        pd.DataFrame({"period": first + age - 1, "filed": filed.astype(object), "role": "month"}).to_parquet(tmp_path / "FILES" / f"{name}.parquet")
         book[name] = FS.Deal(name, "lender", "subprime", dt.date(first // 12, first % 12 + 1, 1), dt.date(first // 12, first % 12 + 1, 1), 118e6, False, age,
                              age * 0.002, age * 0.004, age * 0.002, filed, None)
     monkeypatch.setattr(FS, "load", lambda deals: book)
-    return types.SimpleNamespace(deals=pd.DataFrame(table), book=book)
+    return types.SimpleNamespace(deals=pd.DataFrame(table), book=book, folder=tmp_path)
 
 
 def test_the_table_finds_the_loss_rates_that_made_the_data(world):
     h = A.load(world.deals)
-    t = A.fit(h, FIRST + 200, 999)
+    t = A.fit(h, dt.date(2033, 9, 1), 999)
     for bucket, rate in enumerate(RATE):
         assert t.loss[0, 4, bucket, 0, 0] == pytest.approx(rate, rel=1e-3) and t.back[0, 4, bucket, 0, 0] == pytest.approx(rate * BACK, rel=1e-3)
     s = A.state(h, np.array([0]), np.array([0]))
@@ -60,12 +65,14 @@ def test_the_table_finds_the_loss_rates_that_made_the_data(world):
 def test_nothing_after_the_day_moves_the_table_or_a_forecast(world):
     """Every loss that was not public yet is multiplied by nine, and nothing may change."""
     day = dt.date(2019, 7, 1)
-    h, changed = A.load(world.deals), A.load(world.deals)
-    period = A.last_public(day)
-    later = (changed.first_period[changed.start_deal] + changed.start_month - 1)[:, None] + A.ENDS[1:] > period
+    h = A.load(world.deals)
+    world.book.update({n: FS.Deal(**d.__dict__) for n, d in world.book.items()})
+    changed = A.load(world.deals)
+    last = A.last_public(h, day)
+    later = (changed.first_period[changed.start_deal] + changed.start_month - 1)[:, None] + A.ENDS[1:] > last[changed.start_deal][:, None]
     changed.lost[later[changed.starts.row]] *= 9
     changed.back[later[changed.starts.row]] *= 9
-    a, b = A.fit(h, period, 48), A.fit(changed, period, 48)
+    a, b = A.fit(h, day, 48), A.fit(changed, day, 48)
     assert np.array_equal(a.loss, b.loss) and np.array_equal(a.back, b.back) and np.array_equal(a.late_back, b.late_back)
     for name, d in list(changed.book.items()):
         unseen = d.filed > np.datetime64(day)
@@ -90,8 +97,55 @@ def test_ratios_are_pulled_toward_one():
     assert A.ratio(np.array([50.0]), np.array([1.0])) == 4.0 and A.ratio(np.array([1.0]), np.array([0.0])) == 1.0
 
 
-def test_reports_come_out_in_the_middle_of_the_next_month():
-    assert A.last_public(dt.date(2024, 1, 1)) == A.period_of(dt.date(2023, 11, 1)) and A.last_public(dt.date(2024, 1, 25)) == A.period_of(dt.date(2023, 12, 1))
+def test_reports_are_due_in_the_middle_of_the_next_month():
+    assert A.due(dt.date(2024, 1, 1)) == A.period_of(dt.date(2023, 11, 1)) and A.due(dt.date(2024, 1, 25)) == A.period_of(dt.date(2023, 12, 1))
+
+
+def test_a_month_counts_from_the_day_its_own_filings_came_out(world):
+    """One deal's report for May comes out in July, and another's loan file does. Neither month is known on July 1."""
+    day, may = dt.date(2019, 7, 1), 2019 * 12 + 4
+    late_report, late_file, plain = "lender-2017-1", "lender-2017-4", "lender-2017-7"                                     # a stretch of each one ends in May
+    alone = lambda name, day: A.fit(A.load(world.deals[world.deals.deal == name]), day, 999)
+    a_month_earlier = {n: alone(n, dt.date(2019, 6, 1)) for n in (late_report, late_file)}
+    d, path = world.book[late_report], world.folder / "FILES" / f"{late_file}.parquet"
+    d.filed[d.age == may - FIRST - 1] = np.datetime64("2019-07-03")
+    t = pd.read_parquet(path)
+    t.loc[t.period == may, "filed"] = dt.date(2019, 7, 9)
+    t.to_parquet(path)
+    h = A.load(world.deals)
+    last = lambda day: dict(zip(h.names, A.last_public(h, day)))
+    assert [last(day)[n] for n in (late_report, late_file, plain)] == [may - 1, may - 1, may] and last(dt.date(2019, 7, 10))[late_file] == may
+    assert A.on(h, day).set_index("name").age[[late_report, late_file, plain]].tolist() == [26, 20, 15]
+    place = np.array([h.names.index(n) for n in (late_report, late_file, plain)])
+    assert A.lately(h, day, place, may - A.YEAR - h.first_period[place] + 1).tolist() == [False, False, True]
+    for name, then in a_month_earlier.items():                                                                              # nothing more is known about it than on June 1
+        assert np.array_equal(alone(name, day).held, then.held) and np.array_equal(alone(name, day).loss, then.loss)
+    assert alone(plain, day).held.sum() > alone(plain, dt.date(2019, 6, 1)).held.sum()
+
+
+def test_a_deal_that_has_ended_has_nothing_more_to_lose(world):
+    """Its last figures stand, so a stretch that would run past its end is over once the calendar gets there."""
+    world.book["lender-2017-0"].ended = True
+    h = A.load(world.deals)
+    before, after = dt.date(2020, 11, 1), dt.date(2022, 7, 1)
+    assert A.last_public(h, after)[:2].tolist() == [A.due(after), FIRST + 2 + MONTHS - 1]
+    assert A.last_public(h, before)[0] == A.due(before) == FIRST + 44                                 # still reporting then
+
+
+def test_recoveries_are_brought_to_the_reports_with_what_they_had_said_by_the_day(world):
+    """The first deal's reports show twice what its loan files do for two years, and the same after that."""
+    name, first = "lender-2017-0", FIRST
+    late, told = world.folder / "late" / f"{name}.parquet", world.folder / "DEAL_MONTHS" / f"{name}.parquet"
+    cube, months = pd.read_parquet(late), np.arange(1, MONTHS + 1)
+    cube.loc[cube.bucket == 0, "recovery"] = 100_00
+    cube.to_parquet(late)
+    pd.DataFrame({"period": first + months - 1, "recovered": np.where(months <= 24, 200.0, 100.0)}).to_parquet(told)
+    h = A.load(world.deals)
+    scale = A.scales(h, dt.date(2019, 2, 1)), A.scales(h, dt.date(2021, 7, 1))
+    assert scale[0][0] == pytest.approx(2.0) and scale[1][0] == pytest.approx((24 * 200 + 24 * 100) / (48 * 100)) and scale[0][1] == 1.0
+    only = A.load(world.deals[world.deals.deal == name])
+    early = A.fit(only, dt.date(2019, 2, 1), 999)
+    assert early.back[0, 4, 4, 0, 0] == pytest.approx(2 * RATE[4] * BACK, rel=2e-2)
 
 
 # ------------------------------------------------------------------------------- the range around a forecast

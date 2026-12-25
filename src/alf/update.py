@@ -348,6 +348,9 @@ def publish(store: live.Store, h: A.History, data: Path, registry: Path, stands:
     add("data.deals_open", n, fmt_int(n), "deals still reporting")
     n = len(live.current(store))
     add("followed", n, fmt_int(n), "deals still reporting that have a forecast. A deal whose files give no credit scores has none")
+    beside = live.beside_published(store)
+    for key, note in (("deals", "deals still reporting that have a forecast and a loss their lender published for their whole life"), ("above", "how many of them have already lost more than that"), ("above_end", "how many are forecast to by the end")):
+        add(f"published.{key}", beside[key], fmt_int(beside[key]), note)
     n = sum(r["became"] == READ for r in store.filings)
     add("filings", n, fmt_int(n), "filings read since the study was last run in full")
     scored, months = live.scores(store, h), []

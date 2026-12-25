@@ -87,7 +87,7 @@ def place(tmp_path, quiet):  # noqa: F811
     (folder / "table.json").write_text(json.dumps({"made": str(STUDY_DAY), "through": NOVEMBER, "settings": {"window": 48, "lender": 1.0, "deal": 0.75}, "ranges": {k: [[-0.4, 0.5], [-0.5, 0.6]] for k in ("12", "24", "60")},
                                                    "rate": rate.tolist(), "held": np.full(shape, 1e6).tolist(), "late_back": np.full((3, A.STAGES, A.PARTS), 0.05).tolist()}), encoding="utf-8")
     first = {"toyota-2025-c": FIRST, "toyota-2025-d": FIRST, "toyota-2023-a": "2023-01"}
-    deals = [{"deal": d, "lender": "toyota", "credit_group": "prime", "sec_cik": str(CIK[d]), "pool_usd": str(POOL), "first_month": first[d], "first_age": "1", "ended": str(d not in OPEN)} for d in sorted(CIK)]
+    deals = [{"deal": d, "lender": "toyota", "credit_group": "prime", "sec_cik": str(CIK[d]), "pool_usd": str(POOL), "first_month": first[d], "first_age": "1", "ended": str(d not in OPEN), "published_loss_share": "0.001" if d == OPEN[0] else ""} for d in sorted(CIK)]
     months, files, filings, facts = [], [], [], []
     for d in CIK:
         start = live.period_of(first[d])
@@ -241,6 +241,7 @@ def test_the_numbers_that_moved_are_registered_and_agree_with_the_charts(place):
     assert res.text(f"live.deal.{OPEN[0]}.net_loss_share") == "2.71%" and res.text(f"live.deal.{OPEN[0]}.months") == "12"
     assert res.text("live.checked") == "January 20, 2027" and res.value("live.data.deals_open") == 2 and res.value("live.scored") == 0
     assert not [k for k in res.entries if OPEN[1] in k]
+    assert [res.value(f"live.published.{k}") for k in ("deals", "above", "above_end")] == [1, 1, 1]
     assert place.json("live") == {"checked": "2027-01-20", "since": "2026-12-24", "new_deals": [], "scored": 0, "by_months": [], "first_due": "February 2027"}
 
 

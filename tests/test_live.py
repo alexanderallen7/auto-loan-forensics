@@ -170,6 +170,21 @@ def test_a_forecast_is_scored_once_its_month_is_reported(small):
     assert row.miss == pytest.approx(abs(made.at_3["lender-2017-3"] - row.actual)) and row.benchmark_miss == pytest.approx(abs(made.benchmark_3["lender-2017-3"] - row.actual))
 
 
+def test_open_deals_are_counted_against_the_number_their_lender_published(small):
+    """Of the open deals with a number: how many have lost more than it already, and how many are forecast to by the end."""
+    store = small.read()
+    now = live.current(store).set_index("deal")
+    a, b, c = list(now.index[:3])
+    given = {a: now.net[a] * 0.9, b: (now.net[b] + now.at_60[b]) / 2, c: now.at_60[c] * 1.5}
+    assert now.at_60[b] > now.net[b]
+    for r in store.deals:
+        r["published_loss_share"] = live.said(given.get(r["deal"]))
+    assert live.beside_published(store) == {"deals": 3, "above": 1, "above_end": 2}
+    for r in store.deals:
+        r["published_loss_share"] = ""
+    assert live.beside_published(store) == {"deals": 0, "above": 0, "above_end": 0}
+
+
 def test_a_deal_that_has_ended_has_no_current_forecast(small):
     store = small.read()
     deal = store.deals[0]["deal"]
