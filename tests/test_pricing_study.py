@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import datetime as dt
+import warnings
 
 import numpy as np
 import pandas as pd
@@ -212,3 +213,10 @@ def test_a_better_score_is_also_judged_inside_each_lender(world, tmp_path, monke
     lenders = "pricing.same_rate.lenders."
     assert (res.value(lenders + "count"), res.text(lenders + "more_names"), res.text(lenders + "less_names"), res.value(lenders + "unclear")) == (2, "Lender A", "Lender B", 0)
     assert res.value(lenders + "Lender_A.gap") == pytest.approx(0.024, abs=1e-3) and res.value(lenders + "Lender_B.gap") == pytest.approx(-0.012, abs=1e-3)
+
+
+def test_the_interval_of_a_group_no_draw_has_loans_for_is_blank_without_a_warning():
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        low, high = pricing.interval(np.array([[1.0, np.nan], [2.0, np.nan], [3.0, np.nan]]))
+    assert low[0] == pytest.approx(1.05) and high[0] == pytest.approx(2.95) and np.isnan([low[1], high[1]]).all()

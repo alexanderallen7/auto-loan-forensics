@@ -7,6 +7,7 @@ cutoff is split between months 1 and 2, which moves no money and keeps its avera
 """
 from __future__ import annotations
 
+import warnings
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -208,7 +209,8 @@ def redraw_lenders(lenders: np.ndarray, draws: int = config.RETURN_DRAWS, seed: 
 
 def interval(values: np.ndarray, level: float = 0.95) -> tuple[np.ndarray, np.ndarray]:
     edge = (1 - level) / 2 * 100
-    with np.errstate(invalid="ignore"):
+    with np.errstate(invalid="ignore"), warnings.catch_warnings():
+        warnings.filterwarnings("ignore", "All-NaN slice encountered")          # no draw has loans in that group, and its interval stays blank
         return np.nanpercentile(values, edge, axis=0), np.nanpercentile(values, 100 - edge, axis=0)
 
 
