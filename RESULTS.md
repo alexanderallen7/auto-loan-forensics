@@ -225,10 +225,10 @@ Every deal.
 | americredit-2021-2 | 6.7% | 55,260 | 56 | $49.7 million | 4.25% | $1.2 billion | 0.0% | 11.00% |  | 12.2% | 586 |
 | americredit-2021-3 | 5.0% | 37,515 | 56 | $47.6 million | 4.98% | $956.5 million | 0.0% | 11.00% |  | 11.7% | 589 |
 | americredit-2022-1 | 6.0% | 44,231 | 56 | $67.6 million | 5.79% | $1.2 billion | 0.0% | 11.00% |  | 11.6% | 591 |
-| americredit-2022-2 | 6.9% | 53,426 | 55 | $117.7 million | 8.20% | $1.4 billion | 11.5% | 11.00% |  | 12.1% | 600 |
-| americredit-2023-1 | 5.5% | 49,131 | 46 | $113.0 million | 8.29% | $1.4 billion | 19.8% | 11.00% |  | 13.3% | 591 |
-| americredit-2023-2 | 5.4% | 57,442 | 40 | $124.5 million | 7.82% | $1.6 billion | 26.8% | 11.00% |  | 14.7% | 592 |
-| americredit-2024-1 | 5.4% | 73,190 | 32 | $121.7 million | 7.26% | $1.7 billion | 36.0% | 11.00% |  | 16.2% | 590 |
+| americredit-2022-2 | 6.1% | 53,426 | 54 | $117.7 million | 8.20% | $1.4 billion | 11.5% | 11.00% |  | 12.1% | 600 |
+| americredit-2023-1 | 4.7% | 49,131 | 45 | $113.0 million | 8.29% | $1.4 billion | 19.8% | 11.00% |  | 13.3% | 591 |
+| americredit-2023-2 | 4.4% | 57,442 | 39 | $124.5 million | 7.82% | $1.6 billion | 26.8% | 11.00% |  | 14.7% | 592 |
+| americredit-2024-1 | 4.4% | 73,190 | 31 | $121.7 million | 7.26% | $1.7 billion | 36.0% | 11.00% |  | 16.2% | 590 |
 | bmw-2018-a | 0.7% | 53,449 | 48 | $2.7 million | 0.19% | $1.4 billion |  | 0.80% |  | 2.4% | 778 |
 | bmw-2019-a | 0.5% | 48,130 | 46 | $972,438 | 0.07% | $1.4 billion |  | 0.90% |  | 3.1% | 784 |
 | bmw-2020-a | 0.5% | 37,199 | 46 | $225,901 | 0.02% | $1.1 billion |  | 0.90% |  | 3.3% | 784 |
@@ -440,22 +440,22 @@ Every deal.
 | gm-financial-2022-2 | 0.7% | 46,666 | 50 | $7.8 million | 0.52% | $1.5 billion | 0.0% | 1.20% |  | 4.0% | 769 |
 | gm-financial-2022-3 | 0.9% | 40,145 | 49 | $8.0 million | 0.61% | $1.3 billion | 0.0% | 1.20% |  | 3.8% | 773 |
 | gm-financial-2022-4 | 0.9% | 40,395 | 48 | $9.5 million | 0.69% | $1.4 billion | 0.0% | 1.20% |  | 3.9% | 775 |
-| gm-financial-2023-1 | 1.0% | 49,697 | 48 | $10.8 million | 0.63% | $1.7 billion | 10.6% | 1.20% |  | 4.2% | 775 |
-| gm-financial-2023-2 | 1.1% | 49,094 | 45 | $10.1 million | 0.59% | $1.7 billion | 12.3% | 1.20% |  | 4.7% | 777 |
-| gm-financial-2023-3 | 0.8% | 48,979 | 42 | $10.7 million | 0.64% | $1.7 billion | 15.0% | 1.20% |  | 5.2% | 776 |
-| gm-financial-2023-4 | 0.7% | 47,153 | 39 | $10.3 million | 0.63% | $1.6 billion | 17.7% | 1.20% |  | 5.5% | 777 |
-| gm-financial-2024-1 | 0.8% | 48,285 | 36 | $11.1 million | 0.67% | $1.7 billion | 20.3% | 1.20% |  | 6.0% | 777 |
-| gm-financial-2024-2 | 0.5% | 48,835 | 33 | $9.7 million | 0.59% | $1.7 billion | 22.8% | 1.20% |  | 6.2% | 778 |
-| gm-financial-2024-3 | 0.6% | 43,064 | 30 | $9.1 million | 0.64% | $1.4 billion | 26.5% | 1.20% |  | 6.5% | 777 |
-| gm-financial-2024-4 | 0.6% | 39,959 | 27 | $8.0 million | 0.59% | $1.3 billion | 32.0% | 1.20% |  | 6.7% | 776 |
-| gm-financial-2025-1 | 0.7% | 50,723 | 24 | $8.9 million | 0.54% | $1.6 billion | 36.9% | 1.20% |  | 7.0% | 775 |
-| gm-financial-2025-2 | 0.4% | 30,984 | 21 | $4.9 million | 0.50% | $984.2 million | 42.3% | 1.20% |  | 6.7% | 776 |
-| gm-financial-2025-3 | 0.5% | 27,612 | 18 | $4.1 million | 0.42% | $974.1 million | 51.2% | 1.20% |  | 6.6% | 776 |
-| gm-financial-2025-4 | 0.4% | 23,598 | 15 | $3.0 million | 0.32% | $951.1 million | 62.2% | 1.20% |  | 6.5% | 774 |
-| gm-financial-2026-1 | 0.3% | 33,198 | 12 | $3.5 million | 0.27% | $1.3 billion | 69.6% | 1.20% |  | 6.7% | 772 |
-| gm-financial-2026-2 | 0.3% | 33,709 | 9 | $2.6 million | 0.19% | $1.3 billion | 77.3% | 1.20% |  | 6.8% | 769 |
-| gm-financial-2026-3 | 0.2% | 31,113 | 6 | $604,140 | 0.06% | $1.1 billion | 84.3% | 1.20% |  | 6.6% | 774 |
-| gm-financial-2026-4 | 0.1% | 30,560 | 3 | $66,423 | 0.01% | $1.1 billion | 93.9% | 1.20% |  | 7.0% | 766 |
+| gm-financial-2023-1 | 0.9% | 49,697 | 47 | $10.8 million | 0.63% | $1.7 billion | 10.6% | 1.20% |  | 4.2% | 775 |
+| gm-financial-2023-2 | 0.7% | 49,094 | 44 | $10.1 million | 0.59% | $1.7 billion | 12.3% | 1.20% |  | 4.7% | 777 |
+| gm-financial-2023-3 | 0.5% | 48,979 | 41 | $10.7 million | 0.64% | $1.7 billion | 15.0% | 1.20% |  | 5.2% | 776 |
+| gm-financial-2023-4 | 0.6% | 47,153 | 38 | $10.3 million | 0.63% | $1.6 billion | 17.7% | 1.20% |  | 5.5% | 777 |
+| gm-financial-2024-1 | 0.6% | 48,285 | 35 | $11.1 million | 0.67% | $1.7 billion | 20.3% | 1.20% |  | 6.0% | 777 |
+| gm-financial-2024-2 | 0.6% | 48,835 | 32 | $9.7 million | 0.59% | $1.7 billion | 22.8% | 1.20% |  | 6.2% | 778 |
+| gm-financial-2024-3 | 0.5% | 43,064 | 29 | $9.1 million | 0.64% | $1.4 billion | 26.5% | 1.20% |  | 6.5% | 777 |
+| gm-financial-2024-4 | 0.4% | 39,959 | 26 | $8.0 million | 0.59% | $1.3 billion | 32.0% | 1.20% |  | 6.7% | 776 |
+| gm-financial-2025-1 | 0.5% | 50,723 | 23 | $8.9 million | 0.54% | $1.6 billion | 36.9% | 1.20% |  | 7.0% | 775 |
+| gm-financial-2025-2 | 0.4% | 30,984 | 20 | $4.9 million | 0.50% | $984.2 million | 42.3% | 1.20% |  | 6.7% | 776 |
+| gm-financial-2025-3 | 0.3% | 27,612 | 17 | $4.1 million | 0.42% | $974.1 million | 51.2% | 1.20% |  | 6.6% | 776 |
+| gm-financial-2025-4 | 0.4% | 23,598 | 14 | $3.0 million | 0.32% | $951.1 million | 62.2% | 1.20% |  | 6.5% | 774 |
+| gm-financial-2026-1 | 0.3% | 33,198 | 11 | $3.5 million | 0.27% | $1.3 billion | 69.6% | 1.20% |  | 6.7% | 772 |
+| gm-financial-2026-2 | 0.2% | 33,709 | 8 | $2.6 million | 0.19% | $1.3 billion | 77.3% | 1.20% |  | 6.8% | 769 |
+| gm-financial-2026-3 | 0.2% | 31,113 | 5 | $604,140 | 0.06% | $1.1 billion | 84.3% | 1.20% |  | 6.6% | 774 |
+| gm-financial-2026-4 | 0.1% | 30,560 | 2 | $66,423 | 0.01% | $1.1 billion | 93.9% | 1.20% |  | 7.0% | 766 |
 | honda-2017-1 | 0.3% | 79,235 | 43 | $3.6 million | 0.28% | $1.3 billion | 0.0% |  |  | 2.3% | 766 |
 | honda-2017-2 | 0.2% | 76,653 | 42 | $3.1 million | 0.24% | $1.3 billion | 0.0% |  |  | 2.3% | 770 |
 | honda-2017-3 | 0.2% | 57,459 | 42 | $2.0 million | 0.20% | $1.0 billion | 0.0% |  |  | 2.1% | 771 |
@@ -477,7 +477,7 @@ Every deal.
 | honda-2021-4 | 0.2% | 85,623 | 43 | $2.4 million | 0.15% | $1.6 billion | 0.0% |  |  | 2.5% | 780 |
 | honda-2022-1 | 0.4% | 77,478 | 43 | $2.1 million | 0.13% | $1.6 billion | 0.0% |  |  | 2.5% | 770 |
 | honda-2022-2 | 0.4% | 50,184 | 42 | $1.8 million | 0.17% | $1.1 billion | 0.0% |  |  | 2.6% | 769 |
-| honda-2023-1 | 0.5% | 72,684 | 41 | $3.5 million | 0.22% | $1.6 billion | 0.0% |  |  | 3.1% | 766 |
+| honda-2023-1 | 0.5% | 72,684 | 42 | $3.5 million | 0.22% | $1.6 billion | 0.0% |  |  | 3.1% | 766 |
 | honda-2023-2 | 0.5% | 69,210 | 43 | $4.2 million | 0.26% | $1.6 billion | 0.0% |  |  | 3.8% | 766 |
 | honda-2023-3 | 0.5% | 84,946 | 40 | $4.9 million | 0.26% | $1.9 billion | 10.2% |  |  | 4.0% | 769 |
 | honda-2023-4 | 0.5% | 84,999 | 38 | $4.8 million | 0.25% | $1.9 billion | 13.1% |  |  | 4.4% | 768 |
@@ -697,119 +697,15 @@ The Excel model.
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `excel.deals` | 497 | 497 | `excel.register` | all deals in the Excel model |
-| `excel.lender.ally.deals` | 20 | 20 | `excel.register` | Ally deals in the Excel model |
-| `excel.lender.ally.loans` | 1,260,056 | 1260056 | `excel.register` | loans in Ally deals in the Excel model |
-| `excel.lender.ally.net_loss` | $174.7 million | 1.74711e+08 | `excel.register` | net loss so far on Ally deals in the Excel model |
-| `excel.lender.ally.pool` | $21.5 billion | 2.14613e+10 | `excel.register` | balance at cutoff of Ally deals in the Excel model |
-| `excel.lender.americredit.deals` | 21 | 21 | `excel.register` | AmeriCredit deals in the Excel model |
-| `excel.lender.americredit.loans` | 1,179,807 | 1179807 | `excel.register` | loans in AmeriCredit deals in the Excel model |
-| `excel.lender.americredit.net_loss` | $1.5 billion | 1.52289e+09 | `excel.register` | net loss so far on AmeriCredit deals in the Excel model |
-| `excel.lender.americredit.pool` | $26.1 billion | 2.60671e+10 | `excel.register` | balance at cutoff of AmeriCredit deals in the Excel model |
-| `excel.lender.bmw.deals` | 8 | 8 | `excel.register` | BMW deals in the Excel model |
-| `excel.lender.bmw.loans` | 381,635 | 381635 | `excel.register` | loans in BMW deals in the Excel model |
-| `excel.lender.bmw.net_loss` | $14.7 million | 1.4724e+07 | `excel.register` | net loss so far on BMW deals in the Excel model |
-| `excel.lender.bmw.pool` | $12.9 billion | 1.28531e+10 | `excel.register` | balance at cutoff of BMW deals in the Excel model |
-| `excel.lender.bridgecrest.deals` | 13 | 13 | `excel.register` | Bridgecrest deals in the Excel model |
-| `excel.lender.bridgecrest.loans` | 440,523 | 440523 | `excel.register` | loans in Bridgecrest deals in the Excel model |
-| `excel.lender.bridgecrest.net_loss` | $1.4 billion | 1.35376e+09 | `excel.register` | net loss so far on Bridgecrest deals in the Excel model |
-| `excel.lender.bridgecrest.pool` | $9.8 billion | 9.78532e+09 | `excel.register` | balance at cutoff of Bridgecrest deals in the Excel model |
-| `excel.lender.california-republic.deals` | 2 | 2 | `excel.register` | California Republic deals in the Excel model |
-| `excel.lender.california-republic.loans` | 41,580 | 41580 | `excel.register` | loans in California Republic deals in the Excel model |
-| `excel.lender.california-republic.net_loss` | $26.0 million | 2.5994e+07 | `excel.register` | net loss so far on California Republic deals in the Excel model |
-| `excel.lender.california-republic.pool` | $837.9 million | 8.37883e+08 | `excel.register` | balance at cutoff of California Republic deals in the Excel model |
-| `excel.lender.capital-one-prime.deals` | 11 | 11 | `excel.register` | Capital One Prime deals in the Excel model |
-| `excel.lender.capital-one-prime.loans` | 770,059 | 770059 | `excel.register` | loans in Capital One Prime deals in the Excel model |
-| `excel.lender.capital-one-prime.net_loss` | $30.2 million | 3.0231e+07 | `excel.register` | net loss so far on Capital One Prime deals in the Excel model |
-| `excel.lender.capital-one-prime.pool` | $16.8 billion | 1.68302e+10 | `excel.register` | balance at cutoff of Capital One Prime deals in the Excel model |
-| `excel.lender.carmax-select.deals` | 6 | 6 | `excel.register` | CarMax Select deals in the Excel model |
-| `excel.lender.carmax-select.loans` | 231,674 | 231674 | `excel.register` | loans in CarMax Select deals in the Excel model |
-| `excel.lender.carmax-select.net_loss` | $161.2 million | 1.61222e+08 | `excel.register` | net loss so far on CarMax Select deals in the Excel model |
-| `excel.lender.carmax-select.pool` | $4.4 billion | 4.42618e+09 | `excel.register` | balance at cutoff of CarMax Select deals in the Excel model |
-| `excel.lender.carmax.deals` | 40 | 40 | `excel.register` | CarMax deals in the Excel model |
-| `excel.lender.carmax.loans` | 3,232,668 | 3232668 | `excel.register` | loans in CarMax deals in the Excel model |
-| `excel.lender.carmax.net_loss` | $1.0 billion | 1.01217e+09 | `excel.register` | net loss so far on CarMax deals in the Excel model |
-| `excel.lender.carmax.pool` | $57.1 billion | 5.71292e+10 | `excel.register` | balance at cutoff of CarMax deals in the Excel model |
-| `excel.lender.carvana.deals` | 19 | 19 | `excel.register` | Carvana deals in the Excel model |
-| `excel.lender.carvana.loans` | 530,653 | 530653 | `excel.register` | loans in Carvana deals in the Excel model |
-| `excel.lender.carvana.net_loss` | $500.7 million | 5.00732e+08 | `excel.register` | net loss so far on Carvana deals in the Excel model |
-| `excel.lender.carvana.pool` | $12.3 billion | 1.2344e+10 | `excel.register` | balance at cutoff of Carvana deals in the Excel model |
-| `excel.lender.drive.deals` | 21 | 21 | `excel.register` | Drive deals in the Excel model |
-| `excel.lender.drive.loans` | 1,573,741 | 1573741 | `excel.register` | loans in Drive deals in the Excel model |
-| `excel.lender.drive.net_loss` | $3.6 billion | 3.57448e+09 | `excel.register` | net loss so far on Drive deals in the Excel model |
-| `excel.lender.drive.pool` | $32.5 billion | 3.24719e+10 | `excel.register` | balance at cutoff of Drive deals in the Excel model |
-| `excel.lender.exeter-select.deals` | 5 | 5 | `excel.register` | Exeter Select deals in the Excel model |
-| `excel.lender.exeter-select.loans` | 74,899 | 74899 | `excel.register` | loans in Exeter Select deals in the Excel model |
-| `excel.lender.exeter-select.net_loss` | $56.7 million | 5.67259e+07 | `excel.register` | net loss so far on Exeter Select deals in the Excel model |
-| `excel.lender.exeter-select.pool` | $1.9 billion | 1.94842e+09 | `excel.register` | balance at cutoff of Exeter Select deals in the Excel model |
-| `excel.lender.exeter.deals` | 30 | 30 | `excel.register` | Exeter deals in the Excel model |
-| `excel.lender.exeter.loans` | 1,390,000 | 1390000 | `excel.register` | loans in Exeter deals in the Excel model |
-| `excel.lender.exeter.net_loss` | $4.4 billion | 4.36482e+09 | `excel.register` | net loss so far on Exeter deals in the Excel model |
-| `excel.lender.exeter.pool` | $28.8 billion | 2.88144e+10 | `excel.register` | balance at cutoff of Exeter deals in the Excel model |
-| `excel.lender.fifth-third.deals` | 3 | 3 | `excel.register` | Fifth Third deals in the Excel model |
-| `excel.lender.fifth-third.loans` | 209,732 | 209732 | `excel.register` | loans in Fifth Third deals in the Excel model |
-| `excel.lender.fifth-third.net_loss` | $23.2 million | 2.31702e+07 | `excel.register` | net loss so far on Fifth Third deals in the Excel model |
-| `excel.lender.fifth-third.pool` | $4.2 billion | 4.2331e+09 | `excel.register` | balance at cutoff of Fifth Third deals in the Excel model |
-| `excel.lender.ford-credit.deals` | 29 | 29 | `excel.register` | Ford Credit deals in the Excel model |
-| `excel.lender.ford-credit.loans` | 1,398,043 | 1398043 | `excel.register` | loans in Ford Credit deals in the Excel model |
-| `excel.lender.ford-credit.net_loss` | $236.5 million | 2.36461e+08 | `excel.register` | net loss so far on Ford Credit deals in the Excel model |
-| `excel.lender.ford-credit.pool` | $45.1 billion | 4.51002e+10 | `excel.register` | balance at cutoff of Ford Credit deals in the Excel model |
-| `excel.lender.gm-financial.deals` | 36 | 36 | `excel.register` | GM Financial deals in the Excel model |
-| `excel.lender.gm-financial.loans` | 1,523,909 | 1523909 | `excel.register` | loans in GM Financial deals in the Excel model |
-| `excel.lender.gm-financial.net_loss` | $219.0 million | 2.1903e+08 | `excel.register` | net loss so far on GM Financial deals in the Excel model |
-| `excel.lender.gm-financial.pool` | $48.7 billion | 4.86679e+10 | `excel.register` | balance at cutoff of GM Financial deals in the Excel model |
-| `excel.lender.honda.deals` | 37 | 37 | `excel.register` | Honda deals in the Excel model |
-| `excel.lender.honda.loans` | 3,074,780 | 3074780 | `excel.register` | loans in Honda deals in the Excel model |
-| `excel.lender.honda.net_loss` | $121.3 million | 1.21267e+08 | `excel.register` | net loss so far on Honda deals in the Excel model |
-| `excel.lender.honda.pool` | $64.9 billion | 6.49046e+10 | `excel.register` | balance at cutoff of Honda deals in the Excel model |
-| `excel.lender.hyundai.deals` | 29 | 29 | `excel.register` | Hyundai deals in the Excel model |
-| `excel.lender.hyundai.loans` | 1,955,059 | 1955059 | `excel.register` | loans in Hyundai deals in the Excel model |
-| `excel.lender.hyundai.net_loss` | $362.5 million | 3.62478e+08 | `excel.register` | net loss so far on Hyundai deals in the Excel model |
-| `excel.lender.hyundai.pool` | $48.4 billion | 4.84455e+10 | `excel.register` | balance at cutoff of Hyundai deals in the Excel model |
-| `excel.lender.mercedes-benz.deals` | 10 | 10 | `excel.register` | Mercedes-Benz deals in the Excel model |
-| `excel.lender.mercedes-benz.loans` | 409,278 | 409278 | `excel.register` | loans in Mercedes-Benz deals in the Excel model |
-| `excel.lender.mercedes-benz.net_loss` | $147.1 million | 1.47109e+08 | `excel.register` | net loss so far on Mercedes-Benz deals in the Excel model |
-| `excel.lender.mercedes-benz.pool` | $15.9 billion | 1.59082e+10 | `excel.register` | balance at cutoff of Mercedes-Benz deals in the Excel model |
-| `excel.lender.nissan.deals` | 22 | 22 | `excel.register` | Nissan deals in the Excel model |
-| `excel.lender.nissan.loans` | 1,355,278 | 1355278 | `excel.register` | loans in Nissan deals in the Excel model |
-| `excel.lender.nissan.net_loss` | $140.3 million | 1.40258e+08 | `excel.register` | net loss so far on Nissan deals in the Excel model |
-| `excel.lender.nissan.pool` | $29.7 billion | 2.97197e+10 | `excel.register` | balance at cutoff of Nissan deals in the Excel model |
-| `excel.lender.porsche.deals` | 1 | 1 | `excel.register` | Porsche deals in the Excel model |
-| `excel.lender.porsche.loans` | 7,935 | 7935 | `excel.register` | loans in Porsche deals in the Excel model |
-| `excel.lender.porsche.net_loss` | $0 | 0 | `excel.register` | net loss so far on Porsche deals in the Excel model |
-| `excel.lender.porsche.pool` | $960.7 million | 9.60681e+08 | `excel.register` | balance at cutoff of Porsche deals in the Excel model |
-| `excel.lender.santander-drive.deals` | 42 | 42 | `excel.register` | Santander Drive deals in the Excel model |
-| `excel.lender.santander-drive.loans` | 3,227,176 | 3227176 | `excel.register` | loans in Santander Drive deals in the Excel model |
-| `excel.lender.santander-drive.net_loss` | $5.8 billion | 5.78335e+09 | `excel.register` | net loss so far on Santander Drive deals in the Excel model |
-| `excel.lender.santander-drive.pool` | $70.8 billion | 7.08409e+10 | `excel.register` | balance at cutoff of Santander Drive deals in the Excel model |
-| `excel.lender.toyota.deals` | 40 | 40 | `excel.register` | Toyota deals in the Excel model |
-| `excel.lender.toyota.loans` | 3,208,111 | 3208111 | `excel.register` | loans in Toyota deals in the Excel model |
-| `excel.lender.toyota.net_loss` | $244.3 million | 2.44312e+08 | `excel.register` | net loss so far on Toyota deals in the Excel model |
-| `excel.lender.toyota.pool` | $72.6 billion | 7.25584e+10 | `excel.register` | balance at cutoff of Toyota deals in the Excel model |
-| `excel.lender.usaa.deals` | 2 | 2 | `excel.register` | USAA deals in the Excel model |
-| `excel.lender.usaa.loans` | 60,702 | 60702 | `excel.register` | loans in USAA deals in the Excel model |
-| `excel.lender.usaa.net_loss` | $1.9 million | 1.85759e+06 | `excel.register` | net loss so far on USAA deals in the Excel model |
-| `excel.lender.usaa.pool` | $989.7 million | 9.89677e+08 | `excel.register` | balance at cutoff of USAA deals in the Excel model |
-| `excel.lender.volkswagen.deals` | 9 | 9 | `excel.register` | Volkswagen deals in the Excel model |
-| `excel.lender.volkswagen.loans` | 490,247 | 490247 | `excel.register` | loans in Volkswagen deals in the Excel model |
-| `excel.lender.volkswagen.net_loss` | $148.1 million | 1.48075e+08 | `excel.register` | net loss so far on Volkswagen deals in the Excel model |
-| `excel.lender.volkswagen.pool` | $13.2 billion | 1.31591e+10 | `excel.register` | balance at cutoff of Volkswagen deals in the Excel model |
-| `excel.lender.world-omni-select.deals` | 7 | 7 | `excel.register` | World Omni Select deals in the Excel model |
-| `excel.lender.world-omni-select.loans` | 214,716 | 214716 | `excel.register` | loans in World Omni Select deals in the Excel model |
-| `excel.lender.world-omni-select.net_loss` | $136.1 million | 1.3613e+08 | `excel.register` | net loss so far on World Omni Select deals in the Excel model |
-| `excel.lender.world-omni-select.pool` | $5.9 billion | 5.92531e+09 | `excel.register` | balance at cutoff of World Omni Select deals in the Excel model |
-| `excel.lender.world-omni.deals` | 34 | 34 | `excel.register` | World Omni deals in the Excel model |
-| `excel.lender.world-omni.loans` | 1,465,290 | 1465290 | `excel.register` | loans in World Omni deals in the Excel model |
-| `excel.lender.world-omni.net_loss` | $284.2 million | 2.84165e+08 | `excel.register` | net loss so far on World Omni deals in the Excel model |
-| `excel.lender.world-omni.pool` | $38.7 billion | 3.86622e+10 | `excel.register` | balance at cutoff of World Omni deals in the Excel model |
+| `excel.deals` | 497 | 497 | `excel.register` | deals in the Excel model |
 | `excel.lenders_with_bonds` | 26 | 26 | `excel.register` | lender programs among them |
-| `excel.loans` | 29,707,551 | 29707551 | `excel.register` | loans in all deals in the Excel model |
-| `excel.months` | 27,137 | 27137 | `excel.register` | deal-months in the Excel model, reported and forecast |
-| `excel.net_loss` | $20.6 billion | 2.06401e+10 | `excel.register` | net loss so far on all deals in the Excel model |
-| `excel.pool` | $685.0 billion | 6.85045e+11 | `excel.register` | balance at cutoff of all deals in the Excel model |
+| `excel.loans` | 29,707,551 | 29707551 | `excel.register` | loans in the Excel model's deals |
+| `excel.months` | 27,136 | 27136 | `excel.register` | deal-months in the Excel model, reported and forecast |
+| `excel.net_loss` | $20.6 billion | 2.06401e+10 | `excel.register` | net loss so far on the Excel model's deals |
+| `excel.pool` | $685.0 billion | 6.85045e+11 | `excel.register` | balance at cutoff of the Excel model's deals |
 | `excel.proved.deals` | 497 | 497 | `exceltools.prove` | deals picked one by one in Excel, in all three scenarios |
-| `excel.proved.numbers` | 34,254 | 34254 | `exceltools.prove` | numbers compared with the Python version |
-| `excel.proved.worst` | less than a cent | 2.86102e-06 | `exceltools.prove` | the widest gap between the two, in dollars |
+| `excel.proved.numbers` | 34,252 | 34252 | `exceltools.prove` | numbers compared with the Python version |
+| `excel.proved.worst` | less than a cent | 2.38419e-06 | `exceltools.prove` | the widest gap between the two, in dollars |
 | `excel.scenario.base.haircut` | 0% | 0 | `excel.register` | Base: share of recoveries that does not come in |
 | `excel.scenario.base.losses` | 1 | 1 | `excel.register` | Base: losses, times the base case |
 | `excel.scenario.base.payoffs` | 1 | 1 | `excel.register` | Base: early payoffs, times the base case |
@@ -822,6 +718,42 @@ The Excel model.
 | `excel.with_bonds` | 490 | 490 | `excel.register` | deals with their bond classes in the Excel model |
 | `excel.with_plan` | 323 | 323 | `excel.register` | deals with a published loss curve in the Excel model |
 | `excel.without_scores` | 4 | 4 | `excel.register` | deals left out of the Excel model because their loans come without credit scores |
+
+### excel.lender
+
+- `.deals`: deals in the Excel model, from `excel.register`
+- `.loans`: loans in the Excel model's deals, from `excel.register`
+- `.net_loss`: net loss so far on the Excel model's deals, from `excel.register`
+- `.pool`: balance at cutoff of the Excel model's deals, from `excel.register`
+
+| `excel.lender.` | `.deals` | `.loans` | `.net_loss` | `.pool` |
+|---|---|---|---|---|
+| ally | 20 | 1,260,056 | $174.7 million | $21.5 billion |
+| americredit | 21 | 1,179,807 | $1.5 billion | $26.1 billion |
+| bmw | 8 | 381,635 | $14.7 million | $12.9 billion |
+| bridgecrest | 13 | 440,523 | $1.4 billion | $9.8 billion |
+| california-republic | 2 | 41,580 | $26.0 million | $837.9 million |
+| capital-one-prime | 11 | 770,059 | $30.2 million | $16.8 billion |
+| carmax | 40 | 3,232,668 | $1.0 billion | $57.1 billion |
+| carmax-select | 6 | 231,674 | $161.2 million | $4.4 billion |
+| carvana | 19 | 530,653 | $500.7 million | $12.3 billion |
+| drive | 21 | 1,573,741 | $3.6 billion | $32.5 billion |
+| exeter | 30 | 1,390,000 | $4.4 billion | $28.8 billion |
+| exeter-select | 5 | 74,899 | $56.7 million | $1.9 billion |
+| fifth-third | 3 | 209,732 | $23.2 million | $4.2 billion |
+| ford-credit | 29 | 1,398,043 | $236.5 million | $45.1 billion |
+| gm-financial | 36 | 1,523,909 | $219.0 million | $48.7 billion |
+| honda | 37 | 3,074,780 | $121.3 million | $64.9 billion |
+| hyundai | 29 | 1,955,059 | $362.5 million | $48.4 billion |
+| mercedes-benz | 10 | 409,278 | $147.1 million | $15.9 billion |
+| nissan | 22 | 1,355,278 | $140.3 million | $29.7 billion |
+| porsche | 1 | 7,935 | $0 | $960.7 million |
+| santander-drive | 42 | 3,227,176 | $5.8 billion | $70.8 billion |
+| toyota | 40 | 3,208,111 | $244.3 million | $72.6 billion |
+| usaa | 2 | 60,702 | $1.9 million | $989.7 million |
+| volkswagen | 9 | 490,247 | $148.1 million | $13.2 billion |
+| world-omni | 34 | 1,465,290 | $284.2 million | $38.7 billion |
+| world-omni-select | 7 | 214,716 | $136.1 million | $5.9 billion |
 
 
 ## foresight
@@ -2177,9 +2109,9 @@ The Power BI report.
 | americredit-2021-3 | 45.3% | 11.0% | 48.9% |
 | americredit-2022-1 | 52.7% | 11.0% | 44.9% |
 | americredit-2022-2 | 74.6% | 11.0% | 42.0% |
-| americredit-2023-1 | 77.3% | 10.7% | 39.2% |
-| americredit-2023-2 | 79.0% | 9.9% | 40.7% |
-| americredit-2024-1 | 86.1% | 8.4% | 39.7% |
+| americredit-2023-1 | 77.3% | 10.6% | 39.2% |
+| americredit-2023-2 | 79.0% | 9.8% | 40.7% |
+| americredit-2024-1 | 86.1% | 8.2% | 39.7% |
 | bmw-2018-a | 24.0% | 0.8% | 5.0% |
 | bmw-2019-a | 8.1% | 0.9% | 13.7% |
 | bmw-2020-a | 2.4% | 0.9% | 19.3% |
@@ -2396,15 +2328,15 @@ The Power BI report.
 | gm-financial-2023-4 | 57.1% | 1.1% | 53.7% |
 | gm-financial-2024-1 | 62.2% | 1.1% | 52.4% |
 | gm-financial-2024-2 | 57.7% | 1.0% | 56.9% |
-| gm-financial-2024-3 | 66.8% | 1.0% | 53.7% |
+| gm-financial-2024-3 | 66.8% | 0.9% | 53.7% |
 | gm-financial-2024-4 | 65.8% | 0.9% | 54.5% |
 | gm-financial-2025-1 | 64.6% | 0.8% | 55.7% |
 | gm-financial-2025-2 | 69.6% | 0.7% | 56.0% |
 | gm-financial-2025-3 | 69.9% | 0.6% | 55.9% |
-| gm-financial-2025-4 | 66.2% | 0.5% | 54.7% |
-| gm-financial-2026-1 | 73.7% | 0.4% | 51.4% |
-| gm-financial-2026-2 | 72.2% | 0.3% | 52.3% |
-| gm-financial-2026-3 | 31.1% | 0.2% | 42.2% |
+| gm-financial-2025-4 | 66.2% | 0.4% | 54.7% |
+| gm-financial-2026-1 | 73.7% | 0.3% | 51.4% |
+| gm-financial-2026-2 | 72.2% | 0.2% | 52.3% |
+| gm-financial-2026-3 | 31.1% | 0.1% | 42.2% |
 | gm-financial-2026-4 | 6.9% | 0.1% | 48.2% |
 | honda-2017-1 |  |  | 64.3% |
 | honda-2017-2 |  |  | 63.3% |

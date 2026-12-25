@@ -11,6 +11,7 @@ from alf import config
 
 OUT = Path(__file__).parent / "fixtures" / "warehouse"
 MONTHS, LOANS = 40, 900
+AHEAD = "acme-2021-1"                              # its newest loan file is a month ahead of its reports
 DEALS = [("acme-2020-1", "Acme 2020-1", "acme", "Acme", dt.date(2020, 3, 12), 0.19, 570, 0.30), ("acme-2021-1", "Acme 2021-1", "acme", "Acme", dt.date(2021, 4, 15), 0.17, 585, None),
          ("bolt-2021-a", "Bolt 2021-A", "bolt", "Bolt", dt.date(2021, 9, 9), 0.06, 750, 0.02)]
 
@@ -63,7 +64,7 @@ def main() -> None:
                                                    "charged_off_cents": files.chargeoff, "recovered_cents": files.recovery, "bought_back_cents": 0}))
         net = whole.chargeoff - whole.recovery * 98 // 100
         tables["deal_months"].append(pd.DataFrame({"deal": deal, "period": first + whole.month - 1, "filed": [dt.date((first + m) // 12, (first + m) % 12 + 1, 15) for m in whole.month], "accession": "0000000000-00-000000",
-                                                   "charged_off_cents": whole.chargeoff, "recovered_cents": whole.chargeoff - net, "net_loss_cents": net, "cum_net_loss_cents": net.cumsum(), "pool_end_cents": whole.balance}))
+                                                   "charged_off_cents": whole.chargeoff, "recovered_cents": whole.chargeoff - net, "net_loss_cents": net, "cum_net_loss_cents": net.cumsum(), "pool_end_cents": whole.balance})[:MONTHS - (deal == AHEAD)])
         tables["forecasts"].append(dict(deal=deal, filed=sold, keeps=tables["deals"][-1]["keeps"], published=life is not None, life_e6=int(life * 1e6) if life else None, to_call_e6=None, timing=None, link=None))
         if life:
             tables["forecast_curves"].append(pd.DataFrame({"deal": deal, "month": range(97), "share_e7": [int(life * 1e7 * min(m, 48) / 48) for m in range(97)]}))

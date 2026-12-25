@@ -231,7 +231,7 @@
   "note": "the same with the files put up at each sale, all loans, average month",
   "source": "crosscheck.loantape",
   "text": "98.8%",
-  "value": 0.9875907140365711
+  "value": 0.987590714036571
  },
  "crosscheck.all.late_30.average_gap": {
   "note": "average difference from LoanTape's rate, all loans, over 117 months",
@@ -249,13 +249,13 @@
   "note": "average difference from LoanTape's rate, all loans, over 117 months, counting the files put up at each sale as they appear to",
   "source": "crosscheck.loantape",
   "text": "0.07 points",
-  "value": 0.0006902644707518923
+  "value": 0.0006902644707518947
  },
  "crosscheck.all.late_30_their_way.widest_year": {
   "note": "widest yearly average difference, in 2025, counting the files put up at each sale as they appear to",
   "source": "crosscheck.loantape",
   "text": "0.12 points",
-  "value": 0.0011885233136516953
+  "value": 0.0011885233136516994
  },
  "crosscheck.all.late_60.average_gap": {
   "note": "average difference from LoanTape's rate, all loans, over 117 months",
@@ -273,13 +273,13 @@
   "note": "average difference from LoanTape's rate, all loans, over 117 months, counting the files put up at each sale as they appear to",
   "source": "crosscheck.loantape",
   "text": "0.02 points",
-  "value": 0.00024746608290132513
+  "value": 0.00024746608290132584
  },
  "crosscheck.all.late_60_their_way.widest_year": {
   "note": "widest yearly average difference, in 2025, counting the files put up at each sale as they appear to",
   "source": "crosscheck.loantape",
   "text": "0.05 points",
-  "value": 0.00047985814353815846
+  "value": 0.00047985814353816047
  },
  "crosscheck.charge_offs.deals": {
   "note": "deals whose charge-offs could be checked",
@@ -363,13 +363,13 @@
   "note": "average difference from LoanTape's rate, prime loans, over 117 months, counting the files put up at each sale as they appear to",
   "source": "crosscheck.loantape",
   "text": "0.02 points",
-  "value": 0.00018540119762341768
+  "value": 0.00018540119762341744
  },
  "crosscheck.prime.late_30_their_way.widest_year": {
   "note": "widest yearly average difference, in 2026, counting the files put up at each sale as they appear to",
   "source": "crosscheck.loantape",
   "text": "0.02 points",
-  "value": 0.00023369950565772847
+  "value": 0.0002336995056577308
  },
  "crosscheck.prime.late_60.average_gap": {
   "note": "average difference from LoanTape's rate, prime loans, over 117 months",
@@ -387,13 +387,13 @@
   "note": "average difference from LoanTape's rate, prime loans, over 117 months, counting the files put up at each sale as they appear to",
   "source": "crosscheck.loantape",
   "text": "0.01 points",
-  "value": 6.299144875624711e-05
+  "value": 6.29914487562472e-05
  },
  "crosscheck.prime.late_60_their_way.widest_year": {
   "note": "widest yearly average difference, in 2026, counting the files put up at each sale as they appear to",
   "source": "crosscheck.loantape",
   "text": "0.01 points",
-  "value": 9.388803585784979e-05
+  "value": 9.388803585785017e-05
  },
  "crosscheck.subprime.balance": {
   "note": "this project's balance over theirs, subprime loans, average month",
@@ -423,13 +423,13 @@
   "note": "average difference from LoanTape's rate, subprime loans, over 117 months, counting the files put up at each sale as they appear to",
   "source": "crosscheck.loantape",
   "text": "0.12 points",
-  "value": 0.0011878188694873985
+  "value": 0.0011878188694873955
  },
  "crosscheck.subprime.late_30_their_way.widest_year": {
   "note": "widest yearly average difference, in 2024, counting the files put up at each sale as they appear to",
   "source": "crosscheck.loantape",
   "text": "0.17 points",
-  "value": 0.0016918448447304317
+  "value": 0.0016918448447304432
  },
  "crosscheck.subprime.late_60.average_gap": {
   "note": "average difference from LoanTape's rate, subprime loans, over 117 months",
@@ -447,13 +447,13 @@
   "note": "average difference from LoanTape's rate, subprime loans, over 117 months, counting the files put up at each sale as they appear to",
   "source": "crosscheck.loantape",
   "text": "0.04 points",
-  "value": 0.0003696975130812704
+  "value": 0.0003696975130812692
  },
  "crosscheck.subprime.late_60_their_way.widest_year": {
   "note": "widest yearly average difference, in 2024, counting the files put up at each sale as they appear to",
   "source": "crosscheck.loantape",
   "text": "0.06 points",
-  "value": 0.0006163158224955367
+  "value": 0.0006163158224955408
  },
  "data.charged_off": {
   "note": "loans charged off",
@@ -2756,8 +2756,8 @@
  "deal.americredit-2022-2.late_60": {
   "note": "balance 60 or more days late at the last report, share of the balance still open",
   "source": "overview.each_deal",
-  "text": "6.9%",
-  "value": 0.06903172628019472
+  "text": "6.1%",
+  "value": 0.060871306350953724
  },
  "deal.americredit-2022-2.loans": {
   "note": "loans at cutoff",
@@ -2768,8 +2768,8 @@
  "deal.americredit-2022-2.months": {
   "note": "months from the cutoff to the last report",
   "source": "overview.each_deal",
-  "text": "55",
-  "value": 55
+  "text": "54",
+  "value": 54
  },
  "deal.americredit-2022-2.net_loss": {
   "note": "net loss so far, from the deal's own report",
@@ -2816,8 +2816,8 @@
  "deal.americredit-2023-1.late_60": {
   "note": "balance 60 or more days late at the last report, share of the balance still open",
   "source": "overview.each_deal",
-  "text": "5.5%",
-  "value": 0.0549287452621462
+  "text": "4.7%",
+  "value": 0.04710070320490768
  },
  "deal.americredit-2023-1.loans": {
   "note": "loans at cutoff",
@@ -2828,8 +2828,8 @@
  "deal.americredit-2023-1.months": {
   "note": "months from the cutoff to the last report",
   "source": "overview.each_deal",
-  "text": "46",
-  "value": 46
+  "text": "45",
+  "value": 45
  },
  "deal.americredit-2023-1.net_loss": {
   "note": "net loss so far, from the deal's own report",
@@ -2876,8 +2876,8 @@
  "deal.americredit-2023-2.late_60": {
   "note": "balance 60 or more days late at the last report, share of the balance still open",
   "source": "overview.each_deal",
-  "text": "5.4%",
-  "value": 0.05415330357365759
+  "text": "4.4%",
+  "value": 0.044093231004295734
  },
  "deal.americredit-2023-2.loans": {
   "note": "loans at cutoff",
@@ -2888,8 +2888,8 @@
  "deal.americredit-2023-2.months": {
   "note": "months from the cutoff to the last report",
   "source": "overview.each_deal",
-  "text": "40",
-  "value": 40
+  "text": "39",
+  "value": 39
  },
  "deal.americredit-2023-2.net_loss": {
   "note": "net loss so far, from the deal's own report",
@@ -2936,8 +2936,8 @@
  "deal.americredit-2024-1.late_60": {
   "note": "balance 60 or more days late at the last report, share of the balance still open",
   "source": "overview.each_deal",
-  "text": "5.4%",
-  "value": 0.05355224563717716
+  "text": "4.4%",
+  "value": 0.044415166754619144
  },
  "deal.americredit-2024-1.loans": {
   "note": "loans at cutoff",
@@ -2948,8 +2948,8 @@
  "deal.americredit-2024-1.months": {
   "note": "months from the cutoff to the last report",
   "source": "overview.each_deal",
-  "text": "32",
-  "value": 32
+  "text": "31",
+  "value": 31
  },
  "deal.americredit-2024-1.net_loss": {
   "note": "net loss so far, from the deal's own report",
@@ -15386,8 +15386,8 @@
  "deal.gm-financial-2023-1.late_60": {
   "note": "balance 60 or more days late at the last report, share of the balance still open",
   "source": "overview.each_deal",
-  "text": "1.0%",
-  "value": 0.009839571482168227
+  "text": "0.9%",
+  "value": 0.00863818423644002
  },
  "deal.gm-financial-2023-1.loans": {
   "note": "loans at cutoff",
@@ -15398,8 +15398,8 @@
  "deal.gm-financial-2023-1.months": {
   "note": "months from the cutoff to the last report",
   "source": "overview.each_deal",
-  "text": "48",
-  "value": 48
+  "text": "47",
+  "value": 47
  },
  "deal.gm-financial-2023-1.net_loss": {
   "note": "net loss so far, from the deal's own report",
@@ -15446,8 +15446,8 @@
  "deal.gm-financial-2023-2.late_60": {
   "note": "balance 60 or more days late at the last report, share of the balance still open",
   "source": "overview.each_deal",
-  "text": "1.1%",
-  "value": 0.01084239094803249
+  "text": "0.7%",
+  "value": 0.007251962078963346
  },
  "deal.gm-financial-2023-2.loans": {
   "note": "loans at cutoff",
@@ -15458,8 +15458,8 @@
  "deal.gm-financial-2023-2.months": {
   "note": "months from the cutoff to the last report",
   "source": "overview.each_deal",
-  "text": "45",
-  "value": 45
+  "text": "44",
+  "value": 44
  },
  "deal.gm-financial-2023-2.net_loss": {
   "note": "net loss so far, from the deal's own report",
@@ -15506,8 +15506,8 @@
  "deal.gm-financial-2023-3.late_60": {
   "note": "balance 60 or more days late at the last report, share of the balance still open",
   "source": "overview.each_deal",
-  "text": "0.8%",
-  "value": 0.008227119068097886
+  "text": "0.5%",
+  "value": 0.005448315760935355
  },
  "deal.gm-financial-2023-3.loans": {
   "note": "loans at cutoff",
@@ -15518,8 +15518,8 @@
  "deal.gm-financial-2023-3.months": {
   "note": "months from the cutoff to the last report",
   "source": "overview.each_deal",
-  "text": "42",
-  "value": 42
+  "text": "41",
+  "value": 41
  },
  "deal.gm-financial-2023-3.net_loss": {
   "note": "net loss so far, from the deal's own report",
@@ -15566,8 +15566,8 @@
  "deal.gm-financial-2023-4.late_60": {
   "note": "balance 60 or more days late at the last report, share of the balance still open",
   "source": "overview.each_deal",
-  "text": "0.7%",
-  "value": 0.006531894450252596
+  "text": "0.6%",
+  "value": 0.006322926353022114
  },
  "deal.gm-financial-2023-4.loans": {
   "note": "loans at cutoff",
@@ -15578,8 +15578,8 @@
  "deal.gm-financial-2023-4.months": {
   "note": "months from the cutoff to the last report",
   "source": "overview.each_deal",
-  "text": "39",
-  "value": 39
+  "text": "38",
+  "value": 38
  },
  "deal.gm-financial-2023-4.net_loss": {
   "note": "net loss so far, from the deal's own report",
@@ -15626,8 +15626,8 @@
  "deal.gm-financial-2024-1.late_60": {
   "note": "balance 60 or more days late at the last report, share of the balance still open",
   "source": "overview.each_deal",
-  "text": "0.8%",
-  "value": 0.007988267282146
+  "text": "0.6%",
+  "value": 0.005991243535604854
  },
  "deal.gm-financial-2024-1.loans": {
   "note": "loans at cutoff",
@@ -15638,8 +15638,8 @@
  "deal.gm-financial-2024-1.months": {
   "note": "months from the cutoff to the last report",
   "source": "overview.each_deal",
-  "text": "36",
-  "value": 36
+  "text": "35",
+  "value": 35
  },
  "deal.gm-financial-2024-1.net_loss": {
   "note": "net loss so far, from the deal's own report",
@@ -15686,8 +15686,8 @@
  "deal.gm-financial-2024-2.late_60": {
   "note": "balance 60 or more days late at the last report, share of the balance still open",
   "source": "overview.each_deal",
-  "text": "0.5%",
-  "value": 0.005459274240930466
+  "text": "0.6%",
+  "value": 0.005888067009066528
  },
  "deal.gm-financial-2024-2.loans": {
   "note": "loans at cutoff",
@@ -15698,8 +15698,8 @@
  "deal.gm-financial-2024-2.months": {
   "note": "months from the cutoff to the last report",
   "source": "overview.each_deal",
-  "text": "33",
-  "value": 33
+  "text": "32",
+  "value": 32
  },
  "deal.gm-financial-2024-2.net_loss": {
   "note": "net loss so far, from the deal's own report",
@@ -15746,8 +15746,8 @@
  "deal.gm-financial-2024-3.late_60": {
   "note": "balance 60 or more days late at the last report, share of the balance still open",
   "source": "overview.each_deal",
-  "text": "0.6%",
-  "value": 0.005787278441469882
+  "text": "0.5%",
+  "value": 0.004860108543540586
  },
  "deal.gm-financial-2024-3.loans": {
   "note": "loans at cutoff",
@@ -15758,8 +15758,8 @@
  "deal.gm-financial-2024-3.months": {
   "note": "months from the cutoff to the last report",
   "source": "overview.each_deal",
-  "text": "30",
-  "value": 30
+  "text": "29",
+  "value": 29
  },
  "deal.gm-financial-2024-3.net_loss": {
   "note": "net loss so far, from the deal's own report",
@@ -15806,8 +15806,8 @@
  "deal.gm-financial-2024-4.late_60": {
   "note": "balance 60 or more days late at the last report, share of the balance still open",
   "source": "overview.each_deal",
-  "text": "0.6%",
-  "value": 0.006354984844785393
+  "text": "0.4%",
+  "value": 0.0042282451750256375
  },
  "deal.gm-financial-2024-4.loans": {
   "note": "loans at cutoff",
@@ -15818,8 +15818,8 @@
  "deal.gm-financial-2024-4.months": {
   "note": "months from the cutoff to the last report",
   "source": "overview.each_deal",
-  "text": "27",
-  "value": 27
+  "text": "26",
+  "value": 26
  },
  "deal.gm-financial-2024-4.net_loss": {
   "note": "net loss so far, from the deal's own report",
@@ -15866,8 +15866,8 @@
  "deal.gm-financial-2025-1.late_60": {
   "note": "balance 60 or more days late at the last report, share of the balance still open",
   "source": "overview.each_deal",
-  "text": "0.7%",
-  "value": 0.006621880891317826
+  "text": "0.5%",
+  "value": 0.004657525194524155
  },
  "deal.gm-financial-2025-1.loans": {
   "note": "loans at cutoff",
@@ -15878,8 +15878,8 @@
  "deal.gm-financial-2025-1.months": {
   "note": "months from the cutoff to the last report",
   "source": "overview.each_deal",
-  "text": "24",
-  "value": 24
+  "text": "23",
+  "value": 23
  },
  "deal.gm-financial-2025-1.net_loss": {
   "note": "net loss so far, from the deal's own report",
@@ -15927,7 +15927,7 @@
   "note": "balance 60 or more days late at the last report, share of the balance still open",
   "source": "overview.each_deal",
   "text": "0.4%",
-  "value": 0.004115572624569631
+  "value": 0.0039956168691458035
  },
  "deal.gm-financial-2025-2.loans": {
   "note": "loans at cutoff",
@@ -15938,8 +15938,8 @@
  "deal.gm-financial-2025-2.months": {
   "note": "months from the cutoff to the last report",
   "source": "overview.each_deal",
-  "text": "21",
-  "value": 21
+  "text": "20",
+  "value": 20
  },
  "deal.gm-financial-2025-2.net_loss": {
   "note": "net loss so far, from the deal's own report",
@@ -15986,8 +15986,8 @@
  "deal.gm-financial-2025-3.late_60": {
   "note": "balance 60 or more days late at the last report, share of the balance still open",
   "source": "overview.each_deal",
-  "text": "0.5%",
-  "value": 0.0046901426163654765
+  "text": "0.3%",
+  "value": 0.0034803745696595054
  },
  "deal.gm-financial-2025-3.loans": {
   "note": "loans at cutoff",
@@ -15998,8 +15998,8 @@
  "deal.gm-financial-2025-3.months": {
   "note": "months from the cutoff to the last report",
   "source": "overview.each_deal",
-  "text": "18",
-  "value": 18
+  "text": "17",
+  "value": 17
  },
  "deal.gm-financial-2025-3.net_loss": {
   "note": "net loss so far, from the deal's own report",
@@ -16047,7 +16047,7 @@
   "note": "balance 60 or more days late at the last report, share of the balance still open",
   "source": "overview.each_deal",
   "text": "0.4%",
-  "value": 0.0044695191464345875
+  "value": 0.003704613302886104
  },
  "deal.gm-financial-2025-4.loans": {
   "note": "loans at cutoff",
@@ -16058,8 +16058,8 @@
  "deal.gm-financial-2025-4.months": {
   "note": "months from the cutoff to the last report",
   "source": "overview.each_deal",
-  "text": "15",
-  "value": 15
+  "text": "14",
+  "value": 14
  },
  "deal.gm-financial-2025-4.net_loss": {
   "note": "net loss so far, from the deal's own report",
@@ -16107,7 +16107,7 @@
   "note": "balance 60 or more days late at the last report, share of the balance still open",
   "source": "overview.each_deal",
   "text": "0.3%",
-  "value": 0.0030640213703881235
+  "value": 0.003135742802843626
  },
  "deal.gm-financial-2026-1.loans": {
   "note": "loans at cutoff",
@@ -16118,8 +16118,8 @@
  "deal.gm-financial-2026-1.months": {
   "note": "months from the cutoff to the last report",
   "source": "overview.each_deal",
-  "text": "12",
-  "value": 12
+  "text": "11",
+  "value": 11
  },
  "deal.gm-financial-2026-1.net_loss": {
   "note": "net loss so far, from the deal's own report",
@@ -16166,8 +16166,8 @@
  "deal.gm-financial-2026-2.late_60": {
   "note": "balance 60 or more days late at the last report, share of the balance still open",
   "source": "overview.each_deal",
-  "text": "0.3%",
-  "value": 0.002569975788406837
+  "text": "0.2%",
+  "value": 0.002006184995563637
  },
  "deal.gm-financial-2026-2.loans": {
   "note": "loans at cutoff",
@@ -16178,8 +16178,8 @@
  "deal.gm-financial-2026-2.months": {
   "note": "months from the cutoff to the last report",
   "source": "overview.each_deal",
-  "text": "9",
-  "value": 9
+  "text": "8",
+  "value": 8
  },
  "deal.gm-financial-2026-2.net_loss": {
   "note": "net loss so far, from the deal's own report",
@@ -16227,7 +16227,7 @@
   "note": "balance 60 or more days late at the last report, share of the balance still open",
   "source": "overview.each_deal",
   "text": "0.2%",
-  "value": 0.0019420677317068852
+  "value": 0.0015631379716209769
  },
  "deal.gm-financial-2026-3.loans": {
   "note": "loans at cutoff",
@@ -16238,8 +16238,8 @@
  "deal.gm-financial-2026-3.months": {
   "note": "months from the cutoff to the last report",
   "source": "overview.each_deal",
-  "text": "6",
-  "value": 6
+  "text": "5",
+  "value": 5
  },
  "deal.gm-financial-2026-3.net_loss": {
   "note": "net loss so far, from the deal's own report",
@@ -16287,7 +16287,7 @@
   "note": "balance 60 or more days late at the last report, share of the balance still open",
   "source": "overview.each_deal",
   "text": "0.1%",
-  "value": 0.001476770713184156
+  "value": 0.0008429431465932371
  },
  "deal.gm-financial-2026-4.loans": {
   "note": "loans at cutoff",
@@ -16298,8 +16298,8 @@
  "deal.gm-financial-2026-4.months": {
   "note": "months from the cutoff to the last report",
   "source": "overview.each_deal",
-  "text": "3",
-  "value": 3
+  "text": "2",
+  "value": 2
  },
  "deal.gm-financial-2026-4.net_loss": {
   "note": "net loss so far, from the deal's own report",
@@ -17492,8 +17492,8 @@
  "deal.honda-2023-1.months": {
   "note": "months from the cutoff to the last report",
   "source": "overview.each_deal",
-  "text": "41",
-  "value": 41
+  "text": "42",
+  "value": 42
  },
  "deal.honda-2023-1.net_loss": {
   "note": "net loss so far, from the deal's own report",
@@ -30186,631 +30186,631 @@
   "value": 671.8542660165137
  },
  "excel.deals": {
-  "note": "all deals in the Excel model",
+  "note": "deals in the Excel model",
   "source": "excel.register",
   "text": "497",
   "value": 497
  },
  "excel.lender.ally.deals": {
-  "note": "Ally deals in the Excel model",
+  "note": "deals in the Excel model",
   "source": "excel.register",
   "text": "20",
   "value": 20
  },
  "excel.lender.ally.loans": {
-  "note": "loans in Ally deals in the Excel model",
+  "note": "loans in the Excel model's deals",
   "source": "excel.register",
   "text": "1,260,056",
   "value": 1260056
  },
  "excel.lender.ally.net_loss": {
-  "note": "net loss so far on Ally deals in the Excel model",
+  "note": "net loss so far on the Excel model's deals",
   "source": "excel.register",
   "text": "$174.7 million",
   "value": 174711040.12
  },
  "excel.lender.ally.pool": {
-  "note": "balance at cutoff of Ally deals in the Excel model",
+  "note": "balance at cutoff of the Excel model's deals",
   "source": "excel.register",
   "text": "$21.5 billion",
   "value": 21461337967.410004
  },
  "excel.lender.americredit.deals": {
-  "note": "AmeriCredit deals in the Excel model",
+  "note": "deals in the Excel model",
   "source": "excel.register",
   "text": "21",
   "value": 21
  },
  "excel.lender.americredit.loans": {
-  "note": "loans in AmeriCredit deals in the Excel model",
+  "note": "loans in the Excel model's deals",
   "source": "excel.register",
   "text": "1,179,807",
   "value": 1179807
  },
  "excel.lender.americredit.net_loss": {
-  "note": "net loss so far on AmeriCredit deals in the Excel model",
+  "note": "net loss so far on the Excel model's deals",
   "source": "excel.register",
   "text": "$1.5 billion",
   "value": 1522888922.0
  },
  "excel.lender.americredit.pool": {
-  "note": "balance at cutoff of AmeriCredit deals in the Excel model",
+  "note": "balance at cutoff of the Excel model's deals",
   "source": "excel.register",
   "text": "$26.1 billion",
   "value": 26067119234.0
  },
  "excel.lender.bmw.deals": {
-  "note": "BMW deals in the Excel model",
+  "note": "deals in the Excel model",
   "source": "excel.register",
   "text": "8",
   "value": 8
  },
  "excel.lender.bmw.loans": {
-  "note": "loans in BMW deals in the Excel model",
+  "note": "loans in the Excel model's deals",
   "source": "excel.register",
   "text": "381,635",
   "value": 381635
  },
  "excel.lender.bmw.net_loss": {
-  "note": "net loss so far on BMW deals in the Excel model",
+  "note": "net loss so far on the Excel model's deals",
   "source": "excel.register",
   "text": "$14.7 million",
   "value": 14724040.349999998
  },
  "excel.lender.bmw.pool": {
-  "note": "balance at cutoff of BMW deals in the Excel model",
+  "note": "balance at cutoff of the Excel model's deals",
   "source": "excel.register",
   "text": "$12.9 billion",
   "value": 12853105908.11
  },
  "excel.lender.bridgecrest.deals": {
-  "note": "Bridgecrest deals in the Excel model",
+  "note": "deals in the Excel model",
   "source": "excel.register",
   "text": "13",
   "value": 13
  },
  "excel.lender.bridgecrest.loans": {
-  "note": "loans in Bridgecrest deals in the Excel model",
+  "note": "loans in the Excel model's deals",
   "source": "excel.register",
   "text": "440,523",
   "value": 440523
  },
  "excel.lender.bridgecrest.net_loss": {
-  "note": "net loss so far on Bridgecrest deals in the Excel model",
+  "note": "net loss so far on the Excel model's deals",
   "source": "excel.register",
   "text": "$1.4 billion",
   "value": 1353763848.5
  },
  "excel.lender.bridgecrest.pool": {
-  "note": "balance at cutoff of Bridgecrest deals in the Excel model",
+  "note": "balance at cutoff of the Excel model's deals",
   "source": "excel.register",
   "text": "$9.8 billion",
   "value": 9785320370.17
  },
  "excel.lender.california-republic.deals": {
-  "note": "California Republic deals in the Excel model",
+  "note": "deals in the Excel model",
   "source": "excel.register",
   "text": "2",
   "value": 2
  },
  "excel.lender.california-republic.loans": {
-  "note": "loans in California Republic deals in the Excel model",
+  "note": "loans in the Excel model's deals",
   "source": "excel.register",
   "text": "41,580",
   "value": 41580
  },
  "excel.lender.california-republic.net_loss": {
-  "note": "net loss so far on California Republic deals in the Excel model",
+  "note": "net loss so far on the Excel model's deals",
   "source": "excel.register",
   "text": "$26.0 million",
   "value": 25993978.78
  },
  "excel.lender.california-republic.pool": {
-  "note": "balance at cutoff of California Republic deals in the Excel model",
+  "note": "balance at cutoff of the Excel model's deals",
   "source": "excel.register",
   "text": "$837.9 million",
   "value": 837882509.81
  },
  "excel.lender.capital-one-prime.deals": {
-  "note": "Capital One Prime deals in the Excel model",
+  "note": "deals in the Excel model",
   "source": "excel.register",
   "text": "11",
   "value": 11
  },
  "excel.lender.capital-one-prime.loans": {
-  "note": "loans in Capital One Prime deals in the Excel model",
+  "note": "loans in the Excel model's deals",
   "source": "excel.register",
   "text": "770,059",
   "value": 770059
  },
  "excel.lender.capital-one-prime.net_loss": {
-  "note": "net loss so far on Capital One Prime deals in the Excel model",
+  "note": "net loss so far on the Excel model's deals",
   "source": "excel.register",
   "text": "$30.2 million",
   "value": 30231042.070000004
  },
  "excel.lender.capital-one-prime.pool": {
-  "note": "balance at cutoff of Capital One Prime deals in the Excel model",
+  "note": "balance at cutoff of the Excel model's deals",
   "source": "excel.register",
   "text": "$16.8 billion",
   "value": 16830237653.060001
  },
  "excel.lender.carmax-select.deals": {
-  "note": "CarMax Select deals in the Excel model",
+  "note": "deals in the Excel model",
   "source": "excel.register",
   "text": "6",
   "value": 6
  },
  "excel.lender.carmax-select.loans": {
-  "note": "loans in CarMax Select deals in the Excel model",
+  "note": "loans in the Excel model's deals",
   "source": "excel.register",
   "text": "231,674",
   "value": 231674
  },
  "excel.lender.carmax-select.net_loss": {
-  "note": "net loss so far on CarMax Select deals in the Excel model",
+  "note": "net loss so far on the Excel model's deals",
   "source": "excel.register",
   "text": "$161.2 million",
   "value": 161222031.90999997
  },
  "excel.lender.carmax-select.pool": {
-  "note": "balance at cutoff of CarMax Select deals in the Excel model",
+  "note": "balance at cutoff of the Excel model's deals",
   "source": "excel.register",
   "text": "$4.4 billion",
   "value": 4426178053.49
  },
  "excel.lender.carmax.deals": {
-  "note": "CarMax deals in the Excel model",
+  "note": "deals in the Excel model",
   "source": "excel.register",
   "text": "40",
   "value": 40
  },
  "excel.lender.carmax.loans": {
-  "note": "loans in CarMax deals in the Excel model",
+  "note": "loans in the Excel model's deals",
   "source": "excel.register",
   "text": "3,232,668",
   "value": 3232668
  },
  "excel.lender.carmax.net_loss": {
-  "note": "net loss so far on CarMax deals in the Excel model",
+  "note": "net loss so far on the Excel model's deals",
   "source": "excel.register",
   "text": "$1.0 billion",
   "value": 1012166398.79
  },
  "excel.lender.carmax.pool": {
-  "note": "balance at cutoff of CarMax deals in the Excel model",
+  "note": "balance at cutoff of the Excel model's deals",
   "source": "excel.register",
   "text": "$57.1 billion",
   "value": 57129213766.16
  },
  "excel.lender.carvana.deals": {
-  "note": "Carvana deals in the Excel model",
+  "note": "deals in the Excel model",
   "source": "excel.register",
   "text": "19",
   "value": 19
  },
  "excel.lender.carvana.loans": {
-  "note": "loans in Carvana deals in the Excel model",
+  "note": "loans in the Excel model's deals",
   "source": "excel.register",
   "text": "530,653",
   "value": 530653
  },
  "excel.lender.carvana.net_loss": {
-  "note": "net loss so far on Carvana deals in the Excel model",
+  "note": "net loss so far on the Excel model's deals",
   "source": "excel.register",
   "text": "$500.7 million",
   "value": 500731913.1100001
  },
  "excel.lender.carvana.pool": {
-  "note": "balance at cutoff of Carvana deals in the Excel model",
+  "note": "balance at cutoff of the Excel model's deals",
   "source": "excel.register",
   "text": "$12.3 billion",
   "value": 12344016956.78
  },
  "excel.lender.drive.deals": {
-  "note": "Drive deals in the Excel model",
+  "note": "deals in the Excel model",
   "source": "excel.register",
   "text": "21",
   "value": 21
  },
  "excel.lender.drive.loans": {
-  "note": "loans in Drive deals in the Excel model",
+  "note": "loans in the Excel model's deals",
   "source": "excel.register",
   "text": "1,573,741",
   "value": 1573741
  },
  "excel.lender.drive.net_loss": {
-  "note": "net loss so far on Drive deals in the Excel model",
+  "note": "net loss so far on the Excel model's deals",
   "source": "excel.register",
   "text": "$3.6 billion",
   "value": 3574477343.2100005
  },
  "excel.lender.drive.pool": {
-  "note": "balance at cutoff of Drive deals in the Excel model",
+  "note": "balance at cutoff of the Excel model's deals",
   "source": "excel.register",
   "text": "$32.5 billion",
   "value": 32471890166.13
  },
  "excel.lender.exeter-select.deals": {
-  "note": "Exeter Select deals in the Excel model",
+  "note": "deals in the Excel model",
   "source": "excel.register",
   "text": "5",
   "value": 5
  },
  "excel.lender.exeter-select.loans": {
-  "note": "loans in Exeter Select deals in the Excel model",
+  "note": "loans in the Excel model's deals",
   "source": "excel.register",
   "text": "74,899",
   "value": 74899
  },
  "excel.lender.exeter-select.net_loss": {
-  "note": "net loss so far on Exeter Select deals in the Excel model",
+  "note": "net loss so far on the Excel model's deals",
   "source": "excel.register",
   "text": "$56.7 million",
   "value": 56725949.38
  },
  "excel.lender.exeter-select.pool": {
-  "note": "balance at cutoff of Exeter Select deals in the Excel model",
+  "note": "balance at cutoff of the Excel model's deals",
   "source": "excel.register",
   "text": "$1.9 billion",
   "value": 1948419156.85
  },
  "excel.lender.exeter.deals": {
-  "note": "Exeter deals in the Excel model",
+  "note": "deals in the Excel model",
   "source": "excel.register",
   "text": "30",
   "value": 30
  },
  "excel.lender.exeter.loans": {
-  "note": "loans in Exeter deals in the Excel model",
+  "note": "loans in the Excel model's deals",
   "source": "excel.register",
   "text": "1,390,000",
   "value": 1390000
  },
  "excel.lender.exeter.net_loss": {
-  "note": "net loss so far on Exeter deals in the Excel model",
+  "note": "net loss so far on the Excel model's deals",
   "source": "excel.register",
   "text": "$4.4 billion",
   "value": 4364821438.819999
  },
  "excel.lender.exeter.pool": {
-  "note": "balance at cutoff of Exeter deals in the Excel model",
+  "note": "balance at cutoff of the Excel model's deals",
   "source": "excel.register",
   "text": "$28.8 billion",
   "value": 28814387302.259995
  },
  "excel.lender.fifth-third.deals": {
-  "note": "Fifth Third deals in the Excel model",
+  "note": "deals in the Excel model",
   "source": "excel.register",
   "text": "3",
   "value": 3
  },
  "excel.lender.fifth-third.loans": {
-  "note": "loans in Fifth Third deals in the Excel model",
+  "note": "loans in the Excel model's deals",
   "source": "excel.register",
   "text": "209,732",
   "value": 209732
  },
  "excel.lender.fifth-third.net_loss": {
-  "note": "net loss so far on Fifth Third deals in the Excel model",
+  "note": "net loss so far on the Excel model's deals",
   "source": "excel.register",
   "text": "$23.2 million",
   "value": 23170205.86
  },
  "excel.lender.fifth-third.pool": {
-  "note": "balance at cutoff of Fifth Third deals in the Excel model",
+  "note": "balance at cutoff of the Excel model's deals",
   "source": "excel.register",
   "text": "$4.2 billion",
   "value": 4233097912.7
  },
  "excel.lender.ford-credit.deals": {
-  "note": "Ford Credit deals in the Excel model",
+  "note": "deals in the Excel model",
   "source": "excel.register",
   "text": "29",
   "value": 29
  },
  "excel.lender.ford-credit.loans": {
-  "note": "loans in Ford Credit deals in the Excel model",
+  "note": "loans in the Excel model's deals",
   "source": "excel.register",
   "text": "1,398,043",
   "value": 1398043
  },
  "excel.lender.ford-credit.net_loss": {
-  "note": "net loss so far on Ford Credit deals in the Excel model",
+  "note": "net loss so far on the Excel model's deals",
   "source": "excel.register",
   "text": "$236.5 million",
   "value": 236461357.60999998
  },
  "excel.lender.ford-credit.pool": {
-  "note": "balance at cutoff of Ford Credit deals in the Excel model",
+  "note": "balance at cutoff of the Excel model's deals",
   "source": "excel.register",
   "text": "$45.1 billion",
   "value": 45100159095.65999
  },
  "excel.lender.gm-financial.deals": {
-  "note": "GM Financial deals in the Excel model",
+  "note": "deals in the Excel model",
   "source": "excel.register",
   "text": "36",
   "value": 36
  },
  "excel.lender.gm-financial.loans": {
-  "note": "loans in GM Financial deals in the Excel model",
+  "note": "loans in the Excel model's deals",
   "source": "excel.register",
   "text": "1,523,909",
   "value": 1523909
  },
  "excel.lender.gm-financial.net_loss": {
-  "note": "net loss so far on GM Financial deals in the Excel model",
+  "note": "net loss so far on the Excel model's deals",
   "source": "excel.register",
   "text": "$219.0 million",
   "value": 219029648.0
  },
  "excel.lender.gm-financial.pool": {
-  "note": "balance at cutoff of GM Financial deals in the Excel model",
+  "note": "balance at cutoff of the Excel model's deals",
   "source": "excel.register",
   "text": "$48.7 billion",
   "value": 48667944276.0
  },
  "excel.lender.honda.deals": {
-  "note": "Honda deals in the Excel model",
+  "note": "deals in the Excel model",
   "source": "excel.register",
   "text": "37",
   "value": 37
  },
  "excel.lender.honda.loans": {
-  "note": "loans in Honda deals in the Excel model",
+  "note": "loans in the Excel model's deals",
   "source": "excel.register",
   "text": "3,074,780",
   "value": 3074780
  },
  "excel.lender.honda.net_loss": {
-  "note": "net loss so far on Honda deals in the Excel model",
+  "note": "net loss so far on the Excel model's deals",
   "source": "excel.register",
   "text": "$121.3 million",
   "value": 121266833.43999998
  },
  "excel.lender.honda.pool": {
-  "note": "balance at cutoff of Honda deals in the Excel model",
+  "note": "balance at cutoff of the Excel model's deals",
   "source": "excel.register",
   "text": "$64.9 billion",
   "value": 64904571425.969986
  },
  "excel.lender.hyundai.deals": {
-  "note": "Hyundai deals in the Excel model",
+  "note": "deals in the Excel model",
   "source": "excel.register",
   "text": "29",
   "value": 29
  },
  "excel.lender.hyundai.loans": {
-  "note": "loans in Hyundai deals in the Excel model",
+  "note": "loans in the Excel model's deals",
   "source": "excel.register",
   "text": "1,955,059",
   "value": 1955059
  },
  "excel.lender.hyundai.net_loss": {
-  "note": "net loss so far on Hyundai deals in the Excel model",
+  "note": "net loss so far on the Excel model's deals",
   "source": "excel.register",
   "text": "$362.5 million",
   "value": 362477778.76000005
  },
  "excel.lender.hyundai.pool": {
-  "note": "balance at cutoff of Hyundai deals in the Excel model",
+  "note": "balance at cutoff of the Excel model's deals",
   "source": "excel.register",
   "text": "$48.4 billion",
   "value": 48445533552.740005
  },
  "excel.lender.mercedes-benz.deals": {
-  "note": "Mercedes-Benz deals in the Excel model",
+  "note": "deals in the Excel model",
   "source": "excel.register",
   "text": "10",
   "value": 10
  },
  "excel.lender.mercedes-benz.loans": {
-  "note": "loans in Mercedes-Benz deals in the Excel model",
+  "note": "loans in the Excel model's deals",
   "source": "excel.register",
   "text": "409,278",
   "value": 409278
  },
  "excel.lender.mercedes-benz.net_loss": {
-  "note": "net loss so far on Mercedes-Benz deals in the Excel model",
+  "note": "net loss so far on the Excel model's deals",
   "source": "excel.register",
   "text": "$147.1 million",
   "value": 147109247.77
  },
  "excel.lender.mercedes-benz.pool": {
-  "note": "balance at cutoff of Mercedes-Benz deals in the Excel model",
+  "note": "balance at cutoff of the Excel model's deals",
   "source": "excel.register",
   "text": "$15.9 billion",
   "value": 15908220991.599998
  },
  "excel.lender.nissan.deals": {
-  "note": "Nissan deals in the Excel model",
+  "note": "deals in the Excel model",
   "source": "excel.register",
   "text": "22",
   "value": 22
  },
  "excel.lender.nissan.loans": {
-  "note": "loans in Nissan deals in the Excel model",
+  "note": "loans in the Excel model's deals",
   "source": "excel.register",
   "text": "1,355,278",
   "value": 1355278
  },
  "excel.lender.nissan.net_loss": {
-  "note": "net loss so far on Nissan deals in the Excel model",
+  "note": "net loss so far on the Excel model's deals",
   "source": "excel.register",
   "text": "$140.3 million",
   "value": 140257770.79999998
  },
  "excel.lender.nissan.pool": {
-  "note": "balance at cutoff of Nissan deals in the Excel model",
+  "note": "balance at cutoff of the Excel model's deals",
   "source": "excel.register",
   "text": "$29.7 billion",
   "value": 29719749582.719997
  },
  "excel.lender.porsche.deals": {
-  "note": "Porsche deals in the Excel model",
+  "note": "deals in the Excel model",
   "source": "excel.register",
   "text": "1",
   "value": 1
  },
  "excel.lender.porsche.loans": {
-  "note": "loans in Porsche deals in the Excel model",
+  "note": "loans in the Excel model's deals",
   "source": "excel.register",
   "text": "7,935",
   "value": 7935
  },
  "excel.lender.porsche.net_loss": {
-  "note": "net loss so far on Porsche deals in the Excel model",
+  "note": "net loss so far on the Excel model's deals",
   "source": "excel.register",
   "text": "$0",
   "value": 0.0
  },
  "excel.lender.porsche.pool": {
-  "note": "balance at cutoff of Porsche deals in the Excel model",
+  "note": "balance at cutoff of the Excel model's deals",
   "source": "excel.register",
   "text": "$960.7 million",
   "value": 960680871.23
  },
  "excel.lender.santander-drive.deals": {
-  "note": "Santander Drive deals in the Excel model",
+  "note": "deals in the Excel model",
   "source": "excel.register",
   "text": "42",
   "value": 42
  },
  "excel.lender.santander-drive.loans": {
-  "note": "loans in Santander Drive deals in the Excel model",
+  "note": "loans in the Excel model's deals",
   "source": "excel.register",
   "text": "3,227,176",
   "value": 3227176
  },
  "excel.lender.santander-drive.net_loss": {
-  "note": "net loss so far on Santander Drive deals in the Excel model",
+  "note": "net loss so far on the Excel model's deals",
   "source": "excel.register",
   "text": "$5.8 billion",
   "value": 5783346542.53
  },
  "excel.lender.santander-drive.pool": {
-  "note": "balance at cutoff of Santander Drive deals in the Excel model",
+  "note": "balance at cutoff of the Excel model's deals",
   "source": "excel.register",
   "text": "$70.8 billion",
   "value": 70840854938.66
  },
  "excel.lender.toyota.deals": {
-  "note": "Toyota deals in the Excel model",
+  "note": "deals in the Excel model",
   "source": "excel.register",
   "text": "40",
   "value": 40
  },
  "excel.lender.toyota.loans": {
-  "note": "loans in Toyota deals in the Excel model",
+  "note": "loans in the Excel model's deals",
   "source": "excel.register",
   "text": "3,208,111",
   "value": 3208111
  },
  "excel.lender.toyota.net_loss": {
-  "note": "net loss so far on Toyota deals in the Excel model",
+  "note": "net loss so far on the Excel model's deals",
   "source": "excel.register",
   "text": "$244.3 million",
   "value": 244312120.44
  },
  "excel.lender.toyota.pool": {
-  "note": "balance at cutoff of Toyota deals in the Excel model",
+  "note": "balance at cutoff of the Excel model's deals",
   "source": "excel.register",
   "text": "$72.6 billion",
   "value": 72558357614.42
  },
  "excel.lender.usaa.deals": {
-  "note": "USAA deals in the Excel model",
+  "note": "deals in the Excel model",
   "source": "excel.register",
   "text": "2",
   "value": 2
  },
  "excel.lender.usaa.loans": {
-  "note": "loans in USAA deals in the Excel model",
+  "note": "loans in the Excel model's deals",
   "source": "excel.register",
   "text": "60,702",
   "value": 60702
  },
  "excel.lender.usaa.net_loss": {
-  "note": "net loss so far on USAA deals in the Excel model",
+  "note": "net loss so far on the Excel model's deals",
   "source": "excel.register",
   "text": "$1.9 million",
   "value": 1857593.4900000002
  },
  "excel.lender.usaa.pool": {
-  "note": "balance at cutoff of USAA deals in the Excel model",
+  "note": "balance at cutoff of the Excel model's deals",
   "source": "excel.register",
   "text": "$989.7 million",
   "value": 989677297.74
  },
  "excel.lender.volkswagen.deals": {
-  "note": "Volkswagen deals in the Excel model",
+  "note": "deals in the Excel model",
   "source": "excel.register",
   "text": "9",
   "value": 9
  },
  "excel.lender.volkswagen.loans": {
-  "note": "loans in Volkswagen deals in the Excel model",
+  "note": "loans in the Excel model's deals",
   "source": "excel.register",
   "text": "490,247",
   "value": 490247
  },
  "excel.lender.volkswagen.net_loss": {
-  "note": "net loss so far on Volkswagen deals in the Excel model",
+  "note": "net loss so far on the Excel model's deals",
   "source": "excel.register",
   "text": "$148.1 million",
   "value": 148075361.3
  },
  "excel.lender.volkswagen.pool": {
-  "note": "balance at cutoff of Volkswagen deals in the Excel model",
+  "note": "balance at cutoff of the Excel model's deals",
   "source": "excel.register",
   "text": "$13.2 billion",
   "value": 13159083163.07
  },
  "excel.lender.world-omni-select.deals": {
-  "note": "World Omni Select deals in the Excel model",
+  "note": "deals in the Excel model",
   "source": "excel.register",
   "text": "7",
   "value": 7
  },
  "excel.lender.world-omni-select.loans": {
-  "note": "loans in World Omni Select deals in the Excel model",
+  "note": "loans in the Excel model's deals",
   "source": "excel.register",
   "text": "214,716",
   "value": 214716
  },
  "excel.lender.world-omni-select.net_loss": {
-  "note": "net loss so far on World Omni Select deals in the Excel model",
+  "note": "net loss so far on the Excel model's deals",
   "source": "excel.register",
   "text": "$136.1 million",
   "value": 136130253.86999997
  },
  "excel.lender.world-omni-select.pool": {
-  "note": "balance at cutoff of World Omni Select deals in the Excel model",
+  "note": "balance at cutoff of the Excel model's deals",
   "source": "excel.register",
   "text": "$5.9 billion",
   "value": 5925305200.150001
  },
  "excel.lender.world-omni.deals": {
-  "note": "World Omni deals in the Excel model",
+  "note": "deals in the Excel model",
   "source": "excel.register",
   "text": "34",
   "value": 34
  },
  "excel.lender.world-omni.loans": {
-  "note": "loans in World Omni deals in the Excel model",
+  "note": "loans in the Excel model's deals",
   "source": "excel.register",
   "text": "1,465,290",
   "value": 1465290
  },
  "excel.lender.world-omni.net_loss": {
-  "note": "net loss so far on World Omni deals in the Excel model",
+  "note": "net loss so far on the Excel model's deals",
   "source": "excel.register",
   "text": "$284.2 million",
   "value": 284165145.86
  },
  "excel.lender.world-omni.pool": {
-  "note": "balance at cutoff of World Omni deals in the Excel model",
+  "note": "balance at cutoff of the Excel model's deals",
   "source": "excel.register",
   "text": "$38.7 billion",
   "value": 38662245975.13999
@@ -30822,7 +30822,7 @@
   "value": 26
  },
  "excel.loans": {
-  "note": "loans in all deals in the Excel model",
+  "note": "loans in the Excel model's deals",
   "source": "excel.register",
   "text": "29,707,551",
   "value": 29707551
@@ -30830,17 +30830,17 @@
  "excel.months": {
   "note": "deal-months in the Excel model, reported and forecast",
   "source": "excel.register",
-  "text": "27,137",
-  "value": 27137
+  "text": "27,136",
+  "value": 27136
  },
  "excel.net_loss": {
-  "note": "net loss so far on all deals in the Excel model",
+  "note": "net loss so far on the Excel model's deals",
   "source": "excel.register",
   "text": "$20.6 billion",
   "value": 20640117806.77
  },
  "excel.pool": {
-  "note": "balance at cutoff of all deals in the Excel model",
+  "note": "balance at cutoff of the Excel model's deals",
   "source": "excel.register",
   "text": "$685.0 billion",
   "value": 685044590942.03
@@ -30854,14 +30854,14 @@
  "excel.proved.numbers": {
   "note": "numbers compared with the Python version",
   "source": "exceltools.prove",
-  "text": "34,254",
-  "value": 34254
+  "text": "34,252",
+  "value": 34252
  },
  "excel.proved.worst": {
   "note": "the widest gap between the two, in dollars",
   "source": "exceltools.prove",
   "text": "less than a cent",
-  "value": 2.86102294921875e-06
+  "value": 2.384185791015625e-06
  },
  "excel.scenario.base.haircut": {
   "note": "Base: share of recoveries that does not come in",
@@ -44672,8 +44672,8 @@
  "powerbi.deal.americredit-2023-1.published_by_now": {
   "note": "One deal page of the Power BI report: Published loss by now",
   "source": "powerbi.figures",
-  "text": "10.7%",
-  "value": 0.10724999999871601
+  "text": "10.6%",
+  "value": 0.10587499999807401
  },
  "powerbi.deal.americredit-2023-1.recovery_rate": {
   "note": "One deal page of the Power BI report: Recovery rate",
@@ -44690,8 +44690,8 @@
  "powerbi.deal.americredit-2023-2.published_by_now": {
   "note": "One deal page of the Power BI report: Published loss by now",
   "source": "powerbi.figures",
-  "text": "9.9%",
-  "value": 0.09900000000188502
+  "text": "9.8%",
+  "value": 0.09762499999819352
  },
  "powerbi.deal.americredit-2023-2.recovery_rate": {
   "note": "One deal page of the Power BI report: Recovery rate",
@@ -44708,8 +44708,8 @@
  "powerbi.deal.americredit-2024-1.published_by_now": {
   "note": "One deal page of the Power BI report: Published loss by now",
   "source": "powerbi.figures",
-  "text": "8.4%",
-  "value": 0.08433330000097815
+  "text": "8.2%",
+  "value": 0.08204170000133401
  },
  "powerbi.deal.americredit-2024-1.recovery_rate": {
   "note": "One deal page of the Power BI report: Recovery rate",
@@ -47649,7 +47649,7 @@
   "note": "One deal page of the Power BI report: Published loss by now",
   "source": "powerbi.figures",
   "text": "1.2%",
-  "value": 0.012
+  "value": 0.011899999998836666
  },
  "powerbi.deal.gm-financial-2023-1.recovery_rate": {
   "note": "One deal page of the Power BI report: Recovery rate",
@@ -47667,7 +47667,7 @@
   "note": "One deal page of the Power BI report: Published loss by now",
   "source": "powerbi.figures",
   "text": "1.2%",
-  "value": 0.011700000002879409
+  "value": 0.011599999997179354
  },
  "powerbi.deal.gm-financial-2023-2.recovery_rate": {
   "note": "One deal page of the Power BI report: Recovery rate",
@@ -47685,7 +47685,7 @@
   "note": "One deal page of the Power BI report: Published loss by now",
   "source": "powerbi.figures",
   "text": "1.1%",
-  "value": 0.011399999997622904
+  "value": 0.011300000001188549
  },
  "powerbi.deal.gm-financial-2023-3.recovery_rate": {
   "note": "One deal page of the Power BI report: Recovery rate",
@@ -47703,7 +47703,7 @@
   "note": "One deal page of the Power BI report: Published loss by now",
   "source": "powerbi.figures",
   "text": "1.1%",
-  "value": 0.011099999997227853
+  "value": 0.011000000003080162
  },
  "powerbi.deal.gm-financial-2023-4.recovery_rate": {
   "note": "One deal page of the Power BI report: Recovery rate",
@@ -47721,7 +47721,7 @@
   "note": "One deal page of the Power BI report: Published loss by now",
   "source": "powerbi.figures",
   "text": "1.1%",
-  "value": 0.0108
+  "value": 0.010600000003016896
  },
  "powerbi.deal.gm-financial-2024-1.recovery_rate": {
   "note": "One deal page of the Power BI report: Recovery rate",
@@ -47739,7 +47739,7 @@
   "note": "One deal page of the Power BI report: Published loss by now",
   "source": "powerbi.figures",
   "text": "1.0%",
-  "value": 0.010200000002659994
+  "value": 0.01
  },
  "powerbi.deal.gm-financial-2024-2.recovery_rate": {
   "note": "One deal page of the Power BI report: Recovery rate",
@@ -47756,8 +47756,8 @@
  "powerbi.deal.gm-financial-2024-3.published_by_now": {
   "note": "One deal page of the Power BI report: Published loss by now",
   "source": "powerbi.figures",
-  "text": "1.0%",
-  "value": 0.009600000001689726
+  "text": "0.9%",
+  "value": 0.009399999999014327
  },
  "powerbi.deal.gm-financial-2024-3.recovery_rate": {
   "note": "One deal page of the Power BI report: Recovery rate",
@@ -47775,7 +47775,7 @@
   "note": "One deal page of the Power BI report: Published loss by now",
   "source": "powerbi.figures",
   "text": "0.9%",
-  "value": 0.00900000000297046
+  "value": 0.008799999999108863
  },
  "powerbi.deal.gm-financial-2024-4.recovery_rate": {
   "note": "One deal page of the Power BI report: Recovery rate",
@@ -47793,7 +47793,7 @@
   "note": "One deal page of the Power BI report: Published loss by now",
   "source": "powerbi.figures",
   "text": "0.8%",
-  "value": 0.008400000001945383
+  "value": 0.008000000002431729
  },
  "powerbi.deal.gm-financial-2025-1.recovery_rate": {
   "note": "One deal page of the Power BI report: Recovery rate",
@@ -47811,7 +47811,7 @@
   "note": "One deal page of the Power BI report: Published loss by now",
   "source": "powerbi.figures",
   "text": "0.7%",
-  "value": 0.007199999997561511
+  "value": 0.006800000004470563
  },
  "powerbi.deal.gm-financial-2025-2.recovery_rate": {
   "note": "One deal page of the Power BI report: Recovery rate",
@@ -47829,7 +47829,7 @@
   "note": "One deal page of the Power BI report: Published loss by now",
   "source": "powerbi.figures",
   "text": "0.6%",
-  "value": 0.006000000004106412
+  "value": 0.005600000002463848
  },
  "powerbi.deal.gm-financial-2025-3.recovery_rate": {
   "note": "One deal page of the Power BI report: Recovery rate",
@@ -47846,8 +47846,8 @@
  "powerbi.deal.gm-financial-2025-4.published_by_now": {
   "note": "One deal page of the Power BI report: Published loss by now",
   "source": "powerbi.figures",
-  "text": "0.5%",
-  "value": 0.004800000005046957
+  "text": "0.4%",
+  "value": 0.004400000004626377
  },
  "powerbi.deal.gm-financial-2025-4.recovery_rate": {
   "note": "One deal page of the Power BI report: Recovery rate",
@@ -47864,8 +47864,8 @@
  "powerbi.deal.gm-financial-2026-1.published_by_now": {
   "note": "One deal page of the Power BI report: Published loss by now",
   "source": "powerbi.figures",
-  "text": "0.4%",
-  "value": 0.0036000000024286193
+  "text": "0.3%",
+  "value": 0.0032999999977990644
  },
  "powerbi.deal.gm-financial-2026-1.recovery_rate": {
   "note": "One deal page of the Power BI report: Recovery rate",
@@ -47882,8 +47882,8 @@
  "powerbi.deal.gm-financial-2026-2.published_by_now": {
   "note": "One deal page of the Power BI report: Published loss by now",
   "source": "powerbi.figures",
-  "text": "0.3%",
-  "value": 0.0027000000012734225
+  "text": "0.2%",
+  "value": 0.0024000000002996286
  },
  "powerbi.deal.gm-financial-2026-2.recovery_rate": {
   "note": "One deal page of the Power BI report: Recovery rate",
@@ -47900,8 +47900,8 @@
  "powerbi.deal.gm-financial-2026-3.published_by_now": {
   "note": "One deal page of the Power BI report: Published loss by now",
   "source": "powerbi.figures",
-  "text": "0.2%",
-  "value": 0.0017999999996292195
+  "text": "0.1%",
+  "value": 0.001499999998146097
  },
  "powerbi.deal.gm-financial-2026-3.recovery_rate": {
   "note": "One deal page of the Power BI report: Recovery rate",
@@ -47919,7 +47919,7 @@
   "note": "One deal page of the Power BI report: Published loss by now",
   "source": "powerbi.figures",
   "text": "0.1%",
-  "value": 0.0008999999956210647
+  "value": 0.0006000000001863377
  },
  "powerbi.deal.gm-financial-2026-4.recovery_rate": {
   "note": "One deal page of the Power BI report: Recovery rate",

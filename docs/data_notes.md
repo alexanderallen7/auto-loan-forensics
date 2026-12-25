@@ -209,7 +209,8 @@ latest month that at least 95% of open deals have reported.
 
 - **GM Financial and AmeriCredit** put up the loan file a week or more before the report. On December 23
   their loan files for November were public and the reports were not. A net loss is always the report's, so
-  it stops at October for those 20 deals.
+  it stops at October for those 20 deals. Their age, their late loans and the start of their forecasts are
+  October's as well.
 - **Honda 2023-1** filed a last report in September 2026 with a pool of zero and no loan file. Its last
   loans are read from the month before.
 - **World Omni 2022-C** last reported September 2026, with 9.3% of its pool left. A deal counts as ended
@@ -226,3 +227,37 @@ late, and by up to 0.63 points for subprime loans 30 or more days late in 2017. 
 count that also takes in the file each lender puts up at the sale. Hardly anyone in those files is late,
 so they pull the rates down, most of all in 2017 when most deals were new. With those files counted in, the balances come to 99% of
 LoanTape's and the average gap is 0.02 points at 60 days and 0.07 at 30.
+
+## 11. The small files behind the weekly update
+
+The weekly job runs on a GitHub machine that can't hold 15 GB of loan history, so it works from a few small
+files in `live/`:
+
+| File | What it holds |
+|---|---|
+| `table.json` | What share of a balance was later written off, by credit group, score band, days late and deal age, from the last full run |
+| `state.csv` | Each open deal's balance in its newest month, by score band and days late. No group is smaller than 30 loans |
+| `files.csv` | Each open deal's last 12 monthly files: loans, balance, 60 or more days late, and the file's SHA-256 |
+| `starts.csv` | What the table expected a deal to lose, from every third month on. The deal's record against it scales its forecast |
+| `forecasts.csv` | Every forecast, with the day it was made. Rows are added and never changed |
+| `filings.csv` | Every filing looked at, and what became of it |
+
+**One file read alone.** The full study follows each loan from month to month. The job only adds up the newest
+file. For one month at every lender, the two ways put a different share of the balance in a group of score and
+lateness by 0.31% at Carvana, 0.11% at BMW, 0.10% at Bridgecrest, 0.07% at Exeter Select, 0.05% at Exeter
+and under 0.03% everywhere else. Newly charged-off loans can't be counted that way: the count would be off by
+47% at Fifth Third and 18% at BMW. So "where the loans went" on the deal pages stays as of the last full run.
+
+**Small groups.** A group under 30 loans is added to the next one, first by lateness and then by score. The
+merged group takes the average of what its parts lose, weighted by the balances behind the table. Made both
+ways on December 24, 2026, the 243 open deals' forecasts differ by 0.12 points at most and 0.006 on average.
+
+**What it refuses.** No deal's balance has ever grown from one month to the next in 18,422 steps, and none has
+lost more than 1.5% of the pool in a month. A filing that says otherwise is left out, with the reason in
+`filings.csv`. So is a loan file whose balance is more than half a percent of the pool away from the report's,
+one with scores for fewer than half of its loans, and anything the parser can't read.
+
+**Tried on real filings.** On December 24, 2026, one open deal from each of 23 lenders was put back to where
+it stood on November 10 and the job was run against the SEC. It read 80 filings in 37 seconds and left out
+one, a Hyundai filing with no loan file in it. Every reported number came out the same as in the full study,
+balances within 0.06% and forecasts within 0.004 points.

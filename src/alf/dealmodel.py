@@ -136,15 +136,13 @@ def carry_on(row, past: pd.DataFrame, forecast: dict, run: RunOff) -> pd.DataFra
     """The months ahead of a deal still running. Its net loss follows the forecast month by month, and its pool
     shrinks the way the lender's earlier ones did. The deal ends once its balance is down to where the lender
     usually buys the rest, so losses after that point are not the deal's and are not here."""
+    if int(forecast["age"]) != int(past.age.iloc[-1]):
+        raise ValueError(f"{row.deal}: the forecast starts at month {forecast['age']} and the record ends at month {past.age.iloc[-1]}")
     points = np.maximum.accumulate([forecast["net"], *(forecast[f"at_{m}"] for m in FORECAST_ENDS[1:])])
-    waiting = max(0, int(row.age) - int(past.age.iloc[-1]))  # the forecast starts at the newest loan file, which can be a month ahead of the reports
-    when, points = [m + waiting for m in FORECAST_ENDS], points.tolist()
-    if waiting:                                              # what that month lost comes first
-        when, points = [0, *when], [min(points[0], float((past.charged_off - past.recovered).sum()) / row.pool), *points]
     regular, payoffs, interest = (run.of(row, w) for w in ("regular", "payoffs", "interest"))
     back, stop = run.one(run.back, row, 0.4), run.one(run.left, row, CALL) * past.opening.iloc[0]
     age, period, left, month = int(past.age.iloc[-1]), int(past.period.iloc[-1]), float(past.closing.iloc[-1]), int(past.month.iloc[-1])
-    lost = np.interp(np.arange(MONTHS + 1), when, points)
+    lost = np.interp(np.arange(MONTHS + 1), FORECAST_ENDS, points)
     out = []
     for ahead in range(1, MONTHS - age + 1):
         gross = min(row.pool * (lost[ahead] - lost[ahead - 1]) / (1 - back), left * 0.5)

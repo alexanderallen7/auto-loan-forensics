@@ -126,17 +126,17 @@ def test_an_open_deal_follows_its_forecast_and_ends_where_the_lender_buys_the_re
     now = pool().iloc[:20].assign(age=lambda d: d.month, period=lambda d: JAN + d.month, source="Reported")
     row = SimpleNamespace(deal="new", lender="l", credit_group="prime", ended=False, pool_left=None, pool=1000.0, age=20)
     run = M.run_off(pd.DataFrame([vars(r) for r in ended]), past)
-    path = {"net": 0.07} | {f"at_{m}": 0.07 + 0.03 * min(m, 24) / 24 for m in M.FORECAST_ENDS[1:]}
+    path = {"net": 0.07, "age": 20} | {f"at_{m}": 0.07 + 0.03 * min(m, 24) / 24 for m in M.FORECAST_ENDS[1:]}
     base = M.base_case(row, now, path, run)
     ahead = base[base.source == "Forecast"]
     assert base.month.tolist() == list(range(1, len(base) + 1)) and ahead.opening.iloc[0] == pytest.approx(now.closing.iloc[-1], abs=0.01)
     assert (ahead.charged_off - ahead.recovered).to_numpy() == pytest.approx(np.full(len(ahead), 1000 * 0.03 / 24), abs=0.011)
     assert ahead.closing.iloc[-1] <= 80 < ahead.closing.iloc[-2] and (ahead.opening - ahead.regular - ahead.payoffs - ahead.charged_off - ahead.other - ahead.closing).abs().max() < 0.005
     assert M.base_case(SimpleNamespace(ended=True), now, path, run) is now
-    row.age, so_far = 21, (now.charged_off - now.recovered).sum() / 1000                   # the newest loan file is a month ahead of the reports
-    path = {"net": so_far + 0.002} | {f"at_{m}": so_far + 0.002 + 0.03 * min(m, 24) / 24 for m in M.FORECAST_ENDS[1:]}
-    later = M.base_case(row, now, path, run).iloc[20:]
-    assert (later.charged_off - later.recovered).to_numpy() == pytest.approx(np.r_[2.0, np.full(len(later) - 1, 1000 * 0.03 / 24)], abs=0.011)
+    row.age = 21                                           # a loan file that is a month ahead of the reports moves nothing
+    assert M.base_case(row, now, path, run).equals(base)
+    with pytest.raises(ValueError, match="month 21"):      # a forecast made from another month than the last report would be a month off
+        M.base_case(row, now, path | {"age": 21}, run)
 
 
 def test_break_even_is_the_first_loss_level_that_leaves_a_class_short(monkeypatch):

@@ -483,7 +483,7 @@ One deal,Deal average rate,AmeriCredit 2023-1,deal.americredit-2023-1.rate,0.132
 One deal,Deal average score,AmeriCredit 2023-1,deal.americredit-2023-1.score,591.2089670098483,591.2089670098483
 One deal,Net loss rate,AmeriCredit 2023-1,deal.americredit-2023-1.net_loss_share,0.08293821835477803,0.08293821835477803
 One deal,Published loss over the deal's life,AmeriCredit 2023-1,deal.americredit-2023-1.published_life,0.11,0.11
-One deal,Published loss by now,AmeriCredit 2023-1,powerbi.deal.americredit-2023-1.published_by_now,0.10724999999871601,0.10724999999871601
+One deal,Published loss by now,AmeriCredit 2023-1,powerbi.deal.americredit-2023-1.published_by_now,0.10587499999807401,0.10587499999807401
 One deal,Loss against plan,AmeriCredit 2023-1,powerbi.deal.americredit-2023-1.against_published,0.7733167212659295,0.7733167212659298
 One deal,Recovery rate,AmeriCredit 2023-1,powerbi.deal.americredit-2023-1.recovery_rate,0.3922707773576661,0.3922707773576661
 One deal,Deal pool,AmeriCredit 2023-2,deal.americredit-2023-2.pool,1591490963.0,1591490963.0
@@ -491,7 +491,7 @@ One deal,Deal average rate,AmeriCredit 2023-2,deal.americredit-2023-2.rate,0.147
 One deal,Deal average score,AmeriCredit 2023-2,deal.americredit-2023-2.score,591.7876759358464,591.7876759358464
 One deal,Net loss rate,AmeriCredit 2023-2,deal.americredit-2023-2.net_loss_share,0.0782000519597044,0.0782000519597044
 One deal,Published loss over the deal's life,AmeriCredit 2023-2,deal.americredit-2023-2.published_life,0.11,0.11
-One deal,Published loss by now,AmeriCredit 2023-2,powerbi.deal.americredit-2023-2.published_by_now,0.09900000000188502,0.09900000000188502
+One deal,Published loss by now,AmeriCredit 2023-2,powerbi.deal.americredit-2023-2.published_by_now,0.09762499999819352,0.09762499999819352
 One deal,Loss against plan,AmeriCredit 2023-2,powerbi.deal.americredit-2023-2.against_published,0.7898995147294487,0.7898995147294487
 One deal,Recovery rate,AmeriCredit 2023-2,powerbi.deal.americredit-2023-2.recovery_rate,0.4070380570736039,0.4070380570736039
 One deal,Deal pool,AmeriCredit 2024-1,deal.americredit-2024-1.pool,1675919179.0,1675919179.0
@@ -499,7 +499,7 @@ One deal,Deal average rate,AmeriCredit 2024-1,deal.americredit-2024-1.rate,0.161
 One deal,Deal average score,AmeriCredit 2024-1,deal.americredit-2024-1.score,590.2730532246121,590.2730532246121
 One deal,Net loss rate,AmeriCredit 2024-1,deal.americredit-2024-1.net_loss_share,0.07259386880016128,0.07259386880016128
 One deal,Published loss over the deal's life,AmeriCredit 2024-1,deal.americredit-2024-1.published_life,0.11,0.11
-One deal,Published loss by now,AmeriCredit 2024-1,powerbi.deal.americredit-2024-1.published_by_now,0.08433330000097815,0.08433330000097815
+One deal,Published loss by now,AmeriCredit 2024-1,powerbi.deal.americredit-2024-1.published_by_now,0.08204170000133401,0.08204170000133401
 One deal,Loss against plan,AmeriCredit 2024-1,powerbi.deal.americredit-2024-1.against_published,0.8607972034690838,0.8607972034690838
 One deal,Recovery rate,AmeriCredit 2024-1,powerbi.deal.americredit-2024-1.recovery_rate,0.3967204079073269,0.3967204079073269
 One deal,Deal pool,BMW 2018-A,deal.bmw-2018-a.pool,1422530958.5,1422530958.5
@@ -1973,7 +1973,7 @@ One deal,Deal average rate,GM Financial 2023-1,deal.gm-financial-2023-1.rate,0.0
 One deal,Deal average score,GM Financial 2023-1,deal.gm-financial-2023-1.score,775.4397597242382,775.4397597242382
 One deal,Net loss rate,GM Financial 2023-1,deal.gm-financial-2023-1.net_loss_share,0.0062950393002942345,0.0062950393002942345
 One deal,Published loss over the deal's life,GM Financial 2023-1,deal.gm-financial-2023-1.published_life,0.012,0.012
-One deal,Published loss by now,GM Financial 2023-1,powerbi.deal.gm-financial-2023-1.published_by_now,0.012,0.012
+One deal,Published loss by now,GM Financial 2023-1,powerbi.deal.gm-financial-2023-1.published_by_now,0.011899999998836666,0.011899999998836666
 One deal,Loss against plan,GM Financial 2023-1,powerbi.deal.gm-financial-2023-1.against_published,0.5245866083578529,0.5245866083578531
 One deal,Recovery rate,GM Financial 2023-1,powerbi.deal.gm-financial-2023-1.recovery_rate,0.5352027373481375,0.5352027373481375
 One deal,Deal pool,GM Financial 2023-2,deal.gm-financial-2023-2.pool,1701737703.0,1701737703.0
@@ -1981,7 +1981,7 @@ One deal,Deal average rate,GM Financial 2023-2,deal.gm-financial-2023-2.rate,0.0
 One deal,Deal average score,GM Financial 2023-2,deal.gm-financial-2023-2.score,776.8681329964193,776.8681329964193
 One deal,Net loss rate,GM Financial 2023-2,deal.gm-financial-2023-2.net_loss_share,0.0059444519458942725,0.0059444519458942725
 One deal,Published loss over the deal's life,GM Financial 2023-2,deal.gm-financial-2023-2.published_life,0.012,0.012
-One deal,Published loss by now,GM Financial 2023-2,powerbi.deal.gm-financial-2023-2.published_by_now,0.011700000002879409,0.011700000002879409
+One deal,Published loss by now,GM Financial 2023-2,powerbi.deal.gm-financial-2023-2.published_by_now,0.011599999997179354,0.011599999997179354
 One deal,Loss against plan,GM Financial 2023-2,powerbi.deal.gm-financial-2023-2.against_published,0.5080728157633609,0.5080728157633614
 One deal,Recovery rate,GM Financial 2023-2,powerbi.deal.gm-financial-2023-2.recovery_rate,0.5275885290090467,0.5275885290090467
 One deal,Deal pool,GM Financial 2023-3,deal.gm-financial-2023-3.pool,1682725760.0,1682725760.0
@@ -1989,7 +1989,7 @@ One deal,Deal average rate,GM Financial 2023-3,deal.gm-financial-2023-3.rate,0.0
 One deal,Deal average score,GM Financial 2023-3,deal.gm-financial-2023-3.score,776.0724527605099,776.0724527605099
 One deal,Net loss rate,GM Financial 2023-3,deal.gm-financial-2023-3.net_loss_share,0.006375123775367889,0.006375123775367889
 One deal,Published loss over the deal's life,GM Financial 2023-3,deal.gm-financial-2023-3.published_life,0.012,0.012
-One deal,Published loss by now,GM Financial 2023-3,powerbi.deal.gm-financial-2023-3.published_by_now,0.011399999997622904,0.011399999997622904
+One deal,Published loss by now,GM Financial 2023-3,powerbi.deal.gm-financial-2023-3.published_by_now,0.011300000001188549,0.011300000001188549
 One deal,Loss against plan,GM Financial 2023-3,powerbi.deal.gm-financial-2023-3.against_published,0.5592213839208081,0.559221383920808
 One deal,Recovery rate,GM Financial 2023-3,powerbi.deal.gm-financial-2023-3.recovery_rate,0.5433775153676564,0.5433775153676564
 One deal,Deal pool,GM Financial 2023-4,deal.gm-financial-2023-4.pool,1623290995.0,1623290995.0
@@ -1997,7 +1997,7 @@ One deal,Deal average rate,GM Financial 2023-4,deal.gm-financial-2023-4.rate,0.0
 One deal,Deal average score,GM Financial 2023-4,deal.gm-financial-2023-4.score,777.200117566223,777.200117566223
 One deal,Net loss rate,GM Financial 2023-4,deal.gm-financial-2023-4.net_loss_share,0.006342263975905318,0.006342263975905318
 One deal,Published loss over the deal's life,GM Financial 2023-4,deal.gm-financial-2023-4.published_life,0.012,0.012
-One deal,Published loss by now,GM Financial 2023-4,powerbi.deal.gm-financial-2023-4.published_by_now,0.011099999997227853,0.011099999997227853
+One deal,Published loss by now,GM Financial 2023-4,powerbi.deal.gm-financial-2023-4.published_by_now,0.011000000003080162,0.011000000003080162
 One deal,Loss against plan,GM Financial 2023-4,powerbi.deal.gm-financial-2023-4.against_published,0.5713751331071399,0.5713751331071399
 One deal,Recovery rate,GM Financial 2023-4,powerbi.deal.gm-financial-2023-4.recovery_rate,0.5372655874771078,0.5372655874771078
 One deal,Deal pool,GM Financial 2024-1,deal.gm-financial-2024-1.pool,1657333025.0,1657333025.0
@@ -2005,7 +2005,7 @@ One deal,Deal average rate,GM Financial 2024-1,deal.gm-financial-2024-1.rate,0.0
 One deal,Deal average score,GM Financial 2024-1,deal.gm-financial-2024-1.score,776.9587179809142,776.9587179809142
 One deal,Net loss rate,GM Financial 2024-1,deal.gm-financial-2024-1.net_loss_share,0.00672046645543674,0.00672046645543674
 One deal,Published loss over the deal's life,GM Financial 2024-1,deal.gm-financial-2024-1.published_life,0.012,0.012
-One deal,Published loss by now,GM Financial 2024-1,powerbi.deal.gm-financial-2024-1.published_by_now,0.0108,0.0108
+One deal,Published loss by now,GM Financial 2024-1,powerbi.deal.gm-financial-2024-1.published_by_now,0.010600000003016896,0.010600000003016896
 One deal,Loss against plan,GM Financial 2024-1,powerbi.deal.gm-financial-2024-1.against_published,0.6222654125404389,0.6222654125404387
 One deal,Recovery rate,GM Financial 2024-1,powerbi.deal.gm-financial-2024-1.recovery_rate,0.5241750885823605,0.5241750885823605
 One deal,Deal pool,GM Financial 2024-2,deal.gm-financial-2024-2.pool,1654139528.0,1654139528.0
@@ -2013,7 +2013,7 @@ One deal,Deal average rate,GM Financial 2024-2,deal.gm-financial-2024-2.rate,0.0
 One deal,Deal average score,GM Financial 2024-2,deal.gm-financial-2024-2.score,778.3454766961113,778.3454766961113
 One deal,Net loss rate,GM Financial 2024-2,deal.gm-financial-2024-2.net_loss_share,0.005882410059908804,0.005882410059908804
 One deal,Published loss over the deal's life,GM Financial 2024-2,deal.gm-financial-2024-2.published_life,0.012,0.012
-One deal,Published loss by now,GM Financial 2024-2,powerbi.deal.gm-financial-2024-2.published_by_now,0.010200000002659994,0.010200000002659994
+One deal,Published loss by now,GM Financial 2024-2,powerbi.deal.gm-financial-2024-2.published_by_now,0.01,0.01
 One deal,Loss against plan,GM Financial 2024-2,powerbi.deal.gm-financial-2024-2.against_published,0.5767068684681145,0.5767068684681141
 One deal,Recovery rate,GM Financial 2024-2,powerbi.deal.gm-financial-2024-2.recovery_rate,0.5689593184806934,0.5689593184806934
 One deal,Deal pool,GM Financial 2024-3,deal.gm-financial-2024-3.pool,1420349031.0,1420349031.0
@@ -2021,7 +2021,7 @@ One deal,Deal average rate,GM Financial 2024-3,deal.gm-financial-2024-3.rate,0.0
 One deal,Deal average score,GM Financial 2024-3,deal.gm-financial-2024-3.score,776.9899819064946,776.9899819064946
 One deal,Net loss rate,GM Financial 2024-3,deal.gm-financial-2024-3.net_loss_share,0.006412031691666638,0.006412031691666638
 One deal,Published loss over the deal's life,GM Financial 2024-3,deal.gm-financial-2024-3.published_life,0.012,0.012
-One deal,Published loss by now,GM Financial 2024-3,powerbi.deal.gm-financial-2024-3.published_by_now,0.009600000001689726,0.009600000001689726
+One deal,Published loss by now,GM Financial 2024-3,powerbi.deal.gm-financial-2024-3.published_by_now,0.009399999999014327,0.009399999999014327
 One deal,Loss against plan,GM Financial 2024-3,powerbi.deal.gm-financial-2024-3.against_published,0.6679199677643786,0.6679199677643787
 One deal,Recovery rate,GM Financial 2024-3,powerbi.deal.gm-financial-2024-3.recovery_rate,0.5368797583256094,0.5368797583256094
 One deal,Deal pool,GM Financial 2024-4,deal.gm-financial-2024-4.pool,1346593174.0,1346593174.0
@@ -2029,7 +2029,7 @@ One deal,Deal average rate,GM Financial 2024-4,deal.gm-financial-2024-4.rate,0.0
 One deal,Deal average score,GM Financial 2024-4,deal.gm-financial-2024-4.score,775.6609049239466,775.6609049239466
 One deal,Net loss rate,GM Financial 2024-4,deal.gm-financial-2024-4.net_loss_share,0.005920690936162432,0.005920690936162432
 One deal,Published loss over the deal's life,GM Financial 2024-4,deal.gm-financial-2024-4.published_life,0.012,0.012
-One deal,Published loss by now,GM Financial 2024-4,powerbi.deal.gm-financial-2024-4.published_by_now,0.00900000000297046,0.00900000000297046
+One deal,Published loss by now,GM Financial 2024-4,powerbi.deal.gm-financial-2024-4.published_by_now,0.008799999999108863,0.008799999999108863
 One deal,Loss against plan,GM Financial 2024-4,powerbi.deal.gm-financial-2024-4.against_published,0.6578545482453667,0.6578545482453669
 One deal,Recovery rate,GM Financial 2024-4,powerbi.deal.gm-financial-2024-4.recovery_rate,0.5448574809926798,0.5448574809926798
 One deal,Deal pool,GM Financial 2025-1,deal.gm-financial-2025-1.pool,1644919577.0,1644919577.0
@@ -2037,7 +2037,7 @@ One deal,Deal average rate,GM Financial 2025-1,deal.gm-financial-2025-1.rate,0.0
 One deal,Deal average score,GM Financial 2025-1,deal.gm-financial-2025-1.score,774.7866964504634,774.7866964504634
 One deal,Net loss rate,GM Financial 2025-1,deal.gm-financial-2025-1.net_loss_share,0.005424412916449835,0.005424412916449835
 One deal,Published loss over the deal's life,GM Financial 2025-1,deal.gm-financial-2025-1.published_life,0.012,0.012
-One deal,Published loss by now,GM Financial 2025-1,powerbi.deal.gm-financial-2025-1.published_by_now,0.008400000001945383,0.008400000001945383
+One deal,Published loss by now,GM Financial 2025-1,powerbi.deal.gm-financial-2025-1.published_by_now,0.008000000002431729,0.008000000002431729
 One deal,Loss against plan,GM Financial 2025-1,powerbi.deal.gm-financial-2025-1.against_published,0.6457634422849498,0.6457634422849498
 One deal,Recovery rate,GM Financial 2025-1,powerbi.deal.gm-financial-2025-1.recovery_rate,0.5570822674120769,0.5570822674120769
 One deal,Deal pool,GM Financial 2025-2,deal.gm-financial-2025-2.pool,984216042.0,984216042.0
@@ -2045,7 +2045,7 @@ One deal,Deal average rate,GM Financial 2025-2,deal.gm-financial-2025-2.rate,0.0
 One deal,Deal average score,GM Financial 2025-2,deal.gm-financial-2025-2.score,775.7208379571408,775.7208379571408
 One deal,Net loss rate,GM Financial 2025-2,deal.gm-financial-2025-2.net_loss_share,0.005011294054888002,0.005011294054888002
 One deal,Published loss over the deal's life,GM Financial 2025-2,deal.gm-financial-2025-2.published_life,0.012,0.012
-One deal,Published loss by now,GM Financial 2025-2,powerbi.deal.gm-financial-2025-2.published_by_now,0.007199999997561511,0.007199999997561511
+One deal,Published loss by now,GM Financial 2025-2,powerbi.deal.gm-financial-2025-2.published_by_now,0.006800000004470563,0.006800000004470563
 One deal,Loss against plan,GM Financial 2025-2,powerbi.deal.gm-financial-2025-2.against_published,0.6960130634146142,0.6960130634146142
 One deal,Recovery rate,GM Financial 2025-2,powerbi.deal.gm-financial-2025-2.recovery_rate,0.5595750228597554,0.5595750228597554
 One deal,Deal pool,GM Financial 2025-3,deal.gm-financial-2025-3.pool,974086271.0,974086271.0
@@ -2053,7 +2053,7 @@ One deal,Deal average rate,GM Financial 2025-3,deal.gm-financial-2025-3.rate,0.0
 One deal,Deal average score,GM Financial 2025-3,deal.gm-financial-2025-3.score,776.3790059751375,776.3790059751375
 One deal,Net loss rate,GM Financial 2025-3,deal.gm-financial-2025-3.net_loss_share,0.004195703318766926,0.004195703318766926
 One deal,Published loss over the deal's life,GM Financial 2025-3,deal.gm-financial-2025-3.published_life,0.012,0.012
-One deal,Published loss by now,GM Financial 2025-3,powerbi.deal.gm-financial-2025-3.published_by_now,0.006000000004106412,0.006000000004106412
+One deal,Published loss by now,GM Financial 2025-3,powerbi.deal.gm-financial-2025-3.published_by_now,0.005600000002463848,0.005600000002463848
 One deal,Loss against plan,GM Financial 2025-3,powerbi.deal.gm-financial-2025-3.against_published,0.6992838859825632,0.6992838859825632
 One deal,Recovery rate,GM Financial 2025-3,powerbi.deal.gm-financial-2025-3.recovery_rate,0.5594413637624847,0.5594413637624847
 One deal,Deal pool,GM Financial 2025-4,deal.gm-financial-2025-4.pool,951068199.0,951068199.0
@@ -2061,7 +2061,7 @@ One deal,Deal average rate,GM Financial 2025-4,deal.gm-financial-2025-4.rate,0.0
 One deal,Deal average score,GM Financial 2025-4,deal.gm-financial-2025-4.score,774.464322094051,774.464322094051
 One deal,Net loss rate,GM Financial 2025-4,deal.gm-financial-2025-4.net_loss_share,0.003178098061924579,0.003178098061924579
 One deal,Published loss over the deal's life,GM Financial 2025-4,deal.gm-financial-2025-4.published_life,0.012,0.012
-One deal,Published loss by now,GM Financial 2025-4,powerbi.deal.gm-financial-2025-4.published_by_now,0.004800000005046957,0.004800000005046957
+One deal,Published loss by now,GM Financial 2025-4,powerbi.deal.gm-financial-2025-4.published_by_now,0.004400000004626377,0.004400000004626377
 One deal,Loss against plan,GM Financial 2025-4,powerbi.deal.gm-financial-2025-4.against_published,0.6621037622047854,0.6621037622047854
 One deal,Recovery rate,GM Financial 2025-4,powerbi.deal.gm-financial-2025-4.recovery_rate,0.5467087816561647,0.5467087816561647
 One deal,Deal pool,GM Financial 2026-1,deal.gm-financial-2026-1.pool,1317621313.0,1317621313.0
@@ -2069,7 +2069,7 @@ One deal,Deal average rate,GM Financial 2026-1,deal.gm-financial-2026-1.rate,0.0
 One deal,Deal average score,GM Financial 2026-1,deal.gm-financial-2026-1.score,771.9111229791073,771.9111229791073
 One deal,Net loss rate,GM Financial 2026-1,deal.gm-financial-2026-1.net_loss_share,0.002654991965813777,0.002654991965813777
 One deal,Published loss over the deal's life,GM Financial 2026-1,deal.gm-financial-2026-1.published_life,0.012,0.012
-One deal,Published loss by now,GM Financial 2026-1,powerbi.deal.gm-financial-2026-1.published_by_now,0.0036000000024286193,0.0036000000024286193
+One deal,Published loss by now,GM Financial 2026-1,powerbi.deal.gm-financial-2026-1.published_by_now,0.0032999999977990644,0.0032999999977990644
 One deal,Loss against plan,GM Financial 2026-1,powerbi.deal.gm-financial-2026-1.against_published,0.7374977677840766,0.7374977677840766
 One deal,Recovery rate,GM Financial 2026-1,powerbi.deal.gm-financial-2026-1.recovery_rate,0.5143596275382891,0.5143596275382891
 One deal,Deal pool,GM Financial 2026-2,deal.gm-financial-2026-2.pool,1334985029.0,1334985029.0
@@ -2077,7 +2077,7 @@ One deal,Deal average rate,GM Financial 2026-2,deal.gm-financial-2026-2.rate,0.0
 One deal,Deal average score,GM Financial 2026-2,deal.gm-financial-2026-2.score,769.4163240720096,769.4163240720096
 One deal,Net loss rate,GM Financial 2026-2,deal.gm-financial-2026-2.net_loss_share,0.0019481514350375535,0.0019481514350375535
 One deal,Published loss over the deal's life,GM Financial 2026-2,deal.gm-financial-2026-2.published_life,0.012,0.012
-One deal,Published loss by now,GM Financial 2026-2,powerbi.deal.gm-financial-2026-2.published_by_now,0.0027000000012734225,0.0027000000012734225
+One deal,Published loss by now,GM Financial 2026-2,powerbi.deal.gm-financial-2026-2.published_by_now,0.0024000000002996286,0.0024000000002996286
 One deal,Loss against plan,GM Financial 2026-2,powerbi.deal.gm-financial-2026-2.against_published,0.7215375681921227,0.7215375681921229
 One deal,Recovery rate,GM Financial 2026-2,powerbi.deal.gm-financial-2026-2.recovery_rate,0.5232396458842838,0.5232396458842838
 One deal,Deal pool,GM Financial 2026-3,deal.gm-financial-2026-3.pool,1078805028.0,1078805028.0
@@ -2085,7 +2085,7 @@ One deal,Deal average rate,GM Financial 2026-3,deal.gm-financial-2026-3.rate,0.0
 One deal,Deal average score,GM Financial 2026-3,deal.gm-financial-2026-3.score,773.5978956740291,773.5978956740291
 One deal,Net loss rate,GM Financial 2026-3,deal.gm-financial-2026-3.net_loss_share,0.0005600085134197206,0.0005600085134197206
 One deal,Published loss over the deal's life,GM Financial 2026-3,deal.gm-financial-2026-3.published_life,0.012,0.012
-One deal,Published loss by now,GM Financial 2026-3,powerbi.deal.gm-financial-2026-3.published_by_now,0.0017999999996292195,0.0017999999996292195
+One deal,Published loss by now,GM Financial 2026-3,powerbi.deal.gm-financial-2026-3.published_by_now,0.001499999998146097,0.001499999998146097
 One deal,Loss against plan,GM Financial 2026-3,powerbi.deal.gm-financial-2026-3.against_published,0.3111158408528201,0.3111158408528201
 One deal,Recovery rate,GM Financial 2026-3,powerbi.deal.gm-financial-2026-3.recovery_rate,0.42184904186986577,0.42184904186986577
 One deal,Deal pool,GM Financial 2026-4,deal.gm-financial-2026-4.pool,1073320283.0,1073320283.0
@@ -2093,7 +2093,7 @@ One deal,Deal average rate,GM Financial 2026-4,deal.gm-financial-2026-4.rate,0.0
 One deal,Deal average score,GM Financial 2026-4,deal.gm-financial-2026-4.score,766.278311734179,766.278311734179
 One deal,Net loss rate,GM Financial 2026-4,deal.gm-financial-2026-4.net_loss_share,6.188553505608167e-05,6.188553505608167e-05
 One deal,Published loss over the deal's life,GM Financial 2026-4,deal.gm-financial-2026-4.published_life,0.012,0.012
-One deal,Published loss by now,GM Financial 2026-4,powerbi.deal.gm-financial-2026-4.published_by_now,0.0008999999956210647,0.0008999999956210647
+One deal,Published loss by now,GM Financial 2026-4,powerbi.deal.gm-financial-2026-4.published_by_now,0.0006000000001863377,0.0006000000001863377
 One deal,Loss against plan,GM Financial 2026-4,powerbi.deal.gm-financial-2026-4.against_published,0.06876170595242748,0.06876170595242748
 One deal,Recovery rate,GM Financial 2026-4,powerbi.deal.gm-financial-2026-4.recovery_rate,0.48192432786578376,0.48192432786578376
 One deal,Deal pool,Honda 2017-1,deal.honda-2017-1.pool,1282051282.2,1282051282.2

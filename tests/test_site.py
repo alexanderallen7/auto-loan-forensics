@@ -12,7 +12,7 @@ import pyarrow.parquet as pq
 import pytest
 
 from alf import config, crosscheck, cubes, overview, sitebuild, sitedata
-from alf.ingest import rules as R
+from alf.ingest import deal_months as D, rules as R
 from alf.results import Results
 from alf.sitebuild import Page, SiteError
 
@@ -121,6 +121,18 @@ def late(tmp_path, monkeypatch):
 def test_late_loans_are_a_share_of_the_balance_still_open(late):
     got = overview.late_share("deal-2024-1")
     assert got.late_60.tolist() == [0.0, pytest.approx(3 / 20)]
+
+
+@pytest.mark.parametrize("reported, want", [(1, (2, "January 2024", 0.0)), (2, (3, "February 2024", 0.25)), (3, (4, "March 2024", 0.5)), (4, (5, "April 2024", 0.5))])
+def test_a_deal_stands_where_its_last_report_left_it(tmp_path, monkeypatch, reported, want):
+    """Loan files can come out a month before the report, and a last report can come without a loan file."""
+    monkeypatch.setattr(cubes, "OUT", tmp_path), monkeypatch.setattr(D, "DEAL_MONTHS", tmp_path / "reports")
+    (tmp_path / "late").mkdir(), (tmp_path / "reports").mkdir()
+    rows = [(month, 5, bucket, 100, cents) for month, on_time, late in ((0, 900, 0), (1, 800, 0), (2, 600, 200), (3, 300, 300)) for bucket, cents in ((0, on_time), (4, late))]
+    pd.DataFrame(rows, columns=["month", "score_band", "bucket", "loans", "balance"]).to_parquet(tmp_path / "late" / "deal-2024-1.parquet")
+    pd.DataFrame({"period": [2024 * 12 + m for m in range(reported)]}).to_parquet(tmp_path / "reports" / "deal-2024-1.parquet")
+    got = overview.at_last_report({"deal": "deal-2024-1", "first_period": 2024 * 12, "first_months": 2})
+    assert (got["age"], got["last"]) == want[:2] and got["late_60"] == pytest.approx(want[2])
 
 
 def test_changes_to_the_plan_are_counted_from_its_own_table(tmp_path):

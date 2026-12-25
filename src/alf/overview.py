@@ -166,16 +166,22 @@ def latest(add, row: dict) -> None:
             add(key, float(row[key]), fmt_pct(row[key], 1), note)
 
 
+def at_last_report(r: dict) -> dict:
+    """The deal's age, month and late loans at its last report, which is where its losses and balance come from. Some
+    lenders' loan files come out before the report, so the deal's newest file can be a month further on."""
+    told = max(pq.read_table(D.DEAL_MONTHS / f"{r['deal']}.parquet", columns=["period"])["period"].to_pylist())
+    seen = late_share(r["deal"]).loc[:told - int(r["first_period"]) + 1].iloc[-1]
+    return {"age": told - int(r["first_period"]) + int(r["first_months"]), "last": month_in_words(told), "late_60": float(seen.late_60) if seen.loans >= config.MIN_GROUP else None}
+
+
 def each_deal(res: Results, deals: pd.DataFrame) -> list[dict]:
     out = []
     for r in deals.sort_values(["sold", "deal"]).to_dict("records"):
         add = lambda key, value, text, note: res.add(f"deal.{r['deal']}.{key}", value, text, "overview.each_deal", note)
-        late = late_share(r["deal"])
         row = {k: r[k] for k in ("deal", "lender", "sold", "cutoff", "credit_group", "loans", "pool", "score", "rate", "term", "ltv", "used_share", "subsidized_share", "no_score_share", "keeps",
-                                 "published_life", "published_to_call", "months", "age", "ended", "reconciles", "net_loss", "net_loss_share", "pool_left", "servicing_fee", "cik", "trust", "prospectus")}
+                                 "published_life", "published_to_call", "months", "ended", "reconciles", "net_loss", "net_loss_share", "pool_left", "servicing_fee", "cik", "trust", "prospectus")}
         row = {k: None if isinstance(v, float) and v != v else v for k, v in row.items()}
-        row["name"], row["last"] = deal_name(r["deal"], r["lender"], r["lender_name"]), month_in_words(int(r["last_period"]))
-        row["late_60"] = float(late.late_60.iloc[-1]) if late.loans.iloc[-1] >= config.MIN_GROUP else None
+        row |= {"name": deal_name(r["deal"], r["lender"], r["lender_name"]), **at_last_report(r)}
         add("loans", int(r["loans"]), fmt_int(r["loans"]), "loans at cutoff"), add("pool", float(r["pool"]), fmt_big(r["pool"]), "balance at cutoff")
         latest(add, row)
         for key, note in (("score", "average credit score"), ("rate", "average interest rate"), ("published_life", "the lender's published loss assumption for the life of the deal"),

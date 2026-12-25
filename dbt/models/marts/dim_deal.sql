@@ -1,9 +1,11 @@
+-- One row per deal. Its losses and its age are the last report's. The newest loan file can be a month further on.
 with latest as (
 
     select
         *,
         row_number() over (partition by deal order by period desc) as place
     from {{ ref('int_deal_months') }}
+    where filed is not null
 
 )
 
@@ -18,7 +20,7 @@ select
     case when d.ended then 'Ended' else 'Still reporting' end as status,
     case when d.ended or d.age >= {{ var('judge_months') }} then 'Yes' else 'No' end as old_enough_to_judge,
     case when d.reconciles then 'Yes' else 'No' end as matches_its_reports,
-    d.age as months_since_cutoff,
+    l.age as months_since_cutoff,
     d.loans,
     {{ dollars('d.pool_cents') }} as pool,
     {{ dollars('d.opening_cents') }} as opening_balance,
