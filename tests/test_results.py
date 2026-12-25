@@ -1,7 +1,7 @@
 """The registry that every published number comes from."""
 import pytest
 
-from alf import results as R
+from alf import config, results as R
 
 
 def test_numbers_print_the_way_a_browser_prints_them():
@@ -113,3 +113,19 @@ def test_no_number_is_lost_on_the_page():
     kept = {key: e["text"] for key, e in R.load_all().entries.items()}
     page = read_back(R.config.RESULTS_MD.read_text(encoding="utf-8"))
     assert {k: (v, page.get(k)) for k, v in kept.items() if page.get(k) != v} == {} and set(page) == set(kept)
+
+
+def test_a_file_another_program_holds_for_a_moment_is_written_on_a_later_try(tmp_path, monkeypatch):
+    path, tries, real = tmp_path / "a.json", [], type(tmp_path).write_text
+
+    def held(self, *a, **k):
+        tries.append(1)
+        if len(tries) < 3:
+            raise OSError(22, "Invalid argument")
+        return real(self, *a, **k)
+    monkeypatch.setattr(type(tmp_path), "write_text", held)
+    config.save_text(path, "one\n", wait=0.001)
+    assert len(tries) == 3 and path.read_bytes() == b"one\n"
+    monkeypatch.setattr(type(tmp_path), "write_text", lambda self, *a, **k: (_ for _ in ()).throw(OSError(22, "Invalid argument")))
+    with pytest.raises(OSError):
+        config.save_text(path, "two\n", wait=0.001)

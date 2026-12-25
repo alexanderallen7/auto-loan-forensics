@@ -73,7 +73,8 @@ ABOUT = {
     "deal": "every deal", "excel": "the Excel model", "foresight": "forecasts of a deal's losses made on the day it was sold", "left_out": "deals left out, and why",
     "lender": "every lender program", "live": "the weekly update", "model": "models of which loans would be charged off", "open": "forecasts for deals that are still running",
     "plan": "changes to the analysis plan", "powerbi": "the Power BI report", "pricing": "returns after losses", "rule": "limits fixed in the plan or the code",
-    "trace": "the search for information from after the sale"}
+    "stress": "how far the answers move without one lender, or with a part of the loss forecast off", "trace": "the search for information from after the sale",
+    "validation": "the same work done again in R"}
 
 
 def in_order(name: str) -> list:
@@ -125,7 +126,7 @@ class Results:
         if self.merged:
             raise ValueError("this registry was read from two files and cannot be saved as one")
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        self.path.write_text(json.dumps(self.entries, indent=1, sort_keys=True), encoding="utf-8", newline="\n")
+        config.save_text(self.path, json.dumps(self.entries, indent=1, sort_keys=True))
 
     @classmethod
     def load(cls, path: Path | None = None) -> "Results":
@@ -191,7 +192,7 @@ class Results:
 
     def write_markdown(self, path: Path | None = None) -> Path:
         path = Path(path or config.RESULTS_MD)
-        path.write_text(self.to_markdown(), encoding="utf-8", newline="\n")
+        config.save_text(path, self.to_markdown())
         return path
 
 

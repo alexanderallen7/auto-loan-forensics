@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+import time
 from pathlib import Path
 
 ROOT = Path(os.environ.get("ALF_ROOT", Path(__file__).resolve().parents[2]))
@@ -14,6 +15,19 @@ RESULTS_MD = ROOT / "RESULTS.md"
 SITE_SRC = ROOT / "site"
 SITE_OUT = ROOT / "_site"
 FIGURES = ROOT / "docs" / "figures"
+
+
+def save_text(path: Path, text: str, tries: int = 6, wait: float = 0.1) -> None:
+    """Write a text file. On Windows another program can hold a file for a moment, so a refusal is tried again."""
+    for i in range(tries):
+        try:
+            Path(path).write_text(text, encoding="utf-8", newline="\n")
+            return
+        except OSError:
+            if i == tries - 1:
+                raise
+            time.sleep(wait * 2 ** i)
+
 
 # SEC access. The published limit is 10 requests a second, and this project stays at half of it in total.
 SEC_REQUESTS_PER_SECOND = 5.0
