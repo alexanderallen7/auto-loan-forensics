@@ -5,7 +5,6 @@ import datetime as dt
 
 import made_up as M
 import pandas as pd
-import pytest
 from alf.ingest import comments as C
 from alf.sec import zipread as Z
 

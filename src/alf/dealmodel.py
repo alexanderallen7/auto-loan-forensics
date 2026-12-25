@@ -25,7 +25,7 @@ import numpy as np
 import pandas as pd
 import pyarrow.parquet as pq
 
-from . import config, cubes
+from . import cubes
 from .deals import month_end
 from .ingest import deal_months as D
 from .ingest import rules as R

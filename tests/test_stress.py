@@ -6,7 +6,7 @@ import pandas as pd
 import pytest
 
 from alf.results import Results
-from alf.risk import score as S, stress as X
+from alf.risk import stress as X
 from test_evidence import made_up_board
 
 
