@@ -94,3 +94,44 @@ def test_the_reserve_account_is_the_amount_its_lines_agree_on(rows):
 
 def test_an_amount_seen_once_is_not_taken_for_the_reserve():
     assert B.reserve(["Reserve Account Deposit | 3,300,000.00"], 330e6) is None
+
+
+def test_the_word_class_can_run_into_the_name():
+    """Three Mercedes-Benz reports print "ClassA-1 Notes"."""
+    rows = [f"Class{c} Notes | {money(b)} | {money(b)}" for c, b in SOLD.items()] + [f"Total Note Balance | {money(sum(SOLD.values()))}"]
+    assert B.balances(rows, 330e6) == (SOLD, "")
+    assert B.in_rows(["Classes | 3,000,000.00", "Classic | 4,000,000.00"]) == {}
+
+
+def test_a_deal_can_have_one_class_a():
+    """Carvana 2021-N1 sold a Class A with no number. Where the A classes have numbers, "Class A" is their total."""
+    sold = {"A": 180e6, "B": 50e6, "C": 70e6}
+    rows = [f"({24 + i}) | Class {c} | {money(b)} | {money(b)}" for i, (c, b) in enumerate(sold.items())] + [f"Total | {money(300e6)}"]
+    assert B.balances(rows, 330e6) == (sold, "")
+    both = said() + [f"Class A | {money(250e6)}"]
+    assert B.balances(both, 330e6) == (SOLD, "")
+    assert B.balances([f"Class A | {money(250e6)}", *across()], 330e6) == (SOLD, "")
+
+
+def test_a_note_factor_counts_to_the_decimals_it_is_printed_with():
+    """Nissan prints two decimals from late 2025 on, and its total takes in the certificates."""
+    ends = {"A-1": 44e6, "A-2": 120e6, "B": 30e6}
+    row = lambda c, factor: f"Class {c} Notes | {money(SOLD[c])} | {money(SOLD[c])} | {money(ends[c])} | {factor}"
+    good = [row("A-1", "0.88"), row("A-2", "1.00"), row("B", "1.00")]
+    wrong = [row("A-1", "0.87"), *good[1:]]
+    assert B.balances(good, 210e6) == ({c: SOLD[c] for c in ends}, "")
+    assert B.balances(wrong, 210e6)[1] == "the sum 200,000,000 is not printed"
+
+
+def test_a_class_the_lender_kept_earns_no_interest():
+    """Toyota 2022-B leaves the rate out for its A-1 and says its interest was nothing."""
+    rows = ["A-1 | $0.00 | $0.00 | $0.00 | $0.00 | $12,000,000.00", f"A-2 | 3.10000% | ${interest(120e6, 0.031, 30)}", "Interest - Class A-1 Notes | $0.00 | $0.00 | $0.00", f"Interest - Class A-2 Notes | ${interest(120e6, 0.031, 30)} | $0.00"]
+    assert B.rates(rows, {"A-1": 50e6, "A-2": 120e6})[0] == pytest.approx({"A-1": 0.0, "A-2": 0.031})
+
+
+def test_a_report_with_no_month_on_it_gets_the_month_before_it_was_filed():
+    """The first report of Toyota 2026-D doesn't say which month it covers."""
+    import datetime as dt
+    import pandas as pd
+    got = B.dated(pd.DataFrame({"filed": [dt.date(2026, 11, 24), dt.date(2026, 12, 22), dt.date(2026, 1, 15)], "period": [None, dt.date(2026, 11, 30), None]}))
+    assert list(got) == [dt.date(2026, 10, 31), dt.date(2026, 11, 30), dt.date(2025, 12, 31)]

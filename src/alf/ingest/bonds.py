@@ -19,6 +19,7 @@ The reserve account's balance is the amount its lines agree on, if that is 0.05%
 from __future__ import annotations
 
 import calendar
+import datetime as dt
 import re
 from pathlib import Path
 
@@ -30,8 +31,8 @@ from .. import config
 from . import documents as D
 
 OUT = config.LAKE / "bonds.parquet"
-CLASS = r"(A\s*-?\s*\d(?:\s*-?\s*[ab])?|[B-F])"
-LABEL = re.compile(rf"^(?:[\[{{(]?\d{{1,3}}[\]}})]?\.?\s*\|?\s*){{0,2}}(?:[a-z]\.\s*)?(original\s+)?(?:(class)\s+)?{CLASS}(?![\w-])(?!\s*(?:,|and\b|&))(.*)$", re.I)
+CLASS = r"(A\s*-?\s*\d(?:\s*-?\s*[ab])?|[A-F])"
+LABEL = re.compile(rf"^(?:[\[{{(]?\d{{1,3}}[\]}})]?\.?\s*\|?\s*){{0,2}}(?:[a-z]\.\s*)?(original\s+)?(?:(class)\s*)?{CLASS}(?![\w-])(?!\s*(?:,|and\b|&))(.*)$", re.I)
 AMOUNT = re.compile(r"^\$?\s*(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d{7,}(?:\.\d+)?)$")
 PERCENT = re.compile(r"(\d{1,2}\.\d{2,8})\s*%")
 PLAIN_RATE = re.compile(r"^\d{1,2}\.\d{6,8}$")          # Ally prints 2.30000000 under "Note Rate"
@@ -41,6 +42,7 @@ MONTHLY = re.compile(rf"^(?:[a-z]\.\s*)?class\s+{CLASS}\s+(?:monthly interest|in
 ORIGINAL = re.compile(rf"original\s+class\s+{CLASS}\s+note balance\s*(?:\(\d+\))?\s*([\d,]+\.\d\d)", re.I)
 WITH_RATE = re.compile(rf"class\s+{CLASS}\s+[\d,]+\.\d\d\s+[\d,.]+\s+(\d{{1,2}}\.\d+)\s*%\s+\d", re.I)
 NOTHING_PAID = re.compile(rf"^total paid to\s+{CLASS}\s+holders\s*\|\s*0\.00$", re.I)
+KEPT = re.compile(rf"^interest\s*-\s*class\s+{CLASS}\s+notes(?:\s*\|\s*\$?0\.00)+$", re.I)
 SMALLEST = 1_000_000                                   # no class is smaller
 LONG_LINE = 400
 RESERVE = re.compile(r"\breserve (?:account|acct|fund|amount|balance)|\bcash reserve", re.I)
@@ -170,7 +172,7 @@ def _beside(rows: list[str], text: str) -> dict[str, list[float]]:
         add(name(m.group(1)), float(m.group(2)) / 100)
     # Classes the lender kept can carry no interest. They are paid nothing in a month when the others are.
     for line in rows:
-        if (m := NOTHING_PAID.match(line.strip())) and name(m.group(1))[0] != "A":
+        if (m := NOTHING_PAID.match(line.strip())) and name(m.group(1))[0] != "A" or (m := KEPT.match(line.strip())):
             add(name(m.group(1)), 0.0)
     return out
 
@@ -233,21 +235,23 @@ def unearned(text: str, balance: dict[str, float], rate: dict[str, float]) -> li
 
 
 def factors_agree(rows: list[str], balance: dict[str, float]) -> bool:
-    """Every class has a row whose pool factor is its ending balance over its original one."""
+    """Every class has a row whose pool factor is its ending balance over its original one, to the decimals
+    the factor is printed with."""
     good = set()
+    near = lambda share, factor: abs(share - float(factor)) < max(2e-6, 0.5 / 10 ** len(factor[2:]) + 1e-9)
     for cls, _, cells in labeled(rows):
         got = amounts(cells)
-        ends = [float(c) for c in cells if re.fullmatch(r"[01]\.\d{5,8}", c)]
-        if cls in balance and got and ends and balance[cls] in got and any(abs(g / balance[cls] - f) < 2e-6 for g in got for f in ends):
+        ends = [c for c in cells if re.fullmatch(r"[01]\.(?:\d\d|\d{5,8})", c)]
+        if cls in balance and balance[cls] in got and any(near(g / balance[cls], f) for g in got for f in ends):
             good.add(cls)
     return good == set(balance)
 
 
 def complete(classes: list[str]) -> bool:
-    """A-1, A-2 (or its two halves), A-3 ... then B, C ... with none missing."""
-    numbers = sorted({int(c[2]) for c in classes if c[0] == "A"})
+    """A-1, A-2 (or its two halves), A-3 ... or one A, then B, C ... with none missing."""
+    numbers = sorted({int(c[2]) for c in classes if len(c) > 1})
     letters = sorted({c[0] for c in classes})
-    return bool(numbers) and numbers == list(range(1, len(numbers) + 1)) and letters == [chr(65 + i) for i in range(len(letters))]
+    return (bool(numbers) or "A" in classes) and numbers == list(range(1, len(numbers) + 1)) and letters == [chr(65 + i) for i in range(len(letters))]
 
 
 def balances(rows: list[str], pool: float) -> tuple[dict[str, float], str]:
@@ -255,6 +259,8 @@ def balances(rows: list[str], pool: float) -> tuple[dict[str, float], str]:
     known, why = printed("\n".join(rows)), "no classes found"
     for reading in READINGS:
         got = reading(rows)
+        if any(len(c) > 1 for c in got):                   # beside A-1 and A-2, "Class A" is their total
+            got.pop("A", None)
         if not got:
             continue
         total = sum(got.values())
@@ -296,10 +302,15 @@ def reserve(rows: list[str], pool: float) -> float | None:
 
 
 # ------------------------------------------------------------------------------------------------ a deal
+def dated(t: pd.DataFrame) -> pd.Series:
+    """The month each report covers. One that doesn't say covers the month before it was filed."""
+    return pd.Series([p if pd.notna(p) else f.replace(day=1) - dt.timedelta(days=1) for p, f in zip(t.period, t.filed)], index=t.index, dtype=object)
+
+
 def early_reports(deal: str) -> list[pd.DataFrame]:
     """The first month's reports, the newest filing first, and then the second month's."""
     t = pq.read_table(D.REPORTS / f"{deal}.parquet").to_pandas()
-    t = t[t.period.notna()]
+    t["period"] = dated(t)
     out = []
     for period in sorted(t.period.unique())[:2]:
         part = t[t.period == period]
