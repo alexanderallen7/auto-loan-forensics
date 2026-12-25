@@ -37,6 +37,13 @@ def test_the_replay_ends_on_the_newest_month(tmp_path):
     assert G.squares([0.055, 0.045, 0.9]) == [6, 4, 90] and sum(G.squares([1 / 3, 1 / 3, 1 / 3])) == 100
 
 
+def test_the_replay_shows_the_loan_model_beside_the_simpler_forecast():
+    """The model missed Exeter 2022-1 by more than the lender's recent deals did, so the replay has to show both."""
+    deal = json.loads((config.SITE_SRC / "data" / "deals" / "exeter-2022-1.json").read_text(encoding="utf-8"))
+    assert [name for _, name, _ in G.forecast_lines(deal)] == ["The lender's recent deals", "The loan model"]
+    assert [name for _, name, _ in G.forecast_lines({"curves": {"a": [0, 1], "b": [0, 1], "c": [0, 1], "d": None}})] == ["The lender's published number"]
+
+
 def test_the_committed_pictures_are_all_there():
     for name in G.CHARTS:
         assert (G.OUT / f"{name}.png").exists(), name

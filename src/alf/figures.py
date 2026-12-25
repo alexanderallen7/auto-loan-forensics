@@ -63,7 +63,7 @@ def returns_by_rate(res: Results):
     holds(res.value("pricing.all.top_band_return") < res.value("pricing.all.flat_low") and res.value(f"{alone}without.top_band_return_high") < res.value(f"{alone}without.same_band_return"), "the highest rates did not earn the most, with or without the biggest lender there")
     fig, ax = _page(f"Above about {res.text('pricing.all.best_band_floor')}, charging more stopped earning more",
                     f"Loans at {best} returned {res.text('pricing.all.best_band_return')} a year after losses. Loans at {top} returned {res.text('pricing.all.top_band_return')}, or {res.text(alone + 'without.top_band_return')} without {res.text(alone + 'name')}.",
-                    f"{SOURCE}. {res.text('pricing.all.loans')} loans with no subsidized rate, in {res.text('pricing.all.deals')} deals. Each dot is a two-point band of rates.")
+                    f"{SOURCE}. {res.text('pricing.all.loans')} loans with no subsidized rate, in {res.text('pricing.all.deals')} deals. Each dot is a band of rates, most of them two points wide.")
     ax.fill_between(x, kept, x, color=RED, alpha=0.13, lw=0)
     ax.plot(x, x, color=RED, lw=1.8), ax.plot(x, kept, color=BLUE, lw=2.4, marker="o", ms=6.5, mec="white", mew=1.5)
     safe = cell["treasury"][-1]
@@ -77,8 +77,9 @@ def returns_by_rate(res: Results):
 def returns_by_year(res: Results):
     rates = _read("rates")
     years = [y for y in rates["by_year"]["main"] if int(res.value("rule.compared_first")) <= int(y) <= int(res.value("rule.compared_last"))]
-    holds(not rates["moved"]["main"]["peak"]["moved"], "the best-paying rate did not clearly shift")
-    fig, axes = _page(f"No clear shift in which rate paid best, {years[0]} to {years[-1]}", "Yearly return after losses by interest rate, for deals sold in each year. The dashed line is the 2-year Treasury.",
+    peaks = {y: rates["by_year"]["main"][y]["peak"] for y in years}
+    holds(peaks[years[0]] == peaks[years[-1]] and max(peaks.values()) - min(peaks.values()) >= 4, "the best rate was the same in the first and last year and moved a lot in between")
+    fig, axes = _page(f"The best rate was the same in {years[0]} and {years[-1]}, and moved a lot in between", "Yearly return after losses by interest rate, for deals sold in each year. The dashed line is the 2-year Treasury.",
                       f"{SOURCE}. Loans with no subsidized rate. A band needs {res.text('rule.band_loans')} loans to be drawn. The ringed dot is the year's best band.", (2, 3), 5.8, sharex=True, sharey=True)
     middle = np.array([max(e + 0.01, 0.03) for e in rates["rate_edges"]])
     for ax, year in zip(axes.flat, years):
@@ -134,11 +135,11 @@ def published_losses(res: Results):
     years = [str(y) for y in range(2017, 2030) if f"{key}.years.{y}.median" in res.entries and res.value(f"{key}.years.{y}.deals") >= 5]
     middle, above, count = ([res.value(f"{key}.years.{y}.{k}") for y in years] for k in ("median", "above", "deals"))
     holds(max(middle) < 1, "the middle deal of every year lost less than published")
-    fig, ax = _page("Losses mostly came in under the lenders' published numbers", "Net loss over the lender's published assumption after 24 months. The bar is the middle deal of each year of sale.",
+    fig, ax = _page("After two years, most deals had lost less than their lenders published", "Net loss over the lender's published assumption after 24 months. The bar is the middle deal of each year of sale.",
                     f"{SOURCE}. {res.text(f'{key}.deals')} deals whose lender published a number. A published assumption is an accounting input and not a promise.", high=5.1)
     fig.subplots_adjust(bottom=1.2 / 5.1)
     at = np.arange(len(years))
-    ax.bar(at, middle, 0.62, color=GOLD), ax.axhline(1, color=INK, lw=1.4), ax.text(-0.42, 1.015, "Same as published", fontsize=9.5, va="bottom")
+    ax.bar(at, middle, 0.62, color=RED), ax.axhline(1, color=GOLD, lw=2), ax.text(-0.42, 1.015, "Same as published", fontsize=9.5, va="bottom")
     for i, m in enumerate(middle):
         ax.text(i, m + 0.015, f"{m * 100:.0f}%", ha="center", va="bottom", weight="semibold")
     ax.set_xticks(at, [f"{y}\n{a} of {n}" for y, a, n in zip(years, above, count)]), ax.set(ylim=(0, 1.15), xlim=(-0.5, len(years) - 0.5), xlabel="Year of sale, and how many of its deals lost more than published")
@@ -183,14 +184,21 @@ def squares(shares: list[float]) -> list[int]:
     return out.tolist()
 
 
+def forecast_lines(deal: dict) -> list[tuple[list[float], str, str]]:
+    """The forecasts from the day of the sale that a replay shows: the simplest one there is, and the loan model's."""
+    curves = deal["curves"]
+    simple = [("a", "The lender's published number", GOLD)] if curves.get("a") else [("c", "The lender's recent deals", INK2)]
+    return [(curves[k], name, color) for k, name, color in (*simple, ("d", "The loan model", BLUE)) if curves.get(k)]
+
+
 def replay(deal: dict, path: Path = OUT / "replay.gif", every: int = 2) -> Path:
-    """A deal month by month: its loans as 100 squares, and its losses beside the forecast from the day of the sale."""
+    """A deal month by month: its loans as 100 squares, and its losses beside the forecasts from the day of the sale."""
     m, last = deal["months"], min(len(deal["months"]["age"]), len(deal["hundred"]["paying"]) - 1)
     steps = sorted({*range(0, last + 1, every), last})
     ages, net = [0, *m["age"]], [0, *m["net"]]
-    told = next(((k, name) for k, name in (("a", "The lender's published number"), ("c", "The lender's recent deals")) if deal["curves"].get(k)), None)
-    line = deal["curves"][told[0]] if told else [0]
-    high = max(*net, *line[:max(ages) + 1]) * 1.12
+    lines, end = forecast_lines(deal), max(ages)
+    high = max(*net, *(v for line, *_ in lines for v in line[:end + 1])) * 1.12
+    top = max((line[min(end, len(line) - 1)] for line, *_ in lines), default=0)
     frames = []
     with plt.rc_context(STYLE):
         for i in steps:
@@ -207,10 +215,11 @@ def replay(deal: dict, path: Path = OUT / "replay.gif", every: int = 2) -> Path:
                 x, y = 0.03 + 0.17 * (j % 2) + (0.0 if j < 4 else 0), 0.14 - 0.048 * (j // 2)
                 fig.patches.append(Rectangle((x, y - 0.004), 0.011, 0.021, fc=c, transform=fig.transFigure, lw=0)), fig.text(x + 0.016, y + 0.006, f"{name}: {n}", fontsize=7.8, va="center")
             ax = fig.add_axes((0.44, 0.2, 0.53, 0.577))
-            if told:
-                ax.plot(range(len(line)), line, color=GOLD if told[0] == "a" else INK2, lw=1.8, ls=(0, (5, 3))), ax.text(max(ages), min(line[2 * max(ages) // 3:max(ages)] or [0]) - high * 0.03, told[1], ha="right", va="top", fontsize=9.5)
+            for line, name, color in lines:                          # the higher line has its name above it, the lower one below
+                late, above = line[2 * end // 3:end + 1] or [0], line[min(end, len(line) - 1)] == top
+                ax.plot(range(len(line)), line, color=color, lw=1.8, ls=(0, (5, 3))), ax.text(end, max(late) + high * 0.015 if above else min(late) - high * 0.03, name, ha="right", va="bottom" if above else "top", fontsize=9.5)
             ax.plot(ages[:i + 1], net[:i + 1], color=RED, lw=3), ax.plot(ages[i], net[i], "o", color=RED, ms=8, mec="white", mew=1.5)
-            ax.set(xlim=(0, max(ages) + 0.5), ylim=(0, high), xlabel="Months since the cutoff", ylabel="Net loss, share of the pool"), ax.yaxis.set_major_formatter(PERCENT)
+            ax.set(xlim=(0, end + 0.5), ylim=(0, high), xlabel="Months since the cutoff", ylabel="Net loss, share of the pool"), ax.yaxis.set_major_formatter(PERCENT)
             shot = io.BytesIO()
             fig.savefig(shot, format="png"), plt.close(fig)
             frames.append(Image.open(shot).convert("RGB").quantize(64, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE))
