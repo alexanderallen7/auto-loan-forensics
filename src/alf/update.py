@@ -316,7 +316,7 @@ def move_site(store: live.Store, data: Path, touched: set[str]) -> dict[str, dic
         one = read_json(data / "deals" / f"{deal}.json")
         one |= s | {"months": _months(one, store, info[deal]), "ahead": ahead_.get(deal)}
         sitedata.write(f"deals/{deal}", one, data)
-        lines[deal] = {"ended": s["ended"], "age": [a for a, v in zip(one["months"]["age"], one["months"]["net"]) if v is not None], "net": [round(v, 5) for v in one["months"]["net"] if v is not None]}
+        lines[deal] = {"ended": s["ended"], "age": [a for a, v in zip(one["months"]["age"], one["months"]["net"]) if v is not None], "net": [round(v, config.PLACES) for v in one["months"]["net"] if v is not None]}
     for lender in {info[d]["lender"] for d in stands}:
         page = read_json(data / "lenders" / f"{lender}.json")
         page["rows"] = [[f[c] for c in page["columns"]] for f in facts if f["lender"] == lender]

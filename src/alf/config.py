@@ -53,6 +53,7 @@ RATE_MEDIAN_RANGE = (0.001, 0.35)
 JUDGE_MONTHS = 36
 MIN_GROUP = 30                                   # no group smaller than this is ever shown
 MIN_BAND_LOANS = 1000
+PLACES = 7                                       # decimals kept in the site's data, so a figure a page rounds reads as it does in RESULTS.md
 RETURN_DRAWS = 1000
 COMPARED_YEARS = (2018, 2023)
 TOO_GOOD_AUC = 0.80                              # above this inside a deal, a score is a bug until it has been traced

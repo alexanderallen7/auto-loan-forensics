@@ -119,7 +119,7 @@ def test_a_group_under_thirty_loans_is_found_wherever_it_hides(tmp_path):
 
 
 def test_plain_values_only():
-    assert sitedata.tidy({"a": float("nan"), "b": 0.1234567, "c": 1234567.8, "d": [dt.date(2024, 1, 2)]}) == {"a": None, "b": 0.12346, "c": 1234568, "d": ["2024-01-02"]}
+    assert sitedata.tidy({"a": float("nan"), "b": 0.1234567, "c": 1234567.8, "d": [dt.date(2024, 1, 2)]}) == {"a": None, "b": 0.1234567, "c": 1234568, "d": ["2024-01-02"]}
 
 
 # ---------------------------------------------------------------------- what is read off the tables

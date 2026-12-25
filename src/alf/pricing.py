@@ -281,9 +281,137 @@ def same_rate(sample: pd.DataFrame, cube: pd.DataFrame, weights: np.ndarray) -> 
     usable = (counts >= config.MIN_BAND_LOANS).all(0)
     if not usable.any():
         return None
-    gap = lambda returned: np.nanmean((returned[..., B:] - returned[..., :B])[..., usable], axis=-1)
+
+    def gap(returned: np.ndarray) -> np.ndarray:
+        """The average over the bands a draw has. A draw with none gives no number."""
+        apart = (returned[..., B:] - returned[..., :B])[..., usable]
+        there = np.isfinite(apart)
+        with np.errstate(divide="ignore", invalid="ignore"):
+            return np.where(there, apart, 0).sum(axis=-1) / there.sum(axis=-1)
+
     low, high = interval(gap(after_losses(cash, weights)))
     return {"gap": float(gap(after_losses(cash))), "low": float(low), "high": float(high), "bands": int(usable.sum()), "loans": int(counts[:, usable].sum())}
+
+
+def same_rate_by_lender(sample: pd.DataFrame, cube: pd.DataFrame, draws: int) -> dict[str, dict]:
+    """`same_rate` inside each lender with enough deals, so no difference between lenders can cause it."""
+    out = {}
+    for name in sorted(set(sample.lender_name)):
+        at = np.flatnonzero(sample.lender_name == name)
+        if len(at) < ENOUGH_DEALS:
+            continue
+        place = pd.Series(range(len(at)), index=at)
+        mine = cube[cube["at"].isin(at)]
+        got = same_rate(sample.iloc[at].reset_index(drop=True), mine.assign(at=mine["at"].map(place)), redraws(np.zeros(len(at)), draws, config.SEED + 11))
+        if got is not None:
+            out[name] = got
+    return out
+
+
+def lean(found: dict[str, dict]) -> dict[str, list[str]]:
+    """Names by which side of zero their 95% interval lies on."""
+    return {"less": [n for n, r in found.items() if r["high"] < 0], "more": [n for n, r in found.items() if r["low"] > 0], "unclear": [n for n, r in found.items() if r["low"] <= 0 <= r["high"]]}
+
+
+FLAT = 0.01                                      # bands within a point of the best one are called flat
+ENOUGH_DEALS = 10                                # a lender needs this many deals before redrawing them says anything
+
+
+def flat_stretch(returned: np.ndarray, usable: np.ndarray) -> tuple[int, int]:
+    """The first and last of the bands around the best one that returned within a point of it."""
+    at = np.where(usable, returned, -np.inf)
+    first = last = int(np.argmax(at))
+    floor = at[first] - FLAT
+    while first > 0 and at[first - 1] >= floor:
+        first -= 1
+    while last < len(at) - 1 and at[last + 1] >= floor:
+        last += 1
+    return first, last
+
+
+def listed(names: list[str]) -> str:
+    """Names for a sentence."""
+    return " and ".join([", ".join(names[:-1]), names[-1]] if len(names) > 1 else names) or "none"
+
+
+def lender_checks(sample: pd.DataFrame, cube: pd.DataFrame, weights: np.ndarray, draws: int) -> dict:
+    """Does the best rate depend on one lender? The return by rate band without each lender in turn. And
+    inside each lender, its loans above the flat stretch against its own loans in the best band."""
+    rate, lenders = positions(cube, "rate_band", RATE_NAMES), sample.lender_name.to_numpy()
+    cash = follow(sample, cube, rate, RATE_NAMES)
+
+    def by_band(keep: np.ndarray) -> np.ndarray:
+        enough = keep.astype(float) @ cash.loans >= config.MIN_BAND_LOANS
+        return np.where(enough, after_losses(cash, keep.astype(float)[None])[0], np.nan)
+
+    whole = by_band(np.ones(len(sample)))
+    usable = np.isfinite(whole)
+    best, top = int(np.nanargmax(whole)), int(np.flatnonzero(usable)[-1])
+    first, last = flat_stretch(whole, usable)
+    out = {"best": best, "top": top, "first": first, "last": last, "return": whole, "without": {}, "within": {}}
+    for name in sorted(set(lenders)):
+        got = by_band(lenders != name)
+        if np.isfinite(got).any():
+            out["without"][name] = {"best": int(np.nanargmax(got)), "return": got}
+    held = pd.Series(cash.out[:, top]).groupby(lenders).sum()
+    name = held.idxmax()
+    out["top_lender"], out["top_share"] = name, float(held[name] / held.sum())
+    if name in out["without"]:
+        low, high = interval(after_losses(cash, weights * (lenders != name)[None])[:, top])
+        out["without"][name] |= {"low": float(low), "high": float(high)}
+    pairs = follow(sample, cube, np.where(rate == best, 0, np.where(rate > last, 1, -1)), ["best", "above"])
+    own = redraws(lenders, draws, config.SEED + 7)
+    for name in sorted(set(lenders)):
+        mine = (lenders == name)[None].astype(float)
+        held_by = int((pairs.out[mine[0] > 0] > 0).all(axis=1).sum())             # its deals with loans on both sides
+        if held_by < ENOUGH_DEALS or ((mine @ pairs.loans)[0] < config.MIN_BAND_LOANS).any():
+            continue
+        (at_best, above), many = after_losses(pairs, mine)[0], after_losses(pairs, own * mine)
+        low, high = interval(many[:, 1] - many[:, 0])
+        out["within"][name] = {"best": float(at_best), "above": float(above), "gap": float(above - at_best), "low": float(low), "high": float(high),
+                               "loans": int((mine @ pairs.loans)[0, 1]), "deals": held_by}
+    return out
+
+
+def register_lender_checks(add, got: dict) -> dict:
+    """What `lender_checks` found, for the registry and the site."""
+    best, top, first, last, whole = (got[k] for k in ("best", "top", "first", "last", "return"))
+    floor = lambda j: config.RATE_EDGES[j] if j < len(config.RATE_EDGES) else ABOVE_ALL
+    stretch = lambda returned: returned[first:last + 1]
+    add("all.flat_from", floor(first), fmt_pct(floor(first), 0), "where the flat stretch starts: the bands around the best one that returned within a point of it")
+    add("all.flat_to", floor(last + 1), fmt_pct(floor(last + 1), 0), "where the flat stretch ends")
+    add("all.flat_low", float(np.nanmin(stretch(whole))), fmt_pct(np.nanmin(stretch(whole))), "lowest return in the flat stretch"), add("all.flat_high", float(np.nanmax(stretch(whole))), fmt_pct(np.nanmax(stretch(whole))), "highest return in the flat stretch")
+    add("without.count", len(got["without"]), fmt_int(len(got["without"])), "lenders left out in turn")
+    same = sum(r["best"] == best for r in got["without"].values())
+    add("without.same_best", same, fmt_int(same), "lenders without which the best band stays the same")
+    for name, r in got["without"].items():
+        add(f"without.{slug(name)}.best_band", RATE_NAMES[r["best"]], RATE_NAMES[r["best"]], f"rate band with the highest return, without {name}")
+        if r["return"][top] == r["return"][top]:
+            add(f"without.{slug(name)}.top_band_return", float(r["return"][top]), fmt_pct(r["return"][top]), f"return at {RATE_NAMES[top]}, without {name}")
+    big, share = got["top_lender"], got["top_share"]
+    add("top_lender.name", big, big, f"the lender with the most money lent at {RATE_NAMES[top]}"), add("top_lender.share", share, fmt_pct(share, 0), "its share of that money")
+    site = {"name": big, "share": share, "return": None}
+    if big in got["without"]:
+        r, note = got["without"][big], f"without {big}"
+        one = lambda key, value, text: add(f"top_lender.without.{key}", float(value), fmt_pct(value), f"{text}, {note}")
+        add("top_lender.without.best_band", RATE_NAMES[r["best"]], RATE_NAMES[r["best"]], f"rate band with the highest return, {note}")
+        one("best_band_return", r["return"][r["best"]], "its return"), one("same_band_return", r["return"][best], f"return at {RATE_NAMES[best]}")
+        one("flat_low", np.nanmin(stretch(r["return"])), "lowest return in the same stretch"), one("flat_high", np.nanmax(stretch(r["return"])), "highest return in the same stretch")
+        if r["return"][top] == r["return"][top]:
+            one("top_band_return", r["return"][top], f"return at {RATE_NAMES[top]}"), one("top_band_return_low", r["low"], "lower end of the 95% interval"), one("top_band_return_high", r["high"], "upper end of the 95% interval")
+        site["return"] = [round(float(x), config.PLACES) if x == x else None for x in r["return"]]
+    what = f"return on loans above {fmt_pct(floor(last + 1), 0)} less the return on the lender's own loans at {RATE_NAMES[best]}"
+    add("within.count", len(got["within"]), fmt_int(len(got["within"])), f"lenders with 1,000 loans or more both above {fmt_pct(floor(last + 1), 0)} and at {RATE_NAMES[best]}, in {ENOUGH_DEALS} deals or more")
+    add("within.enough_deals", ENOUGH_DEALS, fmt_int(ENOUGH_DEALS), "deals a lender needs to be counted there")
+    for kind, names in lean(got["within"]).items():
+        add(f"within.{kind}", len(names), fmt_int(len(names)), f"lenders whose high-rate loans returned {'neither clearly more nor less' if kind == 'unclear' else f'clearly {kind}'}")
+        add(f"within.{kind}_names", listed(names), listed(names), "those lenders")
+    for name, r in got["within"].items():
+        for key in ("gap", "low", "high"):
+            add(f"within.{slug(name)}.{key}", r[key], fmt_points(r[key]), {"gap": what, "low": "lower end of the 95% interval", "high": "upper end of the 95% interval"}[key])
+        add(f"within.{slug(name)}.above", r["above"], fmt_pct(r["above"]), f"return on its loans above {fmt_pct(floor(last + 1), 0)}"), add(f"within.{slug(name)}.best", r["best"], fmt_pct(r["best"]), f"return on its loans at {RATE_NAMES[best]}")
+        add(f"within.{slug(name)}.deals", r["deals"], fmt_int(r["deals"]), "its deals with loans both there and above that rate")
+    return site
 
 
 def with_buybacks(deals: pd.DataFrame, cube: pd.DataFrame) -> pd.DataFrame:
@@ -367,6 +495,9 @@ def run(res: Results, deals: pd.DataFrame, draws: int = config.RETURN_DRAWS) -> 
     out["best_band"], out["top_band"] = best["group"], top["group"]
     for name, r, note in (("best_band", best, "rate band with the highest return after losses"), ("top_band", top, "highest rate band with 1,000 loans or more")):
         add(f"all.{name}", r["group"], r["group"], note), add(f"all.{name}_floor", config.RATE_EDGES[RATE_NAMES.index(r["group"])], fmt_pct(config.RATE_EDGES[RATE_NAMES.index(r["group"])], 0), "its lowest rate"), add(f"all.{name}_return", float(r["return"]), fmt_pct(r["return"]), "its return"), add(f"all.{name}_loss", float(r["loss_share"]), fmt_pct(r["loss_share"]), "its net loss")
+    # The same bands without each lender, and inside each lender.
+    checks = lender_checks(sample, scores, every, draws)
+    out["without_top_lender"], out["within"], out["flat"] = register_lender_checks(add, checks), checks["within"], [checks["first"], checks["last"]]
     # Rate band by credit score, and rate band by lender.
     S, B = len(SCORE_NAMES) + 1, len(RATE_NAMES)
     rate, score = positions(scores, "rate_band", RATE_NAMES), positions(scores, "score_band", CUTS["score"][2])
@@ -375,9 +506,10 @@ def run(res: Results, deals: pd.DataFrame, draws: int = config.RETURN_DRAWS) -> 
         cash = follow(sample, scores, np.where((rate >= 0) & (row >= 0), row * B + rate, -1), [f"{a}|{b}" for a in rows for b in RATE_NAMES])
         count, got = cash.loans.sum(0).reshape(len(rows), B), after_losses(cash).reshape(len(rows), B)
         loss = ((cash.lost - cash.came_back).sum(0) / np.where(cash.out.sum(0) > 0, cash.out.sum(0), np.nan)).reshape(len(rows), B)
-        enough = count >= config.MIN_BAND_LOANS
-        out[what] = {"rows": rows, "columns": RATE_NAMES, "loans": count.astype(int).tolist(), "return": [[round(float(x), 5) if s and x == x else None for x, s in zip(a, b)] for a, b in zip(got, enough)],
-                     "loss": [[round(float(x), 5) if s and x == x else None for x, s in zip(a, b)] for a, b in zip(loss, enough)]}
+        enough, safe = count >= config.MIN_BAND_LOANS, treasury(cash).reshape(len(rows), B)
+        out[what] = {"rows": rows, "columns": RATE_NAMES, "loans": count.astype(int).tolist(), "return": [[round(float(x), config.PLACES) if s and x == x else None for x, s in zip(a, b)] for a, b in zip(got, enough)],
+                     "loss": [[round(float(x), config.PLACES) if s and x == x else None for x, s in zip(a, b)] for a, b in zip(loss, enough)],
+                     "treasury": [[round(float(x), config.PLACES) if s and x == x else None for x, s in zip(a, b)] for a, b in zip(safe, enough)]}
         for i, a in enumerate(rows):
             for j, b in enumerate(RATE_NAMES):
                 if enough[i, j] and got[i, j] == got[i, j]:
@@ -389,6 +521,16 @@ def run(res: Results, deals: pd.DataFrame, draws: int = config.RETURN_DRAWS) -> 
             add(f"same_rate.{key}", value, fmt_points(value), note if key == "gap" else {"size": "its size without the sign", "low": "lower end of the 95% interval", "high": "upper end of the 95% interval"}[key])
         add("same_rate.bands", same["bands"], fmt_int(same["bands"]), "rate bands with 1,000 loans on both sides"), add("same_rate.loans", same["loans"], fmt_int(same["loans"]), "loans compared")
         out["same_rate"] = same
+    if inside := same_rate_by_lender(sample, scores, draws):
+        add("same_rate.lenders.count", len(inside), fmt_int(len(inside)), f"lenders with {ENOUGH_DEALS} deals or more and 1,000 loans on both sides in some rate band")
+        for kind, names in lean(inside).items():
+            add(f"same_rate.lenders.{kind}", len(names), fmt_int(len(names)), f"lenders where better scores returned {'neither clearly more nor less' if kind == 'unclear' else f'clearly {kind}'} at the same rate")
+            add(f"same_rate.lenders.{kind}_names", listed(names), listed(names), "those lenders")
+        for name, got in inside.items():
+            for key in ("gap", "low", "high"):
+                add(f"same_rate.lenders.{slug(name)}.{key}", got[key], fmt_points(got[key]), {"gap": f"{name}: the same difference inside its own deals", "low": "lower end of the 95% interval", "high": "upper end of the 95% interval"}[key])
+            add(f"same_rate.lenders.{slug(name)}.bands", got["bands"], fmt_int(got["bands"]), "rate bands compared")
+        out["same_rate_lenders"] = inside
     # Where higher rates stop paying, by year of sale.
     out["by_year"], out["moved"] = {}, {}
     both = [y for y in config.COMPARED_YEARS if y in years]
@@ -407,7 +549,7 @@ def run(res: Results, deals: pd.DataFrame, draws: int = config.RETURN_DRAWS) -> 
                 (pl, ph), (bl, bh) = interval(edge(p["peaks"])), interval(edge(p["levels"]))
                 years_out[y] = {"deals": p["deals"], "loans": p["loans"], "treasury": p["treasury"], "peak": p["peak"], "peak_low": float(pl), "peak_high": float(ph),
                                 "break_even": p["break_even"], "break_even_low": float(bl), "break_even_high": float(bh),
-                                "returns": [round(float(x), 5) if u and x == x else None for x, u in zip(p["returns"], p["usable"])]}
+                                "returns": [round(float(x), config.PLACES) if u and x == x else None for x, u in zip(p["returns"], p["usable"])]}
                 key = f"year_points{label}.{y}"
                 add(f"{key}.peak", RATE_NAMES[p["peak"]], RATE_NAMES[p["peak"]], "rate band with the highest return after losses")
                 add(f"{key}.peak_return", float(p["returns"][p["peak"]]), fmt_pct(p["returns"][p["peak"]]), "its return")
