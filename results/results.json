@@ -249,13 +249,13 @@
   "note": "average difference from LoanTape's rate, all loans, over 117 months, counting the files put up at each sale as they appear to",
   "source": "crosscheck.loantape",
   "text": "0.07 points",
-  "value": 0.000690808968422894
+  "value": 0.0006908089684228922
  },
  "crosscheck.all.late_30_their_way.widest_year": {
   "note": "widest yearly average difference, in 2025, counting the files put up at each sale as they appear to",
   "source": "crosscheck.loantape",
   "text": "0.12 points",
-  "value": 0.001189538850388333
+  "value": 0.0011895388503883302
  },
  "crosscheck.all.late_60.average_gap": {
   "note": "average difference from LoanTape's rate, all loans, over 117 months",
@@ -273,13 +273,13 @@
   "note": "average difference from LoanTape's rate, all loans, over 117 months, counting the files put up at each sale as they appear to",
   "source": "crosscheck.loantape",
   "text": "0.02 points",
-  "value": 0.00024765585840022937
+  "value": 0.0002476558584002291
  },
  "crosscheck.all.late_60_their_way.widest_year": {
   "note": "widest yearly average difference, in 2025, counting the files put up at each sale as they appear to",
   "source": "crosscheck.loantape",
   "text": "0.05 points",
-  "value": 0.0004802297731460138
+  "value": 0.00048022977314601264
  },
  "crosscheck.charge_offs.deals": {
   "note": "deals whose charge-offs could be checked",
@@ -423,13 +423,13 @@
   "note": "average difference from LoanTape's rate, prime loans, over 117 months, counting the files put up at each sale as they appear to",
   "source": "crosscheck.loantape",
   "text": "0.02 points",
-  "value": 0.00018033838487602818
+  "value": 0.00018033838487602845
  },
  "crosscheck.prime.late_30_their_way.widest_year": {
   "note": "widest yearly average difference, in 2025, counting the files put up at each sale as they appear to",
   "source": "crosscheck.loantape",
   "text": "0.02 points",
-  "value": 0.0002240352759011226
+  "value": 0.00022403527590112156
  },
  "crosscheck.prime.late_60.average_gap": {
   "note": "average difference from LoanTape's rate, prime loans, over 117 months",
@@ -447,13 +447,13 @@
   "note": "average difference from LoanTape's rate, prime loans, over 117 months, counting the files put up at each sale as they appear to",
   "source": "crosscheck.loantape",
   "text": "0.01 points",
-  "value": 6.136508154551041e-05
+  "value": 6.136508154551052e-05
  },
  "crosscheck.prime.late_60_their_way.widest_year": {
   "note": "widest yearly average difference, in 2025, counting the files put up at each sale as they appear to",
   "source": "crosscheck.loantape",
   "text": "0.01 points",
-  "value": 7.999768774153659e-05
+  "value": 7.999768774153645e-05
  },
  "crosscheck.subprime.balance": {
   "note": "this project's balance over theirs, subprime loans, average month",
@@ -483,13 +483,13 @@
   "note": "average difference from LoanTape's rate, subprime loans, over 117 months, counting the files put up at each sale as they appear to",
   "source": "crosscheck.loantape",
   "text": "0.13 points",
-  "value": 0.0012963303888502192
+  "value": 0.0012963303888502164
  },
  "crosscheck.subprime.late_30_their_way.widest_year": {
   "note": "widest yearly average difference, in 2026, counting the files put up at each sale as they appear to",
   "source": "crosscheck.loantape",
   "text": "0.25 points",
-  "value": 0.0025204061122358714
+  "value": 0.0025204061122358623
  },
  "crosscheck.subprime.late_60.average_gap": {
   "note": "average difference from LoanTape's rate, subprime loans, over 117 months",
@@ -507,13 +507,13 @@
   "note": "average difference from LoanTape's rate, subprime loans, over 117 months, counting the files put up at each sale as they appear to",
   "source": "crosscheck.loantape",
   "text": "0.04 points",
-  "value": 0.000409719077932554
+  "value": 0.000409719077932553
  },
  "crosscheck.subprime.late_60_their_way.widest_year": {
   "note": "widest yearly average difference, in 2026, counting the files put up at each sale as they appear to",
   "source": "crosscheck.loantape",
   "text": "0.09 points",
-  "value": 0.0009488239580299878
+  "value": 0.0009488239580299847
  },
  "crosscheck.taken_back.ally.late_60": {
   "note": "Ally: balance shown 60 or more days late, share of balances over all months",
@@ -41228,1646 +41228,1646 @@
  "model.fifths.10%_to_12%.fifth1.charged_off": {
   "note": "share of loans charged off",
   "source": "risk.evidence.dollars",
-  "text": "4.0%",
-  "value": 0.03999575548029393
+  "text": "4.1%",
+  "value": 0.04050395148317997
  },
  "model.fifths.10%_to_12%.fifth1.left": {
   "note": "interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$1,773",
-  "value": 1772.8992838265613
+  "text": "$1,772",
+  "value": 1771.824976353872
  },
  "model.fifths.10%_to_12%.fifth1.loss": {
   "note": "net loss per $10,000 of balance at cutoff",
   "source": "risk.evidence.dollars",
-  "text": "$149",
-  "value": 148.82772762800937
+  "text": "$152",
+  "value": 152.02519406356183
  },
  "model.fifths.10%_to_12%.fifth1.return": {
   "note": "yearly return after losses",
   "source": "risk.evidence.dollars",
-  "text": "9.9%",
-  "value": 0.09859801316326283
+  "text": "9.8%",
+  "value": 0.09824754121367979
  },
  "model.fifths.10%_to_12%.fifth2.charged_off": {
   "note": "share of loans charged off",
   "source": "risk.evidence.dollars",
-  "text": "6.9%",
-  "value": 0.06899022513158477
+  "text": "7.0%",
+  "value": 0.06975233373978051
  },
  "model.fifths.10%_to_12%.fifth2.left": {
   "note": "interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$1,874",
-  "value": 1873.5696799070295
+  "text": "$1,866",
+  "value": 1865.5501774967443
  },
  "model.fifths.10%_to_12%.fifth2.loss": {
   "note": "net loss per $10,000 of balance at cutoff",
   "source": "risk.evidence.dollars",
-  "text": "$230",
-  "value": 229.74799424022308
+  "text": "$238",
+  "value": 237.99717911167087
  },
  "model.fifths.10%_to_12%.fifth2.return": {
   "note": "yearly return after losses",
   "source": "risk.evidence.dollars",
-  "text": "9.6%",
-  "value": 0.09574303781564691
+  "text": "9.5%",
+  "value": 0.09512063446002333
  },
  "model.fifths.10%_to_12%.fifth3.charged_off": {
   "note": "share of loans charged off",
   "source": "risk.evidence.dollars",
-  "text": "9.4%",
-  "value": 0.09370686298800128
+  "text": "9.3%",
+  "value": 0.09257963248085421
  },
  "model.fifths.10%_to_12%.fifth3.left": {
   "note": "interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$1,820",
-  "value": 1819.8349978690185
+  "text": "$1,822",
+  "value": 1822.0487121566566
  },
  "model.fifths.10%_to_12%.fifth3.loss": {
   "note": "net loss per $10,000 of balance at cutoff",
   "source": "risk.evidence.dollars",
-  "text": "$320",
-  "value": 319.71795126484085
+  "text": "$322",
+  "value": 321.99716328422073
  },
  "model.fifths.10%_to_12%.fifth3.return": {
   "note": "yearly return after losses",
   "source": "risk.evidence.dollars",
   "text": "9.2%",
-  "value": 0.09184119658050367
+  "value": 0.09157581864918907
  },
  "model.fifths.10%_to_12%.fifth4.charged_off": {
   "note": "share of loans charged off",
   "source": "risk.evidence.dollars",
-  "text": "11.9%",
-  "value": 0.11924615820409319
+  "text": "11.5%",
+  "value": 0.11513187505626069
  },
  "model.fifths.10%_to_12%.fifth4.left": {
   "note": "interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$1,770",
-  "value": 1770.3943539328131
+  "text": "$1,777",
+  "value": 1776.6907021722814
  },
  "model.fifths.10%_to_12%.fifth4.loss": {
   "note": "net loss per $10,000 of balance at cutoff",
   "source": "risk.evidence.dollars",
-  "text": "$391",
-  "value": 391.33479407288485
+  "text": "$390",
+  "value": 389.70968162684176
  },
  "model.fifths.10%_to_12%.fifth4.return": {
   "note": "yearly return after losses",
   "source": "risk.evidence.dollars",
   "text": "8.9%",
-  "value": 0.08882349222875299
+  "value": 0.0888004616491657
  },
  "model.fifths.10%_to_12%.fifth5.charged_off": {
   "note": "share of loans charged off",
   "source": "risk.evidence.dollars",
-  "text": "18.7%",
-  "value": 0.1866150726536973
+  "text": "17.6%",
+  "value": 0.17591906982329045
  },
  "model.fifths.10%_to_12%.fifth5.left": {
   "note": "interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$1,530",
-  "value": 1529.931317471754
+  "text": "$1,542",
+  "value": 1542.344079806521
  },
  "model.fifths.10%_to_12%.fifth5.loss": {
   "note": "net loss per $10,000 of balance at cutoff",
   "source": "risk.evidence.dollars",
-  "text": "$616",
-  "value": 616.221867138273
+  "text": "$600",
+  "value": 600.4284927026979
  },
  "model.fifths.10%_to_12%.fifth5.return": {
   "note": "yearly return after losses",
   "source": "risk.evidence.dollars",
   "text": "7.7%",
-  "value": 0.07664945811319918
+  "value": 0.07714048789155287
  },
  "model.fifths.10%_to_12%.left_gap": {
   "note": "riskiest less safest, interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "-$243",
-  "value": -242.96796635480723
+  "text": "-$229",
+  "value": -229.480896547351
  },
  "model.fifths.10%_to_12%.left_gap_high": {
   "note": "riskiest less safest, interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "-$192",
-  "value": -191.92635568984136
+  "text": "-$173",
+  "value": -173.08243315078508
  },
  "model.fifths.10%_to_12%.left_gap_low": {
   "note": "riskiest less safest, interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "-$291",
-  "value": -290.684721313578
+  "text": "-$277",
+  "value": -276.8655876325759
  },
  "model.fifths.10%_to_12%.loans": {
   "note": "test loans in this rate band",
   "source": "risk.evidence.dollars",
-  "text": "565,045",
-  "value": 565045
+  "text": "500,084",
+  "value": 500084
  },
  "model.fifths.10%_to_12%.loss_gap": {
   "note": "riskiest fifth less safest fifth, net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$467",
-  "value": 467.3941395102636
+  "text": "$448",
+  "value": 448.4032986391361
  },
  "model.fifths.10%_to_12%.loss_gap_high": {
   "note": "riskiest fifth less safest fifth, net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$504",
-  "value": 504.4404772037254
+  "text": "$489",
+  "value": 488.90211210888367
  },
  "model.fifths.10%_to_12%.loss_gap_low": {
   "note": "riskiest fifth less safest fifth, net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$430",
-  "value": 430.28875483171765
+  "text": "$404",
+  "value": 404.278214494496
  },
  "model.fifths.10%_to_12%.return_gap": {
   "note": "riskiest less safest, yearly return",
   "source": "risk.evidence.dollars",
-  "text": "-2.2 points",
-  "value": -0.021948555050063656
+  "text": "-2.1 points",
+  "value": -0.021107053322126923
  },
  "model.fifths.10%_to_12%.return_gap_high": {
   "note": "riskiest less safest, yearly return",
   "source": "risk.evidence.dollars",
-  "text": "-2.0 points",
-  "value": -0.020022323935985784
+  "text": "-1.9 points",
+  "value": -0.018770290606397063
  },
  "model.fifths.10%_to_12%.return_gap_low": {
   "note": "riskiest less safest, yearly return",
   "source": "risk.evidence.dollars",
-  "text": "-2.4 points",
-  "value": -0.023855212572699364
+  "text": "-2.3 points",
+  "value": -0.023261780555905644
  },
  "model.fifths.12%_to_14%.fifth1.charged_off": {
   "note": "share of loans charged off",
   "source": "risk.evidence.dollars",
-  "text": "6.1%",
-  "value": 0.06122293454756756
+  "text": "6.2%",
+  "value": 0.061716016288444614
  },
  "model.fifths.12%_to_14%.fifth1.left": {
   "note": "interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$1,997",
-  "value": 1996.8216012112714
+  "text": "$1,993",
+  "value": 1992.8220127391448
  },
  "model.fifths.12%_to_14%.fifth1.loss": {
   "note": "net loss per $10,000 of balance at cutoff",
   "source": "risk.evidence.dollars",
-  "text": "$270",
-  "value": 270.24465216609167
+  "text": "$274",
+  "value": 274.0251557639107
  },
  "model.fifths.12%_to_14%.fifth1.return": {
   "note": "yearly return after losses",
   "source": "risk.evidence.dollars",
   "text": "11.0%",
-  "value": 0.11040374443286552
+  "value": 0.11004833546238812
  },
  "model.fifths.12%_to_14%.fifth2.charged_off": {
   "note": "share of loans charged off",
   "source": "risk.evidence.dollars",
-  "text": "10.0%",
-  "value": 0.10017819197087943
+  "text": "10.1%",
+  "value": 0.10121283455299114
  },
  "model.fifths.12%_to_14%.fifth2.left": {
   "note": "interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$2,119",
-  "value": 2118.7149668845223
+  "text": "$2,107",
+  "value": 2106.533100594781
  },
  "model.fifths.12%_to_14%.fifth2.loss": {
   "note": "net loss per $10,000 of balance at cutoff",
   "source": "risk.evidence.dollars",
-  "text": "$373",
-  "value": 372.86132086243657
+  "text": "$382",
+  "value": 381.93551672246764
  },
  "model.fifths.12%_to_14%.fifth2.return": {
   "note": "yearly return after losses",
   "source": "risk.evidence.dollars",
-  "text": "10.7%",
-  "value": 0.10706066499733101
+  "text": "10.6%",
+  "value": 0.1063786219878037
  },
  "model.fifths.12%_to_14%.fifth3.charged_off": {
   "note": "share of loans charged off",
   "source": "risk.evidence.dollars",
-  "text": "12.8%",
-  "value": 0.12836401422347637
+  "text": "12.9%",
+  "value": 0.1289827176672946
  },
  "model.fifths.12%_to_14%.fifth3.left": {
   "note": "interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$2,064",
-  "value": 2063.9633795967766
+  "text": "$2,057",
+  "value": 2056.6327525272573
  },
  "model.fifths.12%_to_14%.fifth3.loss": {
   "note": "net loss per $10,000 of balance at cutoff",
   "source": "risk.evidence.dollars",
-  "text": "$476",
-  "value": 476.1596918280935
+  "text": "$483",
+  "value": 482.5128297720281
  },
  "model.fifths.12%_to_14%.fifth3.return": {
   "note": "yearly return after losses",
   "source": "risk.evidence.dollars",
-  "text": "10.3%",
-  "value": 0.1027486841351953
+  "text": "10.2%",
+  "value": 0.10227513257274655
  },
  "model.fifths.12%_to_14%.fifth4.charged_off": {
   "note": "share of loans charged off",
   "source": "risk.evidence.dollars",
-  "text": "15.8%",
-  "value": 0.15774013885709925
+  "text": "15.7%",
+  "value": 0.1572780531771068
  },
  "model.fifths.12%_to_14%.fifth4.left": {
   "note": "interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$1,978",
-  "value": 1978.3840456644932
+  "text": "$1,971",
+  "value": 1970.5941971927537
  },
  "model.fifths.12%_to_14%.fifth4.loss": {
   "note": "net loss per $10,000 of balance at cutoff",
   "source": "risk.evidence.dollars",
-  "text": "$569",
-  "value": 569.32073381351
+  "text": "$581",
+  "value": 580.731831302692
  },
  "model.fifths.12%_to_14%.fifth4.return": {
   "note": "yearly return after losses",
   "source": "risk.evidence.dollars",
   "text": "9.8%",
-  "value": 0.09834839980413318
+  "value": 0.0977053130793903
  },
  "model.fifths.12%_to_14%.fifth5.charged_off": {
   "note": "share of loans charged off",
   "source": "risk.evidence.dollars",
-  "text": "23.1%",
-  "value": 0.23054980490178306
+  "text": "22.7%",
+  "value": 0.22736960754175634
  },
  "model.fifths.12%_to_14%.fifth5.left": {
   "note": "interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$1,691",
-  "value": 1691.2473657127744
+  "text": "$1,692",
+  "value": 1692.0941902550574
  },
  "model.fifths.12%_to_14%.fifth5.loss": {
   "note": "net loss per $10,000 of balance at cutoff",
   "source": "risk.evidence.dollars",
-  "text": "$838",
-  "value": 837.8735539204953
+  "text": "$842",
+  "value": 842.0789892511499
  },
  "model.fifths.12%_to_14%.fifth5.return": {
   "note": "yearly return after losses",
   "source": "risk.evidence.dollars",
   "text": "8.3%",
-  "value": 0.08348867378347578
+  "value": 0.08328309743916587
  },
  "model.fifths.12%_to_14%.left_gap": {
   "note": "riskiest less safest, interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "-$306",
-  "value": -305.57423549849705
+  "text": "-$301",
+  "value": -300.7278224840875
  },
  "model.fifths.12%_to_14%.left_gap_high": {
   "note": "riskiest less safest, interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "-$226",
-  "value": -226.4271854747786
+  "text": "-$230",
+  "value": -229.5164828235148
  },
  "model.fifths.12%_to_14%.left_gap_low": {
   "note": "riskiest less safest, interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "-$380",
-  "value": -379.93977902105553
+  "text": "-$363",
+  "value": -363.3352932795081
  },
  "model.fifths.12%_to_14%.loans": {
   "note": "test loans in this rate band",
   "source": "risk.evidence.dollars",
-  "text": "524,492",
-  "value": 524492
+  "text": "488,341",
+  "value": 488341
  },
  "model.fifths.12%_to_14%.loss_gap": {
   "note": "riskiest fifth less safest fifth, net loss per $10,000",
   "source": "risk.evidence.dollars",
   "text": "$568",
-  "value": 567.6289017544036
+  "value": 568.0538334872392
  },
  "model.fifths.12%_to_14%.loss_gap_high": {
   "note": "riskiest fifth less safest fifth, net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$632",
-  "value": 631.6963068095606
+  "text": "$629",
+  "value": 628.9769766303389
  },
  "model.fifths.12%_to_14%.loss_gap_low": {
   "note": "riskiest fifth less safest fifth, net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$506",
-  "value": 506.09081609403773
+  "text": "$505",
+  "value": 505.0693619791914
  },
  "model.fifths.12%_to_14%.return_gap": {
   "note": "riskiest less safest, yearly return",
   "source": "risk.evidence.dollars",
   "text": "-2.7 points",
-  "value": -0.026915070649389736
+  "value": -0.026765238023222254
  },
  "model.fifths.12%_to_14%.return_gap_high": {
   "note": "riskiest less safest, yearly return",
   "source": "risk.evidence.dollars",
-  "text": "-2.4 points",
-  "value": -0.023570985228856475
+  "text": "-2.3 points",
+  "value": -0.02335038387630617
  },
  "model.fifths.12%_to_14%.return_gap_low": {
   "note": "riskiest less safest, yearly return",
   "source": "risk.evidence.dollars",
-  "text": "-3.1 points",
-  "value": -0.030514917444925304
+  "text": "-3.0 points",
+  "value": -0.030036463590335353
  },
  "model.fifths.14%_to_16%.fifth1.charged_off": {
   "note": "share of loans charged off",
   "source": "risk.evidence.dollars",
-  "text": "9.0%",
-  "value": 0.08950460194257115
+  "text": "9.1%",
+  "value": 0.09057358482226716
  },
  "model.fifths.14%_to_16%.fifth1.left": {
   "note": "interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$2,246",
-  "value": 2246.0223967380916
+  "text": "$2,247",
+  "value": 2246.7791486168067
  },
  "model.fifths.14%_to_16%.fifth1.loss": {
   "note": "net loss per $10,000 of balance at cutoff",
   "source": "risk.evidence.dollars",
-  "text": "$400",
-  "value": 400.1001867397227
+  "text": "$406",
+  "value": 405.66966433652635
  },
  "model.fifths.14%_to_16%.fifth1.return": {
   "note": "yearly return after losses",
   "source": "risk.evidence.dollars",
   "text": "12.2%",
-  "value": 0.12221167126705047
+  "value": 0.12181840277878875
  },
  "model.fifths.14%_to_16%.fifth2.charged_off": {
   "note": "share of loans charged off",
   "source": "risk.evidence.dollars",
-  "text": "14.7%",
-  "value": 0.14702887328425654
+  "text": "14.9%",
+  "value": 0.14890630353807213
  },
  "model.fifths.14%_to_16%.fifth2.left": {
   "note": "interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$2,272",
-  "value": 2272.314261452131
+  "text": "$2,264",
+  "value": 2264.3877741214774
  },
  "model.fifths.14%_to_16%.fifth2.loss": {
   "note": "net loss per $10,000 of balance at cutoff",
   "source": "risk.evidence.dollars",
-  "text": "$584",
-  "value": 583.8017028531679
+  "text": "$597",
+  "value": 596.8860463368537
  },
  "model.fifths.14%_to_16%.fifth2.return": {
   "note": "yearly return after losses",
   "source": "risk.evidence.dollars",
-  "text": "11.5%",
-  "value": 0.11459658173584039
+  "text": "11.4%",
+  "value": 0.11387057154863534
  },
  "model.fifths.14%_to_16%.fifth3.charged_off": {
   "note": "share of loans charged off",
   "source": "risk.evidence.dollars",
-  "text": "17.4%",
-  "value": 0.1744071303517428
+  "text": "17.6%",
+  "value": 0.17592418529044243
  },
  "model.fifths.14%_to_16%.fifth3.left": {
   "note": "interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$2,215",
-  "value": 2215.097243999799
+  "text": "$2,204",
+  "value": 2203.953894538109
  },
  "model.fifths.14%_to_16%.fifth3.loss": {
   "note": "net loss per $10,000 of balance at cutoff",
   "source": "risk.evidence.dollars",
-  "text": "$683",
-  "value": 683.0462089707077
+  "text": "$696",
+  "value": 695.6587240741296
  },
  "model.fifths.14%_to_16%.fifth3.return": {
   "note": "yearly return after losses",
   "source": "risk.evidence.dollars",
   "text": "11.0%",
-  "value": 0.1102618399829918
+  "value": 0.10956398740473006
  },
  "model.fifths.14%_to_16%.fifth4.charged_off": {
   "note": "share of loans charged off",
   "source": "risk.evidence.dollars",
-  "text": "20.9%",
-  "value": 0.20865134546998568
+  "text": "21.1%",
+  "value": 0.2114054980917086
  },
  "model.fifths.14%_to_16%.fifth4.left": {
   "note": "interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$2,105",
-  "value": 2105.4142115002496
+  "text": "$2,093",
+  "value": 2093.080803486618
  },
  "model.fifths.14%_to_16%.fifth4.loss": {
   "note": "net loss per $10,000 of balance at cutoff",
   "source": "risk.evidence.dollars",
-  "text": "$799",
-  "value": 799.1724121573316
+  "text": "$817",
+  "value": 817.1763905892723
  },
  "model.fifths.14%_to_16%.fifth4.return": {
   "note": "yearly return after losses",
   "source": "risk.evidence.dollars",
-  "text": "10.5%",
-  "value": 0.10466416110498032
+  "text": "10.4%",
+  "value": 0.10367584187359503
  },
  "model.fifths.14%_to_16%.fifth5.charged_off": {
   "note": "share of loans charged off",
   "source": "risk.evidence.dollars",
-  "text": "28.6%",
-  "value": 0.2863696702596506
+  "text": "28.9%",
+  "value": 0.2886532906895674
  },
  "model.fifths.14%_to_16%.fifth5.left": {
   "note": "interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$1,805",
-  "value": 1805.322095619971
+  "text": "$1,780",
+  "value": 1780.1372152798626
  },
  "model.fifths.14%_to_16%.fifth5.loss": {
   "note": "net loss per $10,000 of balance at cutoff",
   "source": "risk.evidence.dollars",
-  "text": "$1,080",
-  "value": 1079.5116230160365
+  "text": "$1,101",
+  "value": 1100.992126689884
  },
  "model.fifths.14%_to_16%.fifth5.return": {
   "note": "yearly return after losses",
   "source": "risk.evidence.dollars",
-  "text": "8.9%",
-  "value": 0.08879200999451804
+  "text": "8.7%",
+  "value": 0.0874054717232404
  },
  "model.fifths.14%_to_16%.left_gap": {
   "note": "riskiest less safest, interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "-$441",
-  "value": -440.7003011181207
+  "text": "-$467",
+  "value": -466.641933336944
  },
  "model.fifths.14%_to_16%.left_gap_high": {
   "note": "riskiest less safest, interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "-$341",
-  "value": -341.24527651417327
+  "text": "-$369",
+  "value": -368.9317507692622
  },
  "model.fifths.14%_to_16%.left_gap_low": {
   "note": "riskiest less safest, interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "-$537",
-  "value": -537.3130041798803
+  "text": "-$556",
+  "value": -555.541753635529
  },
  "model.fifths.14%_to_16%.loans": {
   "note": "test loans in this rate band",
   "source": "risk.evidence.dollars",
-  "text": "471,197",
-  "value": 471197
+  "text": "452,161",
+  "value": 452161
  },
  "model.fifths.14%_to_16%.loss_gap": {
   "note": "riskiest fifth less safest fifth, net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$679",
-  "value": 679.4114362763139
+  "text": "$695",
+  "value": 695.3224623533575
  },
  "model.fifths.14%_to_16%.loss_gap_high": {
   "note": "riskiest fifth less safest fifth, net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$768",
-  "value": 767.8440887960326
+  "text": "$785",
+  "value": 784.7528680151763
  },
  "model.fifths.14%_to_16%.loss_gap_low": {
   "note": "riskiest fifth less safest fifth, net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$599",
-  "value": 599.1071178032647
+  "text": "$611",
+  "value": 610.5322816524675
  },
  "model.fifths.14%_to_16%.return_gap": {
   "note": "riskiest less safest, yearly return",
   "source": "risk.evidence.dollars",
-  "text": "-3.3 points",
-  "value": -0.03341966127253243
+  "text": "-3.4 points",
+  "value": -0.03441293105554835
  },
  "model.fifths.14%_to_16%.return_gap_high": {
   "note": "riskiest less safest, yearly return",
   "source": "risk.evidence.dollars",
-  "text": "-2.9 points",
-  "value": -0.02893876047797624
+  "text": "-3.0 points",
+  "value": -0.029970433332080007
  },
  "model.fifths.14%_to_16%.return_gap_low": {
   "note": "riskiest less safest, yearly return",
   "source": "risk.evidence.dollars",
-  "text": "-3.8 points",
-  "value": -0.03806890138091451
+  "text": "-3.9 points",
+  "value": -0.039206595886295735
  },
  "model.fifths.16%_to_18%.fifth1.charged_off": {
   "note": "share of loans charged off",
   "source": "risk.evidence.dollars",
-  "text": "11.7%",
-  "value": 0.11744939503411893
+  "text": "11.9%",
+  "value": 0.1190582853909271
  },
  "model.fifths.16%_to_18%.fifth1.left": {
   "note": "interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$2,322",
-  "value": 2321.660692304778
+  "text": "$2,319",
+  "value": 2318.7716849236094
  },
  "model.fifths.16%_to_18%.fifth1.loss": {
   "note": "net loss per $10,000 of balance at cutoff",
   "source": "risk.evidence.dollars",
-  "text": "$577",
-  "value": 576.8558768094758
+  "text": "$585",
+  "value": 585.4042889817432
  },
  "model.fifths.16%_to_18%.fifth1.return": {
   "note": "yearly return after losses",
   "source": "risk.evidence.dollars",
   "text": "13.0%",
-  "value": 0.13017605016101663
+  "value": 0.12967560286509996
  },
  "model.fifths.16%_to_18%.fifth2.charged_off": {
   "note": "share of loans charged off",
   "source": "risk.evidence.dollars",
-  "text": "19.0%",
-  "value": 0.19047892236730385
+  "text": "19.2%",
+  "value": 0.19153377995848272
  },
  "model.fifths.16%_to_18%.fifth2.left": {
   "note": "interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$2,367",
-  "value": 2366.6671582831395
+  "text": "$2,363",
+  "value": 2363.3726761337243
  },
  "model.fifths.16%_to_18%.fifth2.loss": {
   "note": "net loss per $10,000 of balance at cutoff",
   "source": "risk.evidence.dollars",
-  "text": "$803",
-  "value": 803.308813867592
+  "text": "$810",
+  "value": 809.8322478132613
  },
  "model.fifths.16%_to_18%.fifth2.return": {
   "note": "yearly return after losses",
   "source": "risk.evidence.dollars",
-  "text": "12.1%",
-  "value": 0.12087794173475742
+  "text": "12.0%",
+  "value": 0.12047533274773675
  },
  "model.fifths.16%_to_18%.fifth3.charged_off": {
   "note": "share of loans charged off",
   "source": "risk.evidence.dollars",
-  "text": "22.4%",
-  "value": 0.22440944881889763
+  "text": "22.5%",
+  "value": 0.22546312684365782
  },
  "model.fifths.16%_to_18%.fifth3.left": {
   "note": "interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$2,274",
-  "value": 2273.8002051559274
+  "text": "$2,265",
+  "value": 2265.1178494411097
  },
  "model.fifths.16%_to_18%.fifth3.loss": {
   "note": "net loss per $10,000 of balance at cutoff",
   "source": "risk.evidence.dollars",
-  "text": "$928",
-  "value": 927.8384767982446
+  "text": "$936",
+  "value": 935.512883846532
  },
  "model.fifths.16%_to_18%.fifth3.return": {
   "note": "yearly return after losses",
   "source": "risk.evidence.dollars",
   "text": "11.5%",
-  "value": 0.11507488474553089
+  "value": 0.11457148804774782
  },
  "model.fifths.16%_to_18%.fifth4.charged_off": {
   "note": "share of loans charged off",
   "source": "risk.evidence.dollars",
-  "text": "25.9%",
-  "value": 0.25861534398217795
+  "text": "26.0%",
+  "value": 0.2602434101023456
  },
  "model.fifths.16%_to_18%.fifth4.left": {
   "note": "interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$2,172",
-  "value": 2171.7674804195995
+  "text": "$2,166",
+  "value": 2165.5700868770623
  },
  "model.fifths.16%_to_18%.fifth4.loss": {
   "note": "net loss per $10,000 of balance at cutoff",
   "source": "risk.evidence.dollars",
-  "text": "$1,033",
-  "value": 1033.3175263038431
+  "text": "$1,047",
+  "value": 1046.972522933871
  },
  "model.fifths.16%_to_18%.fifth4.return": {
   "note": "yearly return after losses",
   "source": "risk.evidence.dollars",
-  "text": "11.0%",
-  "value": 0.10974961876478917
+  "text": "10.9%",
+  "value": 0.10913251508654341
  },
  "model.fifths.16%_to_18%.fifth5.charged_off": {
   "note": "share of loans charged off",
   "source": "risk.evidence.dollars",
-  "text": "34.3%",
-  "value": 0.343123966182687
+  "text": "34.5%",
+  "value": 0.34504664068957375
  },
  "model.fifths.16%_to_18%.fifth5.left": {
   "note": "interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$1,789",
-  "value": 1789.132160468785
+  "text": "$1,766",
+  "value": 1765.6864260790956
  },
  "model.fifths.16%_to_18%.fifth5.loss": {
   "note": "net loss per $10,000 of balance at cutoff",
   "source": "risk.evidence.dollars",
-  "text": "$1,351",
-  "value": 1350.9220054944894
+  "text": "$1,369",
+  "value": 1369.1527040420783
  },
  "model.fifths.16%_to_18%.fifth5.return": {
   "note": "yearly return after losses",
   "source": "risk.evidence.dollars",
-  "text": "9.0%",
-  "value": 0.08981341767203214
+  "text": "8.9%",
+  "value": 0.08862159717705567
  },
  "model.fifths.16%_to_18%.left_gap": {
   "note": "riskiest less safest, interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "-$533",
-  "value": -532.5285318359929
+  "text": "-$553",
+  "value": -553.0852588445139
  },
  "model.fifths.16%_to_18%.left_gap_high": {
   "note": "riskiest less safest, interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "-$422",
-  "value": -421.53821388266977
+  "text": "-$443",
+  "value": -443.00396284770744
  },
  "model.fifths.16%_to_18%.left_gap_low": {
   "note": "riskiest less safest, interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "-$646",
-  "value": -645.9460016258171
+  "text": "-$669",
+  "value": -668.5318522827548
  },
  "model.fifths.16%_to_18%.loans": {
   "note": "test loans in this rate band",
   "source": "risk.evidence.dollars",
-  "text": "435,610",
-  "value": 435610
+  "text": "423,761",
+  "value": 423761
  },
  "model.fifths.16%_to_18%.loss_gap": {
   "note": "riskiest fifth less safest fifth, net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$774",
-  "value": 774.0661286850136
+  "text": "$784",
+  "value": 783.7484150603351
  },
  "model.fifths.16%_to_18%.loss_gap_high": {
   "note": "riskiest fifth less safest fifth, net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$862",
-  "value": 861.6356579413832
+  "text": "$876",
+  "value": 875.683134634796
  },
  "model.fifths.16%_to_18%.loss_gap_low": {
   "note": "riskiest fifth less safest fifth, net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$692",
-  "value": 692.4528160459876
+  "text": "$701",
+  "value": 700.8890337927478
  },
  "model.fifths.16%_to_18%.return_gap": {
   "note": "riskiest less safest, yearly return",
   "source": "risk.evidence.dollars",
-  "text": "-4.0 points",
-  "value": -0.04036263248898449
+  "text": "-4.1 points",
+  "value": -0.04105400568804429
  },
  "model.fifths.16%_to_18%.return_gap_high": {
   "note": "riskiest less safest, yearly return",
   "source": "risk.evidence.dollars",
   "text": "-3.6 points",
-  "value": -0.03588371814269201
+  "value": -0.03642478589070492
  },
  "model.fifths.16%_to_18%.return_gap_low": {
   "note": "riskiest less safest, yearly return",
   "source": "risk.evidence.dollars",
-  "text": "-4.5 points",
-  "value": -0.045111265150691984
+  "text": "-4.6 points",
+  "value": -0.04579110738891182
  },
  "model.fifths.18%_to_20%.fifth1.charged_off": {
   "note": "share of loans charged off",
   "source": "risk.evidence.dollars",
-  "text": "14.8%",
-  "value": 0.14847831402974457
+  "text": "14.9%",
+  "value": 0.14941660560284087
  },
  "model.fifths.18%_to_20%.fifth1.left": {
   "note": "interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$2,363",
-  "value": 2363.0833586100953
+  "text": "$2,366",
+  "value": 2366.251402415281
  },
  "model.fifths.18%_to_20%.fifth1.loss": {
   "note": "net loss per $10,000 of balance at cutoff",
   "source": "risk.evidence.dollars",
-  "text": "$794",
-  "value": 794.147667636031
+  "text": "$798",
+  "value": 797.6094807110176
  },
  "model.fifths.18%_to_20%.fifth1.return": {
   "note": "yearly return after losses",
   "source": "risk.evidence.dollars",
   "text": "13.5%",
-  "value": 0.13532539505240065
+  "value": 0.1351890497754787
  },
  "model.fifths.18%_to_20%.fifth2.charged_off": {
   "note": "share of loans charged off",
   "source": "risk.evidence.dollars",
-  "text": "24.1%",
-  "value": 0.2412159758050169
+  "text": "24.2%",
+  "value": 0.24212045692892342
  },
  "model.fifths.18%_to_20%.fifth2.left": {
   "note": "interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$2,399",
-  "value": 2398.9389858315035
+  "text": "$2,395",
+  "value": 2395.1181578835067
  },
  "model.fifths.18%_to_20%.fifth2.loss": {
   "note": "net loss per $10,000 of balance at cutoff",
   "source": "risk.evidence.dollars",
-  "text": "$1,070",
-  "value": 1070.4491435156958
+  "text": "$1,077",
+  "value": 1076.5862234486942
  },
  "model.fifths.18%_to_20%.fifth2.return": {
   "note": "yearly return after losses",
   "source": "risk.evidence.dollars",
   "text": "12.3%",
-  "value": 0.12340715469780461
+  "value": 0.12310213686815802
  },
  "model.fifths.18%_to_20%.fifth3.charged_off": {
   "note": "share of loans charged off",
   "source": "risk.evidence.dollars",
-  "text": "28.2%",
-  "value": 0.2817084700517213
+  "text": "28.3%",
+  "value": 0.2829007478596325
  },
  "model.fifths.18%_to_20%.fifth3.left": {
   "note": "interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$2,269",
-  "value": 2268.543475693557
+  "text": "$2,265",
+  "value": 2264.7666125747037
  },
  "model.fifths.18%_to_20%.fifth3.loss": {
   "note": "net loss per $10,000 of balance at cutoff",
   "source": "risk.evidence.dollars",
-  "text": "$1,208",
-  "value": 1208.074139371596
+  "text": "$1,216",
+  "value": 1215.7552921256904
  },
  "model.fifths.18%_to_20%.fifth3.return": {
   "note": "yearly return after losses",
   "source": "risk.evidence.dollars",
-  "text": "11.6%",
-  "value": 0.11557394712001844
+  "text": "11.5%",
+  "value": 0.11522373932286166
  },
  "model.fifths.18%_to_20%.fifth4.charged_off": {
   "note": "share of loans charged off",
   "source": "risk.evidence.dollars",
   "text": "32.2%",
-  "value": 0.32153188837954516
+  "value": 0.3222108125796951
  },
  "model.fifths.18%_to_20%.fifth4.left": {
   "note": "interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$2,090",
-  "value": 2089.7890901931996
+  "text": "$2,086",
+  "value": 2085.5483826411037
  },
  "model.fifths.18%_to_20%.fifth4.loss": {
   "note": "net loss per $10,000 of balance at cutoff",
   "source": "risk.evidence.dollars",
-  "text": "$1,358",
-  "value": 1358.280212032949
+  "text": "$1,366",
+  "value": 1365.7143173832742
  },
  "model.fifths.18%_to_20%.fifth4.return": {
   "note": "yearly return after losses",
   "source": "risk.evidence.dollars",
   "text": "10.6%",
-  "value": 0.10625030307749626
+  "value": 0.10590107990531854
  },
  "model.fifths.18%_to_20%.fifth5.charged_off": {
   "note": "share of loans charged off",
   "source": "risk.evidence.dollars",
-  "text": "40.9%",
-  "value": 0.408535974625786
+  "text": "41.0%",
+  "value": 0.4095244545280101
  },
  "model.fifths.18%_to_20%.fifth5.left": {
   "note": "interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$1,637",
-  "value": 1637.2939035695397
+  "text": "$1,625",
+  "value": 1625.4412119922224
  },
  "model.fifths.18%_to_20%.fifth5.loss": {
   "note": "net loss per $10,000 of balance at cutoff",
   "source": "risk.evidence.dollars",
-  "text": "$1,684",
-  "value": 1684.173162425342
+  "text": "$1,693",
+  "value": 1692.725471468362
  },
  "model.fifths.18%_to_20%.fifth5.return": {
   "note": "yearly return after losses",
   "source": "risk.evidence.dollars",
   "text": "8.3%",
-  "value": 0.08312816684819237
+  "value": 0.08251391439883927
  },
  "model.fifths.18%_to_20%.left_gap": {
   "note": "riskiest less safest, interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "-$726",
-  "value": -725.7894550405556
+  "text": "-$741",
+  "value": -740.8101904230587
  },
  "model.fifths.18%_to_20%.left_gap_high": {
   "note": "riskiest less safest, interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "-$590",
-  "value": -589.5538204829518
+  "text": "-$606",
+  "value": -605.597959104311
  },
  "model.fifths.18%_to_20%.left_gap_low": {
   "note": "riskiest less safest, interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "-$882",
-  "value": -881.8426919899218
+  "text": "-$894",
+  "value": -893.553742406427
  },
  "model.fifths.18%_to_20%.loans": {
   "note": "test loans in this rate band",
   "source": "risk.evidence.dollars",
-  "text": "449,538",
-  "value": 449538
+  "text": "443,249",
+  "value": 443249
  },
  "model.fifths.18%_to_20%.loss_gap": {
   "note": "riskiest fifth less safest fifth, net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$890",
-  "value": 890.0254947893111
+  "text": "$895",
+  "value": 895.1159907573444
  },
  "model.fifths.18%_to_20%.loss_gap_high": {
   "note": "riskiest fifth less safest fifth, net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$985",
-  "value": 985.1515757242087
+  "text": "$993",
+  "value": 993.1799252964008
  },
  "model.fifths.18%_to_20%.loss_gap_low": {
   "note": "riskiest fifth less safest fifth, net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$805",
-  "value": 804.8302040325026
+  "text": "$808",
+  "value": 808.4826568452324
  },
  "model.fifths.18%_to_20%.return_gap": {
   "note": "riskiest less safest, yearly return",
   "source": "risk.evidence.dollars",
-  "text": "-5.2 points",
-  "value": -0.05219722820420829
+  "text": "-5.3 points",
+  "value": -0.05267513537663941
  },
  "model.fifths.18%_to_20%.return_gap_high": {
   "note": "riskiest less safest, yearly return",
   "source": "risk.evidence.dollars",
-  "text": "-4.7 points",
-  "value": -0.0470473228775316
+  "text": "-4.8 points",
+  "value": -0.04753539021197519
  },
  "model.fifths.18%_to_20%.return_gap_low": {
   "note": "riskiest less safest, yearly return",
   "source": "risk.evidence.dollars",
   "text": "-5.8 points",
-  "value": -0.057799636691344705
+  "value": -0.05841146074266167
  },
  "model.fifths.20%_to_22%.fifth1.charged_off": {
   "note": "share of loans charged off",
   "source": "risk.evidence.dollars",
-  "text": "20.3%",
-  "value": 0.20315644952746564
+  "text": "20.4%",
+  "value": 0.2037111360839086
  },
  "model.fifths.20%_to_22%.fifth1.left": {
   "note": "interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$2,426",
-  "value": 2425.519689834213
+  "text": "$2,424",
+  "value": 2424.2692286144043
  },
  "model.fifths.20%_to_22%.fifth1.loss": {
   "note": "net loss per $10,000 of balance at cutoff",
   "source": "risk.evidence.dollars",
-  "text": "$1,123",
-  "value": 1123.3676852377646
+  "text": "$1,127",
+  "value": 1126.5733007838996
  },
  "model.fifths.20%_to_22%.fifth1.return": {
   "note": "yearly return after losses",
   "source": "risk.evidence.dollars",
   "text": "13.5%",
-  "value": 0.1352754727657094
+  "value": 0.13512673302392622
  },
  "model.fifths.20%_to_22%.fifth2.charged_off": {
   "note": "share of loans charged off",
   "source": "risk.evidence.dollars",
   "text": "30.2%",
-  "value": 0.3016306884091788
+  "value": 0.3020395599689516
  },
  "model.fifths.20%_to_22%.fifth2.left": {
   "note": "interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$2,348",
-  "value": 2347.8139741437417
+  "text": "$2,346",
+  "value": 2345.955151598656
  },
  "model.fifths.20%_to_22%.fifth2.loss": {
   "note": "net loss per $10,000 of balance at cutoff",
   "source": "risk.evidence.dollars",
-  "text": "$1,467",
-  "value": 1467.45705424342
+  "text": "$1,469",
+  "value": 1469.311984874047
  },
  "model.fifths.20%_to_22%.fifth2.return": {
   "note": "yearly return after losses",
   "source": "risk.evidence.dollars",
   "text": "12.1%",
-  "value": 0.12079725741417553
+  "value": 0.12066266758735178
  },
  "model.fifths.20%_to_22%.fifth3.charged_off": {
   "note": "share of loans charged off",
   "source": "risk.evidence.dollars",
-  "text": "33.7%",
-  "value": 0.3371212121212121
+  "text": "33.8%",
+  "value": 0.3375679366014297
  },
  "model.fifths.20%_to_22%.fifth3.left": {
   "note": "interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$2,214",
-  "value": 2214.3385676427524
+  "text": "$2,212",
+  "value": 2212.160960560524
  },
  "model.fifths.20%_to_22%.fifth3.loss": {
   "note": "net loss per $10,000 of balance at cutoff",
   "source": "risk.evidence.dollars",
-  "text": "$1,617",
-  "value": 1616.8376592319642
+  "text": "$1,619",
+  "value": 1619.4070825941947
  },
  "model.fifths.20%_to_22%.fifth3.return": {
   "note": "yearly return after losses",
   "source": "risk.evidence.dollars",
   "text": "11.3%",
-  "value": 0.11302733267104062
+  "value": 0.11289691929166945
  },
  "model.fifths.20%_to_22%.fifth4.charged_off": {
   "note": "share of loans charged off",
   "source": "risk.evidence.dollars",
   "text": "38.1%",
-  "value": 0.3809403100568349
+  "value": 0.38127309731669434
  },
  "model.fifths.20%_to_22%.fifth4.left": {
   "note": "interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$2,034",
-  "value": 2034.2112251538006
+  "text": "$2,031",
+  "value": 2031.44732985059
  },
  "model.fifths.20%_to_22%.fifth4.loss": {
   "note": "net loss per $10,000 of balance at cutoff",
   "source": "risk.evidence.dollars",
-  "text": "$1,794",
-  "value": 1794.25560359298
+  "text": "$1,797",
+  "value": 1796.8090401719464
  },
  "model.fifths.20%_to_22%.fifth4.return": {
   "note": "yearly return after losses",
   "source": "risk.evidence.dollars",
   "text": "10.3%",
-  "value": 0.10268879205733385
+  "value": 0.10252618046087458
  },
  "model.fifths.20%_to_22%.fifth5.charged_off": {
   "note": "share of loans charged off",
   "source": "risk.evidence.dollars",
-  "text": "47.5%",
-  "value": 0.4754183681639843
+  "text": "47.6%",
+  "value": 0.47555585320117866
  },
  "model.fifths.20%_to_22%.fifth5.left": {
   "note": "interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$1,409",
-  "value": 1408.8948705110035
+  "text": "$1,405",
+  "value": 1405.3986758317096
  },
  "model.fifths.20%_to_22%.fifth5.loss": {
   "note": "net loss per $10,000 of balance at cutoff",
   "source": "risk.evidence.dollars",
-  "text": "$2,188",
-  "value": 2187.9027800431472
+  "text": "$2,190",
+  "value": 2189.8057013673424
  },
  "model.fifths.20%_to_22%.fifth5.return": {
   "note": "yearly return after losses",
   "source": "risk.evidence.dollars",
-  "text": "7.2%",
-  "value": 0.07152152469452303
+  "text": "7.1%",
+  "value": 0.07132822452716607
  },
  "model.fifths.20%_to_22%.left_gap": {
   "note": "riskiest less safest, interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "-$1,017",
-  "value": -1016.6248193232093
+  "text": "-$1,019",
+  "value": -1018.8705527826946
  },
  "model.fifths.20%_to_22%.left_gap_high": {
   "note": "riskiest less safest, interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "-$873",
-  "value": -873.1684588216067
+  "text": "-$876",
+  "value": -875.8616170564458
  },
  "model.fifths.20%_to_22%.left_gap_low": {
   "note": "riskiest less safest, interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
   "text": "-$1,177",
-  "value": -1176.7996287260896
+  "value": -1176.886223524065
  },
  "model.fifths.20%_to_22%.loans": {
   "note": "test loans in this rate band",
   "source": "risk.evidence.dollars",
-  "text": "374,884",
-  "value": 374884
+  "text": "373,516",
+  "value": 373516
  },
  "model.fifths.20%_to_22%.loss_gap": {
   "note": "riskiest fifth less safest fifth, net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$1,065",
-  "value": 1064.5350948053826
+  "text": "$1,063",
+  "value": 1063.2324005834428
  },
  "model.fifths.20%_to_22%.loss_gap_high": {
   "note": "riskiest fifth less safest fifth, net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$1,172",
-  "value": 1172.1512939394484
+  "text": "$1,171",
+  "value": 1170.8856843500555
  },
  "model.fifths.20%_to_22%.loss_gap_low": {
   "note": "riskiest fifth less safest fifth, net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$966",
-  "value": 966.396966386726
+  "text": "$964",
+  "value": 964.0846317903237
  },
  "model.fifths.20%_to_22%.return_gap": {
   "note": "riskiest less safest, yearly return",
   "source": "risk.evidence.dollars",
   "text": "-6.4 points",
-  "value": -0.06375394807118637
+  "value": -0.06379850849676015
  },
  "model.fifths.20%_to_22%.return_gap_high": {
   "note": "riskiest less safest, yearly return",
   "source": "risk.evidence.dollars",
   "text": "-5.7 points",
-  "value": -0.056970358610849335
+  "value": -0.057017359280480344
  },
  "model.fifths.20%_to_22%.return_gap_low": {
   "note": "riskiest less safest, yearly return",
   "source": "risk.evidence.dollars",
   "text": "-7.1 points",
-  "value": -0.07117584040642758
+  "value": -0.07112950719163039
  },
  "model.fifths.22%_to_24%.fifth1.charged_off": {
   "note": "share of loans charged off",
   "source": "risk.evidence.dollars",
   "text": "24.5%",
-  "value": 0.24460618663893943
+  "value": 0.2451117188517423
  },
  "model.fifths.22%_to_24%.fifth1.left": {
   "note": "interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$2,452",
-  "value": 2452.409350503997
+  "text": "$2,450",
+  "value": 2450.0442876744482
  },
  "model.fifths.22%_to_24%.fifth1.loss": {
   "note": "net loss per $10,000 of balance at cutoff",
   "source": "risk.evidence.dollars",
-  "text": "$1,431",
-  "value": 1430.522311910601
+  "text": "$1,433",
+  "value": 1433.278681283303
  },
  "model.fifths.22%_to_24%.fifth1.return": {
   "note": "yearly return after losses",
   "source": "risk.evidence.dollars",
-  "text": "13.7%",
-  "value": 0.13663775891374755
+  "text": "13.6%",
+  "value": 0.1364743084224448
  },
  "model.fifths.22%_to_24%.fifth2.charged_off": {
   "note": "share of loans charged off",
   "source": "risk.evidence.dollars",
   "text": "34.5%",
-  "value": 0.34516003195066225
+  "value": 0.34523898153662896
  },
  "model.fifths.22%_to_24%.fifth2.left": {
   "note": "interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$2,303",
-  "value": 2302.7451015023103
+  "text": "$2,304",
+  "value": 2303.653246417725
  },
  "model.fifths.22%_to_24%.fifth2.loss": {
   "note": "net loss per $10,000 of balance at cutoff",
   "source": "risk.evidence.dollars",
-  "text": "$1,793",
-  "value": 1793.096166981866
+  "text": "$1,794",
+  "value": 1794.1092920975545
  },
  "model.fifths.22%_to_24%.fifth2.return": {
   "note": "yearly return after losses",
   "source": "risk.evidence.dollars",
   "text": "12.0%",
-  "value": 0.11987653723691713
+  "value": 0.11987032782551207
  },
  "model.fifths.22%_to_24%.fifth3.charged_off": {
   "note": "share of loans charged off",
   "source": "risk.evidence.dollars",
-  "text": "38.5%",
-  "value": 0.38538434381909736
+  "text": "38.6%",
+  "value": 0.3857009867808602
  },
  "model.fifths.22%_to_24%.fifth3.left": {
   "note": "interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$2,143",
-  "value": 2142.538363004355
+  "text": "$2,141",
+  "value": 2141.4134915996697
  },
  "model.fifths.22%_to_24%.fifth3.loss": {
   "note": "net loss per $10,000 of balance at cutoff",
   "source": "risk.evidence.dollars",
-  "text": "$1,980",
-  "value": 1979.7981122160134
+  "text": "$1,981",
+  "value": 1981.3457135258273
  },
  "model.fifths.22%_to_24%.fifth3.return": {
   "note": "yearly return after losses",
   "source": "risk.evidence.dollars",
   "text": "11.0%",
-  "value": 0.10998730467254954
+  "value": 0.10990730838580114
  },
  "model.fifths.22%_to_24%.fifth4.charged_off": {
   "note": "share of loans charged off",
   "source": "risk.evidence.dollars",
   "text": "42.8%",
-  "value": 0.4281173912235377
+  "value": 0.42832665983797374
  },
  "model.fifths.22%_to_24%.fifth4.left": {
   "note": "interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$1,915",
-  "value": 1914.5258483162995
+  "text": "$1,914",
+  "value": 1913.8861674863622
  },
  "model.fifths.22%_to_24%.fifth4.loss": {
   "note": "net loss per $10,000 of balance at cutoff",
   "source": "risk.evidence.dollars",
-  "text": "$2,146",
-  "value": 2146.480520037409
+  "text": "$2,149",
+  "value": 2148.586132853067
  },
  "model.fifths.22%_to_24%.fifth4.return": {
   "note": "yearly return after losses",
   "source": "risk.evidence.dollars",
   "text": "9.9%",
-  "value": 0.09861240671716696
+  "value": 0.09852520617920235
  },
  "model.fifths.22%_to_24%.fifth5.charged_off": {
   "note": "share of loans charged off",
   "source": "risk.evidence.dollars",
-  "text": "52.1%",
-  "value": 0.5214715942891136
+  "text": "52.2%",
+  "value": 0.522055810141202
  },
  "model.fifths.22%_to_24%.fifth5.left": {
   "note": "interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$1,258",
-  "value": 1258.454336257383
+  "text": "$1,254",
+  "value": 1254.043782974914
  },
  "model.fifths.22%_to_24%.fifth5.loss": {
   "note": "net loss per $10,000 of balance at cutoff",
   "source": "risk.evidence.dollars",
-  "text": "$2,558",
-  "value": 2557.5047402466616
+  "text": "$2,560",
+  "value": 2559.7679648241055
  },
  "model.fifths.22%_to_24%.fifth5.return": {
   "note": "yearly return after losses",
   "source": "risk.evidence.dollars",
   "text": "6.4%",
-  "value": 0.06382436699773406
+  "value": 0.06358261727947633
  },
  "model.fifths.22%_to_24%.left_gap": {
   "note": "riskiest less safest, interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "-$1,194",
-  "value": -1193.955014246614
+  "text": "-$1,196",
+  "value": -1196.0005046995343
  },
  "model.fifths.22%_to_24%.left_gap_high": {
   "note": "riskiest less safest, interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "-$1,032",
-  "value": -1031.8627686978843
+  "text": "-$1,031",
+  "value": -1031.2010043088271
  },
  "model.fifths.22%_to_24%.left_gap_low": {
   "note": "riskiest less safest, interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
   "text": "-$1,358",
-  "value": -1358.100423242091
+  "value": -1357.972437170648
  },
  "model.fifths.22%_to_24%.loans": {
   "note": "test loans in this rate band",
   "source": "risk.evidence.dollars",
-  "text": "269,105",
-  "value": 269105
+  "text": "268,566",
+  "value": 268566
  },
  "model.fifths.22%_to_24%.loss_gap": {
   "note": "riskiest fifth less safest fifth, net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$1,127",
-  "value": 1126.9824283360606
+  "text": "$1,126",
+  "value": 1126.4892835408025
  },
  "model.fifths.22%_to_24%.loss_gap_high": {
   "note": "riskiest fifth less safest fifth, net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$1,243",
-  "value": 1242.5893621499558
+  "text": "$1,241",
+  "value": 1241.2766534593145
  },
  "model.fifths.22%_to_24%.loss_gap_low": {
   "note": "riskiest fifth less safest fifth, net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$1,015",
-  "value": 1014.8265410111592
+  "text": "$1,014",
+  "value": 1013.6550900918743
  },
  "model.fifths.22%_to_24%.return_gap": {
   "note": "riskiest less safest, yearly return",
   "source": "risk.evidence.dollars",
   "text": "-7.3 points",
-  "value": -0.07281339191601349
+  "value": -0.07289169114296846
  },
  "model.fifths.22%_to_24%.return_gap_high": {
   "note": "riskiest less safest, yearly return",
   "source": "risk.evidence.dollars",
   "text": "-6.5 points",
-  "value": -0.06452174360411483
+  "value": -0.0645952469299149
  },
  "model.fifths.22%_to_24%.return_gap_low": {
   "note": "riskiest less safest, yearly return",
   "source": "risk.evidence.dollars",
   "text": "-8.1 points",
-  "value": -0.08116580231184671
+  "value": -0.08124754689991008
  },
  "model.fifths.24%_to_26%.fifth1.charged_off": {
   "note": "share of loans charged off",
   "source": "risk.evidence.dollars",
-  "text": "31.5%",
-  "value": 0.3152848279751833
+  "text": "31.6%",
+  "value": 0.3155282163088124
  },
  "model.fifths.24%_to_26%.fifth1.left": {
   "note": "interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
   "text": "$2,199",
-  "value": 2198.569628872254
+  "value": 2198.8487892651115
  },
  "model.fifths.24%_to_26%.fifth1.loss": {
   "note": "net loss per $10,000 of balance at cutoff",
   "source": "risk.evidence.dollars",
-  "text": "$1,943",
-  "value": 1943.2449868146298
+  "text": "$1,944",
+  "value": 1943.642282903943
  },
  "model.fifths.24%_to_26%.fifth1.return": {
   "note": "yearly return after losses",
   "source": "risk.evidence.dollars",
   "text": "12.2%",
-  "value": 0.12173324860373326
+  "value": 0.12171438027021778
  },
  "model.fifths.24%_to_26%.fifth2.charged_off": {
   "note": "share of loans charged off",
   "source": "risk.evidence.dollars",
-  "text": "41.2%",
-  "value": 0.4124878428321338
+  "text": "41.3%",
+  "value": 0.41280009345976365
  },
  "model.fifths.24%_to_26%.fifth2.left": {
   "note": "interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$1,993",
-  "value": 1993.1922347175362
+  "text": "$1,991",
+  "value": 1991.2677023978363
  },
  "model.fifths.24%_to_26%.fifth2.loss": {
   "note": "net loss per $10,000 of balance at cutoff",
   "source": "risk.evidence.dollars",
-  "text": "$2,331",
-  "value": 2331.1324525804825
+  "text": "$2,333",
+  "value": 2333.150647915287
  },
  "model.fifths.24%_to_26%.fifth2.return": {
   "note": "yearly return after losses",
   "source": "risk.evidence.dollars",
   "text": "10.3%",
-  "value": 0.10345783603576399
+  "value": 0.10334963003697231
  },
  "model.fifths.24%_to_26%.fifth3.charged_off": {
   "note": "share of loans charged off",
   "source": "risk.evidence.dollars",
   "text": "44.7%",
-  "value": 0.4465373314393571
+  "value": 0.4466688737852733
  },
  "model.fifths.24%_to_26%.fifth3.left": {
   "note": "interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$1,846",
-  "value": 1845.5851418642362
+  "text": "$1,844",
+  "value": 1844.055932833005
  },
  "model.fifths.24%_to_26%.fifth3.loss": {
   "note": "net loss per $10,000 of balance at cutoff",
   "source": "risk.evidence.dollars",
-  "text": "$2,483",
-  "value": 2482.6554279659226
+  "text": "$2,484",
+  "value": 2483.821743781462
  },
  "model.fifths.24%_to_26%.fifth3.return": {
   "note": "yearly return after losses",
   "source": "risk.evidence.dollars",
   "text": "9.4%",
-  "value": 0.09424196386476515
+  "value": 0.09415558417254961
  },
  "model.fifths.24%_to_26%.fifth4.charged_off": {
   "note": "share of loans charged off",
   "source": "risk.evidence.dollars",
   "text": "49.4%",
-  "value": 0.49398551853005296
+  "value": 0.49405875019479506
  },
  "model.fifths.24%_to_26%.fifth4.left": {
   "note": "interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$1,583",
-  "value": 1582.890353692342
+  "text": "$1,582",
+  "value": 1582.1156767336124
  },
  "model.fifths.24%_to_26%.fifth4.loss": {
   "note": "net loss per $10,000 of balance at cutoff",
   "source": "risk.evidence.dollars",
-  "text": "$2,659",
-  "value": 2659.339550329768
+  "text": "$2,660",
+  "value": 2660.0991025197727
  },
  "model.fifths.24%_to_26%.fifth4.return": {
   "note": "yearly return after losses",
   "source": "risk.evidence.dollars",
   "text": "8.0%",
-  "value": 0.0802143200145622
+  "value": 0.08018099344299676
  },
  "model.fifths.24%_to_26%.fifth5.charged_off": {
   "note": "share of loans charged off",
   "source": "risk.evidence.dollars",
   "text": "58.3%",
-  "value": 0.5832002803847501
+  "value": 0.5833073505339466
  },
  "model.fifths.24%_to_26%.fifth5.left": {
   "note": "interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$836",
-  "value": 835.520237672596
+  "text": "$834",
+  "value": 833.9481232914987
  },
  "model.fifths.24%_to_26%.fifth5.loss": {
   "note": "net loss per $10,000 of balance at cutoff",
   "source": "risk.evidence.dollars",
-  "text": "$3,064",
-  "value": 3064.1013039654886
+  "text": "$3,065",
+  "value": 3065.1158508171848
  },
  "model.fifths.24%_to_26%.fifth5.return": {
   "note": "yearly return after losses",
   "source": "risk.evidence.dollars",
-  "text": "4.0%",
-  "value": 0.039582602897497154
+  "text": "3.9%",
+  "value": 0.03947671829754516
  },
  "model.fifths.24%_to_26%.left_gap": {
   "note": "riskiest less safest, interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "-$1,363",
-  "value": -1363.0493911996577
+  "text": "-$1,365",
+  "value": -1364.9006659736128
  },
  "model.fifths.24%_to_26%.left_gap_high": {
   "note": "riskiest less safest, interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "-$1,190",
-  "value": -1190.2107422016138
+  "text": "-$1,191",
+  "value": -1191.2350859848698
  },
  "model.fifths.24%_to_26%.left_gap_low": {
   "note": "riskiest less safest, interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "-$1,551",
-  "value": -1550.5621827154664
+  "text": "-$1,553",
+  "value": -1552.8581181454463
  },
  "model.fifths.24%_to_26%.loans": {
   "note": "test loans in this rate band",
   "source": "risk.evidence.dollars",
-  "text": "256,952",
-  "value": 256952
+  "text": "256,731",
+  "value": 256731
  },
  "model.fifths.24%_to_26%.loss_gap": {
   "note": "riskiest fifth less safest fifth, net loss per $10,000",
   "source": "risk.evidence.dollars",
   "text": "$1,121",
-  "value": 1120.8563171508588
+  "value": 1121.4735679132418
  },
  "model.fifths.24%_to_26%.loss_gap_high": {
   "note": "riskiest fifth less safest fifth, net loss per $10,000",
   "source": "risk.evidence.dollars",
   "text": "$1,239",
-  "value": 1238.8076959828518
+  "value": 1238.8655407130607
  },
  "model.fifths.24%_to_26%.loss_gap_low": {
   "note": "riskiest fifth less safest fifth, net loss per $10,000",
   "source": "risk.evidence.dollars",
   "text": "$1,004",
-  "value": 1003.7867958315899
+  "value": 1004.263940399394
  },
  "model.fifths.24%_to_26%.return_gap": {
   "note": "riskiest less safest, yearly return",
   "source": "risk.evidence.dollars",
   "text": "-8.2 points",
-  "value": -0.0821506457062361
+  "value": -0.08223766197267261
  },
  "model.fifths.24%_to_26%.return_gap_high": {
   "note": "riskiest less safest, yearly return",
   "source": "risk.evidence.dollars",
   "text": "-7.3 points",
-  "value": -0.0729675965749534
+  "value": -0.07301259429639984
  },
  "model.fifths.24%_to_26%.return_gap_low": {
   "note": "riskiest less safest, yearly return",
   "source": "risk.evidence.dollars",
   "text": "-9.2 points",
-  "value": -0.09202858725807296
+  "value": -0.09211066722620043
  },
  "model.fifths.26%_to_28%.fifth1.charged_off": {
   "note": "share of loans charged off",
   "source": "risk.evidence.dollars",
   "text": "34.5%",
-  "value": 0.34471149748572405
+  "value": 0.3448305265401833
  },
  "model.fifths.26%_to_28%.fifth1.left": {
   "note": "interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
   "text": "$2,158",
-  "value": 2158.0557855752613
+  "value": 2158.3411897034657
  },
  "model.fifths.26%_to_28%.fifth1.loss": {
   "note": "net loss per $10,000 of balance at cutoff",
   "source": "risk.evidence.dollars",
-  "text": "$2,232",
-  "value": 2232.3159419329545
+  "text": "$2,233",
+  "value": 2232.5536906946577
  },
  "model.fifths.26%_to_28%.fifth1.return": {
   "note": "yearly return after losses",
   "source": "risk.evidence.dollars",
   "text": "12.0%",
-  "value": 0.12031339967107105
+  "value": 0.12031829798890323
  },
  "model.fifths.26%_to_28%.fifth2.charged_off": {
   "note": "share of loans charged off",
   "source": "risk.evidence.dollars",
   "text": "45.7%",
-  "value": 0.4565421357898328
+  "value": 0.45669056152927123
  },
  "model.fifths.26%_to_28%.fifth2.left": {
   "note": "interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
   "text": "$1,928",
-  "value": 1928.2267790226
+  "value": 1927.9323591412915
  },
  "model.fifths.26%_to_28%.fifth2.loss": {
   "note": "net loss per $10,000 of balance at cutoff",
   "source": "risk.evidence.dollars",
-  "text": "$2,683",
-  "value": 2683.4947907067613
+  "text": "$2,684",
+  "value": 2684.088965766188
  },
  "model.fifths.26%_to_28%.fifth2.return": {
   "note": "yearly return after losses",
   "source": "risk.evidence.dollars",
   "text": "10.0%",
-  "value": 0.10039573881546554
+  "value": 0.10036128981432614
  },
  "model.fifths.26%_to_28%.fifth3.charged_off": {
   "note": "share of loans charged off",
   "source": "risk.evidence.dollars",
-  "text": "50.1%",
-  "value": 0.5013654207202595
+  "text": "50.2%",
+  "value": 0.5015368852459017
  },
  "model.fifths.26%_to_28%.fifth3.left": {
   "note": "interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$1,640",
-  "value": 1639.5033141111664
+  "text": "$1,639",
+  "value": 1639.0711568311456
  },
  "model.fifths.26%_to_28%.fifth3.loss": {
   "note": "net loss per $10,000 of balance at cutoff",
   "source": "risk.evidence.dollars",
-  "text": "$2,923",
-  "value": 2922.6521120049915
+  "text": "$2,924",
+  "value": 2923.7783165406413
  },
  "model.fifths.26%_to_28%.fifth3.return": {
   "note": "yearly return after losses",
   "source": "risk.evidence.dollars",
   "text": "8.4%",
-  "value": 0.08426763914520666
+  "value": 0.08423749093754856
  },
  "model.fifths.26%_to_28%.fifth4.charged_off": {
   "note": "share of loans charged off",
   "source": "risk.evidence.dollars",
   "text": "53.5%",
-  "value": 0.5346454339751526
+  "value": 0.5345092679593406
  },
  "model.fifths.26%_to_28%.fifth4.left": {
   "note": "interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$1,504",
-  "value": 1503.5635130526603
+  "text": "$1,505",
+  "value": 1504.5524920604605
  },
  "model.fifths.26%_to_28%.fifth4.loss": {
   "note": "net loss per $10,000 of balance at cutoff",
   "source": "risk.evidence.dollars",
   "text": "$3,007",
-  "value": 3007.2334487959556
+  "value": 3006.985883964692
  },
  "model.fifths.26%_to_28%.fifth4.return": {
   "note": "yearly return after losses",
   "source": "risk.evidence.dollars",
   "text": "7.7%",
-  "value": 0.07721763598684488
+  "value": 0.07724919524228405
  },
  "model.fifths.26%_to_28%.fifth5.charged_off": {
   "note": "share of loans charged off",
   "source": "risk.evidence.dollars",
   "text": "62.9%",
-  "value": 0.6287373996241243
+  "value": 0.6288082724437039
  },
  "model.fifths.26%_to_28%.fifth5.left": {
   "note": "interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
   "text": "$664",
-  "value": 664.1015226192404
+  "value": 664.2516798937106
  },
  "model.fifths.26%_to_28%.fifth5.loss": {
   "note": "net loss per $10,000 of balance at cutoff",
   "source": "risk.evidence.dollars",
   "text": "$3,449",
-  "value": 3449.008655015632
+  "value": 3449.3979878625623
  },
  "model.fifths.26%_to_28%.fifth5.return": {
   "note": "yearly return after losses",
   "source": "risk.evidence.dollars",
   "text": "2.9%",
-  "value": 0.029416897179604263
+  "value": 0.029419302069418292
  },
  "model.fifths.26%_to_28%.left_gap": {
   "note": "riskiest less safest, interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
   "text": "-$1,494",
-  "value": -1493.954262956021
+  "value": -1494.089509809755
  },
  "model.fifths.26%_to_28%.left_gap_high": {
   "note": "riskiest less safest, interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "-$1,280",
-  "value": -1280.0372060470918
+  "text": "-$1,282",
+  "value": -1282.1132331301878
  },
  "model.fifths.26%_to_28%.left_gap_low": {
   "note": "riskiest less safest, interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
   "text": "-$1,729",
-  "value": -1729.134733312489
+  "value": -1729.1945086212986
  },
  "model.fifths.26%_to_28%.loans": {
   "note": "test loans in this rate band",
   "source": "risk.evidence.dollars",
-  "text": "117,185",
-  "value": 117185
+  "text": "117,132",
+  "value": 117132
  },
  "model.fifths.26%_to_28%.loss_gap": {
   "note": "riskiest fifth less safest fifth, net loss per $10,000",
   "source": "risk.evidence.dollars",
   "text": "$1,217",
-  "value": 1216.6927130826775
+  "value": 1216.8442971679046
  },
  "model.fifths.26%_to_28%.loss_gap_high": {
   "note": "riskiest fifth less safest fifth, net loss per $10,000",
   "source": "risk.evidence.dollars",
   "text": "$1,350",
-  "value": 1349.943670153267
+  "value": 1349.7819121129828
  },
  "model.fifths.26%_to_28%.loss_gap_low": {
   "note": "riskiest fifth less safest fifth, net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$1,066",
-  "value": 1065.9215568080476
+  "text": "$1,067",
+  "value": 1066.5870339921273
  },
  "model.fifths.26%_to_28%.return_gap": {
   "note": "riskiest less safest, yearly return",
   "source": "risk.evidence.dollars",
   "text": "-9.1 points",
-  "value": -0.09089650249146679
+  "value": -0.09089899591948494
  },
  "model.fifths.26%_to_28%.return_gap_high": {
   "note": "riskiest less safest, yearly return",
   "source": "risk.evidence.dollars",
   "text": "-7.9 points",
-  "value": -0.07908573738524194
+  "value": -0.07906723338964679
  },
  "model.fifths.26%_to_28%.return_gap_low": {
   "note": "riskiest less safest, yearly return",
   "source": "risk.evidence.dollars",
   "text": "-10.4 points",
-  "value": -0.1036278398289559
+  "value": -0.10359537742295037
  },
  "model.fifths.28%_and_up.fifth1.charged_off": {
   "note": "share of loans charged off",
   "source": "risk.evidence.dollars",
   "text": "46.7%",
-  "value": 0.46721933246640657
+  "value": 0.46724464914657277
  },
  "model.fifths.28%_and_up.fifth1.left": {
   "note": "interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$1,652",
-  "value": 1652.101693652643
+  "text": "$1,651",
+  "value": 1650.8535158344173
  },
  "model.fifths.28%_and_up.fifth1.loss": {
   "note": "net loss per $10,000 of balance at cutoff",
   "source": "risk.evidence.dollars",
-  "text": "$3,021",
-  "value": 3021.2222760246527
+  "text": "$3,022",
+  "value": 3021.711401641116
  },
  "model.fifths.28%_and_up.fifth1.return": {
   "note": "yearly return after losses",
   "source": "risk.evidence.dollars",
   "text": "8.6%",
-  "value": 0.08635739781230599
+  "value": 0.08629898280020044
  },
  "model.fifths.28%_and_up.fifth2.charged_off": {
   "note": "share of loans charged off",
@@ -42903,847 +42903,847 @@
   "note": "interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
   "text": "$966",
-  "value": 965.7406599679101
+  "value": 965.6243486482055
  },
  "model.fifths.28%_and_up.fifth3.loss": {
   "note": "net loss per $10,000 of balance at cutoff",
   "source": "risk.evidence.dollars",
   "text": "$3,640",
-  "value": 3640.3452293226883
+  "value": 3640.399918873996
  },
  "model.fifths.28%_and_up.fifth3.return": {
   "note": "yearly return after losses",
   "source": "risk.evidence.dollars",
   "text": "4.5%",
-  "value": 0.0447429978635859
+  "value": 0.044737030458931605
  },
  "model.fifths.28%_and_up.fifth4.charged_off": {
   "note": "share of loans charged off",
   "source": "risk.evidence.dollars",
   "text": "62.5%",
-  "value": 0.6254411205820077
+  "value": 0.6254954123459471
  },
  "model.fifths.28%_and_up.fifth4.left": {
   "note": "interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$716",
-  "value": 715.6838550874158
+  "text": "$715",
+  "value": 715.4532962489459
  },
  "model.fifths.28%_and_up.fifth4.loss": {
   "note": "net loss per $10,000 of balance at cutoff",
   "source": "risk.evidence.dollars",
   "text": "$3,775",
-  "value": 3774.5233637900005
+  "value": 3774.5472880174784
  },
  "model.fifths.28%_and_up.fifth4.return": {
   "note": "yearly return after losses",
   "source": "risk.evidence.dollars",
-  "text": "3.1%",
-  "value": 0.030500562778649622
+  "text": "3.0%",
+  "value": 0.03048796481376924
  },
  "model.fifths.28%_and_up.fifth5.charged_off": {
   "note": "share of loans charged off",
   "source": "risk.evidence.dollars",
   "text": "70.8%",
-  "value": 0.7075502444323737
+  "value": 0.7075343581943615
  },
  "model.fifths.28%_and_up.fifth5.left": {
   "note": "interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
   "text": "-$272",
-  "value": -271.78301622481115
+  "value": -271.799231060918
  },
  "model.fifths.28%_and_up.fifth5.loss": {
   "note": "net loss per $10,000 of balance at cutoff",
   "source": "risk.evidence.dollars",
   "text": "$4,205",
-  "value": 4204.839672089773
+  "value": 4204.990875768327
  },
  "model.fifths.28%_and_up.fifth5.return": {
   "note": "yearly return after losses",
   "source": "risk.evidence.dollars",
   "text": "-2.9%",
-  "value": -0.029083655117099858
+  "value": -0.029084503740197755
  },
  "model.fifths.28%_and_up.left_gap": {
   "note": "riskiest less safest, interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "-$1,924",
-  "value": -1923.884709877454
+  "text": "-$1,923",
+  "value": -1922.6527468953352
  },
  "model.fifths.28%_and_up.left_gap_high": {
   "note": "riskiest less safest, interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "-$1,686",
-  "value": -1686.3635932049508
+  "text": "-$1,685",
+  "value": -1684.6023529313825
  },
  "model.fifths.28%_and_up.left_gap_low": {
   "note": "riskiest less safest, interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "-$2,163",
-  "value": -2162.7174819712855
+  "text": "-$2,161",
+  "value": -2160.5164487538887
  },
  "model.fifths.28%_and_up.loans": {
   "note": "test loans in this rate band",
   "source": "risk.evidence.dollars",
-  "text": "92,163",
-  "value": 92163
+  "text": "92,161",
+  "value": 92161
  },
  "model.fifths.28%_and_up.loss_gap": {
   "note": "riskiest fifth less safest fifth, net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$1,184",
-  "value": 1183.61739606512
+  "text": "$1,183",
+  "value": 1183.279474127211
  },
  "model.fifths.28%_and_up.loss_gap_high": {
   "note": "riskiest fifth less safest fifth, net loss per $10,000",
   "source": "risk.evidence.dollars",
   "text": "$1,348",
-  "value": 1348.4027426146638
+  "value": 1348.0591359106743
  },
  "model.fifths.28%_and_up.loss_gap_low": {
   "note": "riskiest fifth less safest fifth, net loss per $10,000",
   "source": "risk.evidence.dollars",
   "text": "$1,017",
-  "value": 1017.2745261234511
+  "value": 1016.9685973097681
  },
  "model.fifths.28%_and_up.return_gap": {
   "note": "riskiest less safest, yearly return",
   "source": "risk.evidence.dollars",
   "text": "-11.5 points",
-  "value": -0.11544105292940585
+  "value": -0.1153834865403982
  },
  "model.fifths.28%_and_up.return_gap_high": {
   "note": "riskiest less safest, yearly return",
   "source": "risk.evidence.dollars",
   "text": "-10.0 points",
-  "value": -0.09971732420189594
+  "value": -0.09966683090645531
  },
  "model.fifths.28%_and_up.return_gap_low": {
   "note": "riskiest less safest, yearly return",
   "source": "risk.evidence.dollars",
   "text": "-13.3 points",
-  "value": -0.13282620066528128
+  "value": -0.13273382973066072
  },
  "model.fifths.4%_to_6%.fifth1.charged_off": {
   "note": "share of loans charged off",
   "source": "risk.evidence.dollars",
-  "text": "0.2%",
-  "value": 0.002146245849176953
+  "text": "0.3%",
+  "value": 0.0025537654403633785
  },
  "model.fifths.4%_to_6%.fifth1.left": {
   "note": "interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$765",
-  "value": 764.9225816559139
+  "text": "$763",
+  "value": 762.6535444807064
  },
  "model.fifths.4%_to_6%.fifth1.loss": {
   "note": "net loss per $10,000 of balance at cutoff",
   "source": "risk.evidence.dollars",
-  "text": "$5",
-  "value": 4.5240855778364235
+  "text": "$6",
+  "value": 6.412549521370547
  },
  "model.fifths.4%_to_6%.fifth1.return": {
   "note": "yearly return after losses",
   "source": "risk.evidence.dollars",
   "text": "4.8%",
-  "value": 0.04848197106810044
+  "value": 0.04823231565174596
  },
  "model.fifths.4%_to_6%.fifth2.charged_off": {
   "note": "share of loans charged off",
   "source": "risk.evidence.dollars",
   "text": "0.5%",
-  "value": 0.004717394399360427
+  "value": 0.0053665843327480684
  },
  "model.fifths.4%_to_6%.fifth2.left": {
   "note": "interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$873",
-  "value": 872.6782215645331
+  "text": "$868",
+  "value": 868.0887857349252
  },
  "model.fifths.4%_to_6%.fifth2.loss": {
   "note": "net loss per $10,000 of balance at cutoff",
   "source": "risk.evidence.dollars",
-  "text": "$11",
-  "value": 10.845926982697115
+  "text": "$14",
+  "value": 14.215072851110962
  },
  "model.fifths.4%_to_6%.fifth2.return": {
   "note": "yearly return after losses",
   "source": "risk.evidence.dollars",
   "text": "4.9%",
-  "value": 0.0490852680743295
+  "value": 0.048881297617792335
  },
  "model.fifths.4%_to_6%.fifth3.charged_off": {
   "note": "share of loans charged off",
   "source": "risk.evidence.dollars",
   "text": "0.9%",
-  "value": 0.009123592921274784
+  "value": 0.00888977081059629
  },
  "model.fifths.4%_to_6%.fifth3.left": {
   "note": "interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
   "text": "$907",
-  "value": 907.1700551149055
+  "value": 906.5126643593406
  },
  "model.fifths.4%_to_6%.fifth3.loss": {
   "note": "net loss per $10,000 of balance at cutoff",
   "source": "risk.evidence.dollars",
   "text": "$21",
-  "value": 20.521309723355714
+  "value": 20.940567427665506
  },
  "model.fifths.4%_to_6%.fifth3.return": {
   "note": "yearly return after losses",
   "source": "risk.evidence.dollars",
   "text": "4.9%",
-  "value": 0.04933401838825677
+  "value": 0.04942043444351624
  },
  "model.fifths.4%_to_6%.fifth4.charged_off": {
   "note": "share of loans charged off",
   "source": "risk.evidence.dollars",
-  "text": "1.8%",
-  "value": 0.017777583048313294
+  "text": "1.6%",
+  "value": 0.015892232503907314
  },
  "model.fifths.4%_to_6%.fifth4.left": {
   "note": "interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$928",
-  "value": 927.6006413011842
+  "text": "$933",
+  "value": 933.2038371946834
  },
  "model.fifths.4%_to_6%.fifth4.loss": {
   "note": "net loss per $10,000 of balance at cutoff",
   "source": "risk.evidence.dollars",
-  "text": "$39",
-  "value": 39.28749279689235
+  "text": "$37",
+  "value": 36.981789049787366
  },
  "model.fifths.4%_to_6%.fifth4.return": {
   "note": "yearly return after losses",
   "source": "risk.evidence.dollars",
-  "text": "4.9%",
-  "value": 0.049238931028586855
+  "text": "5.0%",
+  "value": 0.049619554079921316
  },
  "model.fifths.4%_to_6%.fifth5.charged_off": {
   "note": "share of loans charged off",
   "source": "risk.evidence.dollars",
-  "text": "5.0%",
-  "value": 0.05040217120415837
+  "text": "3.9%",
+  "value": 0.039107974930403584
  },
  "model.fifths.4%_to_6%.fifth5.left": {
   "note": "interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$872",
-  "value": 872.032081911127
+  "text": "$921",
+  "value": 920.8122077351604
  },
  "model.fifths.4%_to_6%.fifth5.loss": {
   "note": "net loss per $10,000 of balance at cutoff",
   "source": "risk.evidence.dollars",
-  "text": "$130",
-  "value": 129.90802641640536
+  "text": "$97",
+  "value": 96.51164086782231
  },
  "model.fifths.4%_to_6%.fifth5.return": {
   "note": "yearly return after losses",
   "source": "risk.evidence.dollars",
-  "text": "4.6%",
-  "value": 0.04561716736431432
+  "text": "4.8%",
+  "value": 0.04805617774270425
  },
  "model.fifths.4%_to_6%.left_gap": {
   "note": "riskiest less safest, interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$107",
-  "value": 107.1095002552131
+  "text": "$158",
+  "value": 158.15866325445404
  },
  "model.fifths.4%_to_6%.left_gap_high": {
   "note": "riskiest less safest, interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$133",
-  "value": 132.784649878051
+  "text": "$179",
+  "value": 178.68266544658485
  },
  "model.fifths.4%_to_6%.left_gap_low": {
   "note": "riskiest less safest, interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$83",
-  "value": 83.44434190607289
+  "text": "$138",
+  "value": 137.96951924546573
  },
  "model.fifths.4%_to_6%.loans": {
   "note": "test loans in this rate band",
   "source": "risk.evidence.dollars",
-  "text": "1,826,062",
-  "value": 1826062
+  "text": "1,007,925",
+  "value": 1007925
  },
  "model.fifths.4%_to_6%.loss_gap": {
   "note": "riskiest fifth less safest fifth, net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$125",
-  "value": 125.38394083856895
+  "text": "$90",
+  "value": 90.09909134645176
  },
  "model.fifths.4%_to_6%.loss_gap_high": {
   "note": "riskiest fifth less safest fifth, net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$140",
-  "value": 139.88122474918106
+  "text": "$101",
+  "value": 101.20432542516889
  },
  "model.fifths.4%_to_6%.loss_gap_low": {
   "note": "riskiest fifth less safest fifth, net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$112",
-  "value": 112.09593458927812
+  "text": "$79",
+  "value": 79.03532170179258
  },
  "model.fifths.4%_to_6%.return_gap": {
   "note": "riskiest less safest, yearly return",
   "source": "risk.evidence.dollars",
-  "text": "-0.3 points",
-  "value": -0.0028648037037861188
+  "text": "0.0 points",
+  "value": -0.00017613790904170978
  },
  "model.fifths.4%_to_6%.return_gap_high": {
   "note": "riskiest less safest, yearly return",
   "source": "risk.evidence.dollars",
-  "text": "-0.2 points",
-  "value": -0.0020224512533006216
+  "text": "0.1 points",
+  "value": 0.0005413467371866802
  },
  "model.fifths.4%_to_6%.return_gap_low": {
   "note": "riskiest less safest, yearly return",
   "source": "risk.evidence.dollars",
-  "text": "-0.4 points",
-  "value": -0.0038005905869640043
+  "text": "-0.1 points",
+  "value": -0.0008839954091905865
  },
  "model.fifths.6%_to_8%.fifth1.charged_off": {
   "note": "share of loans charged off",
   "source": "risk.evidence.dollars",
   "text": "0.7%",
-  "value": 0.006737204637043086
+  "value": 0.007440467129818494
  },
  "model.fifths.6%_to_8%.fifth1.left": {
   "note": "interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$1,080",
-  "value": 1080.4469813214992
+  "text": "$1,113",
+  "value": 1112.6209894314195
  },
  "model.fifths.6%_to_8%.fifth1.loss": {
   "note": "net loss per $10,000 of balance at cutoff",
   "source": "risk.evidence.dollars",
-  "text": "$18",
-  "value": 17.939171540262727
+  "text": "$23",
+  "value": 23.396010870378216
  },
  "model.fifths.6%_to_8%.fifth1.return": {
   "note": "yearly return after losses",
   "source": "risk.evidence.dollars",
   "text": "6.6%",
-  "value": 0.066305710341433
+  "value": 0.0659287092785002
  },
  "model.fifths.6%_to_8%.fifth2.charged_off": {
   "note": "share of loans charged off",
   "source": "risk.evidence.dollars",
-  "text": "1.5%",
-  "value": 0.015390010476038283
+  "text": "1.6%",
+  "value": 0.01616360934492923
  },
  "model.fifths.6%_to_8%.fifth2.left": {
   "note": "interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$1,191",
-  "value": 1191.0048511063724
+  "text": "$1,209",
+  "value": 1208.8764509440082
  },
  "model.fifths.6%_to_8%.fifth2.loss": {
   "note": "net loss per $10,000 of balance at cutoff",
   "source": "risk.evidence.dollars",
-  "text": "$41",
-  "value": 41.21721192438129
+  "text": "$46",
+  "value": 46.0352072913858
  },
  "model.fifths.6%_to_8%.fifth2.return": {
   "note": "yearly return after losses",
   "source": "risk.evidence.dollars",
   "text": "6.6%",
-  "value": 0.06627767511725297
+  "value": 0.06605837077940663
  },
  "model.fifths.6%_to_8%.fifth3.charged_off": {
   "note": "share of loans charged off",
   "source": "risk.evidence.dollars",
   "text": "2.5%",
-  "value": 0.02486192750972279
+  "value": 0.025103557504873295
  },
  "model.fifths.6%_to_8%.fifth3.left": {
   "note": "interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$1,224",
-  "value": 1224.128862453786
+  "text": "$1,236",
+  "value": 1236.0373836841206
  },
  "model.fifths.6%_to_8%.fifth3.loss": {
   "note": "net loss per $10,000 of balance at cutoff",
   "source": "risk.evidence.dollars",
-  "text": "$67",
-  "value": 67.2054388524524
+  "text": "$74",
+  "value": 73.56479299149238
  },
  "model.fifths.6%_to_8%.fifth3.return": {
   "note": "yearly return after losses",
   "source": "risk.evidence.dollars",
   "text": "6.6%",
-  "value": 0.06573206374143692
+  "value": 0.0655717198308355
  },
  "model.fifths.6%_to_8%.fifth4.charged_off": {
   "note": "share of loans charged off",
   "source": "risk.evidence.dollars",
-  "text": "3.9%",
-  "value": 0.039271060904779664
+  "text": "3.7%",
+  "value": 0.03714287455140352
  },
  "model.fifths.6%_to_8%.fifth4.left": {
   "note": "interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$1,231",
-  "value": 1230.7083062470267
+  "text": "$1,248",
+  "value": 1247.749349769363
  },
  "model.fifths.6%_to_8%.fifth4.loss": {
   "note": "net loss per $10,000 of balance at cutoff",
   "source": "risk.evidence.dollars",
-  "text": "$104",
-  "value": 103.63736033011297
+  "text": "$101",
+  "value": 101.4958751188394
  },
  "model.fifths.6%_to_8%.fifth4.return": {
   "note": "yearly return after losses",
   "source": "risk.evidence.dollars",
   "text": "6.5%",
-  "value": 0.06473372604632452
+  "value": 0.06506431281165119
  },
  "model.fifths.6%_to_8%.fifth5.charged_off": {
   "note": "share of loans charged off",
   "source": "risk.evidence.dollars",
-  "text": "8.2%",
-  "value": 0.08212163470506205
+  "text": "7.4%",
+  "value": 0.07363256848584575
  },
  "model.fifths.6%_to_8%.fifth5.left": {
   "note": "interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$1,123",
-  "value": 1122.5837642642894
+  "text": "$1,160",
+  "value": 1159.7834463262525
  },
  "model.fifths.6%_to_8%.fifth5.loss": {
   "note": "net loss per $10,000 of balance at cutoff",
   "source": "risk.evidence.dollars",
-  "text": "$232",
-  "value": 232.46332175134648
+  "text": "$208",
+  "value": 208.23218535903803
  },
  "model.fifths.6%_to_8%.fifth5.return": {
   "note": "yearly return after losses",
   "source": "risk.evidence.dollars",
-  "text": "5.9%",
-  "value": 0.0587753861697418
+  "text": "6.0%",
+  "value": 0.0604748042236177
  },
  "model.fifths.6%_to_8%.left_gap": {
   "note": "riskiest less safest, interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$42",
-  "value": 42.136782942790205
+  "text": "$47",
+  "value": 47.162456894832985
  },
  "model.fifths.6%_to_8%.left_gap_high": {
   "note": "riskiest less safest, interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$79",
-  "value": 79.01261920158318
+  "text": "$75",
+  "value": 75.0037173836163
  },
  "model.fifths.6%_to_8%.left_gap_low": {
   "note": "riskiest less safest, interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$4",
-  "value": 4.280323982761798
+  "text": "$22",
+  "value": 21.50414814035804
  },
  "model.fifths.6%_to_8%.loans": {
   "note": "test loans in this rate band",
   "source": "risk.evidence.dollars",
-  "text": "1,126,206",
-  "value": 1126206
+  "text": "820,801",
+  "value": 820801
  },
  "model.fifths.6%_to_8%.loss_gap": {
   "note": "riskiest fifth less safest fifth, net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$215",
-  "value": 214.52415021108376
+  "text": "$185",
+  "value": 184.83617448865982
  },
  "model.fifths.6%_to_8%.loss_gap_high": {
   "note": "riskiest fifth less safest fifth, net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$238",
-  "value": 237.84313934936685
+  "text": "$203",
+  "value": 202.58335333755053
  },
  "model.fifths.6%_to_8%.loss_gap_low": {
   "note": "riskiest fifth less safest fifth, net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$192",
-  "value": 192.2781086773018
+  "text": "$166",
+  "value": 166.18345338468225
  },
  "model.fifths.6%_to_8%.return_gap": {
   "note": "riskiest less safest, yearly return",
   "source": "risk.evidence.dollars",
-  "text": "-0.8 points",
-  "value": -0.007530324171691194
+  "text": "-0.5 points",
+  "value": -0.005453905054882496
  },
  "model.fifths.6%_to_8%.return_gap_high": {
   "note": "riskiest less safest, yearly return",
   "source": "risk.evidence.dollars",
-  "text": "-0.6 points",
-  "value": -0.006267105684952147
+  "text": "-0.4 points",
+  "value": -0.004344370705400245
  },
  "model.fifths.6%_to_8%.return_gap_low": {
   "note": "riskiest less safest, yearly return",
   "source": "risk.evidence.dollars",
-  "text": "-0.9 points",
-  "value": -0.008877867841809056
+  "text": "-0.7 points",
+  "value": -0.006542918742887831
  },
  "model.fifths.8%_to_10%.fifth1.charged_off": {
   "note": "share of loans charged off",
   "source": "risk.evidence.dollars",
   "text": "1.9%",
-  "value": 0.019322591252877344
+  "value": 0.018970777259845445
  },
  "model.fifths.8%_to_10%.fifth1.left": {
   "note": "interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$1,439",
-  "value": 1438.9046203809569
+  "text": "$1,449",
+  "value": 1449.1372498210249
  },
  "model.fifths.8%_to_10%.fifth1.loss": {
   "note": "net loss per $10,000 of balance at cutoff",
   "source": "risk.evidence.dollars",
   "text": "$62",
-  "value": 62.37929433280715
+  "value": 61.663137115515035
  },
  "model.fifths.8%_to_10%.fifth1.return": {
   "note": "yearly return after losses",
   "source": "risk.evidence.dollars",
   "text": "8.3%",
-  "value": 0.08344954397728536
+  "value": 0.0834816839401219
  },
  "model.fifths.8%_to_10%.fifth2.charged_off": {
   "note": "share of loans charged off",
   "source": "risk.evidence.dollars",
-  "text": "3.8%",
-  "value": 0.03760303666230289
+  "text": "3.6%",
+  "value": 0.03624097654676705
  },
  "model.fifths.8%_to_10%.fifth2.left": {
   "note": "interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$1,548",
-  "value": 1547.762863806285
+  "text": "$1,556",
+  "value": 1555.6562526678097
  },
  "model.fifths.8%_to_10%.fifth2.loss": {
   "note": "net loss per $10,000 of balance at cutoff",
   "source": "risk.evidence.dollars",
-  "text": "$111",
-  "value": 111.25137457230326
+  "text": "$110",
+  "value": 109.96093212805461
  },
  "model.fifths.8%_to_10%.fifth2.return": {
   "note": "yearly return after losses",
   "source": "risk.evidence.dollars",
   "text": "8.2%",
-  "value": 0.08229309015085014
+  "value": 0.08235253149688732
  },
  "model.fifths.8%_to_10%.fifth3.charged_off": {
   "note": "share of loans charged off",
   "source": "risk.evidence.dollars",
-  "text": "5.4%",
-  "value": 0.05397740358357844
+  "text": "5.1%",
+  "value": 0.050531502773731675
  },
  "model.fifths.8%_to_10%.fifth3.left": {
   "note": "interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$1,554",
-  "value": 1553.9636022003785
+  "text": "$1,565",
+  "value": 1565.0229839503893
  },
  "model.fifths.8%_to_10%.fifth3.loss": {
   "note": "net loss per $10,000 of balance at cutoff",
   "source": "risk.evidence.dollars",
-  "text": "$164",
-  "value": 163.98555198256904
+  "text": "$158",
+  "value": 158.11807976302708
  },
  "model.fifths.8%_to_10%.fifth3.return": {
   "note": "yearly return after losses",
   "source": "risk.evidence.dollars",
   "text": "8.1%",
-  "value": 0.08053147631356466
+  "value": 0.0808993238360955
  },
  "model.fifths.8%_to_10%.fifth4.charged_off": {
   "note": "share of loans charged off",
   "source": "risk.evidence.dollars",
-  "text": "7.5%",
-  "value": 0.07549839736206454
+  "text": "7.1%",
+  "value": 0.07050363057275481
  },
  "model.fifths.8%_to_10%.fifth4.left": {
   "note": "interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$1,517",
-  "value": 1516.9895848459832
+  "text": "$1,535",
+  "value": 1534.7986391392913
  },
  "model.fifths.8%_to_10%.fifth4.loss": {
   "note": "net loss per $10,000 of balance at cutoff",
   "source": "risk.evidence.dollars",
-  "text": "$227",
-  "value": 227.4200183174886
+  "text": "$218",
+  "value": 218.35135483070977
  },
  "model.fifths.8%_to_10%.fifth4.return": {
   "note": "yearly return after losses",
   "source": "risk.evidence.dollars",
-  "text": "7.8%",
-  "value": 0.07805410254242541
+  "text": "7.9%",
+  "value": 0.07861081232589326
  },
  "model.fifths.8%_to_10%.fifth5.charged_off": {
   "note": "share of loans charged off",
   "source": "risk.evidence.dollars",
-  "text": "13.1%",
-  "value": 0.13122481763358176
+  "text": "12.0%",
+  "value": 0.12023255813953489
  },
  "model.fifths.8%_to_10%.fifth5.left": {
   "note": "interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$1,346",
-  "value": 1345.8621867008005
+  "text": "$1,372",
+  "value": 1372.3511483336717
  },
  "model.fifths.8%_to_10%.fifth5.loss": {
   "note": "net loss per $10,000 of balance at cutoff",
   "source": "risk.evidence.dollars",
-  "text": "$399",
-  "value": 399.33921526988684
+  "text": "$375",
+  "value": 374.82929669897067
  },
  "model.fifths.8%_to_10%.fifth5.return": {
   "note": "yearly return after losses",
   "source": "risk.evidence.dollars",
-  "text": "6.9%",
-  "value": 0.06931512583397864
+  "text": "7.1%",
+  "value": 0.07059931778565269
  },
  "model.fifths.8%_to_10%.left_gap": {
   "note": "riskiest less safest, interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "-$93",
-  "value": -93.04243368015636
+  "text": "-$77",
+  "value": -76.78610148735311
  },
  "model.fifths.8%_to_10%.left_gap_high": {
   "note": "riskiest less safest, interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "-$59",
-  "value": -58.67436913822287
+  "text": "-$41",
+  "value": -41.22325274963688
  },
  "model.fifths.8%_to_10%.left_gap_low": {
   "note": "riskiest less safest, interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "-$130",
-  "value": -129.95404698897894
+  "text": "-$112",
+  "value": -111.7418951249905
  },
  "model.fifths.8%_to_10%.loans": {
   "note": "test loans in this rate band",
   "source": "risk.evidence.dollars",
-  "text": "759,859",
-  "value": 759859
+  "text": "645,365",
+  "value": 645365
  },
  "model.fifths.8%_to_10%.loss_gap": {
   "note": "riskiest fifth less safest fifth, net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$337",
-  "value": 336.9599209370797
+  "text": "$313",
+  "value": 313.1661595834556
  },
  "model.fifths.8%_to_10%.loss_gap_high": {
   "note": "riskiest fifth less safest fifth, net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$367",
-  "value": 367.18524683261444
+  "text": "$342",
+  "value": 341.6049414844822
  },
  "model.fifths.8%_to_10%.loss_gap_low": {
   "note": "riskiest fifth less safest fifth, net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$308",
-  "value": 308.3120875184472
+  "text": "$286",
+  "value": 285.88290919315637
  },
  "model.fifths.8%_to_10%.return_gap": {
   "note": "riskiest less safest, yearly return",
   "source": "risk.evidence.dollars",
-  "text": "-1.4 points",
-  "value": -0.014134418143306723
+  "text": "-1.3 points",
+  "value": -0.012882366154469208
  },
  "model.fifths.8%_to_10%.return_gap_high": {
   "note": "riskiest less safest, yearly return",
   "source": "risk.evidence.dollars",
-  "text": "-1.3 points",
-  "value": -0.012713769605051889
+  "text": "-1.2 points",
+  "value": -0.011576987790723034
  },
  "model.fifths.8%_to_10%.return_gap_low": {
   "note": "riskiest less safest, yearly return",
   "source": "risk.evidence.dollars",
-  "text": "-1.6 points",
-  "value": -0.01568760434215336
+  "text": "-1.4 points",
+  "value": -0.014234066924101648
  },
  "model.fifths.all_rates.fifth1.charged_off": {
   "note": "share of loans charged off",
   "source": "risk.evidence.dollars",
-  "text": "4.8%",
-  "value": 0.04761935627725606
+  "text": "7.9%",
+  "value": 0.07883091285088183
  },
  "model.fifths.all_rates.fifth1.left": {
   "note": "interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$1,083",
-  "value": 1082.5359793152795
+  "text": "$1,546",
+  "value": 1545.7994570094916
  },
  "model.fifths.all_rates.fifth1.loss": {
   "note": "net loss per $10,000 of balance at cutoff",
   "source": "risk.evidence.dollars",
-  "text": "$238",
-  "value": 238.44812477576193
+  "text": "$415",
+  "value": 414.9114211734736
  },
  "model.fifths.all_rates.fifth1.return": {
   "note": "yearly return after losses",
   "source": "risk.evidence.dollars",
-  "text": "6.6%",
-  "value": 0.06613147613313858
+  "text": "9.0%",
+  "value": 0.08950934316809037
  },
  "model.fifths.all_rates.fifth2.charged_off": {
   "note": "share of loans charged off",
   "source": "risk.evidence.dollars",
-  "text": "7.2%",
-  "value": 0.07180014020577921
+  "text": "11.8%",
+  "value": 0.11767428193638434
  },
  "model.fifths.all_rates.fifth2.left": {
   "note": "interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$1,144",
-  "value": 1143.6541140964623
+  "text": "$1,592",
+  "value": 1591.9250539990965
  },
  "model.fifths.all_rates.fifth2.loss": {
   "note": "net loss per $10,000 of balance at cutoff",
   "source": "risk.evidence.dollars",
-  "text": "$302",
-  "value": 301.7472509557753
+  "text": "$524",
+  "value": 524.0170712730443
  },
  "model.fifths.all_rates.fifth2.return": {
   "note": "yearly return after losses",
   "source": "risk.evidence.dollars",
-  "text": "6.2%",
-  "value": 0.06218954556713538
+  "text": "8.4%",
+  "value": 0.08375852204411731
  },
  "model.fifths.all_rates.fifth3.charged_off": {
   "note": "share of loans charged off",
   "source": "risk.evidence.dollars",
-  "text": "8.5%",
-  "value": 0.08494622075556359
+  "text": "13.7%",
+  "value": 0.13702903044714002
  },
  "model.fifths.all_rates.fifth3.left": {
   "note": "interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$1,123",
-  "value": 1122.51658253095
+  "text": "$1,546",
+  "value": 1546.0500135251793
  },
  "model.fifths.all_rates.fifth3.loss": {
   "note": "net loss per $10,000 of balance at cutoff",
   "source": "risk.evidence.dollars",
-  "text": "$335",
-  "value": 335.3800712298128
+  "text": "$581",
+  "value": 581.4461603238807
  },
  "model.fifths.all_rates.fifth3.return": {
   "note": "yearly return after losses",
   "source": "risk.evidence.dollars",
-  "text": "6.0%",
-  "value": 0.059572421313069224
+  "text": "8.0%",
+  "value": 0.07971444956446923
  },
  "model.fifths.all_rates.fifth4.charged_off": {
   "note": "share of loans charged off",
   "source": "risk.evidence.dollars",
-  "text": "10.1%",
-  "value": 0.1010048734763901
+  "text": "15.9%",
+  "value": 0.1593877042510983
  },
  "model.fifths.all_rates.fifth4.left": {
   "note": "interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$1,083",
-  "value": 1083.3133815283695
+  "text": "$1,477",
+  "value": 1476.502241058874
  },
  "model.fifths.all_rates.fifth4.loss": {
   "note": "net loss per $10,000 of balance at cutoff",
   "source": "risk.evidence.dollars",
-  "text": "$371",
-  "value": 371.2742610090522
+  "text": "$641",
+  "value": 640.8238892894466
  },
  "model.fifths.all_rates.fifth4.return": {
   "note": "yearly return after losses",
   "source": "risk.evidence.dollars",
-  "text": "5.7%",
-  "value": 0.056581077907253155
+  "text": "7.5%",
+  "value": 0.07528038538593029
  },
  "model.fifths.all_rates.fifth5.charged_off": {
   "note": "share of loans charged off",
   "source": "risk.evidence.dollars",
-  "text": "14.5%",
-  "value": 0.1453431453098487
+  "text": "21.4%",
+  "value": 0.213769586391869
  },
  "model.fifths.all_rates.fifth5.left": {
   "note": "interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$926",
-  "value": 925.5929668073611
+  "text": "$1,231",
+  "value": 1231.2173634908283
  },
  "model.fifths.all_rates.fifth5.loss": {
   "note": "net loss per $10,000 of balance at cutoff",
   "source": "risk.evidence.dollars",
-  "text": "$487",
-  "value": 487.23597304833686
+  "text": "$803",
+  "value": 802.7477632990514
  },
  "model.fifths.all_rates.fifth5.return": {
   "note": "yearly return after losses",
   "source": "risk.evidence.dollars",
-  "text": "4.8%",
-  "value": 0.047651888780488
+  "text": "6.2%",
+  "value": 0.06235558403021975
  },
  "model.fifths.all_rates.left_gap": {
   "note": "riskiest less safest, interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "-$157",
-  "value": -156.9430125079184
+  "text": "-$315",
+  "value": -314.5820935186632
  },
  "model.fifths.all_rates.left_gap_high": {
   "note": "riskiest less safest, interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "-$97",
-  "value": -97.04975948018254
+  "text": "-$237",
+  "value": -236.9442919529395
  },
  "model.fifths.all_rates.left_gap_low": {
   "note": "riskiest less safest, interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "-$219",
-  "value": -218.5588559956955
+  "text": "-$394",
+  "value": -393.9658017978376
  },
  "model.fifths.all_rates.loans": {
   "note": "test loans in this rate band",
   "source": "risk.evidence.dollars",
-  "text": "11,566,728",
-  "value": 11566728
+  "text": "6,804,575",
+  "value": 6804575
  },
  "model.fifths.all_rates.loss_gap": {
   "note": "riskiest fifth less safest fifth, net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$249",
-  "value": 248.78784827257493
+  "text": "$388",
+  "value": 387.83634212557774
  },
  "model.fifths.all_rates.loss_gap_high": {
   "note": "riskiest fifth less safest fifth, net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$286",
-  "value": 286.2271419023556
+  "text": "$437",
+  "value": 436.7486014769992
  },
  "model.fifths.all_rates.loss_gap_low": {
   "note": "riskiest fifth less safest fifth, net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$214",
-  "value": 214.32129167087456
+  "text": "$339",
+  "value": 339.33337462870816
  },
  "model.fifths.all_rates.return_gap": {
   "note": "riskiest less safest, yearly return",
   "source": "risk.evidence.dollars",
-  "text": "-1.8 points",
-  "value": -0.01847958735265058
+  "text": "-2.7 points",
+  "value": -0.027153759137870617
  },
  "model.fifths.all_rates.return_gap_high": {
   "note": "riskiest less safest, yearly return",
   "source": "risk.evidence.dollars",
-  "text": "-1.5 points",
-  "value": -0.015231552890207178
+  "text": "-2.3 points",
+  "value": -0.023314515766364098
  },
  "model.fifths.all_rates.return_gap_low": {
   "note": "riskiest less safest, yearly return",
   "source": "risk.evidence.dollars",
-  "text": "-2.2 points",
-  "value": -0.021862290116173994
+  "text": "-3.1 points",
+  "value": -0.03077055562808928
  },
  "model.fifths.deals": {
   "note": "test deals old enough to judge",
@@ -43755,181 +43755,181 @@
   "note": "share of loans charged off",
   "source": "risk.evidence.dollars",
   "text": "0.1%",
-  "value": 0.0007339274540044989
+  "value": 0.0010927230111075295
  },
  "model.fifths.under_4%.fifth1.left": {
   "note": "interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$278",
-  "value": 278.36972406387326
+  "text": "$440",
+  "value": 440.22106580050155
  },
  "model.fifths.under_4%.fifth1.loss": {
   "note": "net loss per $10,000 of balance at cutoff",
   "source": "risk.evidence.dollars",
-  "text": "$2",
-  "value": 1.709132619111107
+  "text": "$4",
+  "value": 3.802242702846847
  },
  "model.fifths.under_4%.fifth1.return": {
   "note": "yearly return after losses",
   "source": "risk.evidence.dollars",
-  "text": "1.9%",
-  "value": 0.019003137644079453
+  "text": "2.9%",
+  "value": 0.028952654575844304
  },
  "model.fifths.under_4%.fifth2.charged_off": {
   "note": "share of loans charged off",
   "source": "risk.evidence.dollars",
   "text": "0.2%",
-  "value": 0.0015458431475181018
+  "value": 0.002147634869283903
  },
  "model.fifths.under_4%.fifth2.left": {
   "note": "interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$358",
-  "value": 357.7168819255059
+  "text": "$547",
+  "value": 546.5421110501067
  },
  "model.fifths.under_4%.fifth2.loss": {
   "note": "net loss per $10,000 of balance at cutoff",
   "source": "risk.evidence.dollars",
-  "text": "$4",
-  "value": 3.5770132942515707
+  "text": "$5",
+  "value": 5.291355793468524
  },
  "model.fifths.under_4%.fifth2.return": {
   "note": "yearly return after losses",
   "source": "risk.evidence.dollars",
-  "text": "2.1%",
-  "value": 0.020785969689064238
+  "text": "3.1%",
+  "value": 0.030579128863082415
  },
  "model.fifths.under_4%.fifth3.charged_off": {
   "note": "share of loans charged off",
   "source": "risk.evidence.dollars",
   "text": "0.3%",
-  "value": 0.0027626269499784225
+  "value": 0.0030771248831731007
  },
  "model.fifths.under_4%.fifth3.left": {
   "note": "interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$381",
-  "value": 380.9090068552814
+  "text": "$581",
+  "value": 580.897334312508
  },
  "model.fifths.under_4%.fifth3.loss": {
   "note": "net loss per $10,000 of balance at cutoff",
   "source": "risk.evidence.dollars",
-  "text": "$6",
-  "value": 5.7442938967426915
+  "text": "$8",
+  "value": 7.545558346501838
  },
  "model.fifths.under_4%.fifth3.return": {
   "note": "yearly return after losses",
   "source": "risk.evidence.dollars",
-  "text": "2.1%",
-  "value": 0.021485623764760074
+  "text": "3.1%",
+  "value": 0.031376350338858466
  },
  "model.fifths.under_4%.fifth4.charged_off": {
   "note": "share of loans charged off",
   "source": "risk.evidence.dollars",
   "text": "0.5%",
-  "value": 0.0054848222231269885
+  "value": 0.005483391283430646
  },
  "model.fifths.under_4%.fifth4.left": {
   "note": "interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$402",
-  "value": 402.33268998555616
+  "text": "$605",
+  "value": 604.8672190345958
  },
  "model.fifths.under_4%.fifth4.loss": {
   "note": "net loss per $10,000 of balance at cutoff",
   "source": "risk.evidence.dollars",
-  "text": "$11",
-  "value": 11.28021488286078
+  "text": "$14",
+  "value": 13.934395230487794
  },
  "model.fifths.under_4%.fifth4.return": {
   "note": "yearly return after losses",
   "source": "risk.evidence.dollars",
-  "text": "2.2%",
-  "value": 0.02210096517370084
+  "text": "3.2%",
+  "value": 0.031802044162936687
  },
  "model.fifths.under_4%.fifth5.charged_off": {
   "note": "share of loans charged off",
   "source": "risk.evidence.dollars",
-  "text": "2.2%",
-  "value": 0.02224838386576285
+  "text": "1.5%",
+  "value": 0.014878446211218163
  },
  "model.fifths.under_4%.fifth5.left": {
   "note": "interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$427",
-  "value": 426.62393435273077
+  "text": "$630",
+  "value": 630.3794558824352
  },
  "model.fifths.under_4%.fifth5.loss": {
   "note": "net loss per $10,000 of balance at cutoff",
   "source": "risk.evidence.dollars",
-  "text": "$50",
-  "value": 50.48613817095469
+  "text": "$34",
+  "value": 33.96712710261501
  },
  "model.fifths.under_4%.fifth5.return": {
   "note": "yearly return after losses",
   "source": "risk.evidence.dollars",
-  "text": "2.3%",
-  "value": 0.022726760640091017
+  "text": "3.2%",
+  "value": 0.03228209725074467
  },
  "model.fifths.under_4%.left_gap": {
   "note": "riskiest less safest, interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$148",
-  "value": 148.2542102888575
+  "text": "$190",
+  "value": 190.15839008193365
  },
  "model.fifths.under_4%.left_gap_high": {
   "note": "riskiest less safest, interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$166",
-  "value": 166.45899678438548
+  "text": "$209",
+  "value": 208.59486567055862
  },
  "model.fifths.under_4%.left_gap_low": {
   "note": "riskiest less safest, interest less net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$131",
-  "value": 131.34706982611326
+  "text": "$173",
+  "value": 172.60507210351787
  },
  "model.fifths.under_4%.loans": {
   "note": "test loans in this rate band",
   "source": "risk.evidence.dollars",
-  "text": "4,298,430",
-  "value": 4298430
+  "text": "914,782",
+  "value": 914782
  },
  "model.fifths.under_4%.loss_gap": {
   "note": "riskiest fifth less safest fifth, net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$49",
-  "value": 48.77700555184358
+  "text": "$30",
+  "value": 30.164884399768162
  },
  "model.fifths.under_4%.loss_gap_high": {
   "note": "riskiest fifth less safest fifth, net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$55",
-  "value": 54.618681071974876
+  "text": "$37",
+  "value": 36.638781449953505
  },
  "model.fifths.under_4%.loss_gap_low": {
   "note": "riskiest fifth less safest fifth, net loss per $10,000",
   "source": "risk.evidence.dollars",
-  "text": "$43",
-  "value": 43.2573341694255
+  "text": "$24",
+  "value": 24.353548210020506
  },
  "model.fifths.under_4%.return_gap": {
   "note": "riskiest less safest, yearly return",
   "source": "risk.evidence.dollars",
-  "text": "0.4 points",
-  "value": 0.0037236229960115642
+  "text": "0.3 points",
+  "value": 0.0033294426749003667
  },
  "model.fifths.under_4%.return_gap_high": {
   "note": "riskiest less safest, yearly return",
   "source": "risk.evidence.dollars",
-  "text": "0.5 points",
-  "value": 0.004628513030915301
+  "text": "0.4 points",
+  "value": 0.0037738838906081628
  },
  "model.fifths.under_4%.return_gap_low": {
   "note": "riskiest less safest, yearly return",
   "source": "risk.evidence.dollars",
   "text": "0.3 points",
-  "value": 0.002845707995628526
+  "value": 0.002860200406911883
  },
  "model.rate_gap.actual_gap": {
   "note": "charged off, highest fifth less lowest",
@@ -44552,20 +44552,20 @@
  "plan.changes": {
   "note": "changes to the plan",
   "source": "docs/plan.md",
-  "text": "48",
-  "value": 48
+  "text": "50",
+  "value": 50
  },
  "plan.changes_after": {
   "note": "changes made after a trial run or a result",
   "source": "docs/plan.md",
-  "text": "27",
-  "value": 27
+  "text": "29",
+  "value": 29
  },
  "plan.changes_full": {
   "note": "changes made after the full result",
   "source": "docs/plan.md",
-  "text": "13",
-  "value": 13
+  "text": "15",
+  "value": 15
  },
  "plan.changes_trial": {
   "note": "changes made after a trial run on part of the data, before the full result",
@@ -52283,6 +52283,30 @@
   "text": "336",
   "value": 336
  },
+ "pricing.all.flat_from": {
+  "note": "where the flat stretch starts: the bands around the best one that returned within a point of it",
+  "source": "pricing.run",
+  "text": "14%",
+  "value": 0.14
+ },
+ "pricing.all.flat_high": {
+  "note": "highest return in the flat stretch",
+  "source": "pricing.run",
+  "text": "11.3%",
+  "value": 0.11339523869850635
+ },
+ "pricing.all.flat_low": {
+  "note": "lowest return in the flat stretch",
+  "source": "pricing.run",
+  "text": "10.8%",
+  "value": 0.10755361690382559
+ },
+ "pricing.all.flat_to": {
+  "note": "where the flat stretch ends",
+  "source": "pricing.run",
+  "text": "24%",
+  "value": 0.24
+ },
  "pricing.all.interest_share": {
   "note": "interest collected, share of balance at cutoff",
   "source": "pricing.run",
@@ -59693,6 +59717,312 @@
   "text": "-0.4 points",
   "value": -0.003525733026154131
  },
+ "pricing.same_rate.lenders.Ally.bands": {
+  "note": "rate bands compared",
+  "source": "pricing.run",
+  "text": "3",
+  "value": 3
+ },
+ "pricing.same_rate.lenders.Ally.gap": {
+  "note": "Ally: the same difference inside its own deals",
+  "source": "pricing.run",
+  "text": "-0.1 points",
+  "value": -0.0013527953374553776
+ },
+ "pricing.same_rate.lenders.Ally.high": {
+  "note": "upper end of the 95% interval",
+  "source": "pricing.run",
+  "text": "-0.1 points",
+  "value": -0.000956838401427345
+ },
+ "pricing.same_rate.lenders.Ally.low": {
+  "note": "lower end of the 95% interval",
+  "source": "pricing.run",
+  "text": "-0.2 points",
+  "value": -0.0016960849145562355
+ },
+ "pricing.same_rate.lenders.AmeriCredit.bands": {
+  "note": "rate bands compared",
+  "source": "pricing.run",
+  "text": "7",
+  "value": 7
+ },
+ "pricing.same_rate.lenders.AmeriCredit.gap": {
+  "note": "AmeriCredit: the same difference inside its own deals",
+  "source": "pricing.run",
+  "text": "-1.5 points",
+  "value": -0.014559761263349527
+ },
+ "pricing.same_rate.lenders.AmeriCredit.high": {
+  "note": "upper end of the 95% interval",
+  "source": "pricing.run",
+  "text": "-0.8 points",
+  "value": -0.008127772662252659
+ },
+ "pricing.same_rate.lenders.AmeriCredit.low": {
+  "note": "lower end of the 95% interval",
+  "source": "pricing.run",
+  "text": "-1.8 points",
+  "value": -0.017990250365566115
+ },
+ "pricing.same_rate.lenders.CarMax.bands": {
+  "note": "rate bands compared",
+  "source": "pricing.run",
+  "text": "7",
+  "value": 7
+ },
+ "pricing.same_rate.lenders.CarMax.gap": {
+  "note": "CarMax: the same difference inside its own deals",
+  "source": "pricing.run",
+  "text": "1.0 points",
+  "value": 0.010225700350455816
+ },
+ "pricing.same_rate.lenders.CarMax.high": {
+  "note": "upper end of the 95% interval",
+  "source": "pricing.run",
+  "text": "1.2 points",
+  "value": 0.012312251979238529
+ },
+ "pricing.same_rate.lenders.CarMax.low": {
+  "note": "lower end of the 95% interval",
+  "source": "pricing.run",
+  "text": "0.8 points",
+  "value": 0.008221949015802905
+ },
+ "pricing.same_rate.lenders.Carvana.bands": {
+  "note": "rate bands compared",
+  "source": "pricing.run",
+  "text": "4",
+  "value": 4
+ },
+ "pricing.same_rate.lenders.Carvana.gap": {
+  "note": "Carvana: the same difference inside its own deals",
+  "source": "pricing.run",
+  "text": "-1.1 points",
+  "value": -0.01054108243398915
+ },
+ "pricing.same_rate.lenders.Carvana.high": {
+  "note": "upper end of the 95% interval",
+  "source": "pricing.run",
+  "text": "-0.6 points",
+  "value": -0.006226679636934115
+ },
+ "pricing.same_rate.lenders.Carvana.low": {
+  "note": "lower end of the 95% interval",
+  "source": "pricing.run",
+  "text": "-1.6 points",
+  "value": -0.01591783701447352
+ },
+ "pricing.same_rate.lenders.Drive.bands": {
+  "note": "rate bands compared",
+  "source": "pricing.run",
+  "text": "9",
+  "value": 9
+ },
+ "pricing.same_rate.lenders.Drive.gap": {
+  "note": "Drive: the same difference inside its own deals",
+  "source": "pricing.run",
+  "text": "-0.3 points",
+  "value": -0.003043504861629765
+ },
+ "pricing.same_rate.lenders.Drive.high": {
+  "note": "upper end of the 95% interval",
+  "source": "pricing.run",
+  "text": "0.1 points",
+  "value": 0.0010215756550542292
+ },
+ "pricing.same_rate.lenders.Drive.low": {
+  "note": "lower end of the 95% interval",
+  "source": "pricing.run",
+  "text": "-0.8 points",
+  "value": -0.007886546360995355
+ },
+ "pricing.same_rate.lenders.Exeter.bands": {
+  "note": "rate bands compared",
+  "source": "pricing.run",
+  "text": "10",
+  "value": 10
+ },
+ "pricing.same_rate.lenders.Exeter.gap": {
+  "note": "Exeter: the same difference inside its own deals",
+  "source": "pricing.run",
+  "text": "-1.1 points",
+  "value": -0.011256466033391685
+ },
+ "pricing.same_rate.lenders.Exeter.high": {
+  "note": "upper end of the 95% interval",
+  "source": "pricing.run",
+  "text": "-0.4 points",
+  "value": -0.003982574017820656
+ },
+ "pricing.same_rate.lenders.Exeter.low": {
+  "note": "lower end of the 95% interval",
+  "source": "pricing.run",
+  "text": "-1.9 points",
+  "value": -0.018906444126659427
+ },
+ "pricing.same_rate.lenders.Ford_Credit.bands": {
+  "note": "rate bands compared",
+  "source": "pricing.run",
+  "text": "4",
+  "value": 4
+ },
+ "pricing.same_rate.lenders.Ford_Credit.gap": {
+  "note": "Ford Credit: the same difference inside its own deals",
+  "source": "pricing.run",
+  "text": "-0.1 points",
+  "value": -0.0005074698851396664
+ },
+ "pricing.same_rate.lenders.Ford_Credit.high": {
+  "note": "upper end of the 95% interval",
+  "source": "pricing.run",
+  "text": "0.1 points",
+  "value": 0.0008924593268217532
+ },
+ "pricing.same_rate.lenders.Ford_Credit.low": {
+  "note": "lower end of the 95% interval",
+  "source": "pricing.run",
+  "text": "-0.2 points",
+  "value": -0.0018456978434594077
+ },
+ "pricing.same_rate.lenders.GM_Financial.bands": {
+  "note": "rate bands compared",
+  "source": "pricing.run",
+  "text": "2",
+  "value": 2
+ },
+ "pricing.same_rate.lenders.GM_Financial.gap": {
+  "note": "GM Financial: the same difference inside its own deals",
+  "source": "pricing.run",
+  "text": "0.2 points",
+  "value": 0.0018957206558401565
+ },
+ "pricing.same_rate.lenders.GM_Financial.high": {
+  "note": "upper end of the 95% interval",
+  "source": "pricing.run",
+  "text": "0.4 points",
+  "value": 0.00434191106830311
+ },
+ "pricing.same_rate.lenders.GM_Financial.low": {
+  "note": "lower end of the 95% interval",
+  "source": "pricing.run",
+  "text": "0.0 points",
+  "value": -0.000429745256683732
+ },
+ "pricing.same_rate.lenders.Honda.bands": {
+  "note": "rate bands compared",
+  "source": "pricing.run",
+  "text": "4",
+  "value": 4
+ },
+ "pricing.same_rate.lenders.Honda.gap": {
+  "note": "Honda: the same difference inside its own deals",
+  "source": "pricing.run",
+  "text": "0.2 points",
+  "value": 0.0017330275396462928
+ },
+ "pricing.same_rate.lenders.Honda.high": {
+  "note": "upper end of the 95% interval",
+  "source": "pricing.run",
+  "text": "0.3 points",
+  "value": 0.0031530188295452784
+ },
+ "pricing.same_rate.lenders.Honda.low": {
+  "note": "lower end of the 95% interval",
+  "source": "pricing.run",
+  "text": "0.0 points",
+  "value": 8.429634705894312e-05
+ },
+ "pricing.same_rate.lenders.Santander_Drive.bands": {
+  "note": "rate bands compared",
+  "source": "pricing.run",
+  "text": "11",
+  "value": 11
+ },
+ "pricing.same_rate.lenders.Santander_Drive.gap": {
+  "note": "Santander Drive: the same difference inside its own deals",
+  "source": "pricing.run",
+  "text": "-0.9 points",
+  "value": -0.009017086444986208
+ },
+ "pricing.same_rate.lenders.Santander_Drive.high": {
+  "note": "upper end of the 95% interval",
+  "source": "pricing.run",
+  "text": "-0.7 points",
+  "value": -0.006811358775097519
+ },
+ "pricing.same_rate.lenders.Santander_Drive.low": {
+  "note": "lower end of the 95% interval",
+  "source": "pricing.run",
+  "text": "-1.1 points",
+  "value": -0.011338219435581358
+ },
+ "pricing.same_rate.lenders.World_Omni.bands": {
+  "note": "rate bands compared",
+  "source": "pricing.run",
+  "text": "1",
+  "value": 1
+ },
+ "pricing.same_rate.lenders.World_Omni.gap": {
+  "note": "World Omni: the same difference inside its own deals",
+  "source": "pricing.run",
+  "text": "2.0 points",
+  "value": 0.019974046652551786
+ },
+ "pricing.same_rate.lenders.World_Omni.high": {
+  "note": "upper end of the 95% interval",
+  "source": "pricing.run",
+  "text": "2.4 points",
+  "value": 0.02445297831699345
+ },
+ "pricing.same_rate.lenders.World_Omni.low": {
+  "note": "lower end of the 95% interval",
+  "source": "pricing.run",
+  "text": "1.5 points",
+  "value": 0.014537367176130777
+ },
+ "pricing.same_rate.lenders.count": {
+  "note": "lenders with 10 deals or more and 1,000 loans on both sides in some rate band",
+  "source": "pricing.run",
+  "text": "11",
+  "value": 11
+ },
+ "pricing.same_rate.lenders.less": {
+  "note": "lenders where better scores returned clearly less at the same rate",
+  "source": "pricing.run",
+  "text": "5",
+  "value": 5
+ },
+ "pricing.same_rate.lenders.less_names": {
+  "note": "those lenders",
+  "source": "pricing.run",
+  "text": "Ally, AmeriCredit, Carvana, Exeter and Santander Drive",
+  "value": "Ally, AmeriCredit, Carvana, Exeter and Santander Drive"
+ },
+ "pricing.same_rate.lenders.more": {
+  "note": "lenders where better scores returned clearly more at the same rate",
+  "source": "pricing.run",
+  "text": "3",
+  "value": 3
+ },
+ "pricing.same_rate.lenders.more_names": {
+  "note": "those lenders",
+  "source": "pricing.run",
+  "text": "CarMax, Honda and World Omni",
+  "value": "CarMax, Honda and World Omni"
+ },
+ "pricing.same_rate.lenders.unclear": {
+  "note": "lenders where better scores returned neither clearly more nor less at the same rate",
+  "source": "pricing.run",
+  "text": "3",
+  "value": 3
+ },
+ "pricing.same_rate.lenders.unclear_names": {
+  "note": "those lenders",
+  "source": "pricing.run",
+  "text": "Drive, Ford Credit and GM Financial",
+  "value": "Drive, Ford Credit and GM Financial"
+ },
  "pricing.same_rate.loans": {
   "note": "loans compared",
   "source": "pricing.run",
@@ -62351,6 +62681,66 @@
   "text": "7.7%",
   "value": 0.07732403483054534
  },
+ "pricing.top_lender.name": {
+  "note": "the lender with the most money lent at 28% and up",
+  "source": "pricing.run",
+  "text": "Exeter",
+  "value": "Exeter"
+ },
+ "pricing.top_lender.share": {
+  "note": "its share of that money",
+  "source": "pricing.run",
+  "text": "73%",
+  "value": 0.7254217446823872
+ },
+ "pricing.top_lender.without.best_band": {
+  "note": "rate band with the highest return, without Exeter",
+  "source": "pricing.run",
+  "text": "22% to 24%",
+  "value": "22% to 24%"
+ },
+ "pricing.top_lender.without.best_band_return": {
+  "note": "its return, without Exeter",
+  "source": "pricing.run",
+  "text": "11.6%",
+  "value": 0.11554170980773106
+ },
+ "pricing.top_lender.without.flat_high": {
+  "note": "highest return in the same stretch, without Exeter",
+  "source": "pricing.run",
+  "text": "11.6%",
+  "value": 0.11554170980773106
+ },
+ "pricing.top_lender.without.flat_low": {
+  "note": "lowest return in the same stretch, without Exeter",
+  "source": "pricing.run",
+  "text": "11.0%",
+  "value": 0.10963795098129539
+ },
+ "pricing.top_lender.without.same_band_return": {
+  "note": "return at 16% to 18%, without Exeter",
+  "source": "pricing.run",
+  "text": "11.5%",
+  "value": 0.11480828111053382
+ },
+ "pricing.top_lender.without.top_band_return": {
+  "note": "return at 28% and up, without Exeter",
+  "source": "pricing.run",
+  "text": "8.7%",
+  "value": 0.08725178197455348
+ },
+ "pricing.top_lender.without.top_band_return_high": {
+  "note": "upper end of the 95% interval, without Exeter",
+  "source": "pricing.run",
+  "text": "10.8%",
+  "value": 0.10755996945364754
+ },
+ "pricing.top_lender.without.top_band_return_low": {
+  "note": "lower end of the 95% interval, without Exeter",
+  "source": "pricing.run",
+  "text": "6.5%",
+  "value": 0.06498689733312464
+ },
  "pricing.used.new.after_fee": {
   "note": "the same after the servicing fee",
   "source": "pricing.run",
@@ -62578,6 +62968,522 @@
   "source": "pricing.run",
   "text": "2.0%",
   "value": 0.020066523499989712
+ },
+ "pricing.within.AmeriCredit.above": {
+  "note": "return on its loans above 24%",
+  "source": "pricing.run",
+  "text": "13.5%",
+  "value": 0.13453812680062083
+ },
+ "pricing.within.AmeriCredit.best": {
+  "note": "return on its loans at 16% to 18%",
+  "source": "pricing.run",
+  "text": "12.8%",
+  "value": 0.12848565907582973
+ },
+ "pricing.within.AmeriCredit.deals": {
+  "note": "its deals with loans both there and above that rate",
+  "source": "pricing.run",
+  "text": "20",
+  "value": 20
+ },
+ "pricing.within.AmeriCredit.gap": {
+  "note": "return on loans above 24% less the return on the lender's own loans at 16% to 18%",
+  "source": "pricing.run",
+  "text": "0.6 points",
+  "value": 0.006052467724791094
+ },
+ "pricing.within.AmeriCredit.high": {
+  "note": "upper end of the 95% interval",
+  "source": "pricing.run",
+  "text": "2.4 points",
+  "value": 0.023538118599393344
+ },
+ "pricing.within.AmeriCredit.low": {
+  "note": "lower end of the 95% interval",
+  "source": "pricing.run",
+  "text": "-1.4 points",
+  "value": -0.013740380744991952
+ },
+ "pricing.within.Carvana.above": {
+  "note": "return on its loans above 24%",
+  "source": "pricing.run",
+  "text": "12.7%",
+  "value": 0.12691485400730534
+ },
+ "pricing.within.Carvana.best": {
+  "note": "return on its loans at 16% to 18%",
+  "source": "pricing.run",
+  "text": "10.4%",
+  "value": 0.10376163143826037
+ },
+ "pricing.within.Carvana.deals": {
+  "note": "its deals with loans both there and above that rate",
+  "source": "pricing.run",
+  "text": "12",
+  "value": 12
+ },
+ "pricing.within.Carvana.gap": {
+  "note": "return on loans above 24% less the return on the lender's own loans at 16% to 18%",
+  "source": "pricing.run",
+  "text": "2.3 points",
+  "value": 0.02315322256904498
+ },
+ "pricing.within.Carvana.high": {
+  "note": "upper end of the 95% interval",
+  "source": "pricing.run",
+  "text": "3.7 points",
+  "value": 0.03689983189308432
+ },
+ "pricing.within.Carvana.low": {
+  "note": "lower end of the 95% interval",
+  "source": "pricing.run",
+  "text": "-0.4 points",
+  "value": -0.004318332723133224
+ },
+ "pricing.within.Drive.above": {
+  "note": "return on its loans above 24%",
+  "source": "pricing.run",
+  "text": "10.9%",
+  "value": 0.10866005105566741
+ },
+ "pricing.within.Drive.best": {
+  "note": "return on its loans at 16% to 18%",
+  "source": "pricing.run",
+  "text": "11.4%",
+  "value": 0.11427636563977542
+ },
+ "pricing.within.Drive.deals": {
+  "note": "its deals with loans both there and above that rate",
+  "source": "pricing.run",
+  "text": "17",
+  "value": 17
+ },
+ "pricing.within.Drive.gap": {
+  "note": "return on loans above 24% less the return on the lender's own loans at 16% to 18%",
+  "source": "pricing.run",
+  "text": "-0.6 points",
+  "value": -0.005616314584108009
+ },
+ "pricing.within.Drive.high": {
+  "note": "upper end of the 95% interval",
+  "source": "pricing.run",
+  "text": "0.5 points",
+  "value": 0.004618688515290568
+ },
+ "pricing.within.Drive.low": {
+  "note": "lower end of the 95% interval",
+  "source": "pricing.run",
+  "text": "-1.6 points",
+  "value": -0.01642197611052774
+ },
+ "pricing.within.Exeter.above": {
+  "note": "return on its loans above 24%",
+  "source": "pricing.run",
+  "text": "5.0%",
+  "value": 0.049600836559400646
+ },
+ "pricing.within.Exeter.best": {
+  "note": "return on its loans at 16% to 18%",
+  "source": "pricing.run",
+  "text": "9.7%",
+  "value": 0.09732746473553669
+ },
+ "pricing.within.Exeter.deals": {
+  "note": "its deals with loans both there and above that rate",
+  "source": "pricing.run",
+  "text": "16",
+  "value": 16
+ },
+ "pricing.within.Exeter.gap": {
+  "note": "return on loans above 24% less the return on the lender's own loans at 16% to 18%",
+  "source": "pricing.run",
+  "text": "-4.8 points",
+  "value": -0.04772662817613604
+ },
+ "pricing.within.Exeter.high": {
+  "note": "upper end of the 95% interval",
+  "source": "pricing.run",
+  "text": "-3.1 points",
+  "value": -0.030725348686587214
+ },
+ "pricing.within.Exeter.low": {
+  "note": "lower end of the 95% interval",
+  "source": "pricing.run",
+  "text": "-6.6 points",
+  "value": -0.06580213511064478
+ },
+ "pricing.within.Santander_Drive.above": {
+  "note": "return on its loans above 24%",
+  "source": "pricing.run",
+  "text": "9.9%",
+  "value": 0.09926798303170985
+ },
+ "pricing.within.Santander_Drive.best": {
+  "note": "return on its loans at 16% to 18%",
+  "source": "pricing.run",
+  "text": "11.4%",
+  "value": 0.1140366879701808
+ },
+ "pricing.within.Santander_Drive.deals": {
+  "note": "its deals with loans both there and above that rate",
+  "source": "pricing.run",
+  "text": "32",
+  "value": 32
+ },
+ "pricing.within.Santander_Drive.gap": {
+  "note": "return on loans above 24% less the return on the lender's own loans at 16% to 18%",
+  "source": "pricing.run",
+  "text": "-1.5 points",
+  "value": -0.014768704938470947
+ },
+ "pricing.within.Santander_Drive.high": {
+  "note": "upper end of the 95% interval",
+  "source": "pricing.run",
+  "text": "-0.6 points",
+  "value": -0.0060410955880174505
+ },
+ "pricing.within.Santander_Drive.low": {
+  "note": "lower end of the 95% interval",
+  "source": "pricing.run",
+  "text": "-2.5 points",
+  "value": -0.024842592026055543
+ },
+ "pricing.within.count": {
+  "note": "lenders with 1,000 loans or more both above 24% and at 16% to 18%, in 10 deals or more",
+  "source": "pricing.run",
+  "text": "5",
+  "value": 5
+ },
+ "pricing.within.enough_deals": {
+  "note": "deals a lender needs to be counted there",
+  "source": "pricing.run",
+  "text": "10",
+  "value": 10
+ },
+ "pricing.within.less": {
+  "note": "lenders whose high-rate loans returned clearly less",
+  "source": "pricing.run",
+  "text": "2",
+  "value": 2
+ },
+ "pricing.within.less_names": {
+  "note": "those lenders",
+  "source": "pricing.run",
+  "text": "Exeter and Santander Drive",
+  "value": "Exeter and Santander Drive"
+ },
+ "pricing.within.more": {
+  "note": "lenders whose high-rate loans returned clearly more",
+  "source": "pricing.run",
+  "text": "0",
+  "value": 0
+ },
+ "pricing.within.more_names": {
+  "note": "those lenders",
+  "source": "pricing.run",
+  "text": "none",
+  "value": "none"
+ },
+ "pricing.within.unclear": {
+  "note": "lenders whose high-rate loans returned neither clearly more nor less",
+  "source": "pricing.run",
+  "text": "3",
+  "value": 3
+ },
+ "pricing.within.unclear_names": {
+  "note": "those lenders",
+  "source": "pricing.run",
+  "text": "AmeriCredit, Carvana and Drive",
+  "value": "AmeriCredit, Carvana and Drive"
+ },
+ "pricing.without.Ally.best_band": {
+  "note": "rate band with the highest return, without Ally",
+  "source": "pricing.run",
+  "text": "16% to 18%",
+  "value": "16% to 18%"
+ },
+ "pricing.without.Ally.top_band_return": {
+  "note": "return at 28% and up, without Ally",
+  "source": "pricing.run",
+  "text": "3.7%",
+  "value": 0.0374838167477631
+ },
+ "pricing.without.AmeriCredit.best_band": {
+  "note": "rate band with the highest return, without AmeriCredit",
+  "source": "pricing.run",
+  "text": "16% to 18%",
+  "value": "16% to 18%"
+ },
+ "pricing.without.AmeriCredit.top_band_return": {
+  "note": "return at 28% and up, without AmeriCredit",
+  "source": "pricing.run",
+  "text": "3.7%",
+  "value": 0.03738720445377906
+ },
+ "pricing.without.BMW.best_band": {
+  "note": "rate band with the highest return, without BMW",
+  "source": "pricing.run",
+  "text": "16% to 18%",
+  "value": "16% to 18%"
+ },
+ "pricing.without.BMW.top_band_return": {
+  "note": "return at 28% and up, without BMW",
+  "source": "pricing.run",
+  "text": "3.7%",
+  "value": 0.0374838167477631
+ },
+ "pricing.without.Bridgecrest.best_band": {
+  "note": "rate band with the highest return, without Bridgecrest",
+  "source": "pricing.run",
+  "text": "16% to 18%",
+  "value": "16% to 18%"
+ },
+ "pricing.without.Bridgecrest.top_band_return": {
+  "note": "return at 28% and up, without Bridgecrest",
+  "source": "pricing.run",
+  "text": "3.8%",
+  "value": 0.03783373599343755
+ },
+ "pricing.without.California_Republic.best_band": {
+  "note": "rate band with the highest return, without California Republic",
+  "source": "pricing.run",
+  "text": "16% to 18%",
+  "value": "16% to 18%"
+ },
+ "pricing.without.California_Republic.top_band_return": {
+  "note": "return at 28% and up, without California Republic",
+  "source": "pricing.run",
+  "text": "3.7%",
+  "value": 0.0374838167477631
+ },
+ "pricing.without.Capital_One_Prime.best_band": {
+  "note": "rate band with the highest return, without Capital One Prime",
+  "source": "pricing.run",
+  "text": "16% to 18%",
+  "value": "16% to 18%"
+ },
+ "pricing.without.Capital_One_Prime.top_band_return": {
+  "note": "return at 28% and up, without Capital One Prime",
+  "source": "pricing.run",
+  "text": "3.7%",
+  "value": 0.0374838167477631
+ },
+ "pricing.without.CarMax.best_band": {
+  "note": "rate band with the highest return, without CarMax",
+  "source": "pricing.run",
+  "text": "16% to 18%",
+  "value": "16% to 18%"
+ },
+ "pricing.without.CarMax.top_band_return": {
+  "note": "return at 28% and up, without CarMax",
+  "source": "pricing.run",
+  "text": "3.7%",
+  "value": 0.0374838167477631
+ },
+ "pricing.without.Carvana.best_band": {
+  "note": "rate band with the highest return, without Carvana",
+  "source": "pricing.run",
+  "text": "16% to 18%",
+  "value": "16% to 18%"
+ },
+ "pricing.without.Carvana.top_band_return": {
+  "note": "return at 28% and up, without Carvana",
+  "source": "pricing.run",
+  "text": "3.7%",
+  "value": 0.0374838167477631
+ },
+ "pricing.without.Drive.best_band": {
+  "note": "rate band with the highest return, without Drive",
+  "source": "pricing.run",
+  "text": "16% to 18%",
+  "value": "16% to 18%"
+ },
+ "pricing.without.Drive.top_band_return": {
+  "note": "return at 28% and up, without Drive",
+  "source": "pricing.run",
+  "text": "3.4%",
+  "value": 0.033558568800832925
+ },
+ "pricing.without.Exeter.best_band": {
+  "note": "rate band with the highest return, without Exeter",
+  "source": "pricing.run",
+  "text": "22% to 24%",
+  "value": "22% to 24%"
+ },
+ "pricing.without.Exeter.top_band_return": {
+  "note": "return at 28% and up, without Exeter",
+  "source": "pricing.run",
+  "text": "8.7%",
+  "value": 0.08725178197455348
+ },
+ "pricing.without.Fifth_Third.best_band": {
+  "note": "rate band with the highest return, without Fifth Third",
+  "source": "pricing.run",
+  "text": "16% to 18%",
+  "value": "16% to 18%"
+ },
+ "pricing.without.Fifth_Third.top_band_return": {
+  "note": "return at 28% and up, without Fifth Third",
+  "source": "pricing.run",
+  "text": "3.7%",
+  "value": 0.0374838167477631
+ },
+ "pricing.without.Ford_Credit.best_band": {
+  "note": "rate band with the highest return, without Ford Credit",
+  "source": "pricing.run",
+  "text": "16% to 18%",
+  "value": "16% to 18%"
+ },
+ "pricing.without.Ford_Credit.top_band_return": {
+  "note": "return at 28% and up, without Ford Credit",
+  "source": "pricing.run",
+  "text": "3.7%",
+  "value": 0.0374838167477631
+ },
+ "pricing.without.GM_Financial.best_band": {
+  "note": "rate band with the highest return, without GM Financial",
+  "source": "pricing.run",
+  "text": "16% to 18%",
+  "value": "16% to 18%"
+ },
+ "pricing.without.GM_Financial.top_band_return": {
+  "note": "return at 28% and up, without GM Financial",
+  "source": "pricing.run",
+  "text": "3.7%",
+  "value": 0.0374838167477631
+ },
+ "pricing.without.Honda.best_band": {
+  "note": "rate band with the highest return, without Honda",
+  "source": "pricing.run",
+  "text": "16% to 18%",
+  "value": "16% to 18%"
+ },
+ "pricing.without.Honda.top_band_return": {
+  "note": "return at 28% and up, without Honda",
+  "source": "pricing.run",
+  "text": "3.7%",
+  "value": 0.0374838167477631
+ },
+ "pricing.without.Hyundai.best_band": {
+  "note": "rate band with the highest return, without Hyundai",
+  "source": "pricing.run",
+  "text": "16% to 18%",
+  "value": "16% to 18%"
+ },
+ "pricing.without.Hyundai.top_band_return": {
+  "note": "return at 28% and up, without Hyundai",
+  "source": "pricing.run",
+  "text": "3.7%",
+  "value": 0.0374838167477631
+ },
+ "pricing.without.Mercedes-Benz.best_band": {
+  "note": "rate band with the highest return, without Mercedes-Benz",
+  "source": "pricing.run",
+  "text": "16% to 18%",
+  "value": "16% to 18%"
+ },
+ "pricing.without.Mercedes-Benz.top_band_return": {
+  "note": "return at 28% and up, without Mercedes-Benz",
+  "source": "pricing.run",
+  "text": "3.7%",
+  "value": 0.0374838167477631
+ },
+ "pricing.without.Nissan.best_band": {
+  "note": "rate band with the highest return, without Nissan",
+  "source": "pricing.run",
+  "text": "16% to 18%",
+  "value": "16% to 18%"
+ },
+ "pricing.without.Nissan.top_band_return": {
+  "note": "return at 28% and up, without Nissan",
+  "source": "pricing.run",
+  "text": "3.7%",
+  "value": 0.0374838167477631
+ },
+ "pricing.without.Santander_Drive.best_band": {
+  "note": "rate band with the highest return, without Santander Drive",
+  "source": "pricing.run",
+  "text": "16% to 18%",
+  "value": "16% to 18%"
+ },
+ "pricing.without.Santander_Drive.top_band_return": {
+  "note": "return at 28% and up, without Santander Drive",
+  "source": "pricing.run",
+  "text": "2.6%",
+  "value": 0.025789442072216742
+ },
+ "pricing.without.Toyota.best_band": {
+  "note": "rate band with the highest return, without Toyota",
+  "source": "pricing.run",
+  "text": "16% to 18%",
+  "value": "16% to 18%"
+ },
+ "pricing.without.Toyota.top_band_return": {
+  "note": "return at 28% and up, without Toyota",
+  "source": "pricing.run",
+  "text": "3.7%",
+  "value": 0.0374838167477631
+ },
+ "pricing.without.USAA.best_band": {
+  "note": "rate band with the highest return, without USAA",
+  "source": "pricing.run",
+  "text": "16% to 18%",
+  "value": "16% to 18%"
+ },
+ "pricing.without.USAA.top_band_return": {
+  "note": "return at 28% and up, without USAA",
+  "source": "pricing.run",
+  "text": "3.7%",
+  "value": 0.0374838167477631
+ },
+ "pricing.without.Volkswagen.best_band": {
+  "note": "rate band with the highest return, without Volkswagen",
+  "source": "pricing.run",
+  "text": "16% to 18%",
+  "value": "16% to 18%"
+ },
+ "pricing.without.Volkswagen.top_band_return": {
+  "note": "return at 28% and up, without Volkswagen",
+  "source": "pricing.run",
+  "text": "3.7%",
+  "value": 0.0374838167477631
+ },
+ "pricing.without.World_Omni.best_band": {
+  "note": "rate band with the highest return, without World Omni",
+  "source": "pricing.run",
+  "text": "16% to 18%",
+  "value": "16% to 18%"
+ },
+ "pricing.without.World_Omni.top_band_return": {
+  "note": "return at 28% and up, without World Omni",
+  "source": "pricing.run",
+  "text": "3.7%",
+  "value": 0.0374838167477631
+ },
+ "pricing.without.World_Omni_Select.best_band": {
+  "note": "rate band with the highest return, without World Omni Select",
+  "source": "pricing.run",
+  "text": "16% to 18%",
+  "value": "16% to 18%"
+ },
+ "pricing.without.World_Omni_Select.top_band_return": {
+  "note": "return at 28% and up, without World Omni Select",
+  "source": "pricing.run",
+  "text": "3.7%",
+  "value": 0.0374838167477631
+ },
+ "pricing.without.count": {
+  "note": "lenders left out in turn",
+  "source": "pricing.run",
+  "text": "23",
+  "value": 23
+ },
+ "pricing.without.same_best": {
+  "note": "lenders without which the best band stays the same",
+  "source": "pricing.run",
+  "text": "22",
+  "value": 22
  },
  "pricing.year.2017.after_fee": {
   "note": "the same after the servicing fee",

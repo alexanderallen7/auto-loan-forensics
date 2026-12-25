@@ -4,9 +4,9 @@ I followed the loans in every registered U.S. car loan deal since 2017, month by
 
 **Live site: [alexanderallen7.github.io/auto-loan-forensics](https://alexanderallen7.github.io/auto-loan-forensics/)**
 
-**The rate covered the losses, up to a point.** On the 11,782,702 loans old enough to judge and without a subsidized rate, lenders charged 11.3% a year on average and kept 7.8% after losses. The return was highest on loans at 16% to 18%. Above that, the extra interest went to cover extra losses, and loans at 28% and up returned 3.7%.
+**The rate covered the losses, up to a point.** On the 11,782,702 loans old enough to judge and without a subsidized rate, the average rate was 11.3% a year and the return after losses was 7.8%, or 5.8% after the fee for servicing the loans. The return climbed with the rate until about 16%. Past that, the extra interest went to cover extra losses. Loans at 16% to 18% returned 11.3%, and loans at 28% and up returned 3.7%. One lender, Exeter, made 73% of those last ones, and without it they returned 8.7%.
 
-![Return after losses by interest rate. It climbs to a peak in the middle and falls at the highest rates.](docs/figures/returns_by_rate.png)
+![Return after losses by interest rate. It climbs until about 16%, levels off, and falls at the highest rates.](docs/figures/returns_by_rate.png)
 
 **The lender's rate says a little more than the credit score about which loans went bad.** Take two loans from one deal, one that went bad within two years and one that didn't. The credit score picks out the bad one 69% of the time, the interest rate 71%, and a model with everything in the file 81%.
 
@@ -58,8 +58,8 @@ Since late 2016, lenders have had to file every loan in a registered deal with t
 
 ## Limits
 
-- The files leave out the discount a lender takes when it buys a loan from a dealer, the cost of borrowing and most fees. So these are returns on the loans, and lenders' profits were different.
-- One stretch of history, 2017 to 2026, and the years differ. Loans in deals sold in 2020 lost 2.8% of the money lent, and those in deals sold in 2022 lost 7.8%.
+- The files leave out what a lender paid the dealer for a loan, the cost of borrowing and most fees. So these are returns on the loans, and lenders' profits were different.
+- One stretch of history, 2017 to 2026, and the years differ. Among loans without a subsidized rate, those in deals sold in 2020 lost 2.8% of the money lent, and those in deals sold in 2022 lost 7.8%.
 - A published loss assumption is an accounting input and not a promise.
 - These are patterns. The files don't say why a loan went bad.
 - Nobody outside the project has reviewed the models.

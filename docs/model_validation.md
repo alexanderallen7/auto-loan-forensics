@@ -101,7 +101,7 @@ I wrote the loan endings, one lender's survival curves and the whole scorecard a
 - One stretch of history, 2017 to 2026, with [stimulus payments and a jump in car prices](https://www.federalreserve.gov/econres/notes/feds-notes/rising-auto-loan-delinquencies-and-high-monthly-payments-20240926.html) in it.
 - The loans were already approved, so the models can't say who should get one. They have not been tested for fair lending.
 - Lender names are an input. The models learn a lender's record and don't explain it.
-- Several choices were made after some results had been seen. The [plan](plan.md) lists 13 made after the full result.
+- Several choices were made after some results had been seen. The [plan](plan.md) lists 15 made after the full result.
 
 ## 9. Monitoring
 

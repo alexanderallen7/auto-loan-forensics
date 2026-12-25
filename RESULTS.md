@@ -22,7 +22,7 @@ Every other key is a study number and changes only when the study is rerun.
 - [open](#open): forecasts for deals that are still running. 57 numbers.
 - [plan](#plan): changes to the analysis plan. 4 numbers.
 - [powerbi](#powerbi): the Power BI report. 1,272 numbers.
-- [pricing](#pricing): returns after losses. 2,239 numbers.
+- [pricing](#pricing): returns after losses. 2,390 numbers.
 - [rule](#rule): limits fixed in the plan or the code. 14 numbers.
 - [stress](#stress): how far the answers move without one lender, or with a part of the loss forecast off. 69 numbers.
 - [trace](#trace): the search for information from after the sale. 43 numbers.
@@ -1902,21 +1902,21 @@ Models of which loans would be charged off.
 
 | `model.fifths.` | `.left_gap` | `.left_gap_high` | `.left_gap_low` | `.loans` | `.loss_gap` | `.loss_gap_high` | `.loss_gap_low` | `.return_gap` | `.return_gap_high` | `.return_gap_low` |
 |---|---|---|---|---|---|---|---|---|---|---|
-| under_4% | $148 | $166 | $131 | 4,298,430 | $49 | $55 | $43 | 0.4 points | 0.5 points | 0.3 points |
-| 4%_to_6% | $107 | $133 | $83 | 1,826,062 | $125 | $140 | $112 | -0.3 points | -0.2 points | -0.4 points |
-| 6%_to_8% | $42 | $79 | $4 | 1,126,206 | $215 | $238 | $192 | -0.8 points | -0.6 points | -0.9 points |
-| 8%_to_10% | -$93 | -$59 | -$130 | 759,859 | $337 | $367 | $308 | -1.4 points | -1.3 points | -1.6 points |
-| 10%_to_12% | -$243 | -$192 | -$291 | 565,045 | $467 | $504 | $430 | -2.2 points | -2.0 points | -2.4 points |
-| 12%_to_14% | -$306 | -$226 | -$380 | 524,492 | $568 | $632 | $506 | -2.7 points | -2.4 points | -3.1 points |
-| 14%_to_16% | -$441 | -$341 | -$537 | 471,197 | $679 | $768 | $599 | -3.3 points | -2.9 points | -3.8 points |
-| 16%_to_18% | -$533 | -$422 | -$646 | 435,610 | $774 | $862 | $692 | -4.0 points | -3.6 points | -4.5 points |
-| 18%_to_20% | -$726 | -$590 | -$882 | 449,538 | $890 | $985 | $805 | -5.2 points | -4.7 points | -5.8 points |
-| 20%_to_22% | -$1,017 | -$873 | -$1,177 | 374,884 | $1,065 | $1,172 | $966 | -6.4 points | -5.7 points | -7.1 points |
-| 22%_to_24% | -$1,194 | -$1,032 | -$1,358 | 269,105 | $1,127 | $1,243 | $1,015 | -7.3 points | -6.5 points | -8.1 points |
-| 24%_to_26% | -$1,363 | -$1,190 | -$1,551 | 256,952 | $1,121 | $1,239 | $1,004 | -8.2 points | -7.3 points | -9.2 points |
-| 26%_to_28% | -$1,494 | -$1,280 | -$1,729 | 117,185 | $1,217 | $1,350 | $1,066 | -9.1 points | -7.9 points | -10.4 points |
-| 28%_and_up | -$1,924 | -$1,686 | -$2,163 | 92,163 | $1,184 | $1,348 | $1,017 | -11.5 points | -10.0 points | -13.3 points |
-| all_rates | -$157 | -$97 | -$219 | 11,566,728 | $249 | $286 | $214 | -1.8 points | -1.5 points | -2.2 points |
+| under_4% | $190 | $209 | $173 | 914,782 | $30 | $37 | $24 | 0.3 points | 0.4 points | 0.3 points |
+| 4%_to_6% | $158 | $179 | $138 | 1,007,925 | $90 | $101 | $79 | 0.0 points | 0.1 points | -0.1 points |
+| 6%_to_8% | $47 | $75 | $22 | 820,801 | $185 | $203 | $166 | -0.5 points | -0.4 points | -0.7 points |
+| 8%_to_10% | -$77 | -$41 | -$112 | 645,365 | $313 | $342 | $286 | -1.3 points | -1.2 points | -1.4 points |
+| 10%_to_12% | -$229 | -$173 | -$277 | 500,084 | $448 | $489 | $404 | -2.1 points | -1.9 points | -2.3 points |
+| 12%_to_14% | -$301 | -$230 | -$363 | 488,341 | $568 | $629 | $505 | -2.7 points | -2.3 points | -3.0 points |
+| 14%_to_16% | -$467 | -$369 | -$556 | 452,161 | $695 | $785 | $611 | -3.4 points | -3.0 points | -3.9 points |
+| 16%_to_18% | -$553 | -$443 | -$669 | 423,761 | $784 | $876 | $701 | -4.1 points | -3.6 points | -4.6 points |
+| 18%_to_20% | -$741 | -$606 | -$894 | 443,249 | $895 | $993 | $808 | -5.3 points | -4.8 points | -5.8 points |
+| 20%_to_22% | -$1,019 | -$876 | -$1,177 | 373,516 | $1,063 | $1,171 | $964 | -6.4 points | -5.7 points | -7.1 points |
+| 22%_to_24% | -$1,196 | -$1,031 | -$1,358 | 268,566 | $1,126 | $1,241 | $1,014 | -7.3 points | -6.5 points | -8.1 points |
+| 24%_to_26% | -$1,365 | -$1,191 | -$1,553 | 256,731 | $1,121 | $1,239 | $1,004 | -8.2 points | -7.3 points | -9.2 points |
+| 26%_to_28% | -$1,494 | -$1,282 | -$1,729 | 117,132 | $1,217 | $1,350 | $1,067 | -9.1 points | -7.9 points | -10.4 points |
+| 28%_and_up | -$1,923 | -$1,685 | -$2,161 | 92,161 | $1,183 | $1,348 | $1,017 | -11.5 points | -10.0 points | -13.3 points |
+| all_rates | -$315 | -$237 | -$394 | 6,804,575 | $388 | $437 | $339 | -2.7 points | -2.3 points | -3.1 points |
 
 ### model.fifths
 
@@ -1927,81 +1927,81 @@ Models of which loans would be charged off.
 
 | `model.fifths.` | `.charged_off` | `.left` | `.loss` | `.return` |
 |---|---|---|---|---|
-| under_4%.fifth1 | 0.1% | $278 | $2 | 1.9% |
-| under_4%.fifth2 | 0.2% | $358 | $4 | 2.1% |
-| under_4%.fifth3 | 0.3% | $381 | $6 | 2.1% |
-| under_4%.fifth4 | 0.5% | $402 | $11 | 2.2% |
-| under_4%.fifth5 | 2.2% | $427 | $50 | 2.3% |
-| 4%_to_6%.fifth1 | 0.2% | $765 | $5 | 4.8% |
-| 4%_to_6%.fifth2 | 0.5% | $873 | $11 | 4.9% |
+| under_4%.fifth1 | 0.1% | $440 | $4 | 2.9% |
+| under_4%.fifth2 | 0.2% | $547 | $5 | 3.1% |
+| under_4%.fifth3 | 0.3% | $581 | $8 | 3.1% |
+| under_4%.fifth4 | 0.5% | $605 | $14 | 3.2% |
+| under_4%.fifth5 | 1.5% | $630 | $34 | 3.2% |
+| 4%_to_6%.fifth1 | 0.3% | $763 | $6 | 4.8% |
+| 4%_to_6%.fifth2 | 0.5% | $868 | $14 | 4.9% |
 | 4%_to_6%.fifth3 | 0.9% | $907 | $21 | 4.9% |
-| 4%_to_6%.fifth4 | 1.8% | $928 | $39 | 4.9% |
-| 4%_to_6%.fifth5 | 5.0% | $872 | $130 | 4.6% |
-| 6%_to_8%.fifth1 | 0.7% | $1,080 | $18 | 6.6% |
-| 6%_to_8%.fifth2 | 1.5% | $1,191 | $41 | 6.6% |
-| 6%_to_8%.fifth3 | 2.5% | $1,224 | $67 | 6.6% |
-| 6%_to_8%.fifth4 | 3.9% | $1,231 | $104 | 6.5% |
-| 6%_to_8%.fifth5 | 8.2% | $1,123 | $232 | 5.9% |
-| 8%_to_10%.fifth1 | 1.9% | $1,439 | $62 | 8.3% |
-| 8%_to_10%.fifth2 | 3.8% | $1,548 | $111 | 8.2% |
-| 8%_to_10%.fifth3 | 5.4% | $1,554 | $164 | 8.1% |
-| 8%_to_10%.fifth4 | 7.5% | $1,517 | $227 | 7.8% |
-| 8%_to_10%.fifth5 | 13.1% | $1,346 | $399 | 6.9% |
-| 10%_to_12%.fifth1 | 4.0% | $1,773 | $149 | 9.9% |
-| 10%_to_12%.fifth2 | 6.9% | $1,874 | $230 | 9.6% |
-| 10%_to_12%.fifth3 | 9.4% | $1,820 | $320 | 9.2% |
-| 10%_to_12%.fifth4 | 11.9% | $1,770 | $391 | 8.9% |
-| 10%_to_12%.fifth5 | 18.7% | $1,530 | $616 | 7.7% |
-| 12%_to_14%.fifth1 | 6.1% | $1,997 | $270 | 11.0% |
-| 12%_to_14%.fifth2 | 10.0% | $2,119 | $373 | 10.7% |
-| 12%_to_14%.fifth3 | 12.8% | $2,064 | $476 | 10.3% |
-| 12%_to_14%.fifth4 | 15.8% | $1,978 | $569 | 9.8% |
-| 12%_to_14%.fifth5 | 23.1% | $1,691 | $838 | 8.3% |
-| 14%_to_16%.fifth1 | 9.0% | $2,246 | $400 | 12.2% |
-| 14%_to_16%.fifth2 | 14.7% | $2,272 | $584 | 11.5% |
-| 14%_to_16%.fifth3 | 17.4% | $2,215 | $683 | 11.0% |
-| 14%_to_16%.fifth4 | 20.9% | $2,105 | $799 | 10.5% |
-| 14%_to_16%.fifth5 | 28.6% | $1,805 | $1,080 | 8.9% |
-| 16%_to_18%.fifth1 | 11.7% | $2,322 | $577 | 13.0% |
-| 16%_to_18%.fifth2 | 19.0% | $2,367 | $803 | 12.1% |
-| 16%_to_18%.fifth3 | 22.4% | $2,274 | $928 | 11.5% |
-| 16%_to_18%.fifth4 | 25.9% | $2,172 | $1,033 | 11.0% |
-| 16%_to_18%.fifth5 | 34.3% | $1,789 | $1,351 | 9.0% |
-| 18%_to_20%.fifth1 | 14.8% | $2,363 | $794 | 13.5% |
-| 18%_to_20%.fifth2 | 24.1% | $2,399 | $1,070 | 12.3% |
-| 18%_to_20%.fifth3 | 28.2% | $2,269 | $1,208 | 11.6% |
-| 18%_to_20%.fifth4 | 32.2% | $2,090 | $1,358 | 10.6% |
-| 18%_to_20%.fifth5 | 40.9% | $1,637 | $1,684 | 8.3% |
-| 20%_to_22%.fifth1 | 20.3% | $2,426 | $1,123 | 13.5% |
-| 20%_to_22%.fifth2 | 30.2% | $2,348 | $1,467 | 12.1% |
-| 20%_to_22%.fifth3 | 33.7% | $2,214 | $1,617 | 11.3% |
-| 20%_to_22%.fifth4 | 38.1% | $2,034 | $1,794 | 10.3% |
-| 20%_to_22%.fifth5 | 47.5% | $1,409 | $2,188 | 7.2% |
-| 22%_to_24%.fifth1 | 24.5% | $2,452 | $1,431 | 13.7% |
-| 22%_to_24%.fifth2 | 34.5% | $2,303 | $1,793 | 12.0% |
-| 22%_to_24%.fifth3 | 38.5% | $2,143 | $1,980 | 11.0% |
-| 22%_to_24%.fifth4 | 42.8% | $1,915 | $2,146 | 9.9% |
-| 22%_to_24%.fifth5 | 52.1% | $1,258 | $2,558 | 6.4% |
-| 24%_to_26%.fifth1 | 31.5% | $2,199 | $1,943 | 12.2% |
-| 24%_to_26%.fifth2 | 41.2% | $1,993 | $2,331 | 10.3% |
-| 24%_to_26%.fifth3 | 44.7% | $1,846 | $2,483 | 9.4% |
-| 24%_to_26%.fifth4 | 49.4% | $1,583 | $2,659 | 8.0% |
-| 24%_to_26%.fifth5 | 58.3% | $836 | $3,064 | 4.0% |
-| 26%_to_28%.fifth1 | 34.5% | $2,158 | $2,232 | 12.0% |
-| 26%_to_28%.fifth2 | 45.7% | $1,928 | $2,683 | 10.0% |
-| 26%_to_28%.fifth3 | 50.1% | $1,640 | $2,923 | 8.4% |
-| 26%_to_28%.fifth4 | 53.5% | $1,504 | $3,007 | 7.7% |
+| 4%_to_6%.fifth4 | 1.6% | $933 | $37 | 5.0% |
+| 4%_to_6%.fifth5 | 3.9% | $921 | $97 | 4.8% |
+| 6%_to_8%.fifth1 | 0.7% | $1,113 | $23 | 6.6% |
+| 6%_to_8%.fifth2 | 1.6% | $1,209 | $46 | 6.6% |
+| 6%_to_8%.fifth3 | 2.5% | $1,236 | $74 | 6.6% |
+| 6%_to_8%.fifth4 | 3.7% | $1,248 | $101 | 6.5% |
+| 6%_to_8%.fifth5 | 7.4% | $1,160 | $208 | 6.0% |
+| 8%_to_10%.fifth1 | 1.9% | $1,449 | $62 | 8.3% |
+| 8%_to_10%.fifth2 | 3.6% | $1,556 | $110 | 8.2% |
+| 8%_to_10%.fifth3 | 5.1% | $1,565 | $158 | 8.1% |
+| 8%_to_10%.fifth4 | 7.1% | $1,535 | $218 | 7.9% |
+| 8%_to_10%.fifth5 | 12.0% | $1,372 | $375 | 7.1% |
+| 10%_to_12%.fifth1 | 4.1% | $1,772 | $152 | 9.8% |
+| 10%_to_12%.fifth2 | 7.0% | $1,866 | $238 | 9.5% |
+| 10%_to_12%.fifth3 | 9.3% | $1,822 | $322 | 9.2% |
+| 10%_to_12%.fifth4 | 11.5% | $1,777 | $390 | 8.9% |
+| 10%_to_12%.fifth5 | 17.6% | $1,542 | $600 | 7.7% |
+| 12%_to_14%.fifth1 | 6.2% | $1,993 | $274 | 11.0% |
+| 12%_to_14%.fifth2 | 10.1% | $2,107 | $382 | 10.6% |
+| 12%_to_14%.fifth3 | 12.9% | $2,057 | $483 | 10.2% |
+| 12%_to_14%.fifth4 | 15.7% | $1,971 | $581 | 9.8% |
+| 12%_to_14%.fifth5 | 22.7% | $1,692 | $842 | 8.3% |
+| 14%_to_16%.fifth1 | 9.1% | $2,247 | $406 | 12.2% |
+| 14%_to_16%.fifth2 | 14.9% | $2,264 | $597 | 11.4% |
+| 14%_to_16%.fifth3 | 17.6% | $2,204 | $696 | 11.0% |
+| 14%_to_16%.fifth4 | 21.1% | $2,093 | $817 | 10.4% |
+| 14%_to_16%.fifth5 | 28.9% | $1,780 | $1,101 | 8.7% |
+| 16%_to_18%.fifth1 | 11.9% | $2,319 | $585 | 13.0% |
+| 16%_to_18%.fifth2 | 19.2% | $2,363 | $810 | 12.0% |
+| 16%_to_18%.fifth3 | 22.5% | $2,265 | $936 | 11.5% |
+| 16%_to_18%.fifth4 | 26.0% | $2,166 | $1,047 | 10.9% |
+| 16%_to_18%.fifth5 | 34.5% | $1,766 | $1,369 | 8.9% |
+| 18%_to_20%.fifth1 | 14.9% | $2,366 | $798 | 13.5% |
+| 18%_to_20%.fifth2 | 24.2% | $2,395 | $1,077 | 12.3% |
+| 18%_to_20%.fifth3 | 28.3% | $2,265 | $1,216 | 11.5% |
+| 18%_to_20%.fifth4 | 32.2% | $2,086 | $1,366 | 10.6% |
+| 18%_to_20%.fifth5 | 41.0% | $1,625 | $1,693 | 8.3% |
+| 20%_to_22%.fifth1 | 20.4% | $2,424 | $1,127 | 13.5% |
+| 20%_to_22%.fifth2 | 30.2% | $2,346 | $1,469 | 12.1% |
+| 20%_to_22%.fifth3 | 33.8% | $2,212 | $1,619 | 11.3% |
+| 20%_to_22%.fifth4 | 38.1% | $2,031 | $1,797 | 10.3% |
+| 20%_to_22%.fifth5 | 47.6% | $1,405 | $2,190 | 7.1% |
+| 22%_to_24%.fifth1 | 24.5% | $2,450 | $1,433 | 13.6% |
+| 22%_to_24%.fifth2 | 34.5% | $2,304 | $1,794 | 12.0% |
+| 22%_to_24%.fifth3 | 38.6% | $2,141 | $1,981 | 11.0% |
+| 22%_to_24%.fifth4 | 42.8% | $1,914 | $2,149 | 9.9% |
+| 22%_to_24%.fifth5 | 52.2% | $1,254 | $2,560 | 6.4% |
+| 24%_to_26%.fifth1 | 31.6% | $2,199 | $1,944 | 12.2% |
+| 24%_to_26%.fifth2 | 41.3% | $1,991 | $2,333 | 10.3% |
+| 24%_to_26%.fifth3 | 44.7% | $1,844 | $2,484 | 9.4% |
+| 24%_to_26%.fifth4 | 49.4% | $1,582 | $2,660 | 8.0% |
+| 24%_to_26%.fifth5 | 58.3% | $834 | $3,065 | 3.9% |
+| 26%_to_28%.fifth1 | 34.5% | $2,158 | $2,233 | 12.0% |
+| 26%_to_28%.fifth2 | 45.7% | $1,928 | $2,684 | 10.0% |
+| 26%_to_28%.fifth3 | 50.2% | $1,639 | $2,924 | 8.4% |
+| 26%_to_28%.fifth4 | 53.5% | $1,505 | $3,007 | 7.7% |
 | 26%_to_28%.fifth5 | 62.9% | $664 | $3,449 | 2.9% |
-| 28%_and_up.fifth1 | 46.7% | $1,652 | $3,021 | 8.6% |
+| 28%_and_up.fifth1 | 46.7% | $1,651 | $3,022 | 8.6% |
 | 28%_and_up.fifth2 | 55.9% | $1,188 | $3,494 | 5.8% |
 | 28%_and_up.fifth3 | 59.2% | $966 | $3,640 | 4.5% |
-| 28%_and_up.fifth4 | 62.5% | $716 | $3,775 | 3.1% |
+| 28%_and_up.fifth4 | 62.5% | $715 | $3,775 | 3.0% |
 | 28%_and_up.fifth5 | 70.8% | -$272 | $4,205 | -2.9% |
-| all_rates.fifth1 | 4.8% | $1,083 | $238 | 6.6% |
-| all_rates.fifth2 | 7.2% | $1,144 | $302 | 6.2% |
-| all_rates.fifth3 | 8.5% | $1,123 | $335 | 6.0% |
-| all_rates.fifth4 | 10.1% | $1,083 | $371 | 5.7% |
-| all_rates.fifth5 | 14.5% | $926 | $487 | 4.8% |
+| all_rates.fifth1 | 7.9% | $1,546 | $415 | 9.0% |
+| all_rates.fifth2 | 11.8% | $1,592 | $524 | 8.4% |
+| all_rates.fifth3 | 13.7% | $1,546 | $581 | 8.0% |
+| all_rates.fifth4 | 15.9% | $1,477 | $641 | 7.5% |
+| all_rates.fifth5 | 21.4% | $1,231 | $803 | 6.2% |
 
 ### model.rate_gap
 
@@ -2107,9 +2107,9 @@ Changes to the analysis plan.
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `plan.changes` | 48 | 48 | `docs/plan.md` | changes to the plan |
-| `plan.changes_after` | 27 | 27 | `docs/plan.md` | changes made after a trial run or a result |
-| `plan.changes_full` | 13 | 13 | `docs/plan.md` | changes made after the full result |
+| `plan.changes` | 50 | 50 | `docs/plan.md` | changes to the plan |
+| `plan.changes_after` | 29 | 29 | `docs/plan.md` | changes made after a trial run or a result |
+| `plan.changes_full` | 15 | 15 | `docs/plan.md` | changes made after the full result |
 | `plan.changes_trial` | 14 | 14 | `docs/plan.md` | changes made after a trial run on part of the data, before the full result |
 
 
@@ -2680,6 +2680,10 @@ Returns after losses.
 | `pricing.all.charged_off_share` | 13.1% | 0.130837 | `pricing.run` | share of loans charged off |
 | `pricing.all.cost` | 3.5 points | 0.035279 | `pricing.run` | average rate less the return after losses, points a year |
 | `pricing.all.deals` | 336 | 336 | `pricing.run` | deals judged |
+| `pricing.all.flat_from` | 14% | 0.14 | `pricing.run` | where the flat stretch starts: the bands around the best one that returned within a point of it |
+| `pricing.all.flat_high` | 11.3% | 0.113395 | `pricing.run` | highest return in the flat stretch |
+| `pricing.all.flat_low` | 10.8% | 0.107554 | `pricing.run` | lowest return in the flat stretch |
+| `pricing.all.flat_to` | 24% | 0.24 | `pricing.run` | where the flat stretch ends |
 | `pricing.all.interest_share` | 20.5% | 0.205355 | `pricing.run` | interest collected, share of balance at cutoff |
 | `pricing.all.loans` | 11,782,702 | 11782702 | `pricing.run` | unsubsidized loans |
 | `pricing.all.loss_share` | 5.8% | 0.0578989 | `pricing.run` | net loss, share of balance at cutoff |
@@ -2722,9 +2726,37 @@ Returns after losses.
 | `pricing.same_rate.bands` | 14 | 14 | `pricing.run` | rate bands with 1,000 loans on both sides |
 | `pricing.same_rate.gap` | -0.8 points | -0.00804117 | `pricing.run` | return on scores of 660 and up less scores under 620 at the same rate, averaged over rate bands, points a year |
 | `pricing.same_rate.high` | -0.4 points | -0.00352573 | `pricing.run` | upper end of the 95% interval |
+| `pricing.same_rate.lenders.Ally.gap` | -0.1 points | -0.0013528 | `pricing.run` | Ally: the same difference inside its own deals |
+| `pricing.same_rate.lenders.AmeriCredit.gap` | -1.5 points | -0.0145598 | `pricing.run` | AmeriCredit: the same difference inside its own deals |
+| `pricing.same_rate.lenders.CarMax.gap` | 1.0 points | 0.0102257 | `pricing.run` | CarMax: the same difference inside its own deals |
+| `pricing.same_rate.lenders.Carvana.gap` | -1.1 points | -0.0105411 | `pricing.run` | Carvana: the same difference inside its own deals |
+| `pricing.same_rate.lenders.Drive.gap` | -0.3 points | -0.0030435 | `pricing.run` | Drive: the same difference inside its own deals |
+| `pricing.same_rate.lenders.Exeter.gap` | -1.1 points | -0.0112565 | `pricing.run` | Exeter: the same difference inside its own deals |
+| `pricing.same_rate.lenders.Ford_Credit.gap` | -0.1 points | -0.00050747 | `pricing.run` | Ford Credit: the same difference inside its own deals |
+| `pricing.same_rate.lenders.GM_Financial.gap` | 0.2 points | 0.00189572 | `pricing.run` | GM Financial: the same difference inside its own deals |
+| `pricing.same_rate.lenders.Honda.gap` | 0.2 points | 0.00173303 | `pricing.run` | Honda: the same difference inside its own deals |
+| `pricing.same_rate.lenders.Santander_Drive.gap` | -0.9 points | -0.00901709 | `pricing.run` | Santander Drive: the same difference inside its own deals |
+| `pricing.same_rate.lenders.World_Omni.gap` | 2.0 points | 0.019974 | `pricing.run` | World Omni: the same difference inside its own deals |
+| `pricing.same_rate.lenders.count` | 11 | 11 | `pricing.run` | lenders with 10 deals or more and 1,000 loans on both sides in some rate band |
+| `pricing.same_rate.lenders.less` | 5 | 5 | `pricing.run` | lenders where better scores returned clearly less at the same rate |
+| `pricing.same_rate.lenders.less_names` | Ally, AmeriCredit, Carvana, Exeter and Santander Drive | Ally, AmeriCredit, Carvana, Exeter and Santander Drive | `pricing.run` | those lenders |
+| `pricing.same_rate.lenders.more` | 3 | 3 | `pricing.run` | lenders where better scores returned clearly more at the same rate |
+| `pricing.same_rate.lenders.more_names` | CarMax, Honda and World Omni | CarMax, Honda and World Omni | `pricing.run` | those lenders |
+| `pricing.same_rate.lenders.unclear` | 3 | 3 | `pricing.run` | lenders where better scores returned neither clearly more nor less at the same rate |
+| `pricing.same_rate.lenders.unclear_names` | Drive, Ford Credit and GM Financial | Drive, Ford Credit and GM Financial | `pricing.run` | those lenders |
 | `pricing.same_rate.loans` | 9,725,306 | 9725306 | `pricing.run` | loans compared |
 | `pricing.same_rate.low` | -1.3 points | -0.0131873 | `pricing.run` | lower end of the 95% interval |
 | `pricing.same_rate.size` | 0.8 points | 0.00804117 | `pricing.run` | its size without the sign |
+| `pricing.top_lender.name` | Exeter | Exeter | `pricing.run` | the lender with the most money lent at 28% and up |
+| `pricing.top_lender.share` | 73% | 0.725422 | `pricing.run` | its share of that money |
+| `pricing.top_lender.without.best_band` | 22% to 24% | 22% to 24% | `pricing.run` | rate band with the highest return, without Exeter |
+| `pricing.top_lender.without.best_band_return` | 11.6% | 0.115542 | `pricing.run` | its return, without Exeter |
+| `pricing.top_lender.without.flat_high` | 11.6% | 0.115542 | `pricing.run` | highest return in the same stretch, without Exeter |
+| `pricing.top_lender.without.flat_low` | 11.0% | 0.109638 | `pricing.run` | lowest return in the same stretch, without Exeter |
+| `pricing.top_lender.without.same_band_return` | 11.5% | 0.114808 | `pricing.run` | return at 16% to 18%, without Exeter |
+| `pricing.top_lender.without.top_band_return` | 8.7% | 0.0872518 | `pricing.run` | return at 28% and up, without Exeter |
+| `pricing.top_lender.without.top_band_return_high` | 10.8% | 0.10756 | `pricing.run` | upper end of the 95% interval, without Exeter |
+| `pricing.top_lender.without.top_band_return_low` | 6.5% | 0.0649869 | `pricing.run` | lower end of the 95% interval, without Exeter |
 | `pricing.used.new.after_fee` | 5.0% | 0.0499101 | `pricing.run` | the same after the servicing fee |
 | `pricing.used.new.after_fee_high` | 5.3% | 0.0528104 | `pricing.run` | upper end, after the fee |
 | `pricing.used.new.after_fee_low` | 4.7% | 0.0469776 | `pricing.run` | lower end, after the fee |
@@ -2763,6 +2795,62 @@ Returns after losses.
 | `pricing.used.used.return_high` | 8.5% | 0.0851165 | `pricing.run` | upper end of the 95% interval |
 | `pricing.used.used.return_low` | 7.8% | 0.0778295 | `pricing.run` | lower end of the 95% interval |
 | `pricing.used.used.treasury` | 2.0% | 0.0200665 | `pricing.run` | 2-year Treasury yield |
+| `pricing.within.count` | 5 | 5 | `pricing.run` | lenders with 1,000 loans or more both above 24% and at 16% to 18%, in 10 deals or more |
+| `pricing.within.enough_deals` | 10 | 10 | `pricing.run` | deals a lender needs to be counted there |
+| `pricing.within.less` | 2 | 2 | `pricing.run` | lenders whose high-rate loans returned clearly less |
+| `pricing.within.less_names` | Exeter and Santander Drive | Exeter and Santander Drive | `pricing.run` | those lenders |
+| `pricing.within.more` | 0 | 0 | `pricing.run` | lenders whose high-rate loans returned clearly more |
+| `pricing.within.more_names` | none | none | `pricing.run` | those lenders |
+| `pricing.within.unclear` | 3 | 3 | `pricing.run` | lenders whose high-rate loans returned neither clearly more nor less |
+| `pricing.within.unclear_names` | AmeriCredit, Carvana and Drive | AmeriCredit, Carvana and Drive | `pricing.run` | those lenders |
+| `pricing.without.Ally.best_band` | 16% to 18% | 16% to 18% | `pricing.run` | rate band with the highest return, without Ally |
+| `pricing.without.Ally.top_band_return` | 3.7% | 0.0374838 | `pricing.run` | return at 28% and up, without Ally |
+| `pricing.without.AmeriCredit.best_band` | 16% to 18% | 16% to 18% | `pricing.run` | rate band with the highest return, without AmeriCredit |
+| `pricing.without.AmeriCredit.top_band_return` | 3.7% | 0.0373872 | `pricing.run` | return at 28% and up, without AmeriCredit |
+| `pricing.without.BMW.best_band` | 16% to 18% | 16% to 18% | `pricing.run` | rate band with the highest return, without BMW |
+| `pricing.without.BMW.top_band_return` | 3.7% | 0.0374838 | `pricing.run` | return at 28% and up, without BMW |
+| `pricing.without.Bridgecrest.best_band` | 16% to 18% | 16% to 18% | `pricing.run` | rate band with the highest return, without Bridgecrest |
+| `pricing.without.Bridgecrest.top_band_return` | 3.8% | 0.0378337 | `pricing.run` | return at 28% and up, without Bridgecrest |
+| `pricing.without.California_Republic.best_band` | 16% to 18% | 16% to 18% | `pricing.run` | rate band with the highest return, without California Republic |
+| `pricing.without.California_Republic.top_band_return` | 3.7% | 0.0374838 | `pricing.run` | return at 28% and up, without California Republic |
+| `pricing.without.Capital_One_Prime.best_band` | 16% to 18% | 16% to 18% | `pricing.run` | rate band with the highest return, without Capital One Prime |
+| `pricing.without.Capital_One_Prime.top_band_return` | 3.7% | 0.0374838 | `pricing.run` | return at 28% and up, without Capital One Prime |
+| `pricing.without.CarMax.best_band` | 16% to 18% | 16% to 18% | `pricing.run` | rate band with the highest return, without CarMax |
+| `pricing.without.CarMax.top_band_return` | 3.7% | 0.0374838 | `pricing.run` | return at 28% and up, without CarMax |
+| `pricing.without.Carvana.best_band` | 16% to 18% | 16% to 18% | `pricing.run` | rate band with the highest return, without Carvana |
+| `pricing.without.Carvana.top_band_return` | 3.7% | 0.0374838 | `pricing.run` | return at 28% and up, without Carvana |
+| `pricing.without.Drive.best_band` | 16% to 18% | 16% to 18% | `pricing.run` | rate band with the highest return, without Drive |
+| `pricing.without.Drive.top_band_return` | 3.4% | 0.0335586 | `pricing.run` | return at 28% and up, without Drive |
+| `pricing.without.Exeter.best_band` | 22% to 24% | 22% to 24% | `pricing.run` | rate band with the highest return, without Exeter |
+| `pricing.without.Exeter.top_band_return` | 8.7% | 0.0872518 | `pricing.run` | return at 28% and up, without Exeter |
+| `pricing.without.Fifth_Third.best_band` | 16% to 18% | 16% to 18% | `pricing.run` | rate band with the highest return, without Fifth Third |
+| `pricing.without.Fifth_Third.top_band_return` | 3.7% | 0.0374838 | `pricing.run` | return at 28% and up, without Fifth Third |
+| `pricing.without.Ford_Credit.best_band` | 16% to 18% | 16% to 18% | `pricing.run` | rate band with the highest return, without Ford Credit |
+| `pricing.without.Ford_Credit.top_band_return` | 3.7% | 0.0374838 | `pricing.run` | return at 28% and up, without Ford Credit |
+| `pricing.without.GM_Financial.best_band` | 16% to 18% | 16% to 18% | `pricing.run` | rate band with the highest return, without GM Financial |
+| `pricing.without.GM_Financial.top_band_return` | 3.7% | 0.0374838 | `pricing.run` | return at 28% and up, without GM Financial |
+| `pricing.without.Honda.best_band` | 16% to 18% | 16% to 18% | `pricing.run` | rate band with the highest return, without Honda |
+| `pricing.without.Honda.top_band_return` | 3.7% | 0.0374838 | `pricing.run` | return at 28% and up, without Honda |
+| `pricing.without.Hyundai.best_band` | 16% to 18% | 16% to 18% | `pricing.run` | rate band with the highest return, without Hyundai |
+| `pricing.without.Hyundai.top_band_return` | 3.7% | 0.0374838 | `pricing.run` | return at 28% and up, without Hyundai |
+| `pricing.without.Mercedes-Benz.best_band` | 16% to 18% | 16% to 18% | `pricing.run` | rate band with the highest return, without Mercedes-Benz |
+| `pricing.without.Mercedes-Benz.top_band_return` | 3.7% | 0.0374838 | `pricing.run` | return at 28% and up, without Mercedes-Benz |
+| `pricing.without.Nissan.best_band` | 16% to 18% | 16% to 18% | `pricing.run` | rate band with the highest return, without Nissan |
+| `pricing.without.Nissan.top_band_return` | 3.7% | 0.0374838 | `pricing.run` | return at 28% and up, without Nissan |
+| `pricing.without.Santander_Drive.best_band` | 16% to 18% | 16% to 18% | `pricing.run` | rate band with the highest return, without Santander Drive |
+| `pricing.without.Santander_Drive.top_band_return` | 2.6% | 0.0257894 | `pricing.run` | return at 28% and up, without Santander Drive |
+| `pricing.without.Toyota.best_band` | 16% to 18% | 16% to 18% | `pricing.run` | rate band with the highest return, without Toyota |
+| `pricing.without.Toyota.top_band_return` | 3.7% | 0.0374838 | `pricing.run` | return at 28% and up, without Toyota |
+| `pricing.without.USAA.best_band` | 16% to 18% | 16% to 18% | `pricing.run` | rate band with the highest return, without USAA |
+| `pricing.without.USAA.top_band_return` | 3.7% | 0.0374838 | `pricing.run` | return at 28% and up, without USAA |
+| `pricing.without.Volkswagen.best_band` | 16% to 18% | 16% to 18% | `pricing.run` | rate band with the highest return, without Volkswagen |
+| `pricing.without.Volkswagen.top_band_return` | 3.7% | 0.0374838 | `pricing.run` | return at 28% and up, without Volkswagen |
+| `pricing.without.World_Omni.best_band` | 16% to 18% | 16% to 18% | `pricing.run` | rate band with the highest return, without World Omni |
+| `pricing.without.World_Omni.top_band_return` | 3.7% | 0.0374838 | `pricing.run` | return at 28% and up, without World Omni |
+| `pricing.without.World_Omni_Select.best_band` | 16% to 18% | 16% to 18% | `pricing.run` | rate band with the highest return, without World Omni Select |
+| `pricing.without.World_Omni_Select.top_band_return` | 3.7% | 0.0374838 | `pricing.run` | return at 28% and up, without World Omni Select |
+| `pricing.without.count` | 23 | 23 | `pricing.run` | lenders left out in turn |
+| `pricing.without.same_best` | 22 | 22 | `pricing.run` | lenders without which the best band stays the same |
 | `pricing.year_points.same_lenders.after_fee.2018.4%_to_6%` | 3.7% | 0.0366199 | `pricing.run` | yearly return after losses |
 | `pricing.year_points.same_lenders.after_fee.2018.6%_to_8%` | 5.1% | 0.0511384 | `pricing.run` | yearly return after losses |
 | `pricing.year_points.same_lenders.after_fee.2018.8%_to_10%` | 6.4% | 0.0637549 | `pricing.run` | yearly return after losses |
@@ -3121,6 +3209,26 @@ Returns after losses.
 | 26%_to_28% | 5.1% | 6.7% | 3.8% | 9.1% | $3.1 billion | 27.0% | 47.3% | 18.4 points | 97 | 43.2% | 185,204 | 27.3% | 7.1% | 8.7% | 37.3% | 8.6% | 10.0% | 7.2% | 2.2% |
 | 28%_and_up | 0.4% | 2.9% | -2.1% | 4.7% | $1.7 billion | 28.4% | 58.8% | 24.6 points | 82 | 44.6% | 95,353 | 36.4% | 0.7% | 4.0% | 31.0% | 3.7% | 6.2% | 1.3% | 2.7% |
 
+### pricing.same_rate
+
+- `.bands`: rate bands compared, from `pricing.run`
+- `.high`: upper end of the 95% interval, from `pricing.run`
+- `.low`: lower end of the 95% interval, from `pricing.run`
+
+| `pricing.same_rate.` | `.bands` | `.high` | `.low` |
+|---|---|---|---|
+| lenders.Ally | 3 | -0.1 points | -0.2 points |
+| lenders.AmeriCredit | 7 | -0.8 points | -1.8 points |
+| lenders.CarMax | 7 | 1.2 points | 0.8 points |
+| lenders.Carvana | 4 | -0.6 points | -1.6 points |
+| lenders.Drive | 9 | 0.1 points | -0.8 points |
+| lenders.Exeter | 10 | -0.4 points | -1.9 points |
+| lenders.Ford_Credit | 4 | 0.1 points | -0.2 points |
+| lenders.GM_Financial | 2 | 0.4 points | 0.0 points |
+| lenders.Honda | 4 | 0.3 points | 0.0 points |
+| lenders.Santander_Drive | 11 | -0.7 points | -1.1 points |
+| lenders.World_Omni | 1 | 2.4 points | 1.5 points |
+
 ### pricing.score
 
 - `.after_fee`: the same after the servicing fee, from `pricing.run`
@@ -3288,6 +3396,23 @@ Returns after losses.
 | no_score.26%_to_28% | 21.7% | 10.8% |
 | no_score.28%_and_up | 28.3% | 8.7% |
 | no_score.under_4% | 0.1% | 3.3% |
+
+### pricing.within
+
+- `.above`: return on its loans above 24%, from `pricing.run`
+- `.best`: return on its loans at 16% to 18%, from `pricing.run`
+- `.deals`: its deals with loans both there and above that rate, from `pricing.run`
+- `.gap`: return on loans above 24% less the return on the lender's own loans at 16% to 18%, from `pricing.run`
+- `.high`: upper end of the 95% interval, from `pricing.run`
+- `.low`: lower end of the 95% interval, from `pricing.run`
+
+| `pricing.within.` | `.above` | `.best` | `.deals` | `.gap` | `.high` | `.low` |
+|---|---|---|---|---|---|---|
+| AmeriCredit | 13.5% | 12.8% | 20 | 0.6 points | 2.4 points | -1.4 points |
+| Carvana | 12.7% | 10.4% | 12 | 2.3 points | 3.7 points | -0.4 points |
+| Drive | 10.9% | 11.4% | 17 | -0.6 points | 0.5 points | -1.6 points |
+| Exeter | 5.0% | 9.7% | 16 | -4.8 points | -3.1 points | -6.6 points |
+| Santander_Drive | 9.9% | 11.4% | 32 | -1.5 points | -0.6 points | -2.5 points |
 
 ### pricing.year
 
