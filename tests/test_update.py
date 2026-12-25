@@ -396,6 +396,14 @@ def test_a_list_that_is_not_up_yet_is_skipped_when_the_quarter_is_new(place):
     assert (got.read, got.trouble, got.waiting) == (1, [], []) and place.json("live")["checked"] == "2027-01-02"
 
 
+def test_a_list_still_missing_a_week_into_the_quarter_stops_the_run(place):
+    before, server = place.contents(), place.sec.server()
+    del server.files[NEW_LIST]
+    with pytest.raises(update.NoAnswer, match="no index at .*2027/QTR1.*laptop"):
+        place.run(dt.date(2027, 1, 9), server=server)
+    assert place.contents() == before
+
+
 def test_a_run_that_stops_half_way_starts_over(place):
     december(place)
     page = place.data / "deals" / f"{OPEN[0]}.json"

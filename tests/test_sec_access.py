@@ -66,9 +66,14 @@ class Reply:
         pass
 
 
+# What the SEC sent on December 25, 2026, with a 403, for the index of a quarter that had not begun.
+NO_INDEX = b'<?xml version="1.0" encoding="UTF-8"?>\n<Error><Code>AccessDenied</Code><Message>Access Denied</Message><RequestId>A1</RequestId><HostId>B2</HostId></Error>'
+
+
 class Server:
     """A pretend sec.gov with byte ranges, which fails the first `trouble` requests. A file is found by its whole
-    address under /Archives/, or by its name alone."""
+    address under /Archives/, or by its name alone. Like the real one, it says 404 for a filing it doesn't have and
+    403 for an index it doesn't have."""
 
     def __init__(self, files, trouble=()):
         self.files, self.trouble, self.asked = files, list(trouble), []
@@ -79,7 +84,7 @@ class Server:
             return Reply(self.trouble.pop(0))
         body = self.files.get(url.split("/Archives/")[-1], self.files.get(url.rsplit("/", 1)[1]))
         if body is None:
-            return Reply(404)
+            return Reply(403, NO_INDEX) if "/full-index/" in url else Reply(404)
         want = re.fullmatch(r"bytes=(\d*)-(\d+)", (headers or {}).get("Range", ""))
         if not want:
             return Reply(200, body)
@@ -121,6 +126,20 @@ def test_a_refusal_is_noted_and_everyone_waits(tmp_path, monkeypatch):
     before = clock.now
     assert client(server, limiter).get("edgar/a.txt").content == b"ok"
     assert clock.now - before >= 60 and " 429 " in (tmp_path / "logs" / "sec_refusals.log").read_text(encoding="utf-8")
+
+
+def test_an_index_that_is_not_there_is_not_a_refusal(tmp_path, monkeypatch):
+    """Both come with a 403. Only a refusal is waited out and asked again."""
+    clock, path = Clock(), "edgar/full-index/2027/QTR1/form.idx"
+    monkeypatch.setattr(config, "DATA", tmp_path)
+    monkeypatch.setattr("alf.sec.client.time.sleep", lambda s: None)
+    limiter = Limiter(tmp_path / "slots.db", per_second=8, clock=clock.time, sleep=clock.sleep)
+    server, before = Server({}), clock.now
+    with pytest.raises(NotFound):
+        client(server, limiter).get(path)
+    assert len(server.asked) == 1 and clock.now - before < 1
+    server = Server({path: b"ok"}, trouble=[403])
+    assert client(server, limiter).get(path).content == b"ok" and clock.now - before >= 60
 
 
 def test_a_502_is_tried_again_and_a_404_is_not(quiet):

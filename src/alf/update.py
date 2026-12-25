@@ -37,6 +37,7 @@ FORMS = ("ABS-EE", "ABS-EE/A", "10-D", "10-D/A")
 BACK = 10                                        # days before the newest filing seen to look at again, for late index rows
 GIVE_UP = 60                                     # days a filing that does not come down is tried for
 SILENT = 3                                       # this many filings and none of them came down: the SEC isn't answering
+NEW_QUARTER = 7                                  # days into a quarter in which the SEC may not have its index up yet
 READ, OLDER, LATER, OUT = "read", "an older month", "not read yet: ", "left out: "
 LAPTOP = "The same update runs from a laptop: python -m alf update --push"
 WORKERS = 3
@@ -92,16 +93,15 @@ def listed(client: Client, store: live.Store, today: dt.date, again: bool = Fals
     open_ = [r for r in store.filings if (r["became"].startswith(LATER) or again and r["became"].startswith(OUT)) and (today - day(r["filed"])).days <= GIVE_UP]
     seen = {r["sec_accession"] for r in store.filings} - {r["sec_accession"] for r in open_}
     since = min(max(day(r["filed"]) for r in store.filings) - dt.timedelta(days=BACK), *(day(r["filed"]) for r in open_), today)
-    tables, problem = [], None
+    tables = []
     for q in ix.quarters(today, (since.year, (since.month + 2) // 3)):
         try:
             tables.append(ix.read(client, *q))
-        except NotFound as err:                               # a quarter's index appears a day or two into it
-            problem = err
+        except NotFound as err:                               # skipped while the quarter is new. The one before it is always asked for as well
+            if (today - dt.date(q[0], 3 * q[1] - 2, 1)).days >= NEW_QUARTER:
+                raise NoAnswer(f"no index at {err}. {LAPTOP}") from err
         except RuntimeError as err:
             raise NoAnswer(f"the SEC did not give this computer its index ({err}). {LAPTOP}") from err
-    if not tables:
-        raise NoAnswer(f"no index at {problem}. {LAPTOP}")
     index = pa.concat_tables(tables)
     known = {int(r["sec_cik"]): r["deal"] for r in store.deals}
     rows = {r["accession"]: {**r, "deal": known[r["cik"]]} for r in index.to_pylist() if r["cik"] in known and r["form"] in FORMS and r["filed"] >= first and r["accession"] not in seen}

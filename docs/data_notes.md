@@ -351,6 +351,11 @@ lost more than 1.5% of the pool in a month. A filing that says otherwise is left
 `filings.csv`. So is a loan file whose balance is more than half a percent of the pool away from the report's,
 one with scores for fewer than half of its loans, and anything the parser can't read.
 
+**The SEC's list.** Each run starts from the SEC's list of a quarter's filings. If what comes back doesn't have the list's
+heading, the run stops before it changes a file. A list with the heading and no car loans in it is fine, because a new
+quarter can start that way. A new quarter's list may also be missing for its first 7 days. Later than that, a missing list stops
+the run. For a list it doesn't have, the SEC answers 403, and for a filing it doesn't have, 404 (December 25, 2026).
+
 **Tried on real filings.** On December 24, 2026, before the corrections in section 12, one open deal from each of 23 lenders was put back to where
 it stood on November 10 and the job was run against the SEC. It read 80 filings in 37 seconds and left out
 one, a Hyundai filing with no loan file in it. Every reported number came out the same as in the full study,

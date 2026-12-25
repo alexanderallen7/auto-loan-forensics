@@ -136,8 +136,8 @@ class Client:
                 if byte_range is not None and r.status_code == 200 and len(r.content) > 50_000_000:
                     raise RuntimeError(f"the server ignored the byte range for {url}")
                 return r
-            if r.status_code == 404:
-                raise NotFound(url)
+            if r.status_code == 404 or (r.status_code == 403 and "/full-index/" in url and b"<Code>AccessDenied</Code>" in r.content):
+                raise NotFound(url)               # 404 for a filing that isn't there, and that 403 for a quarter's index
             problem = RuntimeError(f"{r.status_code} for {url}")
             if r.status_code in (403, 429):       # told to slow down: everyone pauses, longer each time
                 self.limiter.pause(60.0 * (attempt + 1))
