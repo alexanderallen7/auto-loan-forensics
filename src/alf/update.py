@@ -95,7 +95,7 @@ def listed(client: Client, store: live.Store, today: dt.date, again: bool = Fals
     tables, problem = [], None
     for q in ix.quarters(today, (since.year, (since.month + 2) // 3)):
         try:
-            tables.append(ix.parse(client.get(ix.index_path(*q)).content.decode("latin-1")))
+            tables.append(ix.read(client, *q))
         except NotFound as err:                               # a quarter's index appears a day or two into it
             problem = err
         except RuntimeError as err:

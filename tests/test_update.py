@@ -358,6 +358,44 @@ def test_nothing_is_written_when_the_sec_does_not_answer(place, server):
     assert place.contents() == before
 
 
+# ------------------------------------------------------------------------------- the SEC's list of filings
+NEW_YEAR, NEW_LIST = dt.date(2027, 1, 2), "edgar/full-index/2027/QTR1/form.idx"
+TOP = ("Description:           Master Index of EDGAR Dissemination Feed by Form Type\nLast Data Received:    January 1, 2027\n\n\n\n\n"
+       f"Form Type   Company Name{' ' * 50}CIK         Date Filed  File Name\n{'-' * 141}\n")
+
+
+def first_saturday(place, new_list: bytes | None):
+    """January 2: one filing in last year's list is still to be read, and `new_list` is what there is for the new year."""
+    place.sec.file(OPEN[0], "ABS-EE/A", dt.date(2026, 12, 30), loans(NOVEMBER, each=9_366.0))
+    server = place.sec.server()
+    del server.files[NEW_LIST]
+    if new_list is not None:
+        server.files[NEW_LIST] = new_list
+    got = place.run(NEW_YEAR, server=server)
+    assert sum(NEW_LIST in url for url, _ in server.asked) == 1
+    return got
+
+
+def test_a_web_page_in_place_of_the_list_stops_the_run(place):
+    """It comes with a 200, so the missing heading is all that gives it away."""
+    before = place.contents()
+    with pytest.raises(update.NoAnswer, match=r'2027/QTR1/form\.idx .*"Form Type / Company Name".*"SEC\.gov \| Maintenance Back soon\.".*laptop'):
+        first_saturday(place, b"<html><head><title>SEC.gov | Maintenance</title></head><body><p>Back soon.</p></body></html>")
+    assert place.contents() == before
+
+
+def test_a_real_list_with_no_car_loan_filings_passes(place):
+    """A new quarter's list can be up before any deal has filed in it."""
+    others = "".join(f"{form:<17}{name:<62}{cik:<12}2027-01-01  edgar/data/{cik}/{cik:010d}-27-000001.txt         \n" for form, name, cik in (("10-K", "SOME BAKERY INC", 21), ("8-K", "A SHIPPING CO", 22)))
+    got = first_saturday(place, (TOP + others).encode())
+    assert (got.read, got.trouble, got.waiting) == (1, [], []) and place.json("live")["checked"] == "2027-01-02"
+
+
+def test_a_list_that_is_not_up_yet_is_skipped_when_the_quarter_is_new(place):
+    got = first_saturday(place, None)
+    assert (got.read, got.trouble, got.waiting) == (1, [], []) and place.json("live")["checked"] == "2027-01-02"
+
+
 def test_a_run_that_stops_half_way_starts_over(place):
     december(place)
     page = place.data / "deals" / f"{OPEN[0]}.json"

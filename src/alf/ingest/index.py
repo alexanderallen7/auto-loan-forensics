@@ -20,6 +20,7 @@ ROW = re.compile(
     r"^(ABS-EE(?:/A)?|10-D(?:/A)?|424B\d|424H(?:/A)?) {2,}(\S.*?) {2,}(\d{1,10}) +(\d{4}-\d{2}-\d{2}) +"
     r"edgar/data/\d+/(\d{10}-\d{2}-\d{6})\.txt[ \r]*$", re.M)
 TAG = re.compile(r"\b(20[12]\d)\s*-\s*([a-z]{0,3}\d{0,2})\b")
+HEADING = re.compile(r"^Form Type +Company Name\b", re.M)
 
 
 @dataclass(frozen=True)
@@ -134,6 +135,17 @@ def index_path(year: int, quarter: int) -> str:
     return f"edgar/full-index/{year}/QTR{quarter}/form.idx"
 
 
+def read(client, year: int, quarter: int) -> pa.Table:
+    """One quarter's form.idx from the SEC, as the rows this project needs. The heading is what shows that it is the
+    index: a new quarter's can have none of these rows yet, and so does a web page sent in its place."""
+    path = index_path(year, quarter)
+    text = client.get(path).content.decode("latin-1")
+    if not HEADING.search(text[:2000]):                       # it begins at character 207 to 212 in every one since 2016
+        start = " ".join(re.sub(r"<[^>]+>", " ", text[:2000]).split())[:80]
+        raise RuntimeError(f'{path} came without its "Form Type / Company Name" heading, and starts "{start}"')
+    return parse(text)
+
+
 def zip_path(cik: int, accession: str) -> str:
     return f"edgar/data/{cik}/{accession.replace('-', '')}/{accession}.zip"
 
@@ -190,7 +202,7 @@ def load(client, today: dt.date | None = None, workers: int = 4) -> pa.Table:
         ended = dt.date(q[0] + (q[1] == 4), q[1] * 3 % 12 + 1, 1) + dt.timedelta(days=5)
         if path.exists() and dt.date.fromtimestamp(path.stat().st_mtime) >= ended:
             return pq.read_table(path)
-        table = parse(client.get(index_path(*q)).content.decode("latin-1"))
+        table = read(client, *q)
         if table.num_rows == 0:
             raise RuntimeError(f"no rows in the index for {q}")
         pq.write_table(table, path)
