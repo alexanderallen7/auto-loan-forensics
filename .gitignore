@@ -13,6 +13,9 @@ __pycache__/
 .databricks/
 *.host
 
+# working notes
+NEXT.md
+
 # raw filings and loan-level data never go in the repository
 /data/
 /private/
