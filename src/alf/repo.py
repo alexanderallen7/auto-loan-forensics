@@ -29,6 +29,12 @@ def _must(root: Path, *words: str) -> str:
     return got.stdout
 
 
+def version_of(root: Path, folder: str) -> str | None:
+    """The last commit that changed a folder. None where it has changes no commit holds, or without git."""
+    changed, last = _git(root, "status", "--porcelain", "--", folder), _git(root, "log", "-1", "--format=%h", "--", folder)
+    return None if changed.returncode or changed.stdout.strip() else last.stdout.strip() or None
+
+
 def ready(root: Path) -> None:
     """Refuse to start on top of unfinished work, then catch up with what was pushed."""
     changed = [line[3:] for line in _must(root, "status", "--porcelain").splitlines()]

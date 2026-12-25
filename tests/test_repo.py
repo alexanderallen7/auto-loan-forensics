@@ -97,6 +97,16 @@ def test_a_server_that_does_not_answer_is_not_called_a_conflict(two):
         repo.push(two.here, "Weekly update", wait=0)
 
 
+def test_the_version_of_some_code_is_the_last_commit_that_changed_it(two, tmp_path):
+    write(two.here, "src/a.py", "1\n"), git(two.here, "add", "."), git(two.here, "commit", "-qm", "Code")
+    code = git(two.here, "rev-parse", "--short", "HEAD")
+    write(two.here, "README.md", "later\n"), git(two.here, "commit", "-qam", "Words")
+    assert repo.version_of(two.here, "src") == code != git(two.here, "rev-parse", "--short", "HEAD")
+    write(two.here, "src/a.py", "2\n")
+    assert repo.version_of(two.here, "src") is None                      # changed since, so no commit holds it
+    assert repo.version_of(tmp_path / "nowhere", "src") is None
+
+
 def test_a_copy_that_was_never_pushed_says_what_to_do(tmp_path):
     subprocess.run(["git", "init", "-q", "-b", "main", str(tmp_path)], check=True)
     with pytest.raises(repo.NotNow, match="git push -u origin main"):
