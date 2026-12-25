@@ -63,11 +63,11 @@ def test_past_half_years_are_held_against_the_limits(tmp_path):
 
 
 def scored(board, model: int) -> pd.DataFrame:
-    """One model's scores as the study stores them, in another order than the board's."""
+    """One model's scores as the study stores them, in another order than the board's, with the ones on unsubsidized loans between them."""
     at = range(len(board.deals) - 1, -1, -1)
-    return pd.DataFrame([{"deal": board.deals.deal[i], "horizon": 24, "loans": board.loans[i], "bad": board.bad[i], "auc": board.auc[model, i], "log_loss": board.log_loss[model, i],
+    return pd.DataFrame([{"deal": board.deals.deal[i], "horizon": 24, "part": part, "loans": board.loans[i] // (1 if part == "all" else 2), "bad": board.bad[i], "auc": board.auc[model, i], "log_loss": board.log_loss[model, i],
                           "brier": board.brier[model, i], "expected": board.expected[model, i], "hist_bad": board.hist_bad[model, i], "hist_good": board.hist_good[model, i],
-                          "hist_sum": board.hist_sum[model, i]} for i in at])
+                          "hist_sum": board.hist_sum[model, i]} for i in at for part in ("all", "unsubsidized")])
 
 
 def test_a_model_added_to_the_board_is_scored_on_the_same_loans():

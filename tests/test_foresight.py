@@ -7,6 +7,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from alf import config
 from alf import foresight as FS
 from alf.results import Results
 
@@ -64,6 +65,21 @@ def test_recoveries_come_from_the_same_lender_first():
     assert FS.recovery_rate(book(sister, test), test, test.sold) == pytest.approx(0.5)
 
 
+def test_the_recovery_rate_is_read_only_from_reports_filed_before_the_day():
+    """And every deal it picks is one it can read: a report filed on the day itself counts for neither."""
+    day = dt.date(2020, 1, 1)
+    old = [deal(f"a{i}", dt.date(2017, 1 + i, 1), 60) for i in range(3)]
+    for d in old:
+        d.back = np.where(d.filed < np.datetime64(day), d.gross * 0.4, d.gross * 0.9)                   # later reports say something else
+    just = deal("just", dt.date(2018, 6, 1), 60)
+    just.filed, just.back = just.filed + (np.datetime64(day) - just.filed[config.MIN_RATIO_MONTHS - 1]), just.gross * 0.9      # its year of results comes out on the day
+    test = deal("test", dt.date(2020, 1, 15), 40)
+    assert FS.recovery_rate(book(*old, test), test, day) == pytest.approx(0.4)
+    fourth = deal("fourth", dt.date(2016, 1, 1), 60)
+    fourth.back = fourth.gross * 0.8
+    assert FS.recovery_rate(book(*old, just, fourth, test), test, day) == pytest.approx((0.4 * (35 + 34 + 33) + 0.8 * 47) / (35 + 34 + 33 + 47))
+
+
 def test_carmax_timing_starts_at_the_closing():
     row = {"published": True, "curve": [0.001 * k for k in range(1, 49)], "lender": "ford"}
     cutoff, sold = dt.date(2021, 12, 31), dt.date(2022, 1, 30)
@@ -87,6 +103,19 @@ def test_losses_against_the_published_number_with_and_without_buybacks(tmp_path)
     out = FS.against_published(Results(tmp_path / "r.json"), book(*deals), table)["end"]
     assert out["deals"] == 6 and out["above"] == 0 and out["median"] == pytest.approx(0.9)
     assert out["buybacks"] == {"deals": 2, "median": pytest.approx(0.9), "above": 2}           # 17.28% + 2% against 19.2%
+
+
+def test_every_deal_is_set_against_its_number_at_its_latest_report_by_year_of_sale(tmp_path):
+    """Finished or still running. A deal under a year old is left out, and so is one without a number."""
+    old = [deal(f"o{i}", dt.date(2018, 1 + i, 1), 48, per_month=0.002, ended=True) for i in range(3)]
+    new = [deal("n0", dt.date(2025, 1, 1), 20, per_month=0.006), deal("n1", dt.date(2025, 2, 1), 19, per_month=0.003), deal("n2", dt.date(2025, 3, 1), 18, per_month=0.005),
+           deal("young", dt.date(2025, 12, 1), 11, per_month=0.05), deal("silent", dt.date(2025, 1, 1), 20, per_month=0.05, curve=None)]
+    res = Results(tmp_path / "r.json")
+    out = FS.at_the_latest_report(res, book(*old, *new))
+    assert out["years"]["2018"] == {"deals": 3, "above": 0, "median": pytest.approx(0.5)}
+    assert out["years"]["2025"] == {"deals": 3, "above": 2, "median": pytest.approx(1.25)}
+    assert (out["deals"], out["above"]) == (6, 2)
+    assert res.text("foresight.now.years.2025.above") == "2" and res.text("foresight.now.years.2025.median_words") == "125%" and res.value("foresight.now.least_months") == 12
 
 
 def rows(misses: dict[str, float], n: int = 40) -> pd.DataFrame:

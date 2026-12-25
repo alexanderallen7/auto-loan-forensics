@@ -149,7 +149,7 @@ def as_loans(x, periods, off, paid) -> F.Loans:
     """Loans that ended in the last month of their last period."""
     n = len(x)
     return F.Loans(deal=np.zeros(n, np.int16), loan=np.arange(n, dtype=np.int32), x=x, event=np.where(off, 1, np.where(paid, 2, 0)).astype(np.int8), age=(3 * periods).astype(np.int16),
-                   opening=np.ones(n, np.float32), lost=np.zeros(n, np.float32), id=np.arange(n, dtype=np.uint64))
+                   opening=np.ones(n, np.float32), id=np.arange(n, dtype=np.uint64))
 
 
 @pytest.fixture(scope="module")

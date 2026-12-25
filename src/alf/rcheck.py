@@ -227,7 +227,7 @@ def whole_scorecard(deals: pd.DataFrame, say=print) -> None:
         say("rcheck: " + run_r("scorecard.R", folder, day).strip())
         python = pd.DataFrame(json.loads((T.OUT / f"model_{day}.json").read_text(encoding="utf-8"))["scorecard"])[["input", "bin", "effect_off", "effect_paid"]]
         weight = weights_beside(pd.read_csv(folder / f"effects_{day}.csv"), python)
-        told = pq.read_table(T.OUT / f"scores_{day}.parquet", filters=[("model", "=", "scorecard")]).to_pandas()
+        told = pq.read_table(T.OUT / f"scores_{day}.parquet", filters=[("model", "=", "scorecard"), ("part", "=", "all")]).to_pandas()
         scored = scores_beside(pd.read_csv(folder / f"scores_{day}.csv"), told)
         apart = {}
         for deal in scored.deal.unique():

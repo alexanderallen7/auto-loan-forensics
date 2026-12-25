@@ -21,7 +21,9 @@ from .scorecard import FULL, Scorecard
 OUT = config.LAKE / "models"
 LONG, SHORT = 24, 12                              # three-month periods: six years for the pool's losses, three for each loan
 POOL_LOANS = 20_000                               # loans per deal behind the six-year curve of the pool's losses
+CHECKED_LOANS = 2_000                             # training loans per deal the models are scored on after learning from them
 ALL_INPUTS = [f for f in FEATURES]
+PICKED = (dt.date(2019, 7, 1), dt.date(2020, 1, 1))      # boosting settings: fit on what was public on the first day, scored on what came out by the second
 MODELS = {"score": "Credit score alone", "rate": "The lender's rate alone", "scorecard": "Scorecard", "boosted": "Gradient boosting",
           "scorecard_no_rate": "Scorecard without the rate", "boosted_no_rate": "Gradient boosting without the rate"}
 
@@ -42,6 +44,7 @@ class Pool:
     deals: pd.DataFrame
     public: list[tuple[np.ndarray, np.ndarray]]    # per deal: filing days and the age each brought it to
     loans: F.Loans
+    written: tuple[np.ndarray, np.ndarray, np.ndarray]      # charge-offs of those loans, and the ones taken back: row, age, dollars
 
     def known(self, day: dt.date) -> np.ndarray:
         return np.array([F.age_known(filed, ages, day) if sold < day else 0 for (filed, ages), sold in zip(self.public, self.deals.sold)])
@@ -50,7 +53,12 @@ class Pool:
 def prepare(deals: pd.DataFrame, sample: int = config.LOANS_PER_DEAL) -> Pool:
     deals = deals.sort_values(["sold", "deal"]).reset_index(drop=True)
     parts = [F.load(r.deal, i, r.first_months, r.cutoff, sample) for i, r in enumerate(deals.itertuples())]
-    return Pool(deals, [F.ages_public(r.deal, r.first_months) for r in deals.itertuples()], F.join(parts))
+    written, before = [], 0
+    for r, part in zip(deals.itertuples(), parts):
+        row, age, dollars = F.written_off(r.deal, part.loan, r.first_months)
+        written.append((row + before, age, dollars))
+        before += len(part)
+    return Pool(deals, [F.ages_public(r.deal, r.first_months) for r in deals.itertuples()], F.join(parts), tuple(np.concatenate(x) for x in zip(*written)))
 
 
 def history(pool: Pool, day: dt.date) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
@@ -58,23 +66,36 @@ def history(pool: Pool, day: dt.date) -> tuple[np.ndarray, np.ndarray, np.ndarra
     return hazard.exposure(pool.loans.event, pool.loans.age, pool.known(day)[pool.loans.deal])
 
 
+def newest_file(pool: Pool, periods: np.ndarray, day: dt.date) -> np.datetime64:
+    """The day the newest loan file behind these periods was filed. A refit may only read files from before its own day."""
+    reached = np.zeros(len(pool.deals), int)
+    np.maximum.at(reached, pool.loans.deal, periods.astype(int) * config.PERIOD_MONTHS)
+    newest = max(filed[np.searchsorted(ages, age)] for (filed, ages), age in zip(pool.public, reached) if age)
+    if newest >= np.datetime64(day):
+        raise ValueError(f"the refit of {day} would learn from a file of {newest}")
+    return newest
+
+
 def settings(pool: Pool, threads: int = 0) -> dict:
     """The gradient boosting settings, chosen once on results public in 2019 (section 8)."""
-    first, second = dt.date(2019, 7, 1), dt.date(2020, 1, 1)
-    before = history(pool, first)
-    after = hazard.exposure(pool.loans.event, pool.loans.age, pool.known(second)[pool.loans.deal])
+    first, second = PICKED
+    before, after = history(pool, first), history(pool, second)
+    newest_file(pool, before[0], first), newest_file(pool, after[0], min(second, refits()[0]))
     best, trees, tried = choose(pool.loans.x, before, after[0], after[1], ALL_INPUTS, threads)
     return {"settings": best, "trees": trees, "tried": tried}
 
 
-def balance_factor(pool: Pool, periods: np.ndarray, off: np.ndarray) -> dict[int, float]:
-    """Balance at charge-off over the scheduled balance, for each lender with enough of them, and overall."""
+def balance_factor(pool: Pool, periods: np.ndarray, off: np.ndarray, day: dt.date) -> dict[int, float]:
+    """What was written off by a day over the scheduled balance, for each lender with enough charge-offs, and overall."""
     at = np.flatnonzero(off)
     some = pool.loans.take(at)
-    planned = hazard.scheduled(some.opening, some.x[:, AT["rate"]], some.x[:, AT["months_left"]], int(periods.max()))
+    planned = hazard.scheduled(some.owed, some.x[:, AT["rate"]], some.x[:, AT["months_left"]], int(periods.max()))
     planned = planned[np.arange(len(at)), periods[at] - 1]
     lender = some.x[:, AT["lender"]].astype(int)
-    top, bottom = np.bincount(lender, some.lost, len(F.LENDERS)), np.bincount(lender, planned, len(F.LENDERS))
+    row, age, dollars = pool.written
+    filed = off[row] & (age <= pool.known(day)[pool.loans.deal[row]])          # a car sold or a loan taken back later is not known yet
+    top = np.bincount(pool.loans.x[row[filed], AT["lender"]].astype(int), dollars[filed], len(F.LENDERS))
+    bottom = np.bincount(lender, planned, len(F.LENDERS))
     count = np.bincount(lender, minlength=len(F.LENDERS))
     overall = float(top.sum() / bottom.sum())
     return {-1: overall, **{i: float(top[i] / bottom[i]) for i in range(len(F.LENDERS)) if count[i] >= 500 and bottom[i] > 0}}
@@ -82,7 +103,7 @@ def balance_factor(pool: Pool, periods: np.ndarray, off: np.ndarray) -> dict[int
 
 def fit_all(pool: Pool, day: dt.date, chosen: dict, threads: int = 0) -> tuple[dict, dict]:
     periods, off, paid = history(pool, day)
-    use = periods > 0
+    newest, use = newest_file(pool, periods, day), periods > 0
     x, p, c, d = pool.loans.x[use], periods[use], off[use], paid[use]
     less = [n for n in FULL if n != "rate"]
     boosted = lambda names: Boosted(names, chosen["settings"], chosen["trees"], threads).fit(x, p, c, d)
@@ -90,19 +111,40 @@ def fit_all(pool: Pool, day: dt.date, chosen: dict, threads: int = 0) -> tuple[d
               "scorecard": Scorecard(FULL).fit(x, p, c, d), "scorecard_no_rate": Scorecard(less).fit(x, p, c, d),
               "boosted": boosted(ALL_INPUTS), "boosted_no_rate": boosted([n for n in ALL_INPUTS if n != "rate"])}
     facts = {"day": day, "loans": int(use.sum()), "deals": int(len(np.unique(pool.loans.deal[use]))), "loan_periods": int(p.sum()), "charge_offs": int(c.sum()),
-             "payoffs": int(d.sum()), "periods": int(p.max()), "last_filing": max((f[f < np.datetime64(day)].max() for f, _ in pool.public if (f < np.datetime64(day)).any())),
-             "balance_factor": balance_factor(pool, periods, off)}
+             "payoffs": int(d.sum()), "periods": int(p.max()), "last_filing": newest,
+             "balance_factor": balance_factor(pool, periods, off, day)}
     return models, facts
 
 
+def learned(models: dict, pool: Pool, day: dt.date) -> dict:
+    """How well each model ranks loans it has just learned from, inside every deal with 24 months out by the day. Set beside the
+    test scores, it shows how much a model holds on to that is true only of the loans it saw."""
+    horizon, start = min(config.HORIZONS), np.searchsorted(pool.loans.deal, np.arange(len(pool.deals) + 1))
+    rng, total, got = np.random.default_rng(config.SEED + 23), 0, {m: [] for m in models}
+    old = np.flatnonzero(pool.known(day) >= horizon)
+    for d in old:
+        lo, hi = start[d], start[d + 1]
+        some = pool.loans.take(lo + np.sort(rng.choice(hi - lo, min(CHECKED_LOANS, hi - lo), replace=False)))
+        bad, known = F.label(some.event, some.age, horizon)
+        some, bad = some.take(known), bad[known]
+        total += len(some)
+        if min(bad.sum(), (~bad).sum()) < score.MIN_EVENTS:
+            continue
+        for name, m in models.items():
+            off, paid = m.chances(some.x, horizon // config.PERIOD_MONTHS)
+            got[name].append(score.auc(bad, hazard.follow(off, paid, np.ones_like(off))[0][:, -1]))
+    return {"deals": len(old), "loans": total, "auc": {m: float(np.mean(v)) if v else None for m, v in got.items()}}
+
+
 def test_deal(models: dict, deal, seen: np.ndarray | None, factor: dict[int, float]) -> tuple[list[dict], list[dict], pa.Table]:
-    """Score every model on one deal the models have never seen."""
+    """Score every model on one deal the models have never seen: on all its loans, and on the ones whose rate the lender didn't
+    subsidize to sell a car."""
     loans = F.load(deal.deal, 0, deal.first_months, deal.cutoff)
     fresh = np.ones(len(loans), bool) if seen is None else ~np.isin(loans.loan, seen)
     rng = np.random.default_rng(config.SEED)
-    some = np.sort(rng.choice(len(loans), min(POOL_LOANS, len(loans)), replace=False))
-    planned = hazard.scheduled(loans.opening, loans.x[:, AT["rate"]], loans.x[:, AT["months_left"]], LONG)
-    lender = int(loans.x[0, AT["lender"]])
+    drawn = np.sort(rng.choice(len(loans), min(POOL_LOANS, len(loans)), replace=False))
+    planned = hazard.scheduled(loans.owed, loans.x[:, AT["rate"]], loans.x[:, AT["months_left"]], LONG)
+    lender, plain = int(loans.x[0, AT["lender"]]), loans.x[:, AT["subsidized"]] == 0
     scores, curves, risk = [], [], {}
     for name, m in models.items():
         off, paid = m.chances(loans.x, SHORT)
@@ -111,14 +153,15 @@ def test_deal(models: dict, deal, seen: np.ndarray | None, factor: dict[int, flo
             if deal.age < horizon:
                 continue
             bad, known = F.label(loans.event, loans.age, horizon)
-            use = known & fresh
-            scores.append({"deal": deal.deal, "model": name, "horizon": horizon, **score.measure(bad[use], by_end[use, horizon // config.PERIOD_MONTHS - 1])})
+            for part, some in (("all", fresh), ("unsubsidized", fresh & plain)):
+                use = some & known                                              # a loan bought back before then has no answer
+                scores.append({"deal": deal.deal, "model": name, "horizon": horizon, "part": part, "left_out": int((some & ~known).sum()), **score.measure(bad[use], by_end[use, horizon // config.PERIOD_MONTHS - 1])})
         if name in ("boosted", "scorecard", "boosted_no_rate"):
             risk[name] = by_end[:, -1]
         if name in ("boosted", "scorecard"):                                    # the whole pool, for six years
-            off, paid = m.chances(loans.x[some], LONG)
-            _, lost = hazard.follow(off, paid, planned[some])
-            curve = np.cumsum(lost.sum(0)) / loans.opening[some].sum() * factor.get(lender, factor[-1])
+            off, paid = m.chances(loans.x[drawn], LONG)
+            _, lost = hazard.follow(off, paid, planned[drawn])
+            curve = np.cumsum(lost.sum(0)) / loans.owed[drawn].sum() * factor.get(lender, factor[-1])
             curves.append({"deal": deal.deal, "model": name, "gross": curve.astype(float).tolist()})
     kept = pa.table({"loan": loans.loan, "fresh": fresh, **{f"risk_{k}": v for k, v in risk.items()}})
     return scores, curves, kept
@@ -135,6 +178,11 @@ def repeated(deals: pd.DataFrame) -> dict[str, np.ndarray]:
         mine = flag[at:at + len(p)]
         out[r.deal], at = p.loan[mine], at + len(p)
     return out
+
+
+def tested(deals: pd.DataFrame, day: dt.date) -> pd.Series:
+    """Which deals a refit is tested on: sold in the half-year after it, with their loan file out by the sale and 24 months behind them."""
+    return (deals.sold >= day) & (deals.sold < half_year_after(day)) & deals.public_at_sale & (deals.age >= min(config.HORIZONS))
 
 
 def run(deals: pd.DataFrame, say=print, threads: int = 0, days: list[dt.date] | None = None, sample: int = config.LOANS_PER_DEAL) -> None:
@@ -155,13 +203,12 @@ def run(deals: pd.DataFrame, say=print, threads: int = 0, days: list[dt.date] | 
         twice |= repeated(deals[deals.lender.isin(lender_family)])
     for day in days or refits():
         done = OUT / f"scores_{day}.parquet"
-        end = half_year_after(day)
-        tests = deals[(deals.sold >= day) & (deals.sold < end) & deals.public_at_sale & (deals.age >= min(config.HORIZONS))]
+        tests = deals[tested(deals, day)]
         if done.exists() or tests.empty:
             continue
         began = time.time()
-        models, facts = fit_all(pool, day, chosen, threads)
-        assert facts["last_filing"] < np.datetime64(day) <= np.datetime64(tests.sold.min()), "a model saw a filing from after its date"
+        models, facts = fit_all(pool, day, chosen, threads)                                    # stops if it would read a file from the day itself or later
+        facts["learned"] = learned(models, pool, day)
         fitted = time.time() - began
         scores, curves = [], []
         (OUT / "risk").mkdir(exist_ok=True)

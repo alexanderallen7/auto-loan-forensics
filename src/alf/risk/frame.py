@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import datetime as dt
 from dataclasses import dataclass
+from pathlib import Path
 
 import duckdb
 import numpy as np
@@ -29,14 +30,16 @@ FEATURES = ("score", "rate", "amount", "term", "since_made", "left_share", "pti"
 AT = {name: i for i, name in enumerate(FEATURES)}
 NONE, CHARGED_OFF, PAID_OFF = 0, 1, 2
 
+SAME_LOAN = "hash(made_month, amount, term, rate, score, vehicle_value, model_year)"        # facts that stay the same when a loan moves to another deal
 QUERY = """
 select loan, rate / 1e6 rate, case when {score_ok} then score end score, amount / 100.0 amount, term, {cutoff_month} - made_month since_made,
-       coalesce(nullif(launch_balance, 0), opening_balance) * 1.0 / nullif(amount, 0) left_share, case when pti between 1 and 1000000 then pti / 1e6 end pti,
+       coalesce(nullif(launch_balance, 0), {balance}) * 1.0 / nullif(amount, 0) left_share, case when pti between 1 and 1000000 then pti / 1e6 end pti,
        case when vehicle_value > 0 then amount * 1.0 / vehicle_value end ltv, case when vehicle_value > 0 then vehicle_value / 100.0 end vehicle_value,
        nullif({used}, -1) used, case when model_year between 1980 and 2040 then made_month // 12 - model_year end vehicle_age, co_borrower,
-       income_check, job_check, upper(state) state, coalesce(launch_days_late, days_late_0) days_late, coalesce(months_left_0, term - ({cutoff_month} - made_month)) months_left,
-       nullif({subsidized}, -1) subsidized, vehicle_type, opening_balance / 100.0 opening, ending, end_month, last_month, total_chargeoff / 100.0 lost,
-       hash(made_month, amount, term, rate, score, vehicle_value, model_year) id
+       income_check, job_check, upper(state) state, coalesce(launch_days_late, {late}) days_late,
+       coalesce(case when months_left_0 > 0 then months_left_0 end, term - ({cutoff_month} - made_month)) months_left,
+       nullif({subsidized}, -1) subsidized, vehicle_type, opening_balance / 100.0 opening, ending, end_month, last_month,
+       """ + SAME_LOAN + """ id
 from read_parquet('{path}') where opening_balance > 0 {listed} {some} order by loan"""
 
 
@@ -49,11 +52,15 @@ class Loans:
     event: np.ndarray                             # NONE, CHARGED_OFF or PAID_OFF
     age: np.ndarray                               # when it happened, or the last age the loan was seen open
     opening: np.ndarray                           # balance at cutoff, dollars
-    lost: np.ndarray                              # charged off, dollars
     id: np.ndarray                                # the same loan in two deals has the same number
 
     def __len__(self) -> int:
         return len(self.deal)
+
+    @property
+    def owed(self) -> np.ndarray:
+        """Balance in the file that was public at the sale, dollars. Every forecast goes by this one. `opening` is for what happened."""
+        return np.nan_to_num(self.x[:, AT["amount"]] * self.x[:, AT["left_share"]])
 
     def take(self, rows) -> "Loans":
         return Loans(**{k: v[rows] for k, v in self.__dict__.items()})
@@ -70,11 +77,16 @@ def outcome(ending: np.ndarray, end_month: np.ndarray, last_month: np.ndarray, m
     return event, np.where(until > 0, until - 1 + first_months, 0).astype(np.int16)
 
 
-def load(deal: str, at: int, first_months: int, cutoff: dt.date, sample: int | None = None, threads: int = 2) -> Loans:
+def load(deal: str, at: int, first_months: int, cutoff: dt.date, sample: int | None = None, threads: int = 2, folder: Path | None = None) -> Loans:
     """A deal's loans with a balance at cutoff, or the same number from every deal, drawn with a fixed seed."""
     some = "" if sample is None else f"qualify row_number() over (order by hash(loan * 7919 + {config.SEED})) <= {sample}"
     notes = R.notes_of(deal)
-    query = QUERY.format(path=str(R.LOANS / f"{deal}.parquet").replace("\\", "/"), score_ok=groups.SCORE_OK, used=groups.SQL["used"], subsidized=groups.SQL["subsidized"],
+    if notes["known_at_sale"] and not (notes.get("known_filed") and notes["known_filed"] <= notes["sale"]):
+        raise ValueError(f"{deal}: its loans are read from a file of {notes.get('known_filed')}, and it was sold on {notes['sale']}")
+    # A blank in the file public at the sale is not filled in from a later one: a loan too new to show a balance still
+    # owes what was borrowed, and a loan with no days late is not late. A deal with no such file is only used as history.
+    unknown = {"balance": "amount", "late": "0"} if notes["known_at_sale"] else {"balance": "opening_balance", "late": "days_late_0"}
+    query = QUERY.format(**unknown, path=str((folder or R.LOANS) / f"{deal}.parquet").replace("\\", "/"), score_ok=groups.SCORE_OK, used=groups.SQL["used"], subsidized=groups.SQL["subsidized"],
                          cutoff_month=cutoff.year * 12 + cutoff.month - 1, some=some,
                          listed="and in_launch_file" if notes["known_at_sale"] else "")          # a loan first seen after the sale was not known at it
     con = duckdb.connect(config={"threads": threads, "memory_limit": "1GB"})
@@ -89,7 +101,16 @@ def load(deal: str, at: int, first_months: int, cutoff: dt.date, sample: int | N
             x[:, AT[name]] = pd.to_numeric(t[name]).to_numpy(np.float32, na_value=np.nan)
     event, age = outcome(t.ending.to_numpy(), t.end_month.to_numpy(int), t.last_month.to_numpy(int), notes["months"], first_months)
     return Loans(deal=np.full(len(t), at, np.int16), loan=t.loan.to_numpy(np.int32), x=x, event=event, age=age,
-                 opening=t.opening.to_numpy(np.float32), lost=t.lost.to_numpy(np.float32), id=t.id.to_numpy(np.uint64))
+                 opening=t.opening.to_numpy(np.float32), id=t.id.to_numpy(np.uint64))
+
+
+def written_off(deal: str, loan: np.ndarray, first_months: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Every charge-off of some loans, and every one taken back: the loan's place in the list, the age it was filed for, dollars."""
+    t = pq.read_table(R.MONTHS / f"{deal}.parquet", columns=["loan", "month", "chargeoff"], filters=[("chargeoff", "!=", 0)])
+    number, month, cents = (t[c].to_numpy() for c in ("loan", "month", "chargeoff"))
+    row = np.minimum(np.searchsorted(loan, number), len(loan) - 1)
+    mine = loan[row] == number
+    return row[mine], month[mine].astype(int) - 1 + first_months, cents[mine] / 100
 
 
 def ages_public(deal: str, first_months: int) -> tuple[np.ndarray, np.ndarray]:

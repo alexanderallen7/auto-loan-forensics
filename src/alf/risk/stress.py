@@ -104,7 +104,7 @@ def refit_with_every_input(deals: pd.DataFrame, say=print) -> pd.DataFrame:
 
 def with_model(b: E.Board, name: str, rows: pd.DataFrame) -> E.Board:
     """The board with one more model on it, which must have been scored on the same loans."""
-    t = rows.set_index("deal").loc[list(b.deals.deal)]
+    t = rows[rows.part == "all"].set_index("deal").loc[list(b.deals.deal)]
     assert (t.loans.to_numpy() == b.loans).all() and (t.bad.to_numpy() == b.bad).all(), f"{name} was scored on other loans"
     kept = ("auc", "log_loss", "brier", "expected", "hist_bad", "hist_good", "hist_sum")
     line = {k: np.stack([np.asarray(v, getattr(b, k).dtype) for v in t[k]])[None] for k in kept}
@@ -163,7 +163,7 @@ def run(res: Results, deals: pd.DataFrame, rows: pd.DataFrame, say=print) -> dic
         for d in mine:
             loans = F.load(d, 0, int(info.first_months[d]), info.cutoff[d], sample=LOANS)
             periods = study.SHORT
-            planned = hazard.scheduled(loans.opening, loans.x[:, F.AT["rate"]], loans.x[:, F.AT["months_left"]], periods)
+            planned = hazard.scheduled(loans.owed, loans.x[:, F.AT["rate"]], loans.x[:, F.AT["months_left"]], periods)
             ratio[d], kept[d] = ratios(*model.chances(loans.x, periods), planned), FS.recovery_rate(book, book[d], day)
         say(f"stress: {day}: {len(mine)} deals")
     for target in ("24", "36"):

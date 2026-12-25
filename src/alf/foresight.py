@@ -23,6 +23,7 @@ LONGEST = 96                                      # months a curve is carried fo
 FROM_CLOSING = ("carmax", "carmax-select")        # their yearly timing starts at the closing date
 NAMES = {"a": "The lender's published number", "b": "That number, corrected", "c": "The lender's recent deals", "d": "The loan model"}
 TARGETS = ("24", "36", "end")
+SETTLED = 12                                      # months of reports before a deal's losses say much against a published number
 
 
 @dataclass
@@ -127,16 +128,19 @@ def record(book: dict[str, Deal], deal: Deal, age: int, timing: np.ndarray | Non
 
 
 def recovery_rate(book: dict[str, Deal], deal: Deal, day: dt.date) -> float:
-    """Recoveries over charge-offs in reports public before a day: the lender's last four deals with a year of
+    """Recoveries over charge-offs in reports filed before a day: the lender's last four deals with a year of
     them, or else every such deal in the same credit group, or else every deal."""
+    newest = lambda d: int((d.filed < np.datetime64(day)).sum()) - 1
+    a_year = lambda d: (i := newest(d)) >= 0 and d.age[i] >= config.MIN_RATIO_MONTHS
+
     def ratio(some: list[Deal]) -> float | None:
         top = bottom = 0.0
-        for d in some:
-            i = int((d.filed < np.datetime64(day)).sum()) - 1
-            if i >= 0 and d.age[i] >= config.MIN_RATIO_MONTHS and np.isfinite(d.gross[i]) and np.isfinite(d.back[i]):
+        for d in filter(a_year, some):
+            i = newest(d)
+            if np.isfinite(d.gross[i]) and np.isfinite(d.back[i]):
                 top, bottom = top + d.back[i], bottom + d.gross[i]
         return top / bottom if bottom > 0 else None
-    own = [d for d in earlier(book, deal.lender, day) if d.seen(day) >= config.MIN_RATIO_MONTHS][:config.RECENT_DEALS]
+    own = [d for d in earlier(book, deal.lender, day) if a_year(d)][:config.RECENT_DEALS]
     for some in (own, [d for d in book.values() if d.group == deal.group and d.sold < day], [d for d in book.values() if d.sold < day]):
         if (r := ratio(some)) is not None:
             return float(np.clip(r, 0, 0.95))
@@ -275,7 +279,7 @@ def run(res: Results, deals: pd.DataFrame, draws: int = config.FORECAST_DRAWS) -
     out["model_adds"] = len(beats) == 2 and all(beats)
     res.add("foresight.model_adds", out["model_adds"], "yes" if out["model_adds"] else "no", "foresight.run",
             "the rule fixed in advance: a lower average miss than (b) and (c), with both intervals clear of zero, at both month 24 and month 36")
-    out["against_published"] = against_published(res, book, deals)
+    out["against_published"], out["now"] = against_published(res, book, deals), at_the_latest_report(res, book)
     out["updates"] = updates(res, book, rows)
     return out, rows, book
 
@@ -322,6 +326,21 @@ def against_published(res: Results, book: dict[str, Deal], deals: pd.DataFrame) 
                 res.add(f"{key}.{what}.{slug(k)}.deals", len(part), fmt_int(len(part)), "foresight.against_published", "deals")
                 res.add(f"{key}.{what}.{slug(k)}.above", got[what][k]["above"], fmt_int(got[what][k]["above"]), "foresight.against_published", "deals above the published number")
         out[target] = got
+    return out
+
+
+def at_the_latest_report(res: Results, book: dict[str, Deal]) -> dict:
+    """Losses to date over the published number for the same age, finished deals and running ones alike, by year of sale."""
+    rows = [(str(d.sold.year), d.at(d.last) / number) for d in book.values() if d.curve is not None and d.last >= SETTLED and (number := d.curve[min(d.last, LONGEST)]) > 0]
+    t = pd.DataFrame(rows, columns=["year", "ratio"])
+    add = lambda key, value, text, note: res.add(f"foresight.now.{key}", value, text, "foresight.at_the_latest_report", note)
+    out = {"deals": len(t), "above": int((t.ratio > 1).sum()), "years": {}}
+    add("least_months", SETTLED, fmt_int(SETTLED), "months of reports a deal needs to be set against its number")
+    add("deals", out["deals"], fmt_int(out["deals"]), "deals with a published number and that many months"), add("above", out["above"], fmt_int(out["above"]), "how many had lost more than the number for their age at their latest report")
+    for year, part in t.groupby("year"):
+        got = out["years"][year] = {"deals": len(part), "above": int((part.ratio > 1).sum()), "median": float(part.ratio.median())}
+        add(f"years.{year}.deals", got["deals"], fmt_int(got["deals"]), f"deals sold in {year}"), add(f"years.{year}.above", got["above"], fmt_int(got["above"]), "how many had lost more than the number for their age")
+        add(f"years.{year}.median", got["median"], fmt_num(got["median"], 2), "losses to date over the number for the same age, middle deal"), add(f"years.{year}.median_words", got["median"], fmt_pct(got["median"], 0), "the same as a share")
     return out
 
 

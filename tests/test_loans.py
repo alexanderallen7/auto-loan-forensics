@@ -411,13 +411,30 @@ def test_what_was_known_at_the_sale_comes_from_the_file_public_by_then():
     assert state(got["F3"]) == (True, 1_010_000, 20, 1_000_000, 5) and state(got["F39"]) == (False, None, None, 1_000_000, 5)
 
 
-def test_a_first_month_filed_by_the_sale_tells_the_facts_but_not_how_late_a_loan_was():
+def test_a_first_month_filed_by_the_sale_tells_the_facts_and_how_late_each_loan_was():
     """AmeriCredit 2022-1's only file before the sale covers the first month of the deal."""
-    first = made_file([*filler(1), row("GONE", 1, 5000, 0, zeroBalanceCode="1", currentDelinquencyStatus="0")], dt.date(2024, 1, 15), "first")
-    loans, _, _, notes = assemble("made-up-2024-1", SALE, [first, monthly(2, filler(2)), monthly(3, filler(3))], ENDS)
-    gone = by_name(loans)["GONE"]
+    first = made_file([*filler(1), row("GONE", 1, 5000, 0, zeroBalanceCode="1"), row("LATE", 1, 5000, 5000, currentDelinquencyStatus="33")], dt.date(2024, 1, 15), "first")
+    later = [monthly(m, [*filler(m), row("LATE", m, 5000, 5000, currentDelinquencyStatus="61")]) for m in (2, 3)]
+    loans, _, _, notes = assemble("made-up-2024-1", SALE, [first, *later], ENDS)
+    gone, late = by_name(loans)["GONE"], by_name(loans)["LATE"]
     assert not notes["launch_used"] and notes["known_at_sale"] == 1
-    assert (gone["launch_balance"], gone["launch_days_late"], gone["ending"]) == (500_000, None, R.PAID_OFF)      # its opening balance, and not that it was gone a month later
+    assert (late["launch_balance"], late["launch_days_late"]) == (500_000, 33)
+    assert (gone["launch_balance"], gone["launch_days_late"], gone["ending"]) == (500_000, 0, R.PAID_OFF)      # its opening balance, and not that it was gone a month later
+
+
+def test_the_larger_of_two_pools_filed_by_the_sale_describes_the_loans():
+    """World Omni 2022-B filed a pool of 38,182 loans and one of 44,920 on the same day, before the sale, and sold the larger one."""
+    pool = lambda n, name, **over: made_file([row(f"F{i}", 1, 10_000, 9_900, **over) for i in range(n)], dt.date(2024, 1, 10), name)
+    loans, _, _, notes = assemble("made-up-2024-1", SALE, [pool(32, "small", obligorCreditScore="600"), pool(40, "large", obligorCreditScore="700"), monthly(2, filler(2))], ENDS)
+    assert notes["known_at_sale"] == 1 and {(r["in_launch_file"], r["score"], r["launch_balance"]) for r in loans.to_pylist()} == {(True, 700, 1_000_000)}
+
+
+def test_a_launch_file_that_misses_a_few_loans_still_describes_them():
+    """The first month's file, public by then as well, lists them all. It shows the loans a month after the cutoff."""
+    launch = made_file([row(f"F{i}", 0, 10_100, 10_000, currentDelinquencyStatus="5") for i in range(99)], dt.date(2024, 1, 10), "launch")
+    first = made_file([row(f"F{i}", 1, 10_000, 9_900, currentDelinquencyStatus="30") for i in range(100)], dt.date(2024, 1, 15), "first")
+    loans, _, _, notes = assemble("made-up-2024-1", SALE, [launch, first, monthly(2, filler(2, 100))], ENDS)
+    assert notes["known_at_sale"] == 0.99 and by_name(loans)["F0"]["launch_days_late"] == 5
 
 
 # One meaning for each money column -----------------------------------------------------------------
@@ -564,12 +581,12 @@ def test_carvana_counted_each_sale_twice_until_the_end_of_2021():
 
 
 def history(**columns):
-    """One loan's months, with every column that is not given at zero."""
-    t = len(next(iter(columns.values())))
-    values = {k: np.zeros((1, t), np.int32) for k in L.KEPT}
+    """One loan's months, or a row of them for each of several loans, with every column that is not given at zero."""
+    n, t = np.atleast_2d(next(iter(columns.values()))).shape
+    values = {k: np.zeros((n, t), np.int32) for k in L.KEPT}
     for k, x in columns.items():
-        values[k][0] = x
-    return L.History(np.array([1]), list(range(1, t + 1)), np.ones((1, t), bool), values)
+        values[k][:] = x
+    return L.History(np.arange(1, n + 1), list(range(1, t + 1)), np.ones((n, t), bool), values)
 
 
 def test_an_adjustment_the_balance_never_followed_is_dropped():
@@ -724,3 +741,32 @@ def test_a_filing_served_under_the_lenders_own_number_only_is_found_there():
     shelf = TwoFilers({"loans.xml": loan_xml(filler(1))}, ["loans.xml"], home=7)
     assert L.other_filers(shelf, filing) == [7]
     assert [(f.how, f.name, f.batch.rows) for f in L.fetch(shelf, filing, facts=True)] == [("xml", "loans.xml", 40)]
+
+
+def test_part_of_what_carmax_was_paid_sat_in_the_adjustment_column():
+    """Until September 2021 a payoff of $18,104 could show $15,611 of principal and an adjustment for the rest. Its reports count both."""
+    rows = lambda: history(end_balance=[[9000_00, 0], [9000_00, 8800_00], [9000_00, 9000_00]], principal=[[0, 7600_00], [0, 200_00], [0, 0]], adjustment=[[0, 1400_00], [0, 700_00], [0, 300_00]])
+    opening = np.array([9000_00, 9000_00, 9000_00])
+    h = rows()
+    notes = R.alike(h, opening, "carmax")
+    assert h.values["principal"][:, 1].tolist() == [9000_00, 200_00, 0] and not h.values["adjustment"].any()      # the balance never followed the other two
+    assert notes["principal_in_adjustments_cents"] == 1400_00
+    h = rows()
+    assert R.alike(h, opening, "santander-drive")["principal_in_adjustments_cents"] == 0 and h.values["adjustment"][0, 1] == 1400_00     # there it is a loss a court ordered
+
+
+def test_a_carmax_loan_paid_off_after_it_came_back_counts_all_of_it():
+    """The part in the adjustment column counts on a loan that had been written off too, as long as the balance followed it."""
+    h = history(end_balance=[[0, 1600_00]], principal=[[0, 200_00]], adjustment=[[0, 300_00]], chargeoff=[[2100_00, -2100_00]])
+    R.alike(h, np.array([2100_00]), "carmax")
+    assert h.values["principal"][0].tolist() == [0, 500_00] and not h.values["adjustment"].any()
+
+
+def test_principal_that_carvana_books_and_cancels_on_a_written_off_loan_was_never_paid():
+    """When it sells a loan it has already written off, the file shows the whole balance as principal and takes it away again."""
+    rows = lambda: history(end_balance=[[0, 0, 0], [0, 0, 0]], chargeoff=[[5000_00, 0, 0], [5000_00, 0, 0]], principal=[[0, 5000_00, 0], [0, 40_00, 0]], adjustment=[[0, -5000_00, 0], [0, 0, 0]])
+    h = rows()
+    notes = R.alike(h, np.array([5000_00, 5000_00]), "carvana", 2023 * 12)
+    assert h.values["principal"][:, 1].tolist() == [0, 40_00] and not h.values["adjustment"].any() and notes["principal_cancelled_cents"] == 5000_00
+    h = rows()
+    assert R.alike(h, np.array([5000_00, 5000_00]), "drive", 2023 * 12)["principal_cancelled_cents"] == 0 and h.values["principal"][0, 1] == 5000_00       # its reports count it

@@ -493,7 +493,10 @@ def line_up(deal: str, sale: dt.date, files: list[File], cutoff: dt.date | None 
     launch, monthly = sort_out(files, sale, cutoff, stated)
     other_numbers = same_numbers(launch, monthly[0])
     pool, whole = choose_pool(launch, monthly[0], monthly[1] if len(monthly) > 1 else None)
-    known = known_at_sale(pool, [f for f in launch if f.filed <= sale]) or known_at_sale(pool, [f for f in monthly[:1] if f.filed <= sale])
+    known = known_at_sale(pool, [f for f in launch if f.filed <= sale])
+    lists = lambda f: np.isin(pool, f.batch.columns["key"]).mean() if f else 0.0
+    if (first := known_at_sale(pool, [f for f in monthly[:1] if f.filed <= sale])) and lists(first) > lists(known) + GROWN:
+        known = first                                          # the only one, or the larger of two pools filed before the sale
     for f in launch:
         f.role = "launch, used" if f is whole or f is known else "launch, not used"
     for f in monthly:
@@ -527,8 +530,9 @@ def line_up(deal: str, sale: dt.date, files: list[File], cutoff: dt.date | None 
     facts = {**_facts(source, order), "opening_balance": opening.astype(np.int64), "days_late_0": np.where(late0 == M, 0, late0).astype(np.int64),
              "months_left_0": number(left0), "payment_0": number(due0),
              "servicing_fee": np.where((fee > 0).any(1), fee[rows, (fee > 0).argmax(1)], 0).astype(np.int64),
-             # What was public about each loan at the sale: listed or not, its balance and how late it was.
-             "in_launch_file": listed, "launch_balance": number(np.where(ends > 0, ends, begins)), "launch_days_late": number(_state(None if months_known else known, pool, "days_late")),
+             # What was public about each loan at the sale: listed or not, its balance at the cutoff and how late it was. Where
+             # the file filed by then is the first month's, that is how late it was a month after the cutoff.
+             "in_launch_file": listed, "launch_balance": number(np.where(ends > 0, ends, begins)), "launch_days_late": number(_state(known, pool, "days_late")),
              "last_seen": np.where(seen, last + 1, 0).astype(np.int64), "last_due": h.values["next_payment"][rows, last].astype(np.int64)}
     # The balance a month opens with should be the balance the last one closed with.
     if t > 1:

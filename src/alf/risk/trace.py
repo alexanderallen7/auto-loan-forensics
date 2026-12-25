@@ -8,14 +8,18 @@ turn up in every kind of pool. This step looks for each of them on the test deal
 from __future__ import annotations
 
 import json
+import tempfile
+from pathlib import Path
 
 import lightgbm as lgb
 import numpy as np
 import pandas as pd
+import pyarrow as pa
 import pyarrow.parquet as pq
 
 from .. import config
 from ..ingest import loans as L
+from ..ingest import rules as R
 from ..results import Results, fmt_int, fmt_num
 from . import frame as F, hazard, score as S, study
 from .boosted import Boosted
@@ -24,6 +28,10 @@ from .frame import AT
 HORIZON = 24
 LOANS = 20_000                                    # at most this many from each test deal
 MOVING = ("days_late", "left_share", "months_left", "since_made")          # what changes as a loan is paid
+# What is stored about a loan from the file that was public at the sale. Every other column has something from later files in it.
+FROM_THE_SALE = {"loan", "originator", "made_month", "amount", "term", "maturity_month", "rate", "interest_type", "rate_type", "first_payment_month", "underwritten", "payment_type",
+                 "subvented", "make", "model", "new_used", "model_year", "vehicle_type", "vehicle_value", "value_source", "score_type", "score", "income_check", "job_check", "co_borrower",
+                 "pti", "state", "asset", "months_left_0", "payment_0", "in_launch_file", "launch_balance", "launch_days_late"}
 WHEN = (("1 to 6", 0, 6), ("7 to 12", 6, 12), ("13 to 24", 12, 24))        # months after the cutoff
 
 
@@ -66,13 +74,29 @@ def filed_by_the_sale(deal) -> bool:
     return any(f["filed"] <= deal.sold and (f["role"] == "launch, used" or (f["role"] == "month" and f["period"] == first)) for f in files)
 
 
+def nothing_later(deal) -> bool:
+    """Whether a deal's inputs stay the same when every number from after the sale is replaced by a random one."""
+    t = pq.read_table(R.LOANS / f"{deal.deal}.parquet")
+    rng = np.random.default_rng(config.SEED)
+    for i, name in enumerate(t.column_names):
+        if name not in FROM_THE_SALE:
+            made_up = rng.integers(1, 100, t.num_rows)
+            if name == "opening_balance":                  # a loan that was gone by the cutoff is not in the deal
+                made_up = np.where(t[name].to_numpy() > 0, made_up, 0)
+            t = t.set_column(i, name, pa.array(made_up).cast(t[name].type))
+    with tempfile.TemporaryDirectory() as folder:
+        pq.write_table(t, Path(folder) / f"{deal.deal}.parquet")
+        real, other = (F.load(deal.deal, 0, deal.first_months, deal.cutoff, LOANS, folder=f) for f in (None, Path(folder)))
+    return np.array_equal(real.loan, other.loan) and np.array_equal(real.x, other.x, equal_nan=True) and np.array_equal(real.owed, other.owed)
+
+
 def one(deal, model: Boosted, rng: np.random.Generator) -> dict:
     loans = F.load(deal.deal, 0, deal.first_months, deal.cutoff, LOANS)
     kept = pq.read_table(study.OUT / "risk" / f"{deal.deal}.parquet", columns=["loan", "fresh"])
     fresh = np.isin(loans.loan, kept["loan"].to_numpy()[kept["fresh"].to_numpy()])
     bad, known = F.label(loans.event, loans.age, HORIZON)
     loans, bad = loans.take(known & fresh), bad[known & fresh]
-    row = {"deal": deal.deal, "group": deal.credit_group, "loans": len(loans), "bad": int(bad.sum()), "filed_by_the_sale": filed_by_the_sale(deal)}
+    row = {"deal": deal.deal, "group": deal.credit_group, "loans": len(loans), "bad": int(bad.sum()), "filed_by_the_sale": filed_by_the_sale(deal), "nothing_later": nothing_later(deal)}
     if not enough(bad):
         return row
     risk = risk_by(model, loans)
@@ -111,9 +135,10 @@ def run(res: Results, deals: pd.DataFrame, say=print) -> dict:
     t = pd.DataFrame(rows)
     res.drop_prefix("trace.")
     add = lambda key, value, text, note: res.add(f"trace.{key}", value, text, "risk.trace.run", note)
-    out = {"deals": len(t), "loans": int(t.loans.sum()), "filed_by_the_sale": int(t.filed_by_the_sale.sum()), "above": int((t["all"] > config.TOO_GOOD_AUC).sum()), "rows": {}}
+    out = {"deals": len(t), "loans": int(t.loans.sum()), "filed_by_the_sale": int(t.filed_by_the_sale.sum()), "nothing_later": int(t.nothing_later.sum()), "above": int((t["all"] > config.TOO_GOOD_AUC).sum()), "rows": {}}
     add("deals", out["deals"], fmt_int(out["deals"]), "test deals traced"), add("loans", out["loans"], fmt_int(out["loans"]), f"loans, up to {fmt_int(LOANS)} from each deal")
     add("filed_by_the_sale", out["filed_by_the_sale"], fmt_int(out["filed_by_the_sale"]), "deals whose inputs come from a file that was public on or before the day of the sale")
+    add("nothing_later", out["nothing_later"], fmt_int(out["nothing_later"]), "deals whose inputs stay the same when every number filed after the sale is replaced by a random one")
     for who, some in (("everyone", t), *((g, t[t.group == g]) for g in ("subprime", "near-prime", "prime"))):
         line = {}
         for column, note in SHOWN.items():
