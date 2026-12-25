@@ -610,7 +610,7 @@ PLAN_ROW = 14                                      # the heading row on Plan vs 
 
 
 def plan_sheet(w: Writer, ws) -> None:
-    w.widths(ws, A=2, B_C=10, D=11, E_G=14, H=10, I=13, J_L=15, M=10, N=13, O=3)
+    w.widths(ws, A=2, B_C=10, D=11, E_G=14, H=10, I=17, J_L=15, M=10, N=17, O=3)
     w.title(ws, "Plan vs actual", "=Deal_picked")
     w.words(ws, "B5", "The plan is the loss assumption the lender published when it sold the deal, an accounting input and not a promise. Actual is the net loss in the deal's monthly reports.")
     ws.write("B6", "Flag a gap of more than", w.look())
@@ -697,8 +697,8 @@ def scenario_sheet(w: Writer, ws, e: Engine) -> None:
     w.title(ws, "Scenarios", "=Deal_picked")
     w.words(ws, "B5", "Change the yellow cells. The base case is what the deal's filings show, so its settings stay as they are.")
     w.heading(ws, "B7:E7", ["Settings", *(s.name for s in M.SCENARIOS)])
-    rows = [("Each month's loss rate, times the base case", [s.losses for s in M.SCENARIOS], TIMES, 50, "Multiplies the share charged off each month. The deal's total comes to more or less than that, because the balance changes too."),
-            ("Recoveries that do not come in", [s.haircut for s in M.SCENARIOS], "0%", 1, "For example because used cars sell for less. Ford, BMW, Capital One, Fifth Third and Hyundai take all or part of the car's sale off before they charge a loan off, and this doesn't touch that part."),
+    rows = [("Each month's loss rate, times the base case", [s.losses for s in M.SCENARIOS], TIMES, 50, "The deal's total comes to more or less than this, because the balance changes too."),
+            ("Recoveries that do not come in", [s.haircut for s in M.SCENARIOS], "0%", 1, "For example because used cars sell for less."),
             ("Early payoffs, times the base case", [s.payoffs for s in M.SCENARIOS], TIMES, 10, "Fewer early payoffs leave more loans open, to pay interest and to default.")]
     for i, (label, values, shape, most, why) in enumerate(rows):
         ws.write(7 + i, 1, label, w.look())
@@ -724,6 +724,7 @@ def scenario_sheet(w: Writer, ws, e: Engine) -> None:
             w.put(ws, 12 + i, 2 + k, formula(k), look)
     ws.conditional_format("C23:E23", {"type": "cell", "criteria": ">", "value": 0.5, "format": w.book.add_format({"font_color": RED})})
     w.put(ws, "B27", '=IF(Bonds_total>0,"What is left for the lender counts the last loans it bought, at their balance. The payment order is simplified, and the Bonds sheet says how.","This deal\'s bond classes are not on file, so the lines about bonds do not apply.")', w.look(font_color=SECOND))
+    ws.write("B28", "Ford, BMW, Capital One, Fifth Third and Hyundai take all or part of the car's sale off before they charge a loan off. The recoveries setting doesn't touch that part.", w.look(font_color=SECOND))
 
 
 FITS = 200                                       # characters of a note that fit on the Bonds sheet before the loss levels
@@ -799,7 +800,7 @@ def bond_sheet(w: Writer, ws, e: Engine, g: Grid, res: Results) -> None:
     ws.write(f"G{OWED_ROW}", "Bonds still owed in the base case, beside the deal's own monthly reports", w.look(font_color=SECOND, indent=1))
     for i in range(len(AGES) + 1):
         r = OWED_ROW + 1 + i
-        w.put(ws, r - 1, 1, f"={AGES[0]}*ROWS(B${OWED_ROW + 1}:B{r})" if i < len(AGES) else "=Months_reported", w.look(num_format="0", align="left"))
+        w.put(ws, r - 1, 1, f"={AGES[0]}*ROWS(B${OWED_ROW + 1}:B{r})" if i < len(AGES) else "=Months_reported", w.look(num_format="0" if i < len(AGES) else '"Last, "0', align="left"))
         w.put(ws, r - 1, 2, f'=IF(B{r}>Months_reported,"",MAX(0,Bonds_total-INDEX({e.cells(0, "Principal paid, running total")},B{r})))', w.look(num_format=MONEY, font_color=LINK))
         w.put(ws, r - 1, 3, f'=IF(B{r}>Months_reported,"",{reported_owed(f"B{r}")})', w.look(num_format=MONEY, font_color=LINK, align="right"))
         w.put(ws, r - 1, 4, f'=IF(AND(ISNUMBER(C{r}),ISNUMBER(D{r})),C{r}-D{r},"")', w.look(num_format=MONEY)), w.put(ws, r - 1, 5, f'=IF(ISNUMBER(E{r}),E{r}/Balance_at_cutoff,"")', w.look(num_format=SHARE))
@@ -1025,7 +1026,7 @@ def start_sheet(w: Writer, ws, book: Book, res: Results, made: dt.date) -> None:
     d = book.deals
     w.title(ws, "Auto loan deal model", f"{res.text('excel.deals')} car loan deals sold from {min(d.Sold).year} to {max(d.Sold).year}, holding {res.text('excel.pool')} of loans, from public SEC filings. Pick one and the whole workbook follows.", 22)
     w.heading(ws, "B5:C5", "How to use it")
-    for i, words in enumerate(("Go to the Deal sheet and pick a deal in the yellow cell.", "Pick a scenario below it. Base is what the reports show, with this project's forecast for months still ahead. Downside and severe have higher losses.",
+    for i, words in enumerate(("Go to the Deal sheet and pick a deal in the yellow cell.", "Pick a scenario below it. Base is what the reports show, plus this project's forecast for months still ahead. Downside and severe lose more.",
                                "Change the yellow cells on Scenarios to try your own numbers. Nothing is locked, so if you type over a formula, download the file again.")):
         ws.write(5 + i, 1, f"Step {i + 1}", w.look(bold=True, font_color=INK)), ws.write(5 + i, 2, words, w.look())
     w.heading(ws, "B10:C10", "What is where")
@@ -1070,7 +1071,7 @@ def charts(w: Writer, sheets: dict) -> None:
     put("Deal", "B23", lines([("Picked scenario", "G", "H", BLUE), told, plan], "Cumulative net loss", since, share, "0.00%", 458, 330), "Cumulative net loss by month: the picked scenario, what was reported, and the curve the lender published")
     put("Deal", "E23", lines([("Base", "I", "M", AXIS), ("Picked scenario", "I", "N", BLUE)], "Balance still owed on the loans", since, "Millions of dollars", "$#,##0", 603, 330), "The pool's balance by month in the base case and the picked scenario")
     put("Plan vs actual", "P10", lines([told, plan], "Losses against the plan", since, share, "0.00%", 560, 340), "Cumulative net loss by month against the curve the lender published")
-    put("Scenarios", "B29", lines([("Base", "I", "J", AXIS), ("Downside", "I", "K", BLUE), ("Severe", "I", "L", RED)], "Cumulative net loss", since, share, "0.00%", 700, 330), "Cumulative net loss by month in each of the three scenarios")
+    put("Scenarios", "B30", lines([("Base", "I", "J", AXIS), ("Downside", "I", "K", BLUE), ("Severe", "I", "L", RED)], "Cumulative net loss", since, share, "0.00%", 700, 330), "Cumulative net loss by month in each of the three scenarios")
     bars = w.book.add_chart({"type": "column"})
     bars.add_series({"name": "Break-even loss", "categories": cells("P", SLOTS), "values": cells("Q", SLOTS), "fill": {"color": BLUE}, "gap": 80})
     levels = w.book.add_chart({"type": "line"})

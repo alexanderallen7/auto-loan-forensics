@@ -107,6 +107,22 @@ def test_a_month_with_no_planned_loss_says_so(written):
     """A published curve is level before the first losses and after the last, and falls where late recoveries outrun the charge-offs, as CarMax's do at the end."""
     flags = [written["Plan vs actual"][f"{column}{X.PLAN_ROW + 40}"].value for column in "IN"]
     assert all('"No loss planned"' in f and "yet" not in f for f in flags)
+    widths = [written["Plan vs actual"].column_dimensions[column].width for column in "IN"]
+    assert min(widths) >= len("No loss planned") + 2, "the flag would be cut off by the column beside it"
+
+
+def test_the_notes_beside_the_settings_are_short_enough_to_read_and_print(written):
+    ws = written["Scenarios"]
+    assert max(len(ws[f"G{r}"].value) for r in (8, 9, 10)) <= 90
+    under = " ".join(str(ws[f"B{r}"].value) for r in (27, 28))
+    assert "Ford, BMW, Capital One, Fifth Third and Hyundai take all or part of the car's sale off" in under
+
+
+def test_the_last_report_is_named_among_the_months_the_bonds_are_compared_at(written):
+    """A deal with two reports shows months 12, 24, 36 and then 2."""
+    cells = [written["Bonds"][f"B{X.OWED_ROW + 1 + i}"] for i in range(len(X.AGES) + 1)]
+    assert cells[-1].value == "=Months_reported" and "Last" in cells[-1].number_format
+    assert not any("Last" in c.number_format for c in cells[:-1])
 
 
 def test_the_notes_under_the_bonds_fit_beside_the_table_to_their_right(tmp_path):
