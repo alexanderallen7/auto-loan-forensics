@@ -73,4 +73,8 @@ def test_the_file_on_disk_is_what_the_template_and_the_registry_make(paper):
 
 def test_the_validation_report_is_four_pages_at_most():
     """About 560 words fit on a printed page beside its tables. Printed on letter paper it came to four."""
-    assert len((config.ROOT / "docs" / "model_validation.md").read_text(encoding="utf-8").split()) <= P.LONGEST
+    assert P.words((config.ROOT / "docs" / "model_validation.md").read_text(encoding="utf-8")) <= P.LONGEST
+
+
+def test_the_bars_and_rules_of_a_table_are_not_words():
+    assert P.words("## 5. Results\n\n| Model | AUC |\n|---|---|\n| Boosting | 0.811 |\n") == 6

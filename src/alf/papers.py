@@ -14,11 +14,17 @@ from . import config, sitebuild
 from .results import Results
 
 TEMPLATES = config.ROOT / "docs" / "templates"
-PAPERS = {config.ROOT / "README.md": TEMPLATES / "README.md", config.ROOT / "docs" / "model_validation.md": TEMPLATES / "model_validation.md"}
+PAPERS = {config.ROOT / "README.md": TEMPLATES / "README.md", config.ROOT / "docs" / "model_validation.md": TEMPLATES / "model_validation.md",
+          config.ROOT / "docs" / "databricks" / "README.md": TEMPLATES / "databricks.md"}
 LONGEST = 2_000                                   # words in the validation report, about four printed pages
 ON, OFF = "\ue000", "\ue001"                      # around a number that may be there, until the check is done
 LINK = re.compile(r"!?\[[^\]]*\]\(([^)\s]+)\)")
 OUTLINE = re.compile(r"^(?:#+ |\s*)\d+\. ")       # "## 2. Data" and "2. " in a list
+
+
+def words(text: str) -> int:
+    """How many words a paper has. The bars of a table and the marks of a heading are not words."""
+    return sum(any(c.isalnum() for c in w) for w in text.split())
 
 
 def loose_numbers(text: str) -> list[str]:
@@ -61,4 +67,4 @@ def build(res: Results, log=print) -> None:
         check(text, paper.parent, coming=PAPERS)
     for paper, text in texts.items():
         config.save_text(paper, text)
-        log(f"papers: {paper.name}, {len(text.split()):,} words")
+        log(f"papers: {paper.name}, {words(text):,} words")
