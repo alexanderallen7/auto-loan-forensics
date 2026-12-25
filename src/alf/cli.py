@@ -97,7 +97,7 @@ def everything(args) -> None:
 
 STEPS = {"all": everything, "index": index, "outside": outside, "prospectuses": documents, "reports": documents, "forecasts": forecasts,
          "loans": loans, "comments": comments, "rules": tidy, "check": check, "databricks": databricks, "update": update,
-         **dict.fromkeys(("deals", "cubes", "pricing", "models", "evidence", "trace", "foresight", "stress", "ahead", "rcheck", "sitedata", "bonds", "excel", "warehouse", "marts", "results", "figures", "papers", "site"), study)}
+         **dict.fromkeys(("deals", "bonds", "cubes", "pricing", "models", "evidence", "trace", "foresight", "stress", "ahead", "rcheck", "sitedata", "excel", "warehouse", "marts", "results", "figures", "papers", "site"), study)}
 
 
 def main(argv: list[str] | None = None) -> None:

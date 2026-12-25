@@ -8,16 +8,18 @@ from __future__ import annotations
 import datetime as dt
 import re
 
+import duckdb
 import numpy as np
 import pandas as pd
 import pyarrow.parquet as pq
 
-from . import config, cubes
+from . import config, cubes, groups
 from .ingest import deal_months as D
 from .ingest import index as ix
 from .ingest import loans as L
 from .ingest import rules as R
-from .results import Results, fmt_big, fmt_int, fmt_num, fmt_pct
+from .results import Results, fmt_big, fmt_int, fmt_num, fmt_pct, slug
+from .risk import frame
 
 LATE_60 = 3                                      # the first bucket of cubes.LATE that is 60 days late or more
 WEIGHTED = {"score": (lambda v: fmt_int(v), "average credit score, weighted by balance"), "rate": (fmt_pct, "average interest rate"),
@@ -128,6 +130,38 @@ def sizes(res: Results, deals: pd.DataFrame, found: int, lenders: int) -> dict:
     return out
 
 
+def again(ids: list[np.ndarray], parts: int = 16) -> int:
+    """How many loans had been in an earlier deal. `ids` holds each deal's loans, in order of sale."""
+    found = 0
+    for p in range(parts):                                         # a sixteenth at a time, to stay small in memory
+        mine = [x[x % parts == p] for x in ids]
+        found += int(frame.seen_before(np.concatenate(mine), np.repeat(np.arange(len(mine)), [len(x) for x in mine])).sum())
+    return found
+
+
+def before_the_deal(res: Results, deals: pd.DataFrame) -> None:
+    """How many loans had been in an earlier deal, and how old the ones the returns are taken from were when their deal began."""
+    con = duckdb.connect(config={"threads": 2, "memory_limit": "700MB"})
+    every, some, ages = [], [], []
+    for r, old_enough in zip((t := deals.sort_values(["sold", "deal"])).itertuples(), judged(t)):
+        path = str(R.LOANS / f"{r.deal}.parquet").replace("\\", "/")
+        got = con.execute(f"""select {frame.SAME_LOAN} id, {groups.SQL['subsidized']} subsidized, {groups.SQL['rate_band']} band, {r.cutoff.year * 12 + r.cutoff.month - 1} - made_month as old, opening_balance / 100.0 balance
+                              from read_parquet('{path}') where opening_balance > 0""").df()
+        mine = got[got.subsidized == 0] if old_enough else got[:0]
+        every.append(got.id.to_numpy(np.uint64)), some.append(mine.id.to_numpy(np.uint64)), ages.append(mine[mine.old.notna()][["band", "old", "balance"]].astype("float32"))
+    add = lambda key, value, text, note: res.add(f"data.{key}", value, text, "overview.before_the_deal", note)
+    age = pd.concat(ages, ignore_index=True).astype({"balance": float})
+    for key, ids, loans, what in (("", every, int(deals.loans.sum()), "loans"), ("judged.", some, sum(map(len, some)), "loans the returns are taken from")):
+        twice = again(ids)
+        add(f"{key}loans_again", twice, fmt_int(twice), f"{what} that had been in an earlier deal, found by facts that never change"), add(f"{key}loans_different", loans - twice, fmt_int(loans - twice), f"{what}, each counted once")
+    average = lambda part: float(np.average(part.old, weights=part.balance))
+    share = float(age.balance[age.old >= 6].sum() / age.balance.sum())
+    add("judged.months_old", average(age), fmt_num(average(age), 1), "average age of those loans on their deal's cutoff date, months, weighted by balance"), add("judged.six_months_share", share, fmt_pct(share, 0), "share of their balance that was six months old or more")
+    for band, part in age[age.band >= 0].groupby("band"):
+        months = average(part)
+        add(f"judged.months_old.{slug(groups.RATE_NAMES[int(band)])}", months, fmt_num(months, 1), "average age on the cutoff date, by interest rate")
+
+
 def packed(files: pd.DataFrame) -> int:
     """Bytes downloaded as zips. A few dozen files came as plain XML instead, and what those took on the way isn't known."""
     return int(files.fetched_bytes[files.how == "zip"].sum())
@@ -234,7 +268,7 @@ def left_out(res: Results, deals: pd.DataFrame, checks: list[dict]) -> list[dict
 def run(res: Results, deals: pd.DataFrame, found: int | None = None) -> dict:
     for prefix in ("data.", "lender.", "deal.", "rule.", "left_out.", "plan."):
         res.drop_prefix(prefix)
-    rules(res), not_deals(res), changes(res), notes_read(res)
+    rules(res), not_deals(res), changes(res), notes_read(res), before_the_deal(res, deals)
     if found is None:
         from . import jobs
         found = len(jobs.by_deal(jobs.ALL_FORMS))

@@ -83,8 +83,9 @@ def cubes(args) -> None:
 
 def pricing(args) -> None:
     from . import pricing as P
+    from .ingest import bonds as B
     res = Results.load()
-    out = P.run(res, table())
+    out = P.run(res, table(), bonds=pq.read_table(B.OUT).to_pandas())
     res.save(), keep("pricing", out)
     jobs.say(f"pricing: {out['all']['deals'] if 'deals' in out['all'] else ''} deals judged, {len(res.entries):,} numbers registered in all")
 
@@ -200,11 +201,12 @@ def site(args) -> None:
 
 
 def bonds(args) -> None:
-    """Every deal's bond classes, from its first monthly report."""
+    """Every deal's bond classes, from its first monthly report, and what its later ones say they are owed."""
     from .ingest import bonds as B
-    deals = table()
-    got, missing = B.build(dict(zip(deals.deal, deals.pool)))
-    jobs.say(f"bonds: {got.deal.nunique()} deals' classes read. Not read: {missing or 'none'}")
+    got, missing = B.build(table())
+    paid_in, owed = pd.read_parquet(B.PAID_IN), pd.read_parquet(B.OWED)
+    given = paid_in[paid_in.source == "lender"]
+    jobs.say(f"bonds: {got.deal.nunique()} deals' classes read. Not read: {missing or 'none'}. Balances for {len(owed):,} months. Lenders paid ${given.amount.sum():,.0f} into {given.deal.nunique()} deals")
 
 
 def warehouse(args) -> None:
@@ -227,7 +229,7 @@ def excel(args) -> None:
     from .ingest import forecasts as F
     res, deals = Results.load(), table()
     told = {r["deal"]: r for r in pq.read_table(F.OUT).to_pylist()}
-    book = X.run(res, deals, pd.read_parquet(OPEN), pd.read_parquet(B.OUT), told)
+    book = X.run(res, deals, pd.read_parquet(OPEN), pd.read_parquet(B.OUT), told, pd.read_parquet(B.PAID_IN), pd.read_parquet(B.OWED))
     try:
         import win32com.client  # noqa: F401
     except ImportError:
@@ -264,8 +266,8 @@ def papers(args) -> None:
     P.build(load_all(), jobs.say)
 
 
-STEPS = {"deals": deals, "cubes": cubes, "pricing": pricing, "models": models, "evidence": evidence, "trace": trace, "foresight": foresight, "stress": stress, "ahead": ahead, "rcheck": rcheck, "sitedata": sitedata,
-         "bonds": bonds, "excel": excel, "warehouse": warehouse, "marts": marts, "results": results, "figures": figures, "papers": papers, "site": site}
+STEPS = {"deals": deals, "bonds": bonds, "cubes": cubes, "pricing": pricing, "models": models, "evidence": evidence, "trace": trace, "foresight": foresight, "stress": stress, "ahead": ahead, "rcheck": rcheck, "sitedata": sitedata,
+         "excel": excel, "warehouse": warehouse, "marts": marts, "results": results, "figures": figures, "papers": papers, "site": site}
 
 
 def everything(args) -> None:

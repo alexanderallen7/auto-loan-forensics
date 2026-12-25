@@ -3,11 +3,20 @@ from __future__ import annotations
 
 import argparse
 
+import pytest
+
 from alf import build, cli
 
 
 def test_every_step_of_the_study_has_a_command_in_the_same_order():
     assert [name for name, run in cli.STEPS.items() if run is cli.study] == list(build.STEPS)
+
+
+@pytest.mark.parametrize("first, then", [("deals", "bonds"), ("bonds", "pricing"), ("cubes", "pricing"), ("models", "evidence"), ("models", "foresight"), ("foresight", "stress"), ("foresight", "sitedata"), ("ahead", "sitedata"),
+                                         ("bonds", "excel"), ("sitedata", "excel"), ("warehouse", "marts"), ("marts", "results"), ("results", "papers"), ("figures", "papers"), ("papers", "site")])
+def test_a_step_comes_after_the_one_whose_files_it_reads(first, then):
+    order = list(build.STEPS)
+    assert order.index(first) < order.index(then)
 
 
 def test_the_build_runs_the_steps_in_order(monkeypatch):
