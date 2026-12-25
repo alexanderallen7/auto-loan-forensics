@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import calendar
 import datetime as dt
+import statistics
+
 import duckdb
 import pyarrow as pa
 import pyarrow.parquet as pq
@@ -18,6 +20,7 @@ from .ingest import rules as R
 OUT = config.LAKE / "deals.parquet"
 MONTH_DAYS = 365.25 / 12
 QUIET_DAYS = 75                              # a deal with no filing for this long has ended
+FITS_BETTER = 0.1                            # months, or three days
 BUYS_BACK = ("drive", "santander-drive")     # their running total of net losses is after loans bought back once charged off
 
 
@@ -46,6 +49,25 @@ def balances_as_of(notes: dict, cutoff: dt.date, stated: float | None) -> dt.dat
 
 def months_between(start: dt.date, end: dt.date) -> float:
     return (end - start).days / MONTH_DAYS
+
+
+def first_length(files: list[dict], opening: float) -> float | None:
+    """How many months the first period was, going by what it earned: its interest over the balance it opened
+    with, against the middle one of the same for months 3 to 6."""
+    left = {0: opening} | {r["month"]: r["end_balance"] for r in files}
+    earned = {r["month"]: r["interest"] / left[r["month"] - 1] for r in files if r["month"] <= 6 and left.get(r["month"] - 1, 0) > 0}
+    later = [earned[m] for m in (3, 4, 5, 6) if earned.get(m, 0) > 0]
+    return earned[1] / statistics.median(later) if 1 in earned and len(later) >= 2 else None
+
+
+def clock_starts(balances: dt.date, others: list[dt.date], end: dt.date, length: float | None) -> dt.date:
+    """The day the first period's cash starts to count from. That is the day the opening balances show, unless
+    another date the deal's papers give is at least three days closer to the interest the period brought in."""
+    if length is None:
+        return balances
+    off = lambda day: abs(months_between(day, end) - length)
+    best = min(others, key=off)
+    return best if off(balances) - off(best) >= FITS_BETTER else balances
 
 
 def _pool(deal: str, con: duckdb.DuckDBPyConnection) -> dict:
@@ -88,7 +110,10 @@ def _row(deal: str, prospectus: dict, check: dict, filings: list[dict], last_fil
     size = D.usual(reports, "pool_original") or prospectus.get("balance_stated")
     zero, first_end = balances_as_of(notes, cutoff, size), month_end(notes["first_period"])
     # The first period often covers a month and a half or two months, and it is given its true length.
-    stretch, first_months = round(months_between(zero, first_end), 4), max(1, round(months_between(cutoff, first_end)))
+    file_begins = as_day(notes["first_file"]["begins"]) - dt.timedelta(days=1)
+    earned = first_length([{**r, "month": r["period"] - notes["first_period"] + 1} for r in files.values()], notes["opening_balance"])
+    clock = clock_starts(zero, [d for d in (cutoff, file_begins) if d < first_end], first_end, earned)
+    stretch, first_months = round(months_between(clock, first_end), 4), max(1, round(months_between(cutoff, first_end)))
     shared = [r for r in reports if r["period"] in files]
     told = sum(r["recovered"] or 0 for r in shared if r["recovered"] is not None)
     ours = sum(files[r["period"]]["recovery"] for r in shared if r["recovered"] is not None) / 100
@@ -98,7 +123,7 @@ def _row(deal: str, prospectus: dict, check: dict, filings: list[dict], last_fil
     ended = (last_filing - newest).days > QUIET_DAYS or (last["pool_end"] is not None and last["pool_end"] <= 0)
     size = size or pool["opening_balance"]
     return {"deal": deal, "lender": lender.slug, "lender_name": lender.name, "cik": filings[0]["cik"],
-            "trust": next(r["name"] for r in filings), "sold": L.sale_date(filings), "cutoff": cutoff, "balances_as_of": zero,
+            "trust": next(r["name"] for r in filings), "sold": L.sale_date(filings), "cutoff": cutoff, "balances_as_of": zero, "clock_starts": clock, "first_earned": earned,
             "sale_year": L.sale_date(filings).year, "sale_quarter": f"{L.sale_date(filings).year}Q{(L.sale_date(filings).month + 2) // 3}",
             "first_period": notes["first_period"], "first_stretch": stretch, "first_months": first_months, "months": notes["months"],
             "age": notes["months"] - 1 + first_months, "last_period": notes["first_period"] + notes["months"] - 1,

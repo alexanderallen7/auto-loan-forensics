@@ -19,7 +19,7 @@ from . import loans as L
 from .loans import FLOWS, History
 
 LOANS, MONTHS, POOL = config.LAKE / "loans", config.LAKE / "loan_months", config.LAKE / "pool_months"
-RULES = 10                                         # raised when a rule changes, so stored deals are worked out again
+RULES = 11                                         # raised when a rule changes, so stored deals are worked out again
 POOL_SUMS = ("chargeoff", "recovery", "end_balance", "interest", "principal", "repo_proceeds", "repurchase", "adjustment", "other")
 LEAST_CHARGEOFF = 10_000                           # $100: a smaller write-off is a leftover at payoff, not a default
 
@@ -33,6 +33,10 @@ PAID_BEFORE_CUTOFF = 0.001                         # the share of a pool that ha
 PROCEEDS_APART = ("americredit", "gm-financial")
 # Carvana's files up to December 2021 count each sale twice in the recovery column.
 SALE_COUNTED_TWICE = {"carvana": 2022 * 12}
+# These files show principal paid and no interest on about one loan in twenty, from December 2023 to September 2025.
+INTEREST_LEFT_OUT = {"carmax": (2023 * 12 + 11, 2025 * 12 + 8), "carmax-select": (2023 * 12 + 11, 2025 * 12 + 8)}
+LEAST_PAYMENT = 1_000                              # $10 of principal: anything less is not a payment
+SERIOUSLY_LATE = 60                                # days
 
 # How a loan ended.
 OPEN, CHARGED_OFF, PAID_OFF, REMOVED, UNEXPLAINED = 0, 1, 2, 3, 4
@@ -217,8 +221,32 @@ def balances_agree(h: History, opening: np.ndarray, rate: np.ndarray, lender: st
     return notes
 
 
-def endings(h: History, opening: np.ndarray, due: np.ndarray) -> dict[str, np.ndarray]:
-    # `due` is the next payment shown in each loan's last record.
+def interest_left_out(h: History, opening: np.ndarray, rate: np.ndarray, lender: str, first_period: int) -> dict:
+    """CarMax's files leave the interest blank on some loans that paid. In place.
+
+    For 22 months about one loan in twenty shows principal paid and no interest, usually the same loans month
+    after month, and its deals' reports have about 9% more interest than the files. Each of those loans is
+    given interest at its own rate for the months since it last paid. With that, the files hold 98.7% of the
+    interest in the reports, the same as in the year before.
+    """
+    v, here = h.values, h.present
+    notes = {"interest_left_out_loans": 0, "interest_left_out_cents": 0}
+    since, until = INTEREST_LEFT_OUT.get(lender, (0, -1))
+    months = np.arange(here.shape[1])
+    window = (first_period + months >= since) & (first_period + months <= until)
+    if not window.any():
+        return notes
+    before = carried(h, opening).astype(np.int64)
+    blank = here & window & (v["interest"] <= 0) & (v["principal"] > LEAST_PAYMENT) & (v["chargeoff"] <= 0) & (before > 0) & (rate[:, None] > 0)
+    paid = here & ((v["principal"] > 0) | (v["interest"] > 0))
+    last = np.maximum.accumulate(np.where(paid, months, -1), axis=1)
+    last = np.concatenate([np.full((len(last), 1), -1), last[:, :-1]], axis=1)              # the payment before this one
+    owed = np.where(blank, np.round(before * rate[:, None] / 12 * np.minimum(months - last, 12)), 0).astype(np.int64)
+    v["interest"][blank] = owed[blank]
+    return {"interest_left_out_loans": int(blank.any(axis=1).sum()), "interest_left_out_cents": int(owed.sum())}
+
+
+def endings(h: History, opening: np.ndarray, late_at_start: np.ndarray) -> dict[str, np.ndarray]:
     """How and when each loan ended (docs/plan.md, section 5).
 
     A charge-off is $100 or more written off, or the code for one on a loan that still owed something.
@@ -226,6 +254,10 @@ def endings(h: History, opening: np.ndarray, due: np.ndarray) -> dict[str, np.nd
     adjustment column, with no loss and no code, was bought back: at Bridgecrest those balances add up to
     the takeouts and purchases in its reports. So was one that leaves with nothing to show for it at all:
     in BMW 2018-A those add up to the purchase payments in its reports.
+
+    A loan that is missing from a later file was paid off in the first month it is missing, unless it was 60 or
+    more days late. Four Honda files left out the loans that were paid off that month, and the reports have
+    their balances as principal collected.
     """
     v, p = h.values, h.present
     n, t = p.shape
@@ -257,13 +289,10 @@ def endings(h: History, opening: np.ndarray, due: np.ndarray) -> dict[str, np.nd
     how[is_paid], when[is_paid] = PAID_OFF, zero[is_paid]
 
     left = ~is_off & ~is_removed & ~is_paid & (last < t - 1) & seen                       # the file goes on without it
-    balance, late = v["end_balance"][rows, last], v["days_late"][rows, last]
-    could_clear = left & (late < 60) & (due >= balance)
-    how[could_clear], when[could_clear] = PAID_OFF, np.minimum(last + 1, t - 1)[could_clear]
-    lost = left & ~could_clear
-    how[lost], when[lost] = UNEXPLAINED, last[lost]
+    late = np.where(seen, v["days_late"][rows, last], late_at_start) >= SERIOUSLY_LATE
+    how[left], when[left] = np.where(late, UNEXPLAINED, PAID_OFF)[left], np.where(late, last, last + 1)[left]
     never = ~seen                                                                          # gone before month 1 ended
-    how[never], when[never] = np.where(opening[never] > 0, UNEXPLAINED, PAID_OFF), 0
+    how[never], when[never] = np.where(late & (opening > 0), UNEXPLAINED, PAID_OFF)[never], 0
     still = how == OPEN
     when[still] = t - 1
     return {"ending": how, "end_month": when + 1, "last_month": np.where(seen, last + 1, 0).astype(np.int32)}
@@ -327,13 +356,15 @@ def cash(h: History, opening: np.ndarray, end: dict[str, np.ndarray], lender: st
 
     When a lender buys a loan back, the files show the balance leaving and not the price, which the
     deal's documents set at the balance: that amount goes in `repurchase` when the file leaves it blank.
+    Ford, Ally and Fifth Third don't show it leaving either. The loan's last record still has the balance.
     And Volkswagen's reports count what it adjusts away at a payoff as a loss.
     """
     v = h.values
     rows = np.flatnonzero(end["ending"] == REMOVED)
     at = end["end_month"][rows] - 1
     before = np.where(at > 0, v["end_balance"][rows, np.maximum(at - 1, 0)], opening[rows]).astype(np.int64)
-    price = before - v["principal"][rows, at] - v["chargeoff"][rows, at] - v["end_balance"][rows, at]
+    price = before - v["principal"][rows, at] - v["chargeoff"][rows, at]
+    v["end_balance"][rows, at] = 0                              # nothing is owed to the deal once the loan is gone
     blank = (v["repurchase"][rows, at] == 0) & (price > 0)
     v["repurchase"][rows[blank], at[blank]] = price[blank]
     v["adjustment"][rows[blank], at[blank]] = 0
@@ -364,15 +395,36 @@ def sold_for(h: History, opening: np.ndarray, end: dict[str, np.ndarray]) -> dic
     return {"sold_before_the_loss_was_filed_cents": int(gap.sum())}
 
 
+def dropped_out(h: History, opening: np.ndarray, rate: np.ndarray, end: dict[str, np.ndarray]) -> dict:
+    """What a loan still owed when the files stopped listing it was paid, and so was a month's interest at its
+    own rate. In place, `end` too. Runs once it is known how each loan ended."""
+    v, last, t = h.values, end["last_month"], h.present.shape[1]
+    n = np.arange(len(opening))
+    owed = np.where(last > 0, v["end_balance"][n, np.maximum(last - 1, 0)], opening).astype(np.int64)
+    rows = np.flatnonzero((end["ending"] == PAID_OFF) & (last < t) & (owed > 0))
+    at = last[rows]                                             # the first month without it
+    h.present[rows, at] = True
+    v["principal"][rows, at], v["end_balance"][rows, at] = owed[rows], 0
+    v["interest"][rows, at] = np.round(owed[rows] * rate[rows] / 12)
+    end["last_month"][rows] = at + 1
+    return {"dropped_out": len(rows), "dropped_out_cents": int(owed[rows].sum())}
+
+
 def adds_up(h: History, opening: np.ndarray) -> dict:
     """How much balance leaves the pool with nothing to show for it, as a share of the pool: principal,
-    losses, buybacks and adjustments should explain every change in a loan's balance."""
+    losses, buybacks and adjustments should explain every change in a loan's balance.
+
+    `money_missing` looks at each loan's whole life: what it opened with, less everything that was paid, lost
+    or bought back, less what it still owed in the last file. A loan that vanishes counts there."""
     v = h.values
     gap = np.where(h.present, carried(h, opening).astype(np.int64) - np.maximum(v["end_balance"], 0), 0)
     for k in ("principal", "chargeoff", "repurchase", "adjustment"):
         gap -= v[k]
     pool = max(1, int(opening.sum(dtype=np.int64)))
+    came = sum(v[k].sum(axis=1, dtype=np.int64) for k in ("principal", "chargeoff", "repurchase", "adjustment"))
+    missing = opening - came - np.where(h.present[:, -1], np.maximum(v["end_balance"][:, -1], 0), 0)
     return {"unexplained_share": float(gap.sum() / pool), "unexplained_either_way": float(np.abs(gap).sum() / pool),
+            "money_missing": float(np.abs(missing).sum() / pool),
             "adjusted_share": float(np.abs(v["adjustment"].astype(np.int64)).sum() / pool)}
 
 
@@ -428,13 +480,16 @@ def work_out(h: History, facts: dict | pa.Table, notes: dict) -> tuple[pa.Table,
     out.update(alike(h, opening, lender, notes.get("first_period", 0)))
     out.update(never_left(h, opening))
     rate = np.nan_to_num(facts["rate"].to_numpy(zero_copy_only=False).astype(float)) / 1e6
-    out.update(balances_agree(h, opening, rate / (100 if _middle(facts["rate"]) > 0.6e6 else 1), lender))
+    rate = rate / (100 if _middle(facts["rate"]) > 0.6e6 else 1)
+    out.update(balances_agree(h, opening, rate, lender))
+    out.update(interest_left_out(h, opening, rate, lender, notes.get("first_period", 0)))
     out["opening_balance"] = int(opening.sum(dtype=np.int64))
     facts = facts.set_column(facts.column_names.index("opening_balance"), "opening_balance", pa.array(opening))
-    end = endings(h, opening, facts["last_due"].to_numpy())    # dated by the file's own first charge-off
+    end = endings(h, opening, facts["days_late_0"].to_numpy())  # dated by the file's own first charge-off
     out.update(settle(h, opening))
     out.update(cash(h, opening, end, lender))
     out.update(sold_for(h, opening, end))
+    out.update(dropped_out(h, opening, rate, end))
     out.update(adds_up(h, opening))
     n = len(opening)
     rows, last = np.arange(n), np.maximum(end["last_month"] - 1, 0)

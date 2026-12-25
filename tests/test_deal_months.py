@@ -82,7 +82,7 @@ def stored(tmp_path, monkeypatch):
     monkeypatch.setattr(R, "POOL", tmp_path / "pool_months")
 
     def write(files, reports, loans=1000):
-        for folder, rows, notes in ((R.POOL, files, {"loans": loans, "opening_balance": 100_000_000_00}), (D.DEAL_MONTHS, reports, None)):
+        for folder, rows, notes in ((R.POOL, files, {"loans": loans, "opening_balance": 100_000_000_00, "money_missing": 0.004}), (D.DEAL_MONTHS, reports, None)):
             folder.mkdir(exist_ok=True)
             t = pa.Table.from_pylist(rows)
             pq.write_table(t.replace_schema_metadata({"notes": json.dumps(notes)}) if notes else t, folder / "deal-2024-1.parquet")
@@ -198,3 +198,19 @@ def test_the_loan_count_may_match_the_first_report_most_reports_or_the_prospectu
     drive, carvana = [{"loans_original": n} for n in (89894.0, None, 65216.0, 65216.0)], [{"loans_original": n} for n in (25052.0, 24150.0, 24150.0)]
     assert D.loan_count(65216, drive, None) == 65216.0 and D.loan_count(25052, carvana, None) == 25052.0
     assert D.loan_count(24000, carvana, 24010) == 24010.0 and D.loan_count(5, [{"loans_original": None}], None) is None
+
+
+def test_what_came_in_is_held_against_the_reports(stored):
+    """The first report here covers two months of loan files. A month without a line on either side is left out."""
+    came = lambda n, interest: {"period": MARCH + n, "chargeoff": 0, "written_off": 0, "recovery": 5_00, "end_balance": 0, "interest": interest * 100, "principal": 900_00, "repurchase": 10_00}
+    told = lambda n, **line: reports([0] * (n + 1), [0] * (n + 1))[n] | line
+    loans = [came(0, 70), came(1, 60), came(2, 50), came(3, 40)]
+    got = stored(loans, [told(1, interest=131.0), told(2, interest=None), told(3, interest=40.0)])
+    assert (got["came_in"], got["came_in_ours"], got["came_in_theirs"]) == ("interest", 170, 171) and got["passes"]
+    got = stored(loans, [told(1, interest=None, collected=1960.0), told(2, interest=None, collected=970.0)])
+    assert (got["came_in"], got["came_in_ours"], got["came_in_theirs"]) == ("collected", 1960 + 965, 2930)
+    assert stored(loans, [told(1), told(2)])["came_in"] is None
+
+
+def test_the_share_of_a_pool_with_nothing_to_show_for_it_is_passed_on(stored):
+    assert stored(files([0], [0]), reports([0], [0]))["money_missing"] == 0.004

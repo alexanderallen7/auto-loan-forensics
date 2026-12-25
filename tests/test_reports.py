@@ -29,6 +29,22 @@ def test_charge_offs_less_recoveries_make_the_net_loss(sample):
     assert row["charged_off"] + (row["other_loss"] or 0) - row["recovered"] == pytest.approx(row["net_loss"], abs=0.5)
 
 
+def test_every_report_says_what_came_in():
+    """Three programs print only the total of everything collected. The others print the interest."""
+    kinds = {s["lender"]: {k for k in ("interest", "collected") if read(s)[k]} for s in SAMPLES}
+    assert {k for k, v in kinds.items() if v == {"collected"}} == {"ally", "world-omni", "world-omni-select"}
+    assert all(len(v) == 1 for v in kinds.values())
+
+
+def test_interest_is_read_past_an_empty_column_and_without_its_sign():
+    assert R.read("exeter", "{3} | Less amounts allocable to interest and fees | {3} | 0.00 | -$5,017.97")["interest"] == 5_017.97
+    assert R.read("exeter", "{3} | Less amounts allocable to interest and fees | {3} | 0.00")["interest"] == 0.0
+
+
+def test_what_came_in_does_not_help_pick_the_report_out_of_a_filing():
+    assert R.found(R.read("ford", "Interest Collections | 3,453,404.92")) == 0
+
+
 def test_every_lender_has_a_reader_and_a_sample():
     assert {s["lender"] for s in SAMPLES} == set(R.READERS) and len(SAMPLES) == 2 * len(R.READERS)
 

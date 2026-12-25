@@ -41,7 +41,7 @@ STATIC = {
     "vehicleValueAmount": ("vehicle_value", "money"),
     "vehicleValueSourceCode": ("value_source", "int"),
     "obligorCreditScoreType": ("score_type", "text"),
-    "obligorCreditScore": ("score", "int"),
+    "obligorCreditScore": ("score", "score"),
     "obligorIncomeVerificationLevelCode": ("income_check", "int"),
     "obligorEmploymentVerificationCode": ("job_check", "int"),
     "coObligorIndicator": ("co_borrower", "bool"),
@@ -267,6 +267,24 @@ def _decimal(buf, start, stop, places, out, missing):
 
 
 @njit(nogil=True, cache=True)
+def _fico(buf, start, stop, a, b):
+    """Where the number to read sits in a credit score field. From March 2026 on, Carvana writes two scores in it,
+    "VS 710, FICO 682". Its earlier files and its prospectuses use FICO, so that one is read, and a loan with only
+    the other score has none."""
+    for i in range(len(start)):
+        a[i], b[i] = start[i], stop[i]
+        for p in range(start[i], stop[i] - 3):
+            if buf[p] == 70 and buf[p + 1] == 73 and buf[p + 2] == 67 and buf[p + 3] == 79:      # FICO
+                a[i] = p + 4
+                while a[i] < b[i] and buf[a[i]] <= 32:
+                    a[i] += 1
+                break
+        else:
+            if stop[i] - start[i] > 2 and buf[start[i]] == 86 and buf[start[i] + 1] == 83:        # VS
+                b[i] = a[i]
+
+
+@njit(nogil=True, cache=True)
 def _date(buf, start, stop, monthly, out, missing):
     """MM-DD-YYYY, MM/DD/YYYY, YYYY-MM-DD or MM/YYYY. Month fields keep the month, date fields need
     a day."""
@@ -421,6 +439,10 @@ def scan(piece: bytes, fields: Iterable[str] | None = None) -> Batch:
             elif kind in ("date", "month"):
                 bad = _date(buf, a, b, kind == "month", out, MISSING)
             else:
+                if kind == "score":
+                    first, last = np.empty(rows, np.int64), np.empty(rows, np.int64)
+                    _fico(buf, a, b, first, last)
+                    a, b = first, last
                 bad = _decimal(buf, a, b, SCALE.get(kind, 0), out, MISSING)
             columns[column] = out
         if bad:

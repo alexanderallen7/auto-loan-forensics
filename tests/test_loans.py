@@ -63,8 +63,8 @@ def test_a_loan_dropped_after_payoff_ends_like_one_kept_in_the_file():
     got = by_name(loans)
     assert (got["KEPT"]["ending"], got["KEPT"]["end_month"]) == (R.PAID_OFF, 2)
     assert (got["DROPPED"]["ending"], got["DROPPED"]["end_month"]) == (R.PAID_OFF, 2)
-    assert got["LATE"]["ending"] == R.UNEXPLAINED                 # 75 days late, then gone: not called a payoff
-    assert got["BIG"]["ending"] == R.UNEXPLAINED                  # one payment could not have cleared it
+    assert (got["LATE"]["ending"], got["LATE"]["end_month"]) == (R.UNEXPLAINED, 1)   # 75 days late, then gone: not called a payoff
+    assert (got["BIG"]["ending"], got["BIG"]["end_month"]) == (R.PAID_OFF, 2)        # four Honda files left out the loans paid off that month
     assert got["F0"]["ending"] == R.OPEN and got["F0"]["end_month"] == 3
     assert notes["first_period"] == CUTOFF and notes["months"] == 3
 
@@ -79,7 +79,7 @@ def test_the_first_monthly_file_decides_which_launch_file_is_the_deal():
         assert loans.num_rows == 41 and notes["launch_used"]
         assert {r["accession"]: r["role"] for r in listing}["p1"] == "launch, not used"
         gone = by_name(loans)["F40"]
-        assert gone["opening_balance"] == 1_000_000 and gone["last_month"] == 0
+        assert (gone["opening_balance"], gone["ending"], gone["end_month"], gone["total_principal"]) == (1_000_000, R.PAID_OFF, 1, 1_000_000)
 
 
 def test_an_amended_month_replaces_the_first_version():
@@ -158,10 +158,32 @@ def test_a_rate_that_cannot_be_right_stops_the_deal():
         assemble("made-up-2024-1", SALE, [monthly(1, rows(1))])
 
 
-def test_a_loan_in_no_monthly_file_is_never_open():
-    launch = made_file([row(f"F{i}", 0, 10_100, 10_000) for i in range(41)], SALE - dt.timedelta(days=1), "p")
-    loans, *_ = assemble("made-up-2024-1", SALE, [launch, monthly(1, filler(1)), monthly(2, filler(2))])
-    assert by_name(loans)["F40"]["ending"] == R.UNEXPLAINED
+def test_a_loan_that_drops_out_was_paid_what_it_owed():
+    """In October 2025 a Honda file left out 1,252 loans, and that month's report has their balances as prepayments."""
+    files = [monthly(1, [*filler(1), row("GONE", 1, 9000, 8800), row("CODED", 1, 9000, 8800), row("LATE", 1, 9000, 8800, currentDelinquencyStatus="60")]),
+             monthly(2, [*filler(2), row("CODED", 2, 8800, 8600, zeroBalanceCode="1")]), monthly(3, filler(3))]
+    loans, months, listing, notes = assemble("made-up-2024-1", SALE, files)
+    got = by_name(loans)
+    month_of = lambda name: [r for r in months.to_pylist() if r["loan"] == got[name]["loan"]]
+    gone = month_of("GONE")[-1]
+    assert (gone["month"], gone["principal"], gone["balance"]) == (2, 880_000, 0)
+    assert gone["interest"] == round(880_000 * 0.18 / 12)         # a month at its own rate
+    assert (got["GONE"]["total_principal"], got["GONE"]["last_balance"], got["GONE"]["last_month"]) == (900_000, 0, 2)
+    assert (got["CODED"]["ending"], got["CODED"]["end_month"]) == (R.PAID_OFF, 2)          # the code came a month before the money
+    assert (month_of("CODED")[-1]["month"], month_of("CODED")[-1]["principal"]) == (3, 860_000)
+    assert got["LATE"]["total_principal"] == 20_000               # two payments behind: nobody knows what became of it
+    assert notes["dropped_out"] == 2 and notes["dropped_out_cents"] == 880_000 + 860_000
+    pool = 40 * 1_000_000 + 3 * 900_000
+    assert abs(notes["money_missing"] - 880_000 / pool) < 1e-9    # what is still missing is the late loan's balance
+
+
+def test_a_loan_in_no_monthly_file_was_paid_off_before_month_1_ended():
+    launch = made_file([row(f"F{i}", 0, 10_100, 10_000, currentDelinquencyStatus="75" if i == 401 else "0") for i in range(402)], SALE - dt.timedelta(days=1), "p")
+    loans, months, _, notes = assemble("made-up-2024-1", SALE, [launch, monthly(1, filler(1, 400)), monthly(2, filler(2, 400))])
+    paid, late = by_name(loans)["F400"], by_name(loans)["F401"]
+    assert (paid["ending"], paid["end_month"], paid["total_principal"], paid["last_month"]) == (R.PAID_OFF, 1, 1_000_000, 1)
+    assert paid["total_interest"] == round(1_000_000 * 0.18 / 12)
+    assert (late["ending"], late["total_principal"], late["last_month"]) == (R.UNEXPLAINED, 0, 0)
 
 
 def test_a_second_large_file_in_a_zip_is_kept_and_a_small_one_is_not():
@@ -296,6 +318,19 @@ def test_a_loan_bought_back_is_paid_for_at_its_balance():
     s = by_name(loans)["S"]
     assert (s["ending"], s["total_repurchase"], s["total_principal"]) == (R.REMOVED, 480_000, 20_000)
     assert notes["bought_back"] == 1
+
+
+def test_a_loan_bought_back_while_its_balance_still_shows_is_paid_for_too():
+    """Ford and Ally mark a loan as bought back and leave its balance in that last record. Ally's reports print the same sums as paid."""
+    taken = lambda name, end, **more: row(name, 2, 4800, end, zeroBalanceCode="3", **more)
+    files = [monthly(1, [*filler(1), *(row(n, 1, 5000, 4800) for n in ("PLAIN", "SHORT", "PRICED"))]),
+             monthly(2, [*filler(2), taken("PLAIN", 4600), taken("SHORT", 4600, actualPrincipalCollectedAmount="150.00"), taken("PRICED", 4600, repurchaseAmount="4650.00")]), monthly(3, filler(3))]
+    loans, months, _, notes = assemble("made-up-2024-1", SALE, files)
+    for name, paid, principal in (("PLAIN", 460_000, 40_000), ("SHORT", 465_000, 35_000), ("PRICED", 465_000, 40_000)):
+        s = by_name(loans)[name]
+        assert (s["ending"], s["end_month"], s["total_repurchase"], s["total_principal"], s["last_balance"]) == (R.REMOVED, 2, paid, principal, 0), name
+    assert notes["bought_back"] == 2 and notes["bought_back_cents"] == 925_000
+    assert abs(notes["money_missing"] - 5_000 / (40 * 1_000_000 + 3 * 500_000)) < 1e-9        # the $50 of interest in PRICED's price
 
 
 # Which files are months of the deal ---------------------------------------------------------------
@@ -545,6 +580,22 @@ def test_an_adjustment_the_balance_never_followed_is_dropped():
     assert R.alike(left, np.array([9000_00]), "drive")["idle_adjustments_cents"] == 0 and left.values["adjustment"][0, 1] == 9000_00
 
 
+def test_carmax_left_interest_out_of_its_files_for_22_months():
+    """From December 2023 to September 2025 about one loan in twenty shows principal paid and no interest. The reports have the interest."""
+    december = 2023 * 12 + 11
+    columns = dict(end_balance=[9000_00, 8900_00, 8900_00, 8700_00, 8600_00], principal=[0, 100_00, 0, 200_00, 100_00], interest=[90_00, 0, 0, 0, 85_00])
+    opening, rate = np.array([9000_00]), np.array([0.12])
+    h = history(**columns)
+    notes = R.interest_left_out(h, opening, rate, "carmax", december - 1)                             # month 1 is November 2023
+    assert h.values["interest"][0].tolist() == [90_00, 90_00, 0, 2 * 89_00, 85_00]                    # a missed month's interest comes with the next payment
+    assert notes == {"interest_left_out_loans": 1, "interest_left_out_cents": 90_00 + 2 * 89_00}
+    for lender, first in (("ford", december - 1), ("carmax", december + 22), ("carmax", december - 5)):
+        h = history(**columns)
+        assert R.interest_left_out(h, opening, rate, lender, first)["interest_left_out_cents"] == 0 and h.values["interest"][0].tolist() == columns["interest"], (lender, first)
+    few = history(end_balance=[9000_00, 8995_00, 0], principal=[0, 5_00, 0], interest=[90_00, 0, 0], chargeoff=[0, 0, 8995_00])
+    assert R.interest_left_out(few, opening, rate, "carmax", december)["interest_left_out_cents"] == 0      # a few dollars moved, or a loss: no payment
+
+
 def test_bmws_early_payments_are_shown_twice_and_count_once():
     """Its adjustment column repeats the part of the principal paid early, and its balances lag a little behind."""
     columns = dict(end_balance=[900_00, 700_00], principal=[102_00, 197_00], adjustment=[40_00, 150_00])
@@ -559,7 +610,7 @@ def test_bmws_early_payments_are_shown_twice_and_count_once():
 
 def test_a_loan_that_leaves_with_nothing_to_show_was_bought_back():
     """386 loans of BMW 2018-A go from a full balance to none, with code 99 and no payment."""
-    ended = lambda **c: (h := history(**c), R.endings(h, np.array([9000_00]), np.array([200_00])))
+    ended = lambda **c: (h := history(**c), R.endings(h, np.array([9000_00]), np.array([0])))
     h, end = ended(end_balance=[8900_00, 0], principal=[100_00, 0], zero_code=[128, 128])
     assert end["ending"].tolist() == [R.REMOVED] and end["end_month"].tolist() == [2]
     R.cash(h, np.array([9000_00]), end)
@@ -574,7 +625,7 @@ def test_what_is_missing_from_a_loss_is_what_the_car_sold_for():
     """BMW owes 9,000 on a loan, writes off 2,500 and never shows the 6,500 the car brought."""
     opening = np.array([9000_00])
     h = history(end_balance=[9000_00, 0], chargeoff=[0, 2500_00], zero_code=[128, 16])
-    end = R.endings(h, opening, np.array([200_00]))
+    end = R.endings(h, opening, np.array([0]))
     assert R.sold_for(h, opening, end)["sold_before_the_loss_was_filed_cents"] == 6500_00
     assert h.values["principal"].tolist() == [[0, 6500_00]] and R.adds_up(h, opening)["unexplained_share"] == 0
     whole = history(end_balance=[9000_00, 0], chargeoff=[0, 9000_00], zero_code=[0, 16])
@@ -588,7 +639,7 @@ def test_a_loan_marked_as_bought_back_that_carries_on_never_left():
     assert notes == {"never_left": 1, "never_left_cents": 5600_00}
     assert h.values["end_balance"][0].tolist() == [5300_00, 5000_00, 4800_00]
     assert h.values["principal"][0].tolist() == [300_00, 300_00, 200_00]          # what was missing had been paid
-    end = R.endings(h, opening, np.array([200_00]))
+    end = R.endings(h, opening, np.array([0]))
     R.cash(h, opening, end)
     assert end["ending"][0] == R.OPEN and h.values["repurchase"].sum() == 0
     assert R.adds_up(h, opening)["unexplained_either_way"] == 0

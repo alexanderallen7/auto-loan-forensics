@@ -53,6 +53,25 @@ def test_the_first_period_gets_its_true_length():
     assert round(deals.months_between(dt.date(2022, 1, 31), dt.date(2022, 2, 28)), 2) == 0.92
 
 
+def test_how_long_a_first_period_was_going_by_its_interest():
+    month = lambda m, interest, left: dict(month=m, interest=interest, end_balance=left)
+    files = [month(1, 200, 9000), month(2, 90, 8000), month(3, 80, 7000), month(4, 70, 6000), month(5, 66, 5000), month(6, 50, 4000)]
+    assert deals.first_length(files, 10_000) == pytest.approx(0.02 / 0.01)              # 2% of the balance, where 1% a month is usual
+    assert deals.first_length(files[:3], 10_000) is None                                # one later month is too few to go by
+    assert deals.first_length(files, 0) is None
+
+
+@pytest.mark.parametrize("what, balances, cutoff, begins, end, length, expected", [
+    ("Carvana 2024-P2 opens at the end of April and earned one month by the end of June", dt.date(2024, 4, 30), dt.date(2024, 5, 28), dt.date(2024, 6, 1), dt.date(2024, 6, 30), 0.98, dt.date(2024, 5, 31)),
+    ("BMW 2020-A's first file is dated July and holds two months", dt.date(2020, 5, 31), dt.date(2020, 5, 31), dt.date(2020, 7, 1), dt.date(2020, 7, 31), 1.96, dt.date(2020, 5, 31)),
+    ("Hyundai 2021-A was cut off on March 15 and its file covers all of March", dt.date(2021, 3, 15), dt.date(2021, 3, 15), dt.date(2021, 3, 1), dt.date(2021, 3, 31), 0.97, dt.date(2021, 2, 28)),
+    ("Hyundai 2022-C shows balances from September 30 and interest from October 4", dt.date(2022, 9, 30), dt.date(2022, 10, 4), dt.date(2022, 10, 1), dt.date(2022, 10, 31), 0.83, dt.date(2022, 10, 4)),
+    ("Exeter 2022-1: another date fits better by less than three days", dt.date(2022, 1, 31), dt.date(2022, 1, 23), dt.date(2022, 2, 1), dt.date(2022, 2, 28), 1.06, dt.date(2022, 1, 31)),
+    ("a deal too new to tell", dt.date(2026, 7, 9), dt.date(2026, 7, 9), dt.date(2026, 7, 1), dt.date(2026, 7, 31), None, dt.date(2026, 7, 9))])
+def test_the_day_the_clock_starts(what, balances, cutoff, begins, end, length, expected):
+    assert deals.clock_starts(balances, [cutoff, begins - dt.timedelta(days=1)], end, length) == expected, what
+
+
 def test_what_a_lender_paid_for_loans_it_had_charged_off():
     reports = [dict(period=1, net_loss=100.0, cum_net_loss=100.0), dict(period=2, net_loss=80.0, cum_net_loss=150.0), dict(period=3, net_loss=50.0, cum_net_loss=195.5)]
     assert deals.bought_after_loss("drive", reports) == 34.5

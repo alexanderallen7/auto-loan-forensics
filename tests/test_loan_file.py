@@ -135,3 +135,12 @@ def test_money(text, cents):
 
 def test_a_file_with_no_loans():
     assert absee.read([loan_xml([])]).rows == 0
+
+
+def test_two_scores_in_one_field_give_the_fico():
+    """Carvana's files from March 2026 on. Its earlier files and all its prospectuses use FICO."""
+    given = ["VS 710, FICO 682", "FICO 634", "VS 582", "761", "", "VS 651,FICO 9x"]
+    rows = [{**record(i, random.Random(i)), "obligorCreditScore": v} for i, v in enumerate(given)]
+    batch = absee.scan(loan_xml(rows))
+    assert batch.columns["score"].tolist() == [682, 634, MISSING, 761, MISSING, MISSING]
+    assert batch.unread["obligorCreditScore"] == 1                                   # a loan with only the other score isn't an error

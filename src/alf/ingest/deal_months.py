@@ -17,7 +17,7 @@ DEAL_MONTHS = config.LAKE / "deal_months"
 SCHEMA = pa.schema([("deal", pa.string()), ("period", pa.int32()), ("period_start", pa.date32()), ("period_end", pa.date32()),
                     ("accession", pa.string()), ("form", pa.string()), ("filed", pa.date32()), ("accepted", pa.timestamp("ms")),
                     ("cik", pa.int64()), ("times_filed", pa.int16()),
-                    *[(name, pa.float64()) for name in reports.FIELDS], ("servicing_fee", pa.float64()), ("cum_basis", pa.string())])
+                    *[(name, pa.float64()) for name in (*reports.FIELDS, *reports.CAME_IN)], ("servicing_fee", pa.float64()), ("cum_basis", pa.string())])
 
 
 # The loan files of these lenders leave out what repossessed cars sold for, so their net loss cannot be
@@ -195,6 +195,21 @@ def _loan_totals(deal: str) -> tuple[dict[int, dict], dict]:
     return {r["period"]: r for r in pq.read_table(R.POOL / f"{deal}.parquet").to_pylist()}, R.notes_of(deal)
 
 
+def came_in(files: dict[int, dict], rows: dict[int, dict]) -> dict:
+    """What came in, by the loan files and by the reports, over the same months: interest where the reports have a line
+    for it, and otherwise everything collected. A report covers every month since the one before it, which matters for
+    a first report on two months. This is for looking and not a check a deal has to pass, because lenders differ on
+    what they count here: extension fees, or a first report that starts halfway through a month."""
+    kind = next((k for k in reports.CAME_IN if any(r.get(k) is not None for r in rows.values())), None)
+    ours, theirs, before = 0.0, 0.0, min(files, default=0) - 1
+    for p in sorted(rows):
+        got, before = [files[q] for q in range(before + 1, p + 1) if q in files], p
+        if kind and got and rows[p].get(kind) is not None:
+            ours += sum(f["interest"] if kind == "interest" else f["interest"] + f["principal"] + f["recovery"] + f["repurchase"] for f in got) / 100
+            theirs += rows[p][kind]
+    return {"came_in": kind, "came_in_ours": ours, "came_in_theirs": theirs}
+
+
 def reconcile(deal: str, loans_in_prospectus: int | None = None, balance_in_prospectus: float | None = None) -> dict:
     """Loan count, charge-offs and net loss: the loan files against the monthly reports.
 
@@ -206,7 +221,8 @@ def reconcile(deal: str, loans_in_prospectus: int | None = None, balance_in_pros
     pool = usual(list(rows.values()), "pool_original") or notes["opening_balance"] / 100
     count = loan_count(notes["loans"], [rows[p] for p in sorted(rows)], loans_in_prospectus)
     out = {"deal": deal, "pool": pool, "loans": notes["loans"], "months_shared": len(shared),
-           "months_loans": len(files), "months_reports": len(rows), "last_shared": shared[-1] if shared else None}
+           "months_loans": len(files), "months_reports": len(rows), "last_shared": shared[-1] if shared else None,
+           "money_missing": notes.get("money_missing"), **came_in(files, rows)}
     checks = [Check("loans", notes["loans"], count, None if count is None else 0.001 * count)]
     if shared and shared[0] == min(files) and checks[0].passes is False:
         out["loans_gone_early"] = gone_early(notes["loans"], count, files[shared[0]], rows[shared[0]])

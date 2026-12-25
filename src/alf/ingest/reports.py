@@ -18,6 +18,7 @@ from dataclasses import dataclass, field
 
 FIELDS = ("pool_original", "loans_original", "pool_start", "pool_end", "loans_end", "charged_off", "other_loss",
           "recovered", "recovery_costs", "net_loss", "cum_net_loss", "cum_net_loss_share", "late_31", "late_61", "late_91", "late_121")
+CAME_IN = ("interest", "collected")     # interest, or everything collected where a report has no line for interest
 
 # ----------------------------------------------------------------------------------------------- numbers
 NUMBER = re.compile(r"\(?\s*-?\s*\$?\s*\(?\s*-?\s*[\d,]*\.?\d+\s*\)?\s*[%$]?\s*\)?")
@@ -207,6 +208,16 @@ class Sum:
 
 
 @dataclass(frozen=True)
+class First:
+    """The first amount after the words that isn't zero, without its sign: Exeter prints interest as a deduction."""
+    words: str
+
+    def read(self, page: Page) -> float | None:
+        values = [v for v in page.values(self.words) or [] if v is not None]
+        return next((abs(v) for v in values if v), 0.0) if values else None
+
+
+@dataclass(frozen=True)
 class Reader:
     period: tuple                      # ways to find the period: functions of the page
     fields: dict = field(default_factory=dict)
@@ -219,7 +230,7 @@ class Reader:
             if span:
                 out["period_start"], out["period_end"] = span
                 break
-        for name in FIELDS:
+        for name in (*FIELDS, *CAME_IN):
             spec = self.fields.get(name, ())
             for option in spec if isinstance(spec, tuple) else (spec,):
                 value = option.read(page)
@@ -273,6 +284,7 @@ def late(first: str, second: str, third: str, fourth: str | None, pick: int, **w
 GM = Reader(
     period=(ends(r"Monthly Period Beginning", r"Monthly Period Ending"),),
     fields={
+        "interest": First(r"Interest Collections on Receivables during period[^|]*"),
         "pool_original": At(r"^Total\b", 1, after=r"Purchases \| Units"),
         "loans_original": (At(r"Original Number of Receivables", 0), At(r"^Total\b", 0, after=r"Purchases \| Units")),
         "pool_start": At(r"Beginning of period Aggregate Principal Balance"),
@@ -289,6 +301,7 @@ GM = Reader(
 SANTANDER = Reader(
     period=(ends(r"Collection Period Beginning", r"Collection Period Ending"),),
     fields={
+        "interest": First(r"Interest collected on Receivables"),
         "pool_original": (At(r"\} ?Principal Balance of the Receivables"),
                           At(r"^(Total|Initial Purchase)\b", -1, after=r"Purchases \| Units")),
         "loans_original": (At(r"\} ?Number of Receivables"),
@@ -308,6 +321,7 @@ SANTANDER = Reader(
 EXETER = Reader(
     period=(ends(r"Collection Period Beginning", r"Collection Period Ending"),),
     fields={
+        "interest": First(r"amounts allocable to interest and fees"),
         "pool_original": (At(r"(^|\| )Total(?= \|)", -1, after=r"Purchases \| Units"),
                           At(r"Initial Purchase", -1)),
         "loans_original": (At(r"\| Number of Receivables"), At(r"Initial Purchase", 0)),
@@ -326,6 +340,7 @@ EXETER = Reader(
 BRIDGECREST = Reader(
     period=(span(r"Collection Period:"),),
     fields={
+        "interest": First(r"Collections allocable to interest"),
         "pool_original": At(r"Original Pool Balance as of Cut-?off Date"),
         "loans_original": At(r"Number of Receivables at End of Collection Period"),
         "pool_start": At(r"Beginning Pool Balance", -1),
@@ -346,6 +361,7 @@ BRIDGECREST = Reader(
 CARMAX = Reader(
     period=(span(r"Collection Period(?= \|)"),),
     fields={
+        "interest": First(r"Collections allocable to Finance Charge"),
         "pool_original": At(r"Initial Pool Balance"),
         "pool_start": At(r"Pool Balance on the close of the last day of the preceding Collection Period"),
         "pool_end": At(r"Pool Balance on the close of the last day of the related Collection Period"),
@@ -366,6 +382,7 @@ _ally = lambda pick: (At(r"Aggregate Amount Financed(?= \| [\d,]+\.\d\d)", pick)
 ALLY = Reader(
     period=(ends(r"Collection Period, Begin", r"Collection Period, End"), ends(r"^Begin(?= \|)", r"^End(?= \|)")),
     fields={
+        "collected": First(r"^Total Collections"),
         "pool_original": _ally(0),
         "loans_original": At(r"Number of Receivables"),
         "pool_start": _ally(1),
@@ -381,6 +398,7 @@ ALLY = Reader(
 BMW = Reader(
     period=(closing_day(r"Collection Period Ending"),),
     fields={
+        "interest": First(r"Interest Collected on Receivables"),
         "pool_original": At(r"^Pool Balance"),
         "pool_start": At(r"^Pool Balance", 1),
         "pool_end": At(r"^Pool Balance", 2),
@@ -395,6 +413,7 @@ BMW = Reader(
 CALIFORNIA = Reader(
     period=(ends(r"Collection Period Start Date", r"Collection Period Ending Date"),),
     fields={
+        "interest": First(r"Interest Collections"),
         "pool_original": At(r"^(Original|Initial) Net Pool Balance"),
         "pool_start": At(r"^Net Pool Balance"),
         "pool_end": (At(r"^Pool Balance"), At(r"^Net Pool Balance", -1)),
@@ -410,6 +429,7 @@ CALIFORNIA = Reader(
 CAPITAL_ONE = Reader(
     period=(ends(r"Collection Period Start", r"Collection Period End"),),
     fields={
+        "interest": First(r"Interest Collections|Collections of Interest|Interest Payments"),
         "pool_original": At(r"Cut-?Off Date Net Pool Balance"),
         "pool_start": At(r"^Net Pool Balance", 0, after=r"COLLATERAL POOL BALANCE"),
         "pool_end": At(r"^Net Pool Balance", 1, after=r"COLLATERAL POOL BALANCE"),
@@ -426,6 +446,7 @@ CAPITAL_ONE = Reader(
 FIFTH_THIRD = Reader(
     period=(ends(r"Collection Period Beginning Date", r"Collection Period Ending Date"),),
     fields={
+        "interest": First(r"Interest Collections"),
         "pool_original": At(r"(Initial|Original|Cut-?off Date) (Net )?Pool Balance"),
         "pool_start": At(r"^Net Pool Balance"),
         "pool_end": At(r"^Net Pool Balance", -1),
@@ -450,6 +471,7 @@ _both = lambda words: (Sum(tuple(At(words, -1, after=rf"DELINQUENT RECEIVABLES -
 FORD = Reader(
     period=(span(r"^Collection Period"), month(r"^Collection Period")),
     fields={
+        "interest": First(r"Interest Collections"),
         "pool_original": At(r"^Initial Pool Balance"),
         "loans_original": At(r"^Initial Pool Balance", 1),
         "pool_start": At(r"^Pool Balance"),
@@ -469,6 +491,7 @@ FORD = Reader(
 HONDA = Reader(
     period=(lambda page: (lambda f: (f[0], f[1]) if len(f) > 1 else None)(page.dates(r"Collection Period:")),),
     fields={
+        "interest": First(r"(?:Simple )?Interest Collections(?= *\|)"),
         "pool_original": (At(r"^Portfolio Receivable Balance"), At(r"^Total Portfolio Balance")),
         "loans_original": (At(r"^Total Portfolio Balance", 1), At(r"^Remaining Number of Receivables")),
         "pool_start": At(r"^Portfolio Receivable Balance", -2),
@@ -486,6 +509,7 @@ HONDA = Reader(
 HYUNDAI = Reader(
     period=(span(r"^Collection Period"), month(r"^Collection Period")),
     fields={
+        "interest": First(r"Interest Collections"),
         "pool_original": At(r"^Original Pool Balance"),
         "loans_original": At(r"^Original Pool Balance", 1),
         "pool_start": At(r"^Pool Receivables Balance", -2),
@@ -502,6 +526,7 @@ HYUNDAI = Reader(
 MERCEDES = Reader(
     period=(span(r"Collection Period \(from[^|]*"),),
     fields={
+        "interest": First(r"Interest Collections"),
         "pool_original": At(r"^Cutoff Date Pool Balance"),
         "loans_original": At(r"^Cutoff Date Pool Balance", 1),
         "pool_start": At(r"^Pool Balance beginning of Collection Period"),
@@ -519,6 +544,7 @@ MERCEDES = Reader(
 NISSAN = Reader(
     period=(ends(r"Collection Period Start", r"Collection Period End"), month(r"^for the month of")),
     fields={
+        "interest": First(r"Interest Collections"),
         "pool_original": At(r"^Pool Balance"),
         "pool_start": At(r"^Pool Balance", 1),
         "pool_end": At(r"^Pool Balance", 2),
@@ -535,6 +561,7 @@ NISSAN = Reader(
 TOYOTA = Reader(
     period=(lambda page: (lambda f: (f[0], f[1]) if len(f) > 1 else None)(page.dates(r"for the Collection Period")),),
     fields={
+        "interest": First(r"Interest Collections|Collections of Interest|Interest Payments"),
         "pool_original": At(r"^Receivables Pool Balance"),
         "loans_original": At(r"^Number of Contracts"),
         "pool_start": At(r"^Receivables Pool Balance", 1),
@@ -553,6 +580,7 @@ TOYOTA = Reader(
 USAA = Reader(
     period=(ends(r"Collection Period # Beginning Date", r"Collection Period # End Date"),),
     fields={
+        "interest": First(r"Interest Collections"),
         "pool_original": At(r"^Pool Balance \(net\)"),
         "loans_original": At(r"^Number of Receivables"),
         "pool_start": At(r"^Pool Balance \(net\)", 1),
@@ -568,6 +596,7 @@ USAA = Reader(
 VOLKSWAGEN = Reader(
     period=(span(r"Collection Period(?= \|)"),),
     fields={
+        "interest": First(r"Interest Payments Received"),
         "pool_original": At(r"(^|\| )Net Pool Balance"),
         "loans_original": At(r"Number of Current Contracts"),
         "pool_start": At(r"(^|\| )Net Pool Balance", 1),
@@ -587,6 +616,7 @@ YSOC = r"^Yield Supplement Overcollateralization Amount( at)? \d"
 WORLD_OMNI = Reader(
     period=(span(r"^Collections Period"),),
     fields={
+        "collected": First(r"^Collections(?= *\|)"),
         "pool_original": At(r"^Aggregate Starting Principal Balance"),
         "loans_original": At(r"^Aggregate Starting Principal Balance", 1),
         "pool_start": Sum((At(r"^Pool Balance at [\d/]+"), At(YSOC + r"[\d/]*"))),
