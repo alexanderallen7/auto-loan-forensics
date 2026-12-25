@@ -3,19 +3,22 @@
   const A = window.ALF, D = window.ALF_DEAL, { fmt, $ } = A;
   const KEEPS = { "bottom slice": "The lender kept the bottom slice of the deal, so it had to publish a loss assumption.", "slice of every class": "The lender kept a slice of every class of bonds, so it did not have to publish a loss assumption.", "none stated": "" };
 
+  // Some lenders publish a second, lower number: the loss by the time they expect to buy back what is left.
+  const toCall = (p) => (p.to_call != null && p.to_call !== p.life ? `, or ${fmt.pct(p.to_call, 2)} by the time the lender expected to buy back what was left` : "");
+
   function show(d, lenderName) {
     $("#d-name").textContent = d.name;
     document.title = `${d.name} | Auto Loan Forensics`;
     const facts = [`${d.trust}. Sold ${fmt.date(d.sold)} with ${fmt.int(d.loans)} loans and ${fmt.big(d.pool)} owed on them.`,
       `The average rate was ${fmt.pct(d.rate)}${d.score ? ` and the average credit score ${fmt.int(d.score)}` : ""}${d.used_share != null ? `, with ${fmt.pct(d.used_share, 0)} of the balance on used cars` : ""}.`];
-    if (d.net_loss_share != null) facts.push(`${d.ended ? "It ended" : "It was still running"} after ${d.age} months with ${fmt.pct(d.net_loss_share, 2)} of the money lost${d.published ? `, against a published assumption of ${fmt.pct(d.published.life, 2)} for its life` : ""}.`);
+    if (d.net_loss_share != null) facts.push(`${d.ended ? "It ended" : "It was still running"} after ${d.age} months with ${fmt.pct(d.net_loss_share, 2)} of the money lost${d.published ? `, against a published assumption of ${fmt.pct(d.published.life, 2)} for its life${toCall(d.published)}` : ""}.`);
     const safe = (text) => text.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
     $("#d-about").innerHTML = safe(facts.join(" ")).replace(/\b20\d\d-\w+/g, (name) => `<span class="keep">${name}</span>`);      // a deal's number never breaks at its hyphen
     const link = (href, text) => `<a href="${href}">${text}</a>`;
     $("#d-status").innerHTML = `${KEEPS[d.keeps] || ""} ${d.reconciles ? "" : "This deal's loan files do not match its own reports closely enough, so it is left out of the results."} ${d.prospectus ? `${link(d.prospectus, "Read the prospectus")}, or see` : "See"} ${link(`lender-${d.lender}.html`, `all ${lenderName} deals`)}.`;
     D.legend("#l-deal", d);
     $("#d-range").hidden = !d.ahead;
-    if (d.ahead) $("#d-range").innerHTML = `My forecast from here was made ${fmt.date(d.ahead.made)}. The shaded area is a range wide enough for eight deals in ten on each past date, and <a href="open.html#held">how well it held</a> is on the open deals page.`;
+    if (d.ahead) $("#d-range").innerHTML = `My forecast from here was made ${fmt.date(d.ahead.made)}. The shaded area is a range meant to hold eight deals in ten, and <a href="open.html#held">how well it held on past dates</a> is on the open deals page.`;
     $("#d-source").innerHTML = `Source: monthly reports (Form 10-D) and prospectus (Form 424B) on SEC EDGAR. The forecasts made at the sale use only what was public that day.${d.published && d.published.sentence ? ` The lender's words: <span class="example">"${safe(d.published.sentence)}"</span>` : ""}`;
     A.responsive("#c-deal", () => D.lossChart("#c-deal", d));
     D.monthly("#t-deal", d);

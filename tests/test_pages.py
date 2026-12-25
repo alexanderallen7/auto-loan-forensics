@@ -7,7 +7,8 @@ import pytest
 
 from alf import config, pagedata
 from alf.cases import CASES
-from alf.results import load_all
+from alf.results import fmt_num, fmt_pct, load_all, slug
+from alf.sitebuild import SiteError
 
 DATA = config.SITE_SRC / "data"
 
@@ -43,3 +44,46 @@ def test_every_deal_is_on_one_lender_page_and_every_page_has_a_template():
     everywhere = [row[0] for row in json.loads((DATA / "deals.json").read_text(encoding="utf-8"))["rows"]]
     assert sorted(listed) == sorted(everywhere) and len(listed) == load_all().value("data.deals")
     assert all((DATA / "deals" / f"{d}.json").exists() for d in everywhere)
+
+
+def test_a_missing_loss_assumption_is_explained():
+    """A lender has to publish one only if it kept the bottom slice. The page says so for every deal without one."""
+    pages = {p.name: p.context for p in pagedata.pages(DATA) if p.name.startswith("lender-")}
+    assert pages["lender-ally.html"]["unpublished"] == 20 and pages["lender-ally.html"]["published"] == []
+    assert pages["lender-carmax.html"]["unpublished"] == 0 and 0 < pages["lender-exeter.html"]["unpublished"] < len(pages["lender-exeter.html"]["deals"])
+    assert sum(c["unpublished"] for c in pages.values()) == sum(deal(d["deal"])["published"] is None for c in pages.values() for d in c["deals"])
+
+
+def test_a_deal_with_no_number_and_no_reason_stops_the_build(monkeypatch):
+    real = pagedata.read_json
+    monkeypatch.setattr(pagedata, "read_json", lambda path: {**real(path), "keeps": "none stated"} if path.name == "ally-2017-1.json" else real(path))
+    with pytest.raises(SiteError, match="ally-2017-1"):
+        pagedata.pages(DATA)
+
+
+def shown() -> list[tuple[str, float]]:
+    """Every number the site's scripts print that RESULTS.md also holds: its key there, and its value in the data file."""
+    read = lambda name: json.loads((DATA / f"{name}.json").read_text(encoding="utf-8"))
+    rates, deals, lenders = read("rates"), read("deals"), read("lenders")
+    out = [(f"pricing.all.{k}", rates["all"][k]) for k in ("charged", "return", "after_fee", "treasury", "loss_share")]
+    out += [(f"pricing.{cut}.{slug(r['group'])}.{k}", r[k]) for cut, rows in rates["cuts"].items() for r in rows for k in ("charged", "return", "return_low", "return_high", "after_fee", "treasury", "loss_share")]
+    out += [(f"pricing.{grid}.{slug(a)}.{slug(b)}.{name}", rates[grid][k][i][j]) for grid in ("score_by_rate", "lender_by_rate") for i, a in enumerate(rates[grid]["rows"]) for j, b in enumerate(rates[grid]["columns"])
+            for k, name in (("return", "return"), ("loss", "loss"))]
+    rows = [dict(zip(deals["columns"], r)) for r in deals["rows"]]
+    out += [(f"deal.{r['deal']}.{k}", r[k]) for r in rows for k in ("score", "rate", "published_life", "net_loss_share", "pool_left", "late_60")]
+    out += [(f"lender.{r['lender']}.{k}", r[k]) for r in lenders for k in ("score", "rate", "ltv", "used_share", "subsidized_share", "no_score_share", "net_loss_share")]
+    return [(key, value) for key, value in out if value is not None]
+
+
+def test_a_number_the_scripts_print_reads_as_it_does_in_results():
+    """A figure cut to a few decimals and then rounded again can land on the other side: 4.4496% became 4.45% and then 4.5%."""
+    res, wrong, seen = load_all(), [], 0
+    for key, value in shown():
+        if key not in res.entries:
+            continue
+        text = res.text(key)
+        places = len(text.split(".")[1].split("%")[0].split(" ")[0]) if "." in text else 0
+        got = fmt_pct(value, places) if text.endswith("%") else fmt_num(value, places)
+        seen += 1
+        wrong += [f"{key}: {text} in RESULTS.md, {got} on the page"] if got != text else []
+    assert seen > 3000 and not wrong, wrong[:8]

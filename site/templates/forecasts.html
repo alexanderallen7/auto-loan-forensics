@@ -81,15 +81,15 @@
   {% endif %}
   <figure>
     <p class="figure-title">Loss at the end of the deal, as a share of the published assumption at that age</p>
-    <p class="figure-sub">Each bar is the lender's middle deal. At <span class="example">100%</span>, losses matched the published number.</p>
+    <p class="figure-sub">Each bar is the lender's middle deal, with the number of finished deals beside it. At <span class="example">100%</span>, losses matched the published number.</p>
     <div class="chart" id="c-lenders"></div>
     <details class="numbers" id="t-lenders"></details>
     <p class="source">Source: prospectuses and monthly reports on SEC EDGAR. A published loss assumption is an accounting input, not a promise. Lenders that keep a slice of every bond class don't publish one.</p>
   </figure>
 
-  {{ holds(v('foresight.updates.36.d.month12') < 0.5 * v('foresight.updates.36.d.month0'), "a year of results takes away most of the model's miss") }}
-  <h2>A year of results fixes most of it</h2>
-  <div class="prose"><p>The same four forecasts can be updated once the deal's first reports are in. For deals scored at 36 months, the model's average miss falls from {{ r('foresight.updates.36.d.month0') }} on the day of the sale to {{ r('foresight.updates.36.d.month6') }} with six months of reports and {{ r('foresight.updates.36.d.month12') }} with twelve.</p></div>
+  {{ holds(v('foresight.updates.36.d.month12') < 0.5 * v('foresight.updates.36.d.month0') and [v('foresight.updates.36.a.month12'), v('foresight.updates.36.b.month12'), v('foresight.updates.36.c.month12')] | min > 2 * v('foresight.updates.36.d.month12'), "a year of results takes away most of the model's miss and less of the others'") }}
+  <h2>With a year of results, the loan model misses by much less</h2>
+  <div class="prose"><p>The same four forecasts can be updated once the deal's first reports are in. For deals scored at 36 months, the model's average miss falls from {{ r('foresight.updates.36.d.month0') }} on the day of the sale to {{ r('foresight.updates.36.d.month6') }} with six months of reports and {{ r('foresight.updates.36.d.month12') }} with twelve. The other three learn less from those reports: with twelve months in, they still miss by {{ r('foresight.updates.36.a.month12') }}, {{ r('foresight.updates.36.b.month12') }} and {{ r('foresight.updates.36.c.month12') }}.</p></div>
   <figure>
     <p class="figure-title">Average miss at month 36, by how much of the deal's own record was used</p>
     <ul class="legend" id="l-updates"></ul>

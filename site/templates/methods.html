@@ -70,7 +70,7 @@
       <li>Exeter masks part of each loan number, so two loans can end up with the same one. I told them apart by amount, dates, term, car value and score.</li>
       <li>In some Exeter deals, every loan opens at zero and its balance arrives as an adjustment a month later.</li>
       <li>A credit score of zero means the lender gave none. Those loans are their own group and are never filled in.</li>
-      <li>{{ r('crosscheck.taken_back.names') }} stop counting how late a loan is once the car has been taken back, in their files and in their reports. I count late loans the way they do, so their late shares read low. At {{ r('crosscheck.taken_back.most.name') }}, where it matters most, those loans average {{ r('crosscheck.taken_back.most.uncounted') }} of what is owed, on top of the {{ r('crosscheck.taken_back.most.late_60') }} shown as 60 or more days late.</li>
+      <li>{{ r('crosscheck.taken_back.names') }} stop counting how late a loan is once the car has been taken back, in their files and in their reports. I count late loans the way they do, so their late shares read low. {% set b = 'crosscheck.taken_back.' %}{{ holds(v(b + 'americredit.uncounted') > v(b + 'world-omni-select.uncounted') and v(b + 'americredit.uncounted') > v(b + 'most.uncounted'), 'the gap is widest at AmeriCredit') }}The gap is widest at AmeriCredit, where those loans average {{ r(b + 'americredit.uncounted') }} of what is owed, on top of the {{ r(b + 'americredit.late_60') }} shown as 60 or more days late. For its size it is largest at {{ r(b + 'most.name') }}: {{ r(b + 'most.uncounted') }} on top of {{ r(b + 'most.late_60') }}.</li>
     </ul>
     {% if has('data.notes_read') %}<p>Once the rules were written, I read the notes that lenders file beside their loan data, for {{ r('data.notes_read') }} of the deals. They gave the lender's own reason for several of the rules. They also led me to the repossessed cars above, and to credit scores my code had missed in Carvana's newest deals.</p>{% endif %}
     <p>The <a href="{{ repo('docs/data_notes.md') }}">data notes</a> list every rule with the filings that settled it.</p>
@@ -95,7 +95,7 @@
 
   <h2>What this can't tell you</h2>
   <div class="prose"><ul>
-    <li>What a lender earned. The files leave out the discount lenders take when they buy a loan from a dealer, what they pay to borrow, and most fees.</li>
+    <li>What a lender earned. The files leave out what lenders pay dealers for the loans, what they pay to borrow, and most fees.</li>
     <li>What caused a loan to go bad. These are patterns, and the files say nothing about lost jobs or car trouble.</li>
     <li>Anything about race, ethnicity or any other protected group. The files don't have it, and I make no claims about it.</li>
     <li>Whether a published loss assumption was wrong when it was made. It is an accounting input that lenders have reasons to set carefully.</li>

@@ -48,7 +48,7 @@
     A.numbers("#t-ratio", [{ name: "Year sold", text: true, value: (q) => q.year }, { name: "Deals", value: (q) => q.deals }, { name: "Middle deal, share of the published number", value: (q) => fmt.pct(q.median, 0) }, { name: "Deals above the published number", value: (q) => q.above }], yearly);
 
     const book = d.against_published.end, lenders = Object.entries(book.lenders).map(([name, v]) => ({ name, value: v.median, ...v, color: C.red })).sort((a, b) => b.value - a.value);
-    A.responsive("#c-lenders", () => A.bars("#c-lenders", lenders, { left: 134, right: 50, max: Math.max(1.05, d3.max(lenders, (r) => r.value)), format: d3.format(".0%"), show: (v) => fmt.pct(v, 0), title: "Actual loss as a share of the published assumption", label: "Actual loss over the published assumption for each lender",
+    A.responsive("#c-lenders", () => A.bars("#c-lenders", lenders, { left: 134, right: 72, max: Math.max(1.05, d3.max(lenders, (r) => r.value)), format: d3.format(".0%"), show: (v, r) => `${fmt.pct(v, 0)}, ${r.deals} deal${r.deals === 1 ? "" : "s"}`, title: "Actual loss as a share of the published assumption", label: "Actual loss over the published assumption for each lender",
       tip: (r) => `<b>${r.name}</b><br>Middle deal lost ${fmt.pct(r.median, 0)} of the published number<br>${r.above} of ${r.deals} deals ran above it` }));
     A.numbers("#t-lenders", [{ name: "Lender", text: true, value: (r) => r.name }, { name: "Finished deals", value: (r) => r.deals }, { name: "Middle deal, share of the published number", value: (r) => fmt.pct(r.median, 0) }, { name: "Deals above the published number", value: (r) => r.above }], lenders);
 

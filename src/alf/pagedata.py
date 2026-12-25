@@ -8,7 +8,7 @@ from PIL import Image
 
 from . import build, config, sitedata
 from .results import slug
-from .sitebuild import Page, read_json, render_markdown, split_title
+from .sitebuild import Page, SiteError, read_json, render_markdown, split_title
 
 
 FILES = {"excel": config.ROOT / "excel" / "Auto_Loan_Deal_Model.xlsx", "report": config.ROOT / "powerbi" / "Auto_Loan_Report.pdf"}
@@ -25,13 +25,22 @@ def pictures() -> dict[str, dict]:
     return out
 
 
+def unpublished(data: Path, deals: list[dict]) -> int:
+    """How many of the deals publish no loss assumption. The page says the lender kept a slice of every class in them, so each one must say that."""
+    without = [d["deal"] for d in deals if d["published_life"] is None]
+    odd = [deal for deal in without if read_json(data / "deals" / f"{deal}.json")["keeps"] != "slice of every class"]
+    if odd:
+        raise SiteError(f"no loss assumption and no reason for it: {', '.join(odd)}")
+    return len(without)
+
+
 def lender_pages(data: Path) -> list[Page]:
     out = []
     for row in sorted(read_json(data / "lenders.json"), key=lambda r: r["name"]):
         one = read_json(data / "lenders" / f"{row['lender']}.json")
         deals = [dict(zip(one["columns"], r)) for r in one["rows"]]
         out.append(Page(f"lender-{row['lender']}.html", f"{row['name']} car loan deals", "lender.html",
-                        {"lender": row, "deals": deals, "priced": f"pricing.lender.{slug(row['name'])}", "published": [d for d in deals if d["published_life"] is not None], "has_rates": one["rates"] is not None}))
+                        {"lender": row, "deals": deals, "priced": f"pricing.lender.{slug(row['name'])}", "published": [d for d in deals if d["published_life"] is not None], "unpublished": unpublished(data, deals), "has_rates": one["rates"] is not None}))
     return out
 
 

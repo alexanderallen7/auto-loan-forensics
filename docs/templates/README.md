@@ -4,10 +4,10 @@ I followed the loans in every registered U.S. car loan deal since 2017, month by
 
 **Live site: [{{ cited('alexanderallen7.github.io/auto-loan-forensics') }}]({{ site.url }})**
 
-{{ holds(v('pricing.all.top_band_return') < v('pricing.all.best_band_return'), 'the highest rates did not earn the most') -}}
-**The rate covered the losses, up to a point.** On the {{ r('pricing.all.loans') }} loans old enough to judge and without a subsidized rate, lenders charged {{ r('pricing.all.charged') }} a year on average and kept {{ r('pricing.all.return') }} after losses. The return was highest on loans at {{ r('pricing.all.best_band') }}. Above that, the extra interest went to cover extra losses, and loans at {{ r('pricing.all.top_band') }} returned {{ r('pricing.all.top_band_return') }}.
+{{ holds(v('pricing.all.top_band_return') < v('pricing.all.flat_low') and v('pricing.top_lender.without.top_band_return_high') < v('pricing.top_lender.without.same_band_return'), 'the highest rates did not earn the most, with or without the lender that made most of those loans') -}}
+**The rate covered the losses, up to a point.** On the {{ r('pricing.all.loans') }} loans old enough to judge and without a subsidized rate, the average rate was {{ r('pricing.all.charged') }} a year and the return after losses was {{ r('pricing.all.return') }}, or {{ r('pricing.all.after_fee') }} after the fee for servicing the loans. The return climbed with the rate until about {{ r('pricing.all.best_band_floor') }}. Past that, the extra interest went to cover extra losses. Loans at {{ r('pricing.all.best_band') }} returned {{ r('pricing.all.best_band_return') }}, and loans at {{ r('pricing.all.top_band') }} returned {{ r('pricing.all.top_band_return') }}. One lender, {{ r('pricing.top_lender.name') }}, made {{ r('pricing.top_lender.share') }} of those last ones, and without it they returned {{ r('pricing.top_lender.without.top_band_return') }}.
 
-![Return after losses by interest rate. It climbs to a peak in the middle and falls at the highest rates.](docs/figures/returns_by_rate.png)
+![Return after losses by interest rate. It climbs until about {{ r('pricing.all.best_band_floor') }}, levels off, and falls at the highest rates.](docs/figures/returns_by_rate.png)
 
 {{ holds(v('model.24.boosted.auc') > v('model.24.rate.auc') > v('model.24.score.auc'), 'the model ranks loans better than the rate, and the rate better than the score') -}}
 **The lender's rate says a little more than the credit score about which loans went bad.** Take two loans from one deal, one that went bad within two years and one that didn't. The credit score picks out the bad one {{ r('model.24.score.auc_words') }} of the time, the interest rate {{ r('model.24.rate.auc_words') }}, and a model with everything in the file {{ r('model.24.boosted.auc_words') }}.
@@ -65,8 +65,8 @@ All {{ r('databricks.tables') }} final tables matched, {{ r('databricks.rows') }
 
 ## Limits
 
-- The files leave out the discount a lender takes when it buys a loan from a dealer, the cost of borrowing and most fees. So these are returns on the loans, and lenders' profits were different.
-- One stretch of history, 2017 to 2026, and the years differ. Loans in deals sold in 2020 lost {{ r('pricing.year.2020.loss_share') }} of the money lent, and those in deals sold in 2022 lost {{ r('pricing.year.2022.loss_share') }}.
+- The files leave out what a lender paid the dealer for a loan, the cost of borrowing and most fees. So these are returns on the loans, and lenders' profits were different.
+- One stretch of history, 2017 to 2026, and the years differ. Among loans without a subsidized rate, those in deals sold in 2020 lost {{ r('pricing.year.2020.loss_share') }} of the money lent, and those in deals sold in 2022 lost {{ r('pricing.year.2022.loss_share') }}.
 - A published loss assumption is an accounting input and not a promise.
 - These are patterns. The files don't say why a loan went bad.
 - Nobody outside the project has reviewed the models.

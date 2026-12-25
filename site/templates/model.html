@@ -39,7 +39,7 @@
   <h2>Were the forecast chances right?</h2>
   {% set y = 'model.24.year.' %}{{ holds(v(y + '2020.boosted.expected') > 1.3 * v(y + '2020.actual') and v(y + '2022.boosted.expected') < 0.8 * v(y + '2022.actual') and (v(y + '2020.boosted.auc') - v(y + '2022.boosted.auc')) | abs < 0.01 and (v('model.24.boosted.expected') / v('model.24.actual') - 1) | abs < 0.1, 'the boosted model was close on average, too high for 2020 and too low for 2022') }}
   <div class="prose">
-    <p>On average, close: gradient boosting expected {{ r('model.24.boosted.expected') }} of loans to be charged off within 24 months, and {{ r('model.24.actual') }} were. That average hides two misses that cancel out. For deals sold in 2020 it expected {{ r(y + '2020.boosted.expected') }} and {{ r(y + '2020.actual') }} went bad. Those loans ran through a stretch of <a href="https://www.federalreserve.gov/econres/notes/feds-notes/rising-auto-loan-delinquencies-and-high-monthly-payments-20240926.html">stimulus payments, paused loan payments and rising car prices</a>. For deals sold in 2022 it expected {{ r(y + '2022.boosted.expected') }} and {{ r(y + '2022.actual') }} went bad. It ranked loans equally well in both years, with an AUC of {{ r(y + '2020.boosted.auc') }} and {{ r(y + '2022.boosted.auc') }}, but a lender couldn't have trusted the level.</p>
+    <p>On average, close: gradient boosting expected {{ r('model.24.boosted.expected') }} of loans to be charged off within 24 months, and {{ r('model.24.actual') }} were. That average hides two misses that cancel out. For deals sold in 2020 it expected {{ r(y + '2020.boosted.expected') }} and {{ r(y + '2020.actual') }} went bad. Those loans ran through a stretch of <a href="https://www.federalreserve.gov/econres/notes/feds-notes/rising-auto-loan-delinquencies-and-high-monthly-payments-20240926.html">stimulus payments, paused loan payments and rising car prices</a>. For deals sold in 2022 it expected {{ r(y + '2022.boosted.expected') }} and {{ r(y + '2022.actual') }} went bad. It ranked loans equally well in both years, with an AUC of {{ r(y + '2020.boosted.auc') }}{% if t(y + '2020.boosted.auc') == t(y + '2022.boosted.auc') %} in each{% else %} and {{ r(y + '2022.boosted.auc') }}{% endif %}, but a lender couldn't have trusted the level.</p>
   </div>
   <figure>
     <p class="figure-title">Loans in ten groups, from safest to riskiest by the model</p>
@@ -68,7 +68,7 @@
   <h2>What the rate knows that the file doesn't show</h2>
   <div class="prose">
     <p>Two borrowers can look the same in the file and still be charged different rates. Loans whose rate was highest for what the file shows were charged off {{ r('model.rate_gap.ratio') }} times as often as loans whose rate was lowest. After taking off what a model without the rate already expected, a gap of {{ r('model.rate_gap.unexplained_gap') }} is left, with a 95% interval from {{ r('model.rate_gap.unexplained_gap_low') }} to {{ r('model.rate_gap.unexplained_gap_high') }}.</p>
-    <p>So the lender's rate carries something about the borrower that isn't in the file. It could be something on the application, such as time in a job, or how the dealer wrote the loan. The files can't say which.</p>
+    <p>That can be read two ways. The lender or the dealer may have known something that isn't in the file, such as how long the borrower had held a job. Or the higher rate was part of the trouble, because it makes the payment bigger. The files can't separate the two.</p>
   </div>
   <div class="pair">
     <figure>

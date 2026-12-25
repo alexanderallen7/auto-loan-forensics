@@ -4,25 +4,25 @@
 <div class="shell opening">
   <h1>Did the interest rate cover the losses?</h1>
   {% call in_short() %}
-  <p>I followed {{ r('pricing.all.loans') }} U.S. car loans month by month: lenders charged {{ r('pricing.all.charged') }} a year on average and kept {{ r('pricing.all.return') }} after losses. The return was highest on loans at {{ r('pricing.all.best_band') }}, and past that point the extra interest went to cover extra losses.</p>
+  <p>I followed {{ r('pricing.all.loans') }} U.S. car loans month by month: they charged {{ r('pricing.all.charged') }} a year on average and returned {{ r('pricing.all.return') }} after losses. The return climbed with the rate until about {{ r('pricing.all.best_band_floor') }}, and past that point the extra interest went to cover extra losses.</p>
   {% endcall %}
 
   {{ boxes(r('pricing.all.charged'), r('pricing.all.cost'), r('pricing.all.return'), r('pricing.all.treasury')) }}
-  <p class="fed-note">Car loan contracts in the U.S. carry four boxes like these, written for the borrower. These are the lender's side: {{ r('pricing.all.balance') }} of loans whose rates were not subsidized, in {{ r('pricing.all.deals') }} deals old enough to judge.</p>
+  <p class="fed-note">Car loan contracts in the U.S. carry a row of boxes like these, written for the borrower. These are the lender's side: {{ r('pricing.all.balance') }} of loans whose rates were not subsidized, in {{ r('pricing.all.deals') }} deals old enough to judge. After the fee for servicing the loans, {{ r('pricing.all.after_fee') }} a year was left.</p>
 
   <figure>
-    {{ holds(v('pricing.all.top_band_return') < v('pricing.all.best_band_return'), 'the highest rates did not earn the most') }}
+    {{ holds(v('pricing.all.top_band_return') < v('pricing.all.flat_low') and v('pricing.top_lender.without.top_band_return') < v('pricing.top_lender.without.flat_low') and v('pricing.top_lender.without.best_band_return') - v('pricing.top_lender.without.same_band_return') < 0.01, 'the return stops climbing at the same rate with and without the lender that made most of the highest-rate loans') }}
     <p class="figure-title">Above about {{ r('pricing.all.best_band_floor') }}, charging more stopped earning more</p>
     <p class="figure-sub">Each dot is a group of loans with a similar interest rate. The red gap is what unpaid loans took away.</p>
     <div class="chart" id="c-wedge"></div>
     <details class="numbers" id="t-wedge"></details>
-    <p class="source">Source: loan files (Exhibit 102) and monthly reports (Form 10-D) from SEC EDGAR; Treasury yields from the U.S. Treasury. Loans with subsidized rates are left out. Lenders buy many subprime loans at a discount the files don't show, so they earned more than this.</p>
+    <p class="source">Source: loan files (Exhibit 102) and monthly reports (Form 10-D) from SEC EDGAR; Treasury yields from the U.S. Treasury. Loans with subsidized rates are left out. The files don't show what lenders paid dealers for the loans, so a lender's own return was different.</p>
   </figure>
 
   <ul class="findings">
     <li>
       <h2>The highest rates did not earn the most</h2>
-      <p>Loans at {{ r('pricing.all.top_band') }} lost {{ r('pricing.all.top_band_loss') }} of the money lent and returned {{ r('pricing.all.top_band_return') }} a year. Loans at {{ r('pricing.all.best_band') }} returned {{ r('pricing.all.best_band_return') }}.</p>
+      <p>Loans at {{ r('pricing.all.top_band') }} lost {{ r('pricing.all.top_band_loss') }} of the money lent and returned {{ r('pricing.all.top_band_return') }} a year. Loans at {{ r('pricing.all.best_band') }} returned {{ r('pricing.all.best_band_return') }}. One lender, {{ r('pricing.top_lender.name') }}, made {{ r('pricing.top_lender.share') }} of the loans at {{ r('pricing.all.top_band') }}, and without it they returned {{ r('pricing.top_lender.without.top_band_return') }}.</p>
       <p><a href="rates.html">Pick a lender, year and credit score</a></p>
     </li>
     <li>

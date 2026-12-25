@@ -104,8 +104,15 @@
     const node = $(el);
     if (pts.length < 2) { node.innerHTML = '<p class="note">Too few loans at different rates to draw this one.</p>'; return; }
     node.innerHTML = "";
+    const narrow = node.clientWidth < 480;
     const safe = cell.treasury[cell.treasury.length - 1];
     const f = frame(node, { height: (w) => (opts.height || Math.max(270, Math.min(400, w * 0.5))), margin: { top: 30, right: 16, bottom: 46, left: 46 }, label: opts.label });
+    // A narrow chart has no room for names beside its lines, so they go above it. Added after frame(), which clears the box.
+    if (narrow) {
+      const key = document.createElement("ul");
+      key.className = "legend", node.prepend(key);
+      legend(key, [{ name: "What the loans charged", color: C.red, kind: "line" }, { name: "What was kept", color: C.blue, kind: "line" }, { name: "Lost to unpaid loans", color: "#f9e3e0" }]);
+    }
     const x = d3.scaleLinear().domain([Math.min(pts[0].charged, 0.04), Math.max(0.12, pts[pts.length - 1].charged)]).range([0, f.w]);
     const low = Math.min(0, d3.min(pts, (d) => d.kept)), y = d3.scaleLinear().domain([low, Math.max(0.1, x.domain()[1])]).nice().range([f.h, 0]);
     axisLeft(f, y, { format: d3.format(".0%"), title: "Percent a year", ticks: 6 });
@@ -122,17 +129,22 @@
     f.g.append("path").attr("d", line("charged")(pts)).attr("fill", "none").attr("stroke", C.red).attr("stroke-width", 2);
     f.g.append("path").attr("d", line("kept")(pts)).attr("fill", "none").attr("stroke", C.blue).attr("stroke-width", 2.5).attr("stroke-linejoin", "round");
     f.g.selectAll("circle").data(pts).join("circle").attr("cx", (d) => x(d.charged)).attr("cy", (d) => y(d.kept)).attr("r", 4.5).attr("fill", C.blue).attr("stroke", C.paper).attr("stroke-width", 2);
+    if (!narrow) names();
+
     // "What was kept" goes under its line, or over it in the red gap, wherever the Treasury line and its label are not in the way.
-    const a = pts[Math.floor(pts.length * 0.3)], spot = (share) => pts[Math.min(pts.length - 1, Math.floor(pts.length * share))], base = (d, drop) => y(d.kept) + drop;
-    const free = ([d, drop]) => {
-      const under = drop > 0, middle = x(d.charged), top = base(d, drop) - 14, bottom = base(d, drop) + 4, [near, far] = span[side], [from, to] = up ? [y(safe) - 20, y(safe)] : [y(safe), y(safe) + 20], line = across(Math.max(0, middle - 48), Math.min(f.w, middle + 48));
-      return middle > 46 && middle < f.w - 46 && !(middle + 46 > near && middle - 46 < far && bottom > from && top < to) && !(top < y(safe) && bottom > y(safe)) && bottom < f.h - 2 && line.every((v) => (under ? v < top - 1 : v > bottom + 1)) && (under || y(d.kept) - y(d.charged) > 36);
-    };
-    const [b, drop] = [22, 32, 42, -12, 54].flatMap((v) => [0.72, 0.6, 0.5, 0.4, 0.3, 0.8].map((share) => [spot(share), v])).find(free) || [spot(0.72), 22];
-    const top = f.g.append("text").attr("class", "strong halo").attr("x", x(a.charged) - 8).attr("y", y(a.charged) - 8).attr("text-anchor", "end").text("What the loans charged"), wide = top.node().getComputedTextLength();
-    if (x(a.charged) - 8 - wide < 4) { const at = pts.find((d) => x(d.charged) - 8 - wide >= 4) || pts[pts.length - 1]; top.attr("x", Math.max(wide + 4, x(at.charged) - 8)).attr("y", y(at.charged) - 8); }
-    f.g.append("text").attr("class", "strong halo").attr("x", x(b.charged)).attr("y", base(b, drop)).attr("text-anchor", "middle").text("What was kept");
-    if (y(b.kept) - y(b.charged) > 60) f.g.append("text").attr("class", "strong").attr("x", x(b.charged)).attr("y", (y(b.kept) + y(b.charged)) / 2 + 4).attr("text-anchor", "middle").style("fill", "#8f2413").text("Lost to unpaid loans");
+    function names() {
+      const a = pts[Math.floor(pts.length * 0.3)], spot = (share) => pts[Math.min(pts.length - 1, Math.floor(pts.length * share))], base = (d, drop) => y(d.kept) + drop;
+      const free = ([d, drop]) => {
+        const under = drop > 0, middle = x(d.charged), top = base(d, drop) - 14, bottom = base(d, drop) + 4, [near, far] = span[side], [from, to] = up ? [y(safe) - 20, y(safe)] : [y(safe), y(safe) + 20], line = across(Math.max(0, middle - 48), Math.min(f.w, middle + 48));
+        return middle > 46 && middle < f.w - 46 && !(middle + 46 > near && middle - 46 < far && bottom > from && top < to) && !(top < y(safe) && bottom > y(safe)) && bottom < f.h - 2 && line.every((v) => (under ? v < top - 1 : v > bottom + 1)) && (under || y(d.kept) - y(d.charged) > 36);
+      };
+      const [b, drop] = [22, 32, 42, -12, 54].flatMap((v) => [0.72, 0.6, 0.5, 0.4, 0.3, 0.8].map((share) => [spot(share), v])).find(free) || [spot(0.72), 22];
+      const top = f.g.append("text").attr("class", "strong halo").attr("x", x(a.charged) - 8).attr("y", y(a.charged) - 8).attr("text-anchor", "end").text("What the loans charged"), wide = top.node().getComputedTextLength();
+      if (x(a.charged) - 8 - wide < 4) { const at = pts.find((d) => x(d.charged) - 8 - wide >= 4) || pts[pts.length - 1]; top.attr("x", Math.max(wide + 4, x(at.charged) - 8)).attr("y", y(at.charged) - 8); }
+      f.g.append("text").attr("class", "strong halo").attr("x", x(b.charged)).attr("y", base(b, drop)).attr("text-anchor", "middle").text("What was kept");
+      if (y(b.kept) - y(b.charged) > 60) f.g.append("text").attr("class", "strong").attr("x", x(b.charged)).attr("y", (y(b.kept) + y(b.charged)) / 2 + 4).attr("text-anchor", "middle").style("fill", "#8f2413").text("Lost to unpaid loans");
+    }
+
     const mids = pts.map((d) => x(d.charged)), cuts = [0, ...mids.slice(1).map((m, i) => (m + mids[i]) / 2), f.w];
     const hit = f.g.selectAll("rect.hit").data(pts).join("rect").attr("class", "hit").attr("x", (d, i) => cuts[i]).attr("width", (d, i) => Math.max(1, cuts[i + 1] - cuts[i])).attr("height", f.h).attr("fill", "transparent");
     hover(hit, (d) => `<b>Rates of ${d.band}</b><br>${fmt.int(d.loans)} loans<br>Charged ${fmt.pct(d.charged)} a year<br>Kept ${fmt.pct(d.kept)} after losses<br>Net loss ${fmt.pct(d.loss)} of the money lent`);
@@ -194,21 +206,22 @@
     const i = Math.min(3, Math.floor((Math.abs(gap) - 0.005) / 0.03));
     return gap < 0 ? C.below[i] : C.above[i];
   }
+  /* Each cell is set against the yields of the days its own loans were sold. */
   function heat(el, grid, opts) {
     const rows = grid.rows.map((r, i) => i).filter((i) => grid.return[i].some((v) => v != null)), cols = grid.columns.map((c, j) => j).filter((j) => rows.some((i) => grid.return[i][j] != null));
     const left = opts.left || 118, cellH = opts.cellH || 30;
     const f = frame(el, { height: 62 + rows.length * cellH, margin: { top: 56, right: 4, bottom: 6, left }, minWidth: left + cols.length * 47, label: opts.label });
     const x = d3.scaleBand().domain(cols).range([0, f.w]), y = d3.scaleBand().domain(rows).range([0, rows.length * cellH]);
-    const cells = rows.flatMap((i) => cols.map((j) => ({ i, j, v: grid.return[i][j], n: grid.loans[i][j], loss: grid.loss[i][j] })));
+    const cells = rows.flatMap((i) => cols.map((j) => ({ i, j, v: grid.return[i][j], n: grid.loans[i][j], loss: grid.loss[i][j], safe: grid.treasury[i][j] })));
     const g = f.g.selectAll("g.c").data(cells).join("g").attr("class", "c").attr("transform", (d) => `translate(${x(d.j) + 1},${y(d.i) + 1})`);
-    g.append("rect").attr("width", x.bandwidth() - 2).attr("height", cellH - 2).attr("fill", (d) => (d.v == null ? C.wash : returnColor(d.v, opts.safe)));
+    g.append("rect").attr("width", x.bandwidth() - 2).attr("height", cellH - 2).attr("fill", (d) => (d.v == null ? C.wash : returnColor(d.v, d.safe)));
     g.filter((d) => d.v != null).append("text").attr("x", x.bandwidth() / 2 - 1).attr("y", cellH / 2 - 1).attr("dy", "0.35em").attr("text-anchor", "middle")
-      .style("fill", (d) => { const c = d3.color(returnColor(d.v, opts.safe)).rgb(); return c.r * 0.3 + c.g * 0.59 + c.b * 0.11 < 135 ? "#fff" : C.ink; }).text((d) => `${round(d.v * 100, 1).toFixed(1)}`);
+      .style("fill", (d) => { const c = d3.color(returnColor(d.v, d.safe)).rgb(); return c.r * 0.3 + c.g * 0.59 + c.b * 0.11 < 135 ? "#fff" : C.ink; }).text((d) => `${round(d.v * 100, 1).toFixed(1)}`);
     f.g.selectAll("text.rl").data(rows).join("text").attr("class", "rl label").attr("x", -8).attr("y", (i) => y(i) + cellH / 2).attr("dy", "0.35em").attr("text-anchor", "end").text((i) => grid.rows[i]);
     f.g.selectAll("text.cl").data(cols).join("text").attr("class", "cl").attr("x", (j) => x(j) + x.bandwidth() / 2).attr("y", -9).attr("text-anchor", "middle").text((j) => opts.short(grid.columns[j]));
     f.g.append("text").attr("x", 0).attr("y", -34).attr("class", "label").text(opts.colTitle);
     f.g.append("text").attr("x", -left).attr("y", -9).text(opts.rowTitle);
-    hover(g, (d) => (d.v == null ? `<b>${grid.rows[d.i]}, ${grid.columns[d.j]}</b><br>Too few loans to show` : `<b>${grid.rows[d.i]}, rates of ${grid.columns[d.j]}</b><br>${fmt.int(d.n)} loans<br>Kept ${fmt.pct(d.v)} a year after losses<br>Net loss ${fmt.pct(d.loss)} of the money lent`));
+    hover(g, (d) => (d.v == null ? `<b>${grid.rows[d.i]}, ${grid.columns[d.j]}</b><br>Too few loans to show` : `<b>${grid.rows[d.i]}, rates of ${grid.columns[d.j]}</b><br>${fmt.int(d.n)} loans<br>Kept ${fmt.pct(d.v)} a year after losses<br>2-year Treasury ${fmt.pct(d.safe)}<br>Net loss ${fmt.pct(d.loss)} of the money lent`));
   }
 
   // ------------------------------------------------------------------ from charged to kept, one row per group
@@ -249,7 +262,7 @@
     const g = f.g.selectAll("g.row").data(rows).join("g").attr("class", "row").attr("transform", (d, i) => `translate(0,${i * row + (row - thick) / 2})`);
     g.append("rect").attr("x", (d) => x(Math.min(0, d.value))).attr("width", (d) => Math.max(1, Math.abs(x(d.value) - x(0)))).attr("height", thick).attr("rx", 2).attr("fill", (d) => d.color || C.blue);
     g.append("text").attr("class", "label").attr("x", -10).attr("y", thick / 2).attr("dy", "0.35em").attr("text-anchor", "end").text((d) => d.name);
-    g.append("text").attr("class", "label").attr("x", (d) => x(Math.max(0, d.value)) + 7).attr("y", thick / 2).attr("dy", "0.35em").text((d) => opts.show(d.value));
+    g.append("text").attr("class", "label").attr("x", (d) => x(Math.max(0, d.value)) + 7).attr("y", thick / 2).attr("dy", "0.35em").text((d) => opts.show(d.value, d));
     g.append("rect").attr("x", -f.m.left).attr("y", -4).attr("width", f.width).attr("height", row).attr("fill", "transparent");
     if (opts.tip) hover(g, opts.tip);
   }

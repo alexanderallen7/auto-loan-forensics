@@ -5,7 +5,7 @@
 <div class="shell opening">
   <h1>Downloads</h1>
   {% call in_short() %}
-  <p>The Excel model, the Power BI report and the tables behind the charts are here to take. Every table is a sum over at least {{ r('rule.min_group') }} loans, so no single loan can be seen.</p>
+  <p>The Excel model, the Power BI report and the tables behind the charts are here to take. Each row covers a whole deal or a group of at least {{ r('rule.min_group') }} loans, and no table lists a loan.</p>
   {% endcall %}
   {% if excel %}
   <h2>Excel deal model</h2>

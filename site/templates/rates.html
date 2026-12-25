@@ -4,9 +4,9 @@
 {% block main %}
 <div class="shell opening">
   <h1>Did the rate cover it?</h1>
-  {{ holds(v('pricing.all.return') > v('pricing.all.treasury') and v('pricing.all.top_band_return') < v('pricing.all.best_band_return'), 'the rate covered the losses on average, and the return peaks and falls') }}
+  {{ holds(v('pricing.all.return') > v('pricing.all.treasury') and v('pricing.all.top_band_return') < v('pricing.all.flat_low'), 'the rate covered the losses on average, and the return peaks and falls') }}
   {% call in_short() %}
-  <p>On average, yes: these loans charged {{ r('pricing.all.charged') }} a year and returned {{ r('pricing.all.return') }} after losses, when a 2-year Treasury note paid {{ r('pricing.all.treasury') }}. The return is highest at rates of {{ r('pricing.all.best_band') }} and lower at every rate above that.</p>
+  <p>On average, yes: these loans charged {{ r('pricing.all.charged') }} a year and returned {{ r('pricing.all.return') }} after losses, when a 2-year Treasury note paid {{ r('pricing.all.treasury') }}. The return climbs with the rate until about {{ r('pricing.all.best_band_floor') }}, stays level to about {{ r('pricing.all.flat_to') }}, and falls at the rates above that.</p>
   {% endcall %}
 
   <h2>Pick a group of loans</h2>
@@ -25,7 +25,25 @@
     <p class="source">Source: loan files (Exhibit 102) and monthly reports (Form 10-D) from SEC EDGAR; U.S. Treasury yields. Loans whose rates were not subsidized, in deals with at least {{ r('rule.judge_months') }} months of reports or that have ended. A group needs {{ r('rule.shown_from') }} loans to be drawn.</p>
   </figure>
 
+  {% set big = 'pricing.top_lender.' %}{% set w = 'pricing.within.' %}
+  {{ holds(v(big + 'without.top_band_return_high') < v(big + 'without.same_band_return') and v('pricing.without.same_best') == v('pricing.without.count') - 1, 'the highest rates earned less without the biggest lender too, and only that lender moves the best band') }}
   <h2>Where a higher rate stopped paying</h2>
+  <div class="prose">
+    <p>Up to about {{ r('pricing.all.best_band_floor') }}, a higher rate brought a higher return. From {{ r('pricing.all.flat_from') }} to {{ r('pricing.all.flat_to') }} the return stayed between {{ r('pricing.all.flat_low') }} and {{ r('pricing.all.flat_high') }}, and above that it fell. The extra interest on those loans went to cover extra losses.</p>
+    <p>How far it fell depends on one lender. {{ r(big + 'name') }} made {{ r(big + 'share') }} of the loans at {{ r('pricing.all.top_band') }}. They returned {{ r('pricing.all.top_band_return') }} with {{ r(big + 'name') }} counted and {{ r(big + 'without.top_band_return') }} without it, with a 95% interval from {{ r(big + 'without.top_band_return_low') }} to {{ r(big + 'without.top_band_return_high') }}. The best band moves too, to {{ r(big + 'without.best_band') }}, though the stretch from {{ r('pricing.all.flat_from') }} to {{ r('pricing.all.flat_to') }} is still level, at {{ r(big + 'without.flat_low') }} to {{ r(big + 'without.flat_high') }}. Leaving out any one of the other {{ r('pricing.without.same_best') }} lenders keeps the best band where it is.</p>
+    {{ holds(v(w + 'more') == 0 and v(w + 'less') > 0 and v(w + 'unclear') > 0, 'no lender clearly earned more on its highest rates') }}
+    <p>The same comparison can be made inside the {{ r(w + 'count') }} lenders that made enough loans both above {{ r('pricing.all.flat_to') }} and at {{ r('pricing.all.best_band') }}. None of them clearly earned more at the higher rates. {{ r(w + 'less_names') }} clearly earned less, and at {{ r(w + 'unclear_names') }} chance could explain the difference.</p>
+  </div>
+  <figure>
+    <p class="figure-title">Return after losses, with and without {{ r(big + 'name') }}</p>
+    <p class="figure-sub">Each gray line is another lender with loans above {{ r('pricing.all.flat_to') }}. Point at one for its name.</p>
+    <ul class="legend" id="l-without"></ul>
+    <div class="chart" id="c-without"></div>
+    <details class="numbers" id="t-without"></details>
+    <p class="source">Source: SEC EDGAR loan files. Bands with at least {{ r('rule.band_loans') }} loans. To be compared inside the lender, it needs {{ r(w + 'enough_deals') }} deals with loans in both groups.</p>
+  </figure>
+
+  <h2>Did that change over the years?</h2>
   <div class="prose">
     {% set y = 'pricing.year_points.' %}{% set m = 'pricing.moved.' %}
     <p>Before looking, I picked two years to compare, {{ r('rule.compared_first') }} and {{ r('rule.compared_last') }}. {% if v(y + '2018.peak') == v(y + '2023.peak') %}The best return came at the same rates in both, {{ r(y + '2023.peak') }}, with a 95% interval on the difference from {{ r(m + 'peak.low') }} to {{ r(m + 'peak.high') }} of interest rate.{% else %}The best return came at rates of {{ r(y + '2018.peak') }} in the first and {{ r(y + '2023.peak') }} in the second. {% if v(m + 'peak.answer') %}The difference is larger than chance would explain{% else %}That difference could be chance{% endif %}: the 95% interval runs from {{ r(m + 'peak.low') }} to {{ r(m + 'peak.high') }} of interest rate.{% endif %} {% if v(y + '2018.break_even') >= 0.3 and v(y + '2023.break_even') >= 0.3 %}In neither year did high rates fall short of a Treasury note.{% elif v(y + '2023.break_even') < 0.3 %}In the later deals, every rate band from {{ r(y + '2023.break_even') }} up returned less than a Treasury note.{% endif %}</p>
@@ -43,7 +61,7 @@
     </figure>
     <figure>
       <p class="figure-title">The best rate band in each year</p>
-      <p class="figure-sub">The dot is the band with the highest return, the line its 95% interval, and the red mark the rate where returns fell below a Treasury note.</p>
+      <p class="figure-sub">The dot is the band with the highest return, the line its 95% interval, and the red mark the rate where returns fell below a Treasury note. Only {{ r('pricing.year_points.2024.deals') }} deals sold in 2024 can be judged yet, with few loans at high rates, so that year's dot says little.</p>
       <div class="chart" id="c-peaks"></div>
       <details class="numbers" id="t-peaks"></details>
     </figure>
@@ -52,12 +70,15 @@
 
   <h2>Did a better score help at the same rate?</h2>
   <div class="prose">
-    <p>{% if v('pricing.same_rate.low') > 0 %}Yes. At the same rate, loans to borrowers with scores of {{ r('rule.good_score') }} and up returned {{ r('pricing.same_rate.size') }} a year more than loans to borrowers with scores under {{ r('rule.subprime_below') }}{% elif v('pricing.same_rate.high') < 0 %}No. At the same rate, loans to borrowers with scores of {{ r('rule.good_score') }} and up returned {{ r('pricing.same_rate.size') }} a year less than loans to borrowers with scores under {{ r('rule.subprime_below') }}{% else %}Not that anyone could tell. At the same rate, loans to borrowers with scores of {{ r('rule.good_score') }} and up returned {{ r('pricing.same_rate.size') }} a year {{ 'more' if v('pricing.same_rate.gap') > 0 else 'less' }} than loans to borrowers with scores under {{ r('rule.subprime_below') }}, and chance could explain a gap that size{% endif %}. That is the average over the {{ r('pricing.same_rate.bands') }} rate bands with enough loans of both kinds, with a 95% interval from {{ r('pricing.same_rate.low') }} to {{ r('pricing.same_rate.high') }}.</p>
+    <p>{% if v('pricing.same_rate.low') > 0 %}Yes. At the same rate, loans to borrowers with scores of {{ r('rule.good_score') }} and up returned {{ r('pricing.same_rate.size') }} a year more than loans to borrowers with scores under {{ r('rule.subprime_below') }}{% elif v('pricing.same_rate.high') < 0 %}On the whole, no. At the same rate, loans to borrowers with scores of {{ r('rule.good_score') }} and up returned {{ r('pricing.same_rate.size') }} a year less than loans to borrowers with scores under {{ r('rule.subprime_below') }}{% else %}Not that anyone could tell. At the same rate, loans to borrowers with scores of {{ r('rule.good_score') }} and up returned {{ r('pricing.same_rate.size') }} a year {{ 'more' if v('pricing.same_rate.gap') > 0 else 'less' }} than loans to borrowers with scores under {{ r('rule.subprime_below') }}, and chance could explain a gap that size{% endif %}. That is the average over the {{ r('pricing.same_rate.bands') }} rate bands with enough loans of both kinds, with a 95% interval from {{ r('pricing.same_rate.low') }} to {{ r('pricing.same_rate.high') }}.</p>
+    {% set s = 'pricing.same_rate.lenders.' %}
+    {{ holds(v(s + 'less') > v(s + 'more') > 0 and v(s + 'CarMax.low') > 0, 'better scores returned less at more lenders, and more at a few, CarMax among them') }}
+    <p>Lenders differ. Inside the lender's own deals, better scores returned clearly less at {{ r(s + 'less_names') }}, and clearly more at {{ r(s + 'more_names') }}. At CarMax the difference was {{ r(s + 'CarMax.gap') }} a year.</p>
     {% if v('pricing.same_rate.gap') <= 0 %}<p>One reading is that the lender had already used the score. A borrower with a good score who is charged a high rate probably has something else in the application that worried the lender. The files can't confirm it.</p>{% endif %}
   </div>
   <figure>
     <p class="figure-title">Yearly return after losses, by credit score and interest rate</p>
-    <p class="figure-sub">Percent a year. Blue beat the Treasury note, red fell short of it, and gray is within half a point.</p>
+    <p class="figure-sub">Percent a year. Each group is set against the Treasury yields of the days its own deals were sold. Blue beat them, red fell short, and gray is within half a point.</p>
     <p class="note narrow">Swipe the chart sideways for higher rates.</p>
     <div class="scroll-x"><div class="chart" id="c-heat"></div></div>
     <p class="source">Source: SEC EDGAR loan files. Each cell has at least {{ r('rule.band_loans') }} loans. "No score" means the file gives none.</p>
@@ -81,8 +102,8 @@
 
   <h2>What this return leaves out</h2>
   <div class="prose">
-    <p>Lenders buy many subprime loans from dealers for less than their face amount. The files don't show that discount, so the lender earned more than the loan's rate says. The servicing fee comes out too: after it, the {{ r('pricing.all.return') }} becomes {{ r('pricing.all.after_fee') }}. What a lender pays to borrow the money isn't counted.</p>
-    {% if has('pricing.buybacks.amount') %}<p>In {{ r('pricing.buybacks.deals') }} of these deals, Santander paid the trust {{ r('pricing.buybacks.amount') }} for loans that had already been charged off. That money came from the lender and not from borrowers, so it is left out. With it, the {{ r('pricing.all.return') }} would be {{ r('pricing.buybacks.return') }}.</p>{% endif %}
+    <p>Lenders buy many subprime loans from dealers for less than their face amount, so they earned more than the loan's rate says. Other dealers are paid through the rate: the borrower's rate is set <a href="https://www.consumerfinance.gov/ask-cfpb/what-is-a-buy-rate-for-an-auto-loan-en-727/">above the one the lender asked for</a>, and there the lender earned less. The files show neither. The servicing fee comes out too: after it, the {{ r('pricing.all.return') }} becomes {{ r('pricing.all.after_fee') }}. What a lender pays to borrow the money isn't counted.</p>
+    {% if has('pricing.buybacks.amount') %}<p>In {{ r('pricing.buybacks.deals') }} of these deals, Santander paid the trust {{ r('pricing.buybacks.amount') }} for loans that had already been charged off. That money came from the lender and not from borrowers, so it is left out. Counting it would add {{ r('pricing.buybacks.more') }} to the yearly return.</p>{% endif %}
   </div>
   {% call details("How the return is worked out") %}
   <div class="prose">

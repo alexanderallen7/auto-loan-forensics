@@ -34,27 +34,42 @@
     update();
   }
 
-  // ------------------------------------------------------------------ returns by rate, one line for each year
+  // ------------------------------------------------------------------ returns by rate, one line for each group
+  /* series: [{name, returns, color, tip}]. A series with no color is drawn thin and gray, under the others. */
+  function byRate(el, series, bands, opts) {
+    const f = A.frame(el, { height: 330, margin: { top: 30, right: opts.right || 14, bottom: 46, left: 44 }, label: opts.label });
+    const used = d3.range(bands.length).filter((j) => series.some((s) => s.returns[j] != null)), x = d3.scalePoint().domain(used).range([0, f.w]).padding(0.2);
+    const values = series.flatMap((s) => s.returns.filter((v) => v != null)), y = d3.scaleLinear().domain([Math.min(0, d3.min(values)), d3.max(values)]).nice().range([f.h, 0]);
+    A.axisLeft(f, y, { format: d3.format(".0%"), title: "Return after losses, percent a year" }); A.zero(f, y);
+    const every = f.w / used.length < 34 ? 2 : 1;
+    f.g.selectAll("text.x").data(used.filter((j, i) => i % every === 0)).join("text").attr("class", "x").attr("x", x).attr("y", f.h + 17).attr("text-anchor", "middle").text((j) => short(bands[j]));
+    f.g.append("text").attr("x", f.w).attr("y", f.h + 35).attr("text-anchor", "end").text("Interest rate charged, percent");
+    const line = d3.line().defined((p) => p[1] != null).x((p) => x(p[0])).y((p) => y(p[1])), points = (s) => used.map((j) => [j, s.returns[j]]);
+    [...series].sort((a, b) => (a.color ? 1 : 0) - (b.color ? 1 : 0)).forEach((s) => {
+      const g = f.g.append("g");
+      g.append("path").attr("d", line(points(s))).attr("fill", "none").attr("stroke", s.color || C.gray).attr("stroke-width", s.color ? 3 : 1.5);
+      g.append("path").attr("d", line(points(s))).attr("fill", "none").attr("stroke", "transparent").attr("stroke-width", 12);
+      A.hover(g.datum(s), (q) => q.tip);
+    });
+    if (opts.right) A.endLabels(f, series.filter((s) => s.color).map((s) => ({ name: s.name, points: points(s).filter((p) => p[1] != null) })), x, y);
+  }
+
+  /* Does the drop at the highest rates depend on one lender? */
+  function without(d) {
+    const bands = d.rate_bands, big = d.without_top_lender, grid = d.lender_by_rate, whole = bands.map((b) => (d.cuts.rate.find((r) => r.group === b) || {}).return ?? null);
+    const best = (returns) => d3.greatest(d3.range(bands.length).filter((j) => returns[j] != null), (j) => returns[j]);
+    const one = (name, returns, color) => ({ name, returns, color, tip: `<b>${name}</b><br>Best band: ${bands[best(returns)]}, ${fmt.pct(returns[best(returns)])}<br>${returns[bands.length - 1] == null ? "Too few loans" : fmt.pct(returns[bands.length - 1])} at ${bands[bands.length - 1]}` });
+    const high = grid.rows.map((name, i) => ({ name, returns: grid.return[i] })).filter((r) => r.returns.some((v, j) => j > d.flat[1] && v != null));
+    const series = [one("All lenders", whole, C.ink), one(`Without ${big.name}`, big.return, C.blue), ...high.map((r) => one(r.name, r.returns, r.name === big.name ? C.red : null))];
+    A.legend("#l-without", [["All lenders", C.ink], [`Without ${big.name}`, C.blue], [`${big.name} alone`, C.red], ["Another lender", C.gray]].map(([name, color]) => ({ name, color, kind: "line" })));
+    A.responsive("#c-without", () => byRate("#c-without", series, bands, { label: `Return after losses by interest rate band, with and without ${big.name}` }));
+    A.numbers("#t-without", [{ name: "Interest rate", text: true, value: (j) => bands[j] }, ...series.map((s) => ({ name: s.name, value: (j) => fmt.pct(s.returns[j]) }))], d3.range(bands.length));
+  }
+
   function years(d) {
     const all = Object.entries(d.by_year.main).map(([year, v]) => ({ year: +year, ...v })), bright = { 2018: C.ink, 2020: C.blue, 2022: C.red, 2023: C.ink2 }, bands = d.rate_bands;
-    A.responsive("#c-years", () => {
-      const f = A.frame("#c-years", { height: 330, margin: { top: 30, right: 52, bottom: 46, left: 44 }, label: "Return after losses by interest rate band, one line for each year of sale" });
-      const used = d3.range(bands.length).filter((j) => all.some((y) => y.returns[j] != null)), x = d3.scalePoint().domain(used).range([0, f.w]).padding(0.2);
-      const values = all.flatMap((y) => y.returns.filter((v) => v != null)), y = d3.scaleLinear().domain([Math.min(0, d3.min(values)), d3.max(values)]).nice().range([f.h, 0]);
-      A.axisLeft(f, y, { format: d3.format(".0%"), title: "Return after losses, percent a year" }); A.zero(f, y);
-      const every = f.w / used.length < 34 ? 2 : 1;
-      f.g.selectAll("text.x").data(used.filter((j, i) => i % every === 0)).join("text").attr("class", "x").attr("x", x).attr("y", f.h + 17).attr("text-anchor", "middle").text((j) => short(bands[j]));
-      f.g.append("text").attr("x", f.w).attr("y", f.h + 35).attr("text-anchor", "end").text("Interest rate charged, percent");
-      const line = d3.line().defined((p) => p[1] != null).x((p) => x(p[0])).y((p) => y(p[1])), order = [...all].sort((a, b) => (bright[a.year] ? 1 : 0) - (bright[b.year] ? 1 : 0));
-      order.forEach((v) => {
-        const pts = used.map((j) => [j, v.returns[j]]);
-        const g = f.g.append("g");
-        g.append("path").attr("d", line(pts)).attr("fill", "none").attr("stroke", bright[v.year] || C.gray).attr("stroke-width", bright[v.year] ? 3 : 1.5);
-        g.append("path").attr("d", line(pts)).attr("fill", "none").attr("stroke", "transparent").attr("stroke-width", 12);
-        A.hover(g.datum(v), (q) => `<b>Deals sold in ${q.year}</b><br>${fmt.int(q.loans)} loans in ${q.deals} deals<br>Best band: ${bands[q.peak]}<br>2-year Treasury ${fmt.pct(q.treasury)}`);
-      });
-      A.endLabels(f, all.filter((v) => bright[v.year]).map((v) => ({ name: v.year, points: used.map((j) => [j, v.returns[j]]).filter((p) => p[1] != null) })), x, y);
-    });
+    A.responsive("#c-years", () => byRate("#c-years", all.map((v) => ({ name: v.year, returns: v.returns, color: bright[v.year],
+      tip: `<b>Deals sold in ${v.year}</b><br>${fmt.int(v.loans)} loans in ${v.deals} deals<br>Best band: ${bands[v.peak]}<br>2-year Treasury ${fmt.pct(v.treasury)}` })), bands, { right: 52, label: "Return after losses by interest rate band, one line for each year of sale" }));
     A.numbers("#t-years", [{ name: "Interest rate", text: true, value: (j) => bands[j] }, ...all.map((v) => ({ name: v.year, value: (j) => fmt.pct(v.returns[j]) }))], d3.range(bands.length).filter((j) => all.some((v) => v.returns[j] != null)));
 
     A.responsive("#c-peaks", () => {
@@ -82,8 +97,8 @@
     choose(menu);
     const slugs = Object.fromEntries(menu.lenders.map((d) => [d.name, d.slug]));
     return A.json("data/rates.json").then((d) => {
-      years(d);
-      A.responsive("#c-heat", () => A.heat("#c-heat", d.score_by_rate, { safe: d.all.treasury, short, colTitle: "Interest rate charged, percent", rowTitle: "Credit score", label: "Yearly return after losses by credit score and interest rate" }));
+      without(d), years(d);
+      A.responsive("#c-heat", () => A.heat("#c-heat", d.score_by_rate, { short, colTitle: "Interest rate charged, percent", rowTitle: "Credit score", label: "Yearly return after losses by credit score and interest rate" }));
       const lenders = d.cuts.lender.filter((r) => r.loans >= menu.least && r.return != null).map(spread).sort((a, b) => b.charged - a.charged);
       A.legend("#l-lenders", [{ name: "Charged", color: C.red, kind: "dot" }, { name: "Kept after losses", color: C.blue, kind: "dot" }, { name: "2-year Treasury", color: C.ink2, kind: "dash" }]);
       A.responsive("#c-lenders", () => A.dumbbell("#c-lenders", lenders, { label: "Rate charged and return after losses for each lender", click: (r) => { location.href = `lender-${slugs[r.name]}.html`; } }));

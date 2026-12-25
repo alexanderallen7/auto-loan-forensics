@@ -26,7 +26,7 @@
     const bands = d.dollars.bands.filter((b) => b.band !== "all rates"), usd = (v) => `${v < 0 ? "-" : ""}$${fmt.int(Math.abs(v))}`;
     A.legend("#l-fifths", [{ name: "Safest fifth", color: C.blue, kind: "dot" }, { name: "Riskiest fifth", color: C.red, kind: "dot" }]);
     A.responsive("#c-fifths", () => {
-      const step = 30, f = A.frame("#c-fifths", { height: bands.length * step + 66, margin: { top: 22, right: 16, bottom: 44, left: 100 }, label: "Net loss per $10,000 lent for the safest and riskiest fifth of loans in each rate band" });
+      const step = 30, f = A.frame("#c-fifths", { height: bands.length * step + 66, margin: { top: 22, right: 26, bottom: 44, left: 100 }, label: "Net loss per $10,000 lent for the safest and riskiest fifth of loans in each rate band" });
       const x = d3.scaleLinear().domain([Math.min(0, d3.min(bands, (b) => b.fifths[0].loss)), d3.max(bands, (b) => b.fifths[4].loss)]).nice().range([0, f.w]);
       A.gridBottom(f, x, { format: usd, title: "Net loss per $10,000 lent", room: 72 });
       const g = f.g.selectAll("g.row").data(bands).join("g").attr("transform", (b, i) => `translate(0,${i * step + step / 2})`);

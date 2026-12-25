@@ -59,9 +59,10 @@ def returns_by_rate(res: Results):
     cell, bands = home["cell"], home["bands"]
     x, kept = np.array(cell["charged"][:len(bands)]), np.array(cell["return"][:len(bands)])
     best, top = res.text("pricing.all.best_band"), res.text("pricing.all.top_band")
-    holds(res.value("pricing.all.top_band_return") < res.value("pricing.all.best_band_return"), "the highest rates did not earn the most")
+    alone = "pricing.top_lender."
+    holds(res.value("pricing.all.top_band_return") < res.value("pricing.all.flat_low") and res.value(f"{alone}without.top_band_return_high") < res.value(f"{alone}without.same_band_return"), "the highest rates did not earn the most, with or without the biggest lender there")
     fig, ax = _page(f"Above about {res.text('pricing.all.best_band_floor')}, charging more stopped earning more",
-                    f"Loans at {best} returned {res.text('pricing.all.best_band_return')} a year after losses. Loans at {top} returned {res.text('pricing.all.top_band_return')}.",
+                    f"Loans at {best} returned {res.text('pricing.all.best_band_return')} a year after losses. Loans at {top} returned {res.text('pricing.all.top_band_return')}, or {res.text(alone + 'without.top_band_return')} without {res.text(alone + 'name')}.",
                     f"{SOURCE}. {res.text('pricing.all.loans')} loans with no subsidized rate, in {res.text('pricing.all.deals')} deals. Each dot is a two-point band of rates.")
     ax.fill_between(x, kept, x, color=RED, alpha=0.13, lw=0)
     ax.plot(x, x, color=RED, lw=1.8), ax.plot(x, kept, color=BLUE, lw=2.4, marker="o", ms=6.5, mec="white", mew=1.5)
