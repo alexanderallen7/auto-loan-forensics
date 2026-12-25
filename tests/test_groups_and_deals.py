@@ -108,3 +108,20 @@ def test_monthly_tables_add_up_to_the_loans(tmp_path, monkeypatch):
     # Loan 1 was 65 days late at the cutoff. It was written off in month 2 and paid 700 in month 3, both inside three months.
     ahead = pq.read_table(tmp_path / "out" / "ahead" / "d.parquet").to_pylist()
     assert [(r["start"], r["bucket"], r["stretch"], r["chargeoff"], r["recovery"]) for r in ahead] == [(0, 3, 0, 2000_00, 700_00)]
+
+
+def test_fifths_of_risk_are_taken_among_loans_whose_rate_was_set_the_same_way(tmp_path, monkeypatch):
+    """Ten loans at one rate have a subsidy and are the safest. Counted together, they would fill the lower fifths."""
+    for module, name in ((R, "LOANS"), (R, "MONTHS"), (cubes, "OUT")):
+        monkeypatch.setattr(module, name, tmp_path / name.lower())
+        (tmp_path / name.lower()).mkdir()
+    monkeypatch.setattr(R, "notes_of", lambda deal: {"months": 1})
+    n, half = 20, 10
+    pq.write_table(pa.table({"loan": pa.array(range(n), pa.int32()), "rate": [50_000] * n, "score": [700] * n, "amount": [10_000_00] * n, "vehicle_value": [9_000_00] * n, "new_used": [2] * n,
+                             "subvented": [1] * half + [2] * half, "opening_balance": [1000_00] * n, "days_late_0": [0] * n, "ending": [R.OPEN] * n, "end_month": [1] * n, "last_month": [1] * n}), tmp_path / "loans" / "d.parquet")
+    zero = dict.fromkeys(("principal", "other", "adjustment", "chargeoff", "recovery", "repo_proceeds", "repurchase"), 0)
+    pq.write_table(pa.Table.from_pylist([dict(zero, loan=i, month=1, balance=1000_00, interest=4_00, days_late=0) for i in range(n)]), tmp_path / "months" / "d.parquet")
+    pq.write_table(pa.table({"loan": pa.array(range(n), pa.int32()), "risk_boosted": [0.1 + 0.01 * i for i in range(half)] + [0.001 * i for i in range(half)], "fresh": [True] * n}), tmp_path / "risk.parquet")
+    cubes.by_risk("d", tmp_path / "risk.parquet", threads=1)
+    got = pq.read_table(tmp_path / "out" / "cash_rate_fifth" / "d.parquet").to_pylist()
+    assert {(r["subsidized"], r["fifth"]): r["loans"] for r in got if r["month"] == 0} == {(s, f): 2 for s in (0, 1) for f in range(5)}

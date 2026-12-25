@@ -63,3 +63,20 @@ def test_the_rate_gap_finds_what_the_file_does_not_show():
     assert min(inside) > 0.85                      # rates also drift from deal to deal, which blurs it a little
     two = deals.assign(lender=["a", "a", "b", "b", "b", "b"])
     assert np.isnan(E.rate_gap(loans, two, threads=2)[deal < 2]).all()                    # two deals are too few
+
+
+def test_the_dollars_leave_subsidized_loans_out(tmp_path, monkeypatch):
+    """Four thousand loans in each fifth at 15% a year, and a big subsidized group that never loses a dollar."""
+    from alf import cubes, pricing
+    from alf.results import Results
+    from test_pricing_study import rows
+    monkeypatch.setattr(cubes, "OUT", tmp_path)
+    monkeypatch.setattr(pricing, "yields_at", lambda days: np.full(len(list(days)), 0.03))
+    (tmp_path / "cash_rate_fifth").mkdir()
+    made = [dict(r, fifth=k) for k in range(5) for r in rows(6, 1, 0, 0.15, 0.001 * (k + 1))] + [dict(r, fifth=k) for k in range(5) for r in rows(6, 1, 1, 0.15, 0.0, start=9e9)]
+    pd.DataFrame(made).to_parquet(tmp_path / "cash_rate_fifth" / "d.parquet")
+    deals = pd.DataFrame([dict(deal="d", lender="a", lender_name="Lender A", sale_year=2021, first_stretch=1.0, months=40, servicing_fee=0.01, recovery_scale=1.0, cutoff=dt.date(2021, 1, 31), age=40, ended=False, reconciles=True)])
+    res = Results(tmp_path / "results.json")
+    out = E.dollars(res, deals, draws=5)
+    assert res.value("model.fifths.all_rates.loans") == 5 * 4000 and [b["band"] for b in out["bands"]] == ["14% to 16%", "all rates"]
+    assert res.value("model.fifths.all_rates.fifth1.return") == pytest.approx(0.15 - 12 * 0.001, abs=1e-3) and res.value("model.fifths.all_rates.fifth5.return") == pytest.approx(0.15 - 12 * 0.005, abs=1e-3)

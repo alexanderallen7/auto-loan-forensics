@@ -143,12 +143,13 @@ def compare(res: Results, deals: pd.DataFrame, draws: int = config.RETURN_DRAWS)
 
 # --------------------------------------------------------------------------------------- in dollars
 def dollars(res: Results, deals: pd.DataFrame, draws: int = config.RETURN_DRAWS) -> dict:
-    """Inside each rate band of each deal: how the loans the model called safest and riskiest turned out."""
+    """Inside each rate band of each deal: how the loans the model called safest and riskiest turned out.
+    Unsubsidized loans only, as everywhere a rate is judged."""
     done = {p.stem for p in (cubes.OUT / "cash_rate_fifth").glob("*.parquet")}
     sample = pricing.eligible(deals[deals.deal.isin(done)])
     cube = pricing.load_cube("cash_rate_fifth", list(sample.deal))
     B, K = len(RATE_NAMES), cubes.FIFTHS
-    band, fifth = cube.rate_band.to_numpy().astype(int), cube.fifth.to_numpy().astype(int)
+    band, fifth = pricing.positions(cube, "rate_band", RATE_NAMES), cube.fifth.to_numpy().astype(int)
     w = pricing.redraws(np.zeros(len(sample)), draws, config.SEED + 5)
     out = {"deals": len(sample), "bands": []}
     add = lambda k, v, t, note="": res.add(f"model.fifths.{k}", v, t, "risk.evidence.dollars", note)

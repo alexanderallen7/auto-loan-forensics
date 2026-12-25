@@ -90,8 +90,9 @@ def _write(con: duckdb.DuckDBPyConnection, table: str, deal: str, query: str) ->
 
 def by_risk(deal: str, risk: str, threads: int = 2, memory: str = "900MB") -> int:
     """Cash by interest rate band and fifth of predicted risk within the band, for a deal the model never saw.
-    `risk` is the file with each loan's prediction. A loan that was in an earlier deal is left out."""
-    fifth = f", ntile({FIFTHS}) over (partition by {SQL['rate_band']} order by risk_boosted, loan)::tinyint - 1 fifth"
+    `risk` is the file with each loan's prediction. A loan that was in an earlier deal is left out. Loans with
+    a subsidized rate get fifths of their own, so the others can be read without them."""
+    fifth = f", ntile({FIFTHS}) over (partition by {SQL['rate_band']}, {SQL['subsidized']} order by risk_boosted, loan)::tinyint - 1 fifth"
     con = _start(deal, threads, memory, fifth, f"filed join read_parquet('{str(risk).replace(chr(92), '/')}') predicted using (loan)", "fresh and opening_balance > 0")
     rows = _write(con, "cash_rate_fifth", deal, _cash(("rate_band", "fifth", "subsidized")))
     con.close()
