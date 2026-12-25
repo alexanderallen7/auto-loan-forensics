@@ -2,10 +2,12 @@
 a deal's files are written whole or not at all, and finished work is skipped."""
 from __future__ import annotations
 
+import datetime as dt
 import queue
 import threading
 import time
 from concurrent.futures import ProcessPoolExecutor, as_completed
+from pathlib import Path
 
 import pyarrow.compute as pc
 import pyarrow.parquet as pq
@@ -19,6 +21,11 @@ FIRST = ("santander-drive", "drive", "exeter", "exeter-select", "bridgecrest", "
          "carmax-select", "world-omni-select")                # subprime and near-prime lenders load first
 FILINGS_INDEX = config.LAKE / "filings_index.parquet"
 CHECKS = config.LAKE / "checks.parquet"
+
+
+def checked(file: Path = FILINGS_INDEX) -> dt.date:
+    """The day the SEC's list of filings was last read, which is the day `alf index` saved it."""
+    return dt.date.fromtimestamp(file.stat().st_mtime)
 
 
 def lender_of(deal: str) -> str:

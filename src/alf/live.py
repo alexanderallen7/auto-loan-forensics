@@ -333,9 +333,10 @@ def file_row(deal: str, period: int, filed, accession: str, sha256: str, open_lo
             "balance_usd": str(round(balance)), "late_60_usd": "" if few else str(round(late_60)), "charged_off_usd": "" if charged_off is None or charged_off != charged_off else str(round(charged_off))}
 
 
-def export(h: A.History, deals: pd.DataFrame, study: dict, day: dt.date, files: pd.DataFrame, filings: pd.DataFrame, folder: Path | None = None, months: Path | None = None) -> Store:
+def export(h: A.History, deals: pd.DataFrame, study: dict, day: dt.date, files: pd.DataFrame, filings: pd.DataFrame, read_on: dt.date, folder: Path | None = None, months: Path | None = None) -> Store:
     """Write the small files from the full history, using what was public on a day. `study` is what ahead.run returned, `files`
-    the open deals' loan files over the last year (last_year) and `filings` the SEC's list of what they filed."""
+    the open deals' loan files over the last year (last_year) and `filings` the SEC's list of what they filed, read on the day
+    `read_on`."""
     folder, period = Path(folder or LIVE), A.due(day)
     settings = {k: study["settings"][k] for k in ("window", "lender", "deal")}
     t = A.fit(h, day, settings["window"])
@@ -350,7 +351,7 @@ def export(h: A.History, deals: pd.DataFrame, study: dict, day: dt.date, files: 
                     "first_age": str(int(r.first_months)), "ended": str(ended[r.deal]), "published_loss_share": said(getattr(r, "published_life", None))} for r in deals.sort_values("deal").itertuples()]
     store.files = [file_row(r.deal, r.period, r.filed, r.accession, r.sha256, r.open_loans, r.balance, r.late_60, r.charged_off) for r in files.sort_values(["deal", "period"]).itertuples()]
     recent = filings[(filings.filed <= day) & (filings.filed > day - dt.timedelta(days=LOOKED))].sort_values(["filed", "deal", "accession"])
-    store.filings = [{"deal": r.deal, "form": r.form, "filed": str(r.filed)[:10], "sec_accession": r.accession, "read_on": str(day), "became": "in the study"} for r in recent.itertuples()]
+    store.filings = [{"deal": r.deal, "form": r.form, "filed": str(r.filed)[:10], "sec_accession": r.accession, "read_on": str(read_on), "became": "in the study"} for r in recent.itertuples()]
 
     # The balances at each start month of the last three years, and at the month each open deal last reported and after it.
     run = np.concatenate([np.zeros((len(h.names), 1)), np.cumsum(h.off, axis=1)], axis=1)

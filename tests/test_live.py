@@ -14,6 +14,7 @@ from alf import live
 from test_ahead import FIRST, MONTHS, world  # noqa: F401
 
 DAY = dt.date(2019, 7, 1)
+READ_ON = dt.date(2019, 6, 28)
 STUDY = {"settings": {"window": 48, "lender": 1.0, "deal": 0.75}, "spread": {k: [[-0.4, 0.5], [-0.5, 0.6]] for k in ("12", "24", "60")}}
 
 
@@ -39,7 +40,7 @@ def small(world, tmp_path):
                 filings.append({"deal": r.deal, "form": "ABS-EE", "filed": filed, "accession": f"loans-{r.deal}-{m}"})
     path = tmp_path / "deal_months.csv"
     live.write_rows(path, live.MONTH_COLUMNS, months)
-    live.export(h, deals, STUDY, DAY, pd.DataFrame(files), pd.DataFrame(filings), tmp_path / "live", path)
+    live.export(h, deals, STUDY, DAY, pd.DataFrame(files), pd.DataFrame(filings), READ_ON, tmp_path / "live", path)
     return types.SimpleNamespace(h=h, deals=deals, book=world.book, folder=tmp_path / "live", months=path, read=lambda: live.read(tmp_path / "live", path))
 
 
@@ -191,3 +192,8 @@ def test_a_deal_that_has_ended_has_no_current_forecast(small):
     assert deal in set(live.current(store).deal)
     store.deals[0]["ended"] = "True"
     assert deal not in set(live.current(store).deal)
+
+
+def test_a_filing_carries_the_day_the_sec_list_was_read(small):
+    """The study can be run again days later from what was downloaded, and that is not a new look at the SEC."""
+    assert {r["read_on"] for r in small.read().filings} == {str(READ_ON)} and small.read().table.made == str(DAY)
