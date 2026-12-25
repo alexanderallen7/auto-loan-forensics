@@ -117,7 +117,7 @@ most 5.4% at any other lender. They count like the rest.
 off only what is left. Their charge-offs and recoveries both look small, and dividing one by the other says little came back.
 So wherever a recovery rate is shown, principal booked in the month a loan was charged off, $665 million in all, is added to
 both. That moves Ford's from 21.9% to 61.6%, BMW's from 11.1% to 67.3%, Capital One's from 63.6% to 77.2%, Fifth Third's from
-39.8% to 52.6% and Hyundai's from 51.8% to 56.8%. Other lenders move by three points or less. Net losses and returns are the
+41.0% to 53.6% and Hyundai's from 51.8% to 56.8%. Other lenders move by three points or less. Net losses and returns are the
 same either way, because the money is counted once in both. Ally's reports print no charge-offs, so it has no rate.
 
 **Loans that come back.** When a written-off loan returns with a balance, its charge-off is taken back
