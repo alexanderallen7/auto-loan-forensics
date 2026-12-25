@@ -89,6 +89,7 @@ def test_bands_are_compared_inside_a_lender_and_year_too(world, tmp_path):
     assert best == 6 and res.value(f"{key(12)}.cells") == 4 and f"{key(best)}.gap" not in res.entries
     assert res.value(f"{key(12)}.gap") == pytest.approx(0.27 - 12 * (0.008 + 0.021) / 2 - 0.114, abs=1e-3)
     assert res.value(f"{key(12)}.low") <= res.value(f"{key(12)}.gap") <= res.value(f"{key(12)}.high") and res.value(f"{key(12)}.late_gap") == pytest.approx(res.value(f"{key(12)}.gap"))
+    assert res.value(f"{key(12)}.gap") < 0 < res.value(f"{key(12)}.size") == -res.value(f"{key(12)}.gap") and not res.text(f"{key(12)}.size").startswith("-")
     assert res.value("pricing.rate.14%_to_16%.by_lender_low") <= res.value("pricing.rate.14%_to_16%.return")
 
 
@@ -105,6 +106,7 @@ def test_the_whole_pricing_step(world, tmp_path):
     assert res.value("pricing.used.used.loans") + res.value("pricing.used.new.loans") == 8 * 6 * 4000
     assert out["same_lenders"] == ["Lender A", "Lender B"]
     assert res.value("pricing.lender.Lender_A.share") == pytest.approx(0.5) and res.text("pricing.lender.Lender_B.share") == "50%" and "pricing.Santander.share" not in res.entries
+    assert (res.text("pricing.all.best_band_floor"), res.text("pricing.all.best_band_ceiling")) == ("14%", "16%")
     assert res.value("pricing.all.cost") == pytest.approx(res.value("pricing.all.charged") - res.value("pricing.all.return"))
     assert res.text("pricing.all.cost").endswith("points")
 

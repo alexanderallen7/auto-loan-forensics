@@ -570,6 +570,7 @@ def register_inside(add, sample: pd.DataFrame, cube: pd.DataFrame, best: int, dr
                 continue
             for k, note in (("gap", f"its return less that of {RATE_NAMES[best]}, inside one lender's deals of one year" + (", with loans bought back late valued as late loans" if label else "")), ("low", "lower end of the 95% interval with whole lenders redrawn"), ("high", "upper end")):
                 add(f"inside.{slug(name)}.{label}{k}", float(got[k][b]), fmt_points(got[k][b]), note)
+            add(f"inside.{slug(name)}.{label}size", abs(float(got["gap"][b])), fmt_points(abs(got["gap"][b])), "the size of that gap")
             if not label:
                 add(f"inside.{slug(name)}.cells", int(got["cells"][b]), fmt_int(got["cells"][b]), f"lenders and years with 1,000 loans both there and at {RATE_NAMES[best]}")
     return out
@@ -672,6 +673,8 @@ def run(res: Results, deals: pd.DataFrame, draws: int = config.RETURN_DRAWS, bon
     bands = [r for r in out["cuts"]["rate"] if r["loans"] >= config.MIN_BAND_LOANS]
     best, top = max(bands, key=lambda r: r["return"]), bands[-1]
     out["best_band"], out["top_band"] = best["group"], top["group"]
+    ends = [*config.RATE_EDGES, ABOVE_ALL][RATE_NAMES.index(best["group"]) + 1]
+    add("all.best_band_ceiling", ends, fmt_pct(ends, 0), "where the rate band with the highest return ends")
     for name, r, note in (("best_band", best, "rate band with the highest return after losses"), ("top_band", top, "highest rate band with 1,000 loans or more")):
         add(f"all.{name}", r["group"], r["group"], note), add(f"all.{name}_floor", config.RATE_EDGES[RATE_NAMES.index(r["group"])], fmt_pct(config.RATE_EDGES[RATE_NAMES.index(r["group"])], 0), "its lowest rate"), add(f"all.{name}_return", float(r["return"]), fmt_pct(r["return"]), "its return"), add(f"all.{name}_loss", float(r["loss_share"]), fmt_pct(r["loss_share"]), "its net loss")
     # The same bands without each lender, and inside each lender.
