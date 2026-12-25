@@ -2,18 +2,17 @@ page,measure,for,registry,study,power_bi
 Overview,Deals,all deals,data.deals,501.0,501.0
 Overview,Loans sold,all deals,data.loans,29891783.0,29891783.0
 Overview,Pool sold,all deals,data.pool,690280961109.26,690280961109.2604
-Overview,Average rate,all deals,powerbi.all.rate,0.08286988349899564,0.08286988349899589
-Overview,Net loss so far,all deals,data.net_loss,20644150391.46,20644150391.459927
-Overview,Net loss rate,all deals,powerbi.all.net_loss_share,0.029906880755171766,0.02990688075517166
-Overview,60+ days late,all deals,powerbi.all.late_60,0.023530048171062877,0.023530048171062887
-Overview,60+ days late a year earlier,all deals,powerbi.all.late_60_year_earlier,0.023973269570471432,0.023973269570471415
-Overview,Change in 60+ days late,all deals,powerbi.all.late_60_change,-0.04432213994085554,-0.04432213994085277
+Overview,Average rate,all deals,powerbi.all.rate,0.08286988349899563,0.0828698834989959
+Overview,Net loss so far,all deals,data.net_loss,20644150391.46,20644150391.45993
+Overview,Net loss rate,all deals,powerbi.all.net_loss_share,0.029906880755171766,0.02990688075517167
+Overview,60+ days late,all deals,powerbi.all.late_60,0.023530124223152385,0.0235301242231524
+Overview,60+ days late a year earlier,all deals,powerbi.all.late_60_year_earlier,0.023973936929809623,0.02397393692980961
+Overview,Change in 60+ days late,all deals,powerbi.all.late_60_change,-0.044381270665723796,-0.04438127066572102
 Overview,Net loss in 12 months,all deals,powerbi.all.net_loss_12_months,4104547503.9399996,4104547503.9399886
 Overview,Net loss in the 12 months before,all deals,powerbi.all.net_loss_12_months_before,3765657762.84,3765657762.839994
 Overview,Change in net loss,all deals,powerbi.all.net_loss_change,0.0899948328932616,0.08999483289326056
 Overview,60+ days late,Near-prime,powerbi.kind.Near-prime.late_60,0.02836680162898862,0.02836680162898862
-Overview,60+ days late,No scores,powerbi.kind.No_scores.late_60,0.0018866327578811665,0.0018866327578811665
-Overview,60+ days late,Prime,powerbi.kind.Prime.late_60,0.004879301693257216,0.004879301693257215
+Overview,60+ days late,Prime,powerbi.kind.Prime.late_60,0.0047864817419129325,0.0047864817419129325
 Overview,60+ days late,Subprime,powerbi.kind.Subprime.late_60,0.07634527157293892,0.07634527157293892
 Lenders,Loss against plan,all deals,powerbi.all.against_published,0.614220371200731,0.6142203712007357
 Lenders,Recovery rate,all deals,powerbi.all.recovery_rate,0.4678338270326935,0.4678338270326931
@@ -21,10 +20,10 @@ Lenders,Deals,Ally,lender.ally.deals,20.0,20.0
 Lenders,Pool sold,Ally,lender.ally.pool,21461337967.409996,21461337967.409996
 Lenders,Average rate,Ally,lender.ally.rate,0.06814040569627369,0.06814040569627369
 Lenders,Net loss rate,Ally,powerbi.lender.ally.net_loss_share,0.008140733834270098,0.008140733834270096
-Lenders,60+ days late,Ally,powerbi.lender.ally.late_60,0.0080244847918964,0.0080244847918964
-Lenders,60+ days late a year earlier,Ally,powerbi.lender.ally.late_60_year_earlier,0.006852363950143172,0.006852363950143172
-Lenders,Return after losses,Ally,pricing.lender.Ally.return,0.0622880534624653,0.062288047966610804
-Lenders,Return over Treasuries,Ally,powerbi.lender.ally.over_treasury,0.038,0.038
+Lenders,60+ days late,Ally,powerbi.lender.ally.late_60,0.007998376759793452,0.007998376759793452
+Lenders,60+ days late a year earlier,Ally,powerbi.lender.ally.late_60_year_earlier,0.006857213201205675,0.006857213201205675
+Lenders,Return after losses,Ally,pricing.lender.Ally.return,0.06423884925962015,0.06423884488394904
+Lenders,Return over Treasuries,Ally,powerbi.lender.ally.over_treasury,0.04,0.04
 Lenders,Deals,AmeriCredit,lender.americredit.deals,21.0,21.0
 Lenders,Pool sold,AmeriCredit,lender.americredit.pool,26067119234.0,26067119234.0
 Lenders,Average rate,AmeriCredit,lender.americredit.rate,0.1293738399855698,0.12937383998557012
@@ -33,7 +32,7 @@ Lenders,Loss against plan,AmeriCredit,powerbi.lender.americredit.against_publish
 Lenders,60+ days late,AmeriCredit,powerbi.lender.americredit.late_60,0.046678079932427584,0.046678079932427584
 Lenders,60+ days late a year earlier,AmeriCredit,powerbi.lender.americredit.late_60_year_earlier,0.03697537538429596,0.03697537538429596
 Lenders,Recovery rate,AmeriCredit,powerbi.lender.americredit.recovery_rate,0.4851140985838566,0.4851140985838566
-Lenders,Return after losses,AmeriCredit,pricing.lender.AmeriCredit.return,0.11175748995196566,0.11175749277834512
+Lenders,Return after losses,AmeriCredit,pricing.lender.AmeriCredit.return,0.1116907219089196,0.11169072470077435
 Lenders,Return over Treasuries,AmeriCredit,powerbi.lender.americredit.over_treasury,0.092,0.092
 Lenders,Deals,BMW,lender.bmw.deals,8.0,8.0
 Lenders,Pool sold,BMW,lender.bmw.pool,12853105908.11,12853105908.11
@@ -43,7 +42,7 @@ Lenders,Loss against plan,BMW,powerbi.lender.bmw.against_published,0.15563779826
 Lenders,60+ days late,BMW,powerbi.lender.bmw.late_60,0.00408242717672757,0.00408242717672757
 Lenders,60+ days late a year earlier,BMW,powerbi.lender.bmw.late_60_year_earlier,0.004384393045957217,0.004384393045957217
 Lenders,Recovery rate,BMW,powerbi.lender.bmw.recovery_rate,0.1105545691199434,0.11055456911994341
-Lenders,Return after losses,BMW,pricing.lender.BMW.return,0.042647746727995595,0.04264774310323283
+Lenders,Return after losses,BMW,pricing.lender.BMW.return,0.042660696023267865,0.0426606946170649
 Lenders,Return over Treasuries,BMW,powerbi.lender.bmw.over_treasury,0.021,0.021
 Lenders,Deals,Bridgecrest,lender.bridgecrest.deals,13.0,13.0
 Lenders,Pool sold,Bridgecrest,lender.bridgecrest.pool,9785320370.17,9785320370.17
@@ -79,8 +78,8 @@ Lenders,Loss against plan,CarMax,powerbi.lender.carmax.against_published,0.97040
 Lenders,60+ days late,CarMax,powerbi.lender.carmax.late_60,0.011232403163500932,0.01123240316350093
 Lenders,60+ days late a year earlier,CarMax,powerbi.lender.carmax.late_60_year_earlier,0.014885858597971903,0.014885858597971903
 Lenders,Recovery rate,CarMax,powerbi.lender.carmax.recovery_rate,0.4435494584713827,0.4435494584713826
-Lenders,Return after losses,CarMax,pricing.lender.CarMax.return,0.06886862338528354,0.06886862043610176
-Lenders,Return over Treasuries,CarMax,powerbi.lender.carmax.over_treasury,0.049,0.049
+Lenders,Return after losses,CarMax,pricing.lender.CarMax.return,0.0700355444960489,0.07003554132650613
+Lenders,Return over Treasuries,CarMax,powerbi.lender.carmax.over_treasury,0.051,0.051
 Lenders,Deals,CarMax Select,lender.carmax-select.deals,6.0,6.0
 Lenders,Pool sold,CarMax Select,lender.carmax-select.pool,4426178053.49,4426178053.49
 Lenders,Average rate,CarMax Select,lender.carmax-select.rate,0.16160233515082972,0.16160233515082972
@@ -91,13 +90,13 @@ Lenders,60+ days late a year earlier,CarMax Select,powerbi.lender.carmax-select.
 Lenders,Recovery rate,CarMax Select,powerbi.lender.carmax-select.recovery_rate,0.33689054618521286,0.33689054618521286
 Lenders,Deals,Carvana,lender.carvana.deals,23.0,23.0
 Lenders,Pool sold,Carvana,lender.carvana.pool,17580387124.010002,17580387124.01
-Lenders,Average rate,Carvana,lender.carvana.rate,0.11314485784247075,0.11314485784247078
+Lenders,Average rate,Carvana,lender.carvana.rate,0.11314485784247072,0.11314485784247083
 Lenders,Net loss rate,Carvana,powerbi.lender.carvana.net_loss_share,0.028711796517303628,0.028711796517303646
-Lenders,60+ days late,Carvana,powerbi.lender.carvana.late_60,0.013022792690296195,0.013022792690296197
+Lenders,60+ days late,Carvana,powerbi.lender.carvana.late_60,0.013022792690296195,0.013022792690296199
 Lenders,60+ days late a year earlier,Carvana,powerbi.lender.carvana.late_60_year_earlier,0.020609157447620676,0.020609157447620666
 Lenders,Recovery rate,Carvana,powerbi.lender.carvana.recovery_rate,0.3651239061960557,0.3651239061960558
-Lenders,Return after losses,Carvana,pricing.lender.Carvana.return,0.07542976268832435,0.07542976025902348
-Lenders,Return over Treasuries,Carvana,powerbi.lender.carvana.over_treasury,0.067,0.067
+Lenders,Return after losses,Carvana,pricing.lender.Carvana.return,0.07598344159952883,0.07598344051526684
+Lenders,Return over Treasuries,Carvana,powerbi.lender.carvana.over_treasury,0.068,0.068
 Lenders,Deals,Drive,lender.drive.deals,21.0,21.0
 Lenders,Pool sold,Drive,lender.drive.pool,32471890166.129997,32471890166.13
 Lenders,Average rate,Drive,lender.drive.rate,0.19228677232144814,0.19228677232144803
@@ -106,8 +105,8 @@ Lenders,Loss against plan,Drive,powerbi.lender.drive.against_published,0.5021411
 Lenders,60+ days late,Drive,powerbi.lender.drive.late_60,0.09701130708877351,0.09701130708877351
 Lenders,60+ days late a year earlier,Drive,powerbi.lender.drive.late_60_year_earlier,0.06446113061757693,0.06446113061757693
 Lenders,Recovery rate,Drive,powerbi.lender.drive.recovery_rate,0.5283174441254044,0.5283174441254047
-Lenders,Return after losses,Drive,pricing.lender.Drive.return,0.10994296341156383,0.10994296538278281
-Lenders,Return over Treasuries,Drive,powerbi.lender.drive.over_treasury,0.094,0.094
+Lenders,Return after losses,Drive,pricing.lender.Drive.return,0.11016180518270124,0.11016181019183602
+Lenders,Return over Treasuries,Drive,powerbi.lender.drive.over_treasury,0.095,0.095
 Lenders,Deals,Exeter,lender.exeter.deals,30.0,30.0
 Lenders,Pool sold,Exeter,lender.exeter.pool,28814387302.259995,28814387302.259995
 Lenders,Average rate,Exeter,lender.exeter.rate,0.21310298110604506,0.21310298110604506
@@ -116,8 +115,8 @@ Lenders,Loss against plan,Exeter,powerbi.lender.exeter.against_published,0.79012
 Lenders,60+ days late,Exeter,powerbi.lender.exeter.late_60,0.07660776434644602,0.07660776434644605
 Lenders,60+ days late a year earlier,Exeter,powerbi.lender.exeter.late_60_year_earlier,0.07775205846549543,0.07775205846549543
 Lenders,Recovery rate,Exeter,powerbi.lender.exeter.recovery_rate,0.346208656154325,0.3462086561543251
-Lenders,Return after losses,Exeter,pricing.lender.Exeter.return,0.07632706785026708,0.07632706728619265
-Lenders,Return over Treasuries,Exeter,powerbi.lender.exeter.over_treasury,0.055,0.055
+Lenders,Return after losses,Exeter,pricing.lender.Exeter.return,0.07614828355389372,0.0761482777925373
+Lenders,Return over Treasuries,Exeter,powerbi.lender.exeter.over_treasury,0.054,0.054
 Lenders,Deals,Exeter Select,lender.exeter-select.deals,5.0,5.0
 Lenders,Pool sold,Exeter Select,lender.exeter-select.pool,1948419156.85,1948419156.85
 Lenders,Average rate,Exeter Select,lender.exeter-select.rate,0.17350444968667825,0.17350444968667822
@@ -132,18 +131,18 @@ Lenders,Net loss rate,Fifth Third,powerbi.lender.fifth-third.net_loss_share,0.00
 Lenders,60+ days late,Fifth Third,powerbi.lender.fifth-third.late_60,0.005634082160877199,0.005634082160877199
 Lenders,60+ days late a year earlier,Fifth Third,powerbi.lender.fifth-third.late_60_year_earlier,0.0042980905802258535,0.0042980905802258535
 Lenders,Recovery rate,Fifth Third,powerbi.lender.fifth-third.recovery_rate,0.4100779185560581,0.4100779185560581
-Lenders,Return after losses,Fifth Third,pricing.lender.Fifth_Third.return,0.05210567180485444,0.05210566659299509
+Lenders,Return after losses,Fifth Third,pricing.lender.Fifth_Third.return,0.05215147880077019,0.05215147466749137
 Lenders,Return over Treasuries,Fifth Third,powerbi.lender.fifth-third.over_treasury,0.021,0.021
 Lenders,Deals,Ford Credit,lender.ford.deals,29.0,29.0
 Lenders,Pool sold,Ford Credit,lender.ford.pool,45100159095.659996,45100159095.65999
 Lenders,Average rate,Ford Credit,lender.ford.rate,0.039050654998400505,0.0390506549984005
 Lenders,Net loss rate,Ford Credit,powerbi.lender.ford.net_loss_share,0.005243027127874473,0.005243027127874472
 Lenders,Loss against plan,Ford Credit,powerbi.lender.ford.against_published,0.6543542796676857,0.6543542796676868
-Lenders,60+ days late,Ford Credit,powerbi.lender.ford.late_60,0.002659853948329165,0.002659853948329165
-Lenders,60+ days late a year earlier,Ford Credit,powerbi.lender.ford.late_60_year_earlier,0.0026053302006421373,0.0026053302006421378
+Lenders,60+ days late,Ford Credit,powerbi.lender.ford.late_60,0.0026604390251295552,0.002660439025129555
+Lenders,60+ days late a year earlier,Ford Credit,powerbi.lender.ford.late_60_year_earlier,0.002605880216845849,0.002605880216845849
 Lenders,Recovery rate,Ford Credit,powerbi.lender.ford.recovery_rate,0.21877708995827871,0.21877708995827871
-Lenders,Return after losses,Ford Credit,pricing.lender.Ford_Credit.return,0.06592627614267794,0.06592627169994891
-Lenders,Return over Treasuries,Ford Credit,powerbi.lender.ford.over_treasury,0.033,0.033
+Lenders,Return after losses,Ford Credit,pricing.lender.Ford_Credit.return,0.06895081661868088,0.06895081299580674
+Lenders,Return over Treasuries,Ford Credit,powerbi.lender.ford.over_treasury,0.036,0.036
 Lenders,Deals,GM Financial,lender.gm-financial.deals,36.0,36.0
 Lenders,Pool sold,GM Financial,lender.gm-financial.pool,48667944276.0,48667944276.0
 Lenders,Average rate,GM Financial,lender.gm-financial.rate,0.05017721873876891,0.0501772187387689
@@ -152,7 +151,7 @@ Lenders,Loss against plan,GM Financial,powerbi.lender.gm-financial.against_publi
 Lenders,60+ days late,GM Financial,powerbi.lender.gm-financial.late_60,0.0035355248273888596,0.0035355248273888596
 Lenders,60+ days late a year earlier,GM Financial,powerbi.lender.gm-financial.late_60_year_earlier,0.003123896286504431,0.0031238962865044314
 Lenders,Recovery rate,GM Financial,powerbi.lender.gm-financial.recovery_rate,0.5857278370921344,0.5857278370921344
-Lenders,Return after losses,GM Financial,pricing.lender.GM_Financial.return,0.06759873248071137,0.06759873067340472
+Lenders,Return after losses,GM Financial,pricing.lender.GM_Financial.return,0.06757617991100702,0.06757617492408308
 Lenders,Return over Treasuries,GM Financial,powerbi.lender.gm-financial.over_treasury,0.045,0.045
 Lenders,Deals,Honda,lender.honda.deals,37.0,37.0
 Lenders,Pool sold,Honda,lender.honda.pool,64904571425.97,64904571425.97001
@@ -161,7 +160,7 @@ Lenders,Net loss rate,Honda,powerbi.lender.honda.net_loss_share,0.00186838662941
 Lenders,60+ days late,Honda,powerbi.lender.honda.late_60,0.003402792510602454,0.003402792510602454
 Lenders,60+ days late a year earlier,Honda,powerbi.lender.honda.late_60_year_earlier,0.002925835304846917,0.002925835304846917
 Lenders,Recovery rate,Honda,powerbi.lender.honda.recovery_rate,0.6557393932522987,0.6557393932522996
-Lenders,Return after losses,Honda,pricing.lender.Honda.return,0.04511708111997687,0.04511707537488974
+Lenders,Return after losses,Honda,pricing.lender.Honda.return,0.045358668597076886,0.04535866673593958
 Lenders,Return over Treasuries,Honda,powerbi.lender.honda.over_treasury,0.025,0.025
 Lenders,Deals,Hyundai,lender.hyundai.deals,29.0,29.0
 Lenders,Pool sold,Hyundai,lender.hyundai.pool,48445533552.740005,48445533552.74
@@ -171,7 +170,7 @@ Lenders,Loss against plan,Hyundai,powerbi.lender.hyundai.against_published,0.701
 Lenders,60+ days late,Hyundai,powerbi.lender.hyundai.late_60,0.002659601944813132,0.0026596019448131315
 Lenders,60+ days late a year earlier,Hyundai,powerbi.lender.hyundai.late_60_year_earlier,0.0036970042656484176,0.0036970042656484176
 Lenders,Recovery rate,Hyundai,powerbi.lender.hyundai.recovery_rate,0.5180584883716859,0.5180584883716859
-Lenders,Return after losses,Hyundai,pricing.lender.Hyundai.return,0.050069647694427136,0.05006964230313482
+Lenders,Return after losses,Hyundai,pricing.lender.Hyundai.return,0.04996851031448882,0.04996850994164159
 Lenders,Return over Treasuries,Hyundai,powerbi.lender.hyundai.over_treasury,0.028,0.028
 Lenders,Deals,Mercedes-Benz,lender.mercedes-benz.deals,10.0,10.0
 Lenders,Pool sold,Mercedes-Benz,lender.mercedes-benz.pool,15908220991.599998,15908220991.599998
@@ -206,7 +205,7 @@ Lenders,Loss against plan,Santander Drive,powerbi.lender.santander-drive.against
 Lenders,60+ days late,Santander Drive,powerbi.lender.santander-drive.late_60,0.08073459709106476,0.08073459709106473
 Lenders,60+ days late a year earlier,Santander Drive,powerbi.lender.santander-drive.late_60_year_earlier,0.07463717746114133,0.07463717746114135
 Lenders,Recovery rate,Santander Drive,powerbi.lender.santander-drive.recovery_rate,0.4891578649902929,0.4891578649902917
-Lenders,Return after losses,Santander Drive,pricing.lender.Santander_Drive.return,0.10096141628347156,0.10096141695670191
+Lenders,Return after losses,Santander Drive,pricing.lender.Santander_Drive.return,0.10096213700791698,0.10096213837474188
 Lenders,Return over Treasuries,Santander Drive,powerbi.lender.santander-drive.over_treasury,0.081,0.081
 Lenders,Deals,Toyota,lender.toyota.deals,40.0,40.0
 Lenders,Pool sold,Toyota,lender.toyota.pool,72558357614.42,72558357614.42001
@@ -242,7 +241,7 @@ Lenders,Loss against plan,World Omni,powerbi.lender.world-omni.against_published
 Lenders,60+ days late,World Omni,powerbi.lender.world-omni.late_60,0.007868349577297032,0.007868349577297032
 Lenders,60+ days late a year earlier,World Omni,powerbi.lender.world-omni.late_60_year_earlier,0.0057100970108210315,0.005710097010821031
 Lenders,Recovery rate,World Omni,powerbi.lender.world-omni.recovery_rate,0.6761921433978498,0.6761921433978475
-Lenders,Return after losses,World Omni,pricing.lender.World_Omni.return,0.05165863426787812,0.051658631608157535
+Lenders,Return after losses,World Omni,pricing.lender.World_Omni.return,0.05154339158026003,0.051543388930538114
 Lenders,Return over Treasuries,World Omni,powerbi.lender.world-omni.over_treasury,0.031,0.031
 Lenders,Deals,World Omni Select,lender.world-omni-select.deals,7.0,7.0
 Lenders,Pool sold,World Omni Select,lender.world-omni-select.pool,5925305200.15,5925305200.150001
@@ -1193,18 +1192,22 @@ One deal,Net loss rate,Carvana 2025-P4,deal.carvana-2025-p4.net_loss_share,0.004
 One deal,Recovery rate,Carvana 2025-P4,powerbi.deal.carvana-2025-p4.recovery_rate,0.2531498851712175,0.2531498851712175
 One deal,Deal pool,Carvana 2026-P1,deal.carvana-2026-p1.pool,1050701593.25,1050701593.25
 One deal,Deal average rate,Carvana 2026-P1,deal.carvana-2026-p1.rate,0.10675827035727517,0.10675827035727517
+One deal,Deal average score,Carvana 2026-P1,deal.carvana-2026-p1.score,713.3340248658926,713.3340248658926
 One deal,Net loss rate,Carvana 2026-P1,deal.carvana-2026-p1.net_loss_share,0.0019822395182229825,0.0019822395182229825
 One deal,Recovery rate,Carvana 2026-P1,powerbi.deal.carvana-2026-p1.recovery_rate,0.27907511147430347,0.2790751114743034
 One deal,Deal pool,Carvana 2026-P2,deal.carvana-2026-p2.pool,1100395400.2,1100395400.2
 One deal,Deal average rate,Carvana 2026-P2,deal.carvana-2026-p2.rate,0.10543145750949941,0.10543145750949941
+One deal,Deal average score,Carvana 2026-P2,deal.carvana-2026-p2.score,708.231341052569,708.231341052569
 One deal,Net loss rate,Carvana 2026-P2,deal.carvana-2026-p2.net_loss_share,0.0014879734500002502,0.0014879734500002502
 One deal,Recovery rate,Carvana 2026-P2,powerbi.deal.carvana-2026-p2.recovery_rate,0.12841239997858186,0.12841239997858186
 One deal,Deal pool,Carvana 2026-P3,deal.carvana-2026-p3.pool,1550309023.48,1550309023.48
 One deal,Deal average rate,Carvana 2026-P3,deal.carvana-2026-p3.rate,0.10771746464769347,0.10771746464769347
+One deal,Deal average score,Carvana 2026-P3,deal.carvana-2026-p3.score,702.3080316764202,702.3080316764202
 One deal,Net loss rate,Carvana 2026-P3,deal.carvana-2026-p3.net_loss_share,0.00020169693607155473,0.00020169693607155473
 One deal,Recovery rate,Carvana 2026-P3,powerbi.deal.carvana-2026-p3.recovery_rate,0.19237854836271853,0.19237854836271853
 One deal,Deal pool,Carvana 2026-P4,deal.carvana-2026-p4.pool,1534964150.3,1534964150.3
 One deal,Deal average rate,Carvana 2026-P4,deal.carvana-2026-p4.rate,0.11646920756801814,0.11646920756801814
+One deal,Deal average score,Carvana 2026-P4,deal.carvana-2026-p4.score,703.723669807792,703.723669807792
 One deal,Net loss rate,Carvana 2026-P4,deal.carvana-2026-p4.net_loss_share,-1.3632240203075965e-07,-1.3632240203075965e-07
 One deal,Deal pool,Drive 2017-1,deal.drive-2017-1.pool,1382670256.53,1382670256.53
 One deal,Deal average rate,Drive 2017-1,deal.drive-2017-1.rate,0.19283320594904907,0.19283320594904907
@@ -3700,531 +3703,523 @@ One deal,Published loss over the deal's life,World Omni Select 2026-A,deal.world
 One deal,Published loss by now,World Omni Select 2026-A,powerbi.deal.world-omni-select-2026-a.published_by_now,0.006329199995969257,0.006329199995969257
 One deal,Loss against plan,World Omni Select 2026-A,powerbi.deal.world-omni-select-2026-a.against_published,0.5315891693570998,0.5315891693570998
 One deal,Recovery rate,World Omni Select 2026-A,powerbi.deal.world-omni-select-2026-a.recovery_rate,0.49984741142635103,0.49984741142635103
-Pricing,Return after losses,all loans,pricing.all.return,0.07729649347925666,0.07729649246796733
+Pricing,Return after losses,all loans,pricing.all.return,0.07762152195225752,0.07762151847583798
 Pricing,Interest rate charged,all loans,pricing.all.charged,0.11290052091019323,0.11290052091019323
 Pricing,Treasury yield,all loans,pricing.all.treasury,0.020720352309625493,0.020720352309625493
-Pricing,Lost to charge-offs,all loans,pricing.all.cost,0.035604027430936575,0.035604028442225905
+Pricing,Lost to charge-offs,all loans,pricing.all.cost,0.03527899895793571,0.03527900243435525
 Pricing,Loans judged,all loans,pricing.all.loans,11782702.0,11782702.0
 Pricing,Share charged off,all loans,pricing.all.charged_off_share,0.13083696761574723,0.13083696761574723
-Pricing,Return after losses,under 4%,pricing.rate.under_4%.return,0.03135678571743964,0.03135678371070405
-Pricing,Lost to charge-offs,under 4%,pricing.rate.under_4%.cost,0.0009249500377768657,0.0009249520445124559
+Pricing,Return after losses,under 4%,pricing.rate.under_4%.return,0.031422616259486585,0.031422614094602785
+Pricing,Lost to charge-offs,under 4%,pricing.rate.under_4%.cost,0.0008591194957299209,0.0008591216606137209
 Pricing,Treasury yield,under 4%,pricing.rate.under_4%.treasury,0.01912446805632992,0.01912446805632992
-Pricing,Return after losses,4% to 6%,pricing.rate.4%_to_6%.return,0.04837822299692841,0.04837822214950371
-Pricing,Lost to charge-offs,4% to 6%,pricing.rate.4%_to_6%.cost,0.00271758157271116,0.0027175824201358598
+Pricing,Return after losses,4% to 6%,pricing.rate.4%_to_6%.return,0.04853467280475256,0.048534668954753
+Pricing,Lost to charge-offs,4% to 6%,pricing.rate.4%_to_6%.cost,0.002561131764887016,0.0025611356148865713
 Pricing,Treasury yield,4% to 6%,pricing.rate.4%_to_6%.treasury,0.02191186755657677,0.02191186755657677
-Pricing,Return after losses,6% to 8%,pricing.rate.6%_to_8%.return,0.06359299375743344,0.0635929914556268
-Pricing,Lost to charge-offs,6% to 8%,pricing.rate.6%_to_8%.cost,0.006769725039284857,0.0067697273410914915
+Pricing,Return after losses,6% to 8%,pricing.rate.6%_to_8%.return,0.0640374712436881,0.06403746752386041
+Pricing,Lost to charge-offs,6% to 8%,pricing.rate.6%_to_8%.cost,0.006325247553030197,0.006325251272857879
 Pricing,Treasury yield,6% to 8%,pricing.rate.6%_to_8%.treasury,0.023663210692742364,0.023663210692742364
-Pricing,Return after losses,8% to 10%,pricing.rate.8%_to_10%.return,0.07773292339429358,0.0777329224162866
-Pricing,Lost to charge-offs,8% to 10%,pricing.rate.8%_to_10%.cost,0.012865916775991845,0.012865917753998826
+Pricing,Return after losses,8% to 10%,pricing.rate.8%_to_10%.return,0.0783268241332936,0.07832682166323846
+Pricing,Lost to charge-offs,8% to 10%,pricing.rate.8%_to_10%.cost,0.012272016036991823,0.01227201850704697
 Pricing,Treasury yield,8% to 10%,pricing.rate.8%_to_10%.treasury,0.021798831866876613,0.021798831866876613
-Pricing,Return after losses,10% to 12%,pricing.rate.10%_to_12%.return,0.08919492104296325,0.08919491753159736
-Pricing,Lost to charge-offs,10% to 12%,pricing.rate.10%_to_12%.cost,0.02123781603143539,0.02123781954280128
+Pricing,Return after losses,10% to 12%,pricing.rate.10%_to_12%.return,0.0898922311961011,0.08989222552324438
+Pricing,Lost to charge-offs,10% to 12%,pricing.rate.10%_to_12%.cost,0.020540505878297546,0.02054051155115426
 Pricing,Treasury yield,10% to 12%,pricing.rate.10%_to_12%.treasury,0.019858323354047396,0.019858323354047396
-Pricing,Return after losses,12% to 14%,pricing.rate.12%_to_14%.return,0.0997393781857757,0.09973938172904084
-Pricing,Lost to charge-offs,12% to 14%,pricing.rate.12%_to_14%.cost,0.03057480988369847,0.03057480634043333
+Pricing,Return after losses,12% to 14%,pricing.rate.12%_to_14%.return,0.10045314152034754,0.1004531469346368
+Pricing,Lost to charge-offs,12% to 14%,pricing.rate.12%_to_14%.cost,0.029861046549126635,0.02986104113483737
 Pricing,Treasury yield,12% to 14%,pricing.rate.12%_to_14%.treasury,0.019724324691049653,0.019724324691049653
-Pricing,Return after losses,14% to 16%,pricing.rate.14%_to_16%.return,0.1081698467434304,0.10816984752740133
-Pricing,Lost to charge-offs,14% to 16%,pricing.rate.14%_to_16%.cost,0.04193464647540872,0.04193464569143779
+Pricing,Return after losses,14% to 16%,pricing.rate.14%_to_16%.return,0.10874746023945889,0.10874746382344824
+Pricing,Lost to charge-offs,14% to 16%,pricing.rate.14%_to_16%.cost,0.04135703297938023,0.041357029395390876
 Pricing,Treasury yield,14% to 16%,pricing.rate.14%_to_16%.treasury,0.019504228494269322,0.019504228494269322
-Pricing,Return after losses,16% to 18%,pricing.rate.16%_to_18%.return,0.11300638819446525,0.11300639249143174
-Pricing,Lost to charge-offs,16% to 18%,pricing.rate.16%_to_18%.cost,0.05697210289139924,0.05697209859443275
+Pricing,Return after losses,16% to 18%,pricing.rate.16%_to_18%.return,0.11339523621552948,0.11339523934188378
+Pricing,Lost to charge-offs,16% to 18%,pricing.rate.16%_to_18%.cost,0.05658325487033501,0.05658325174398071
 Pricing,Treasury yield,16% to 18%,pricing.rate.16%_to_18%.treasury,0.019286016905010517,0.019286016905010517
-Pricing,Return after losses,18% to 20%,pricing.rate.18%_to_20%.return,0.10939435155779448,0.10939435624044425
-Pricing,Lost to charge-offs,18% to 20%,pricing.rate.18%_to_20%.cost,0.0772087924228036,0.07720878774015383
+Pricing,Return after losses,18% to 20%,pricing.rate.18%_to_20%.return,0.1095640943389288,0.10956409646275933
+Pricing,Lost to charge-offs,18% to 20%,pricing.rate.18%_to_20%.cost,0.07703904964166927,0.07703904751783874
 Pricing,Treasury yield,18% to 20%,pricing.rate.18%_to_20%.treasury,0.0193289529610097,0.0193289529610097
-Pricing,Return after losses,20% to 22%,pricing.rate.20%_to_22%.return,0.10997586362408454,0.10997586901920631
-Pricing,Lost to charge-offs,20% to 22%,pricing.rate.20%_to_22%.cost,0.09920529133929049,0.09920528594416872
+Pricing,Return after losses,20% to 22%,pricing.rate.20%_to_22%.return,0.11004709039103844,0.11004709354043918
+Pricing,Lost to charge-offs,20% to 22%,pricing.rate.20%_to_22%.cost,0.09913406457233659,0.09913406142293585
 Pricing,Treasury yield,20% to 22%,pricing.rate.20%_to_22%.treasury,0.019439907230430754,0.019439907230430754
-Pricing,Return after losses,22% to 24%,pricing.rate.22%_to_24%.return,0.10752568278612325,0.10752568489596026
-Pricing,Lost to charge-offs,22% to 24%,pricing.rate.22%_to_24%.cost,0.12288596776504389,0.12288596565520687
+Pricing,Return after losses,22% to 24%,pricing.rate.22%_to_24%.return,0.10755361845441183,0.10755362071397112
+Pricing,Lost to charge-offs,22% to 24%,pricing.rate.22%_to_24%.cost,0.1228580320967553,0.12285802983719601
 Pricing,Treasury yield,22% to 24%,pricing.rate.22%_to_24%.treasury,0.02012388810485014,0.02012388810485014
-Pricing,Return after losses,24% to 26%,pricing.rate.24%_to_26%.return,0.09054812969560323,0.09054812856547834
-Pricing,Lost to charge-offs,24% to 26%,pricing.rate.24%_to_26%.cost,0.15717726709892926,0.15717726822905417
+Pricing,Return after losses,24% to 26%,pricing.rate.24%_to_26%.return,0.09055391720309555,0.09055391105116595
+Pricing,Lost to charge-offs,24% to 26%,pricing.rate.24%_to_26%.cost,0.15717147959143696,0.15717148574336656
 Pricing,Treasury yield,24% to 26%,pricing.rate.24%_to_26%.treasury,0.021107070216792787,0.021107070216792787
-Pricing,Return after losses,26% to 28%,pricing.rate.26%_to_28%.return,0.08549113366095781,0.08549113325380464
-Pricing,Lost to charge-offs,26% to 28%,pricing.rate.26%_to_28%.cost,0.1844469199015694,0.18444692030872256
+Pricing,Return after losses,26% to 28%,pricing.rate.26%_to_28%.return,0.08551124273947198,0.0855112425687512
+Pricing,Lost to charge-offs,26% to 28%,pricing.rate.26%_to_28%.cost,0.18442681082305523,0.184426810993776
 Pricing,Treasury yield,26% to 28%,pricing.rate.26%_to_28%.treasury,0.021903304268750253,0.021903304268750253
-Pricing,Return after losses,28% and up,pricing.rate.28%_and_up.return,0.03754780793324028,0.03754780448116346
-Pricing,Lost to charge-offs,28% and up,pricing.rate.28%_and_up.cost,0.24626301569281198,0.2462630191448888
+Pricing,Return after losses,28% and up,pricing.rate.28%_and_up.return,0.03748381094284754,0.037483807049185636
+Pricing,Lost to charge-offs,28% and up,pricing.rate.28%_and_up.cost,0.24632701268320473,0.24632701657686662
 Pricing,Treasury yield,28% and up,pricing.rate.28%_and_up.treasury,0.027308507631573817,0.027308507631573817
-Pricing,Return after losses,No score,pricing.score.no_score.return,0.11411888946758274,0.11411889544069354
-Pricing,Return after losses,under 500,pricing.score.under_500.return,0.1022879557026349,0.10228795915852018
-Pricing,Return after losses,500 to 539,pricing.score.500_to_539.return,0.10499476672062928,0.10499477242158228
-Pricing,Return after losses,540 to 579,pricing.score.540_to_579.return,0.10099604639493383,0.10099605184216554
-Pricing,Return after losses,580 to 619,pricing.score.580_to_619.return,0.0982572788927928,0.0982572837846849
-Pricing,Return after losses,620 to 659,pricing.score.620_to_659.return,0.0882288864747607,0.08822888493763337
-Pricing,Return after losses,660 to 699,pricing.score.660_to_699.return,0.07337917751105127,0.07337917424179263
-Pricing,Return after losses,700 to 739,pricing.score.700_to_739.return,0.05889934696789069,0.05889934481796555
-Pricing,Return after losses,740 to 779,pricing.score.740_to_779.return,0.05050711349527094,0.050507112300253176
-Pricing,Return after losses,780 and up,pricing.score.780_and_up.return,0.04356167156427751,0.04356166664224581
-Pricing,Return after losses,"under 4%, score No score",pricing.score_by_rate.no_score.under_4%.return,0.03324246345370317,0.03324245759596334
-Pricing,Return after losses,"under 4%, score 500 to 539",pricing.score_by_rate.500_to_539.under_4%.return,0.03394221501005509,0.033942211564101044
-Pricing,Return after losses,"under 4%, score 540 to 579",pricing.score_by_rate.540_to_579.under_4%.return,0.03131426827842672,0.03131426464452147
-Pricing,Return after losses,"under 4%, score 580 to 619",pricing.score_by_rate.580_to_619.under_4%.return,0.02958794709710641,0.02958794268088827
-Pricing,Return after losses,"under 4%, score 620 to 659",pricing.score_by_rate.620_to_659.under_4%.return,0.029875755662897015,0.029875754281794897
-Pricing,Return after losses,"under 4%, score 660 to 699",pricing.score_by_rate.660_to_699.under_4%.return,0.03136608898586052,0.03136608342869707
-Pricing,Return after losses,"under 4%, score 700 to 739",pricing.score_by_rate.700_to_739.under_4%.return,0.03144611034516446,0.0314461071486436
-Pricing,Return after losses,"under 4%, score 740 to 779",pricing.score_by_rate.740_to_779.under_4%.return,0.031446261819854604,0.03144625630925546
-Pricing,Return after losses,"under 4%, score 780 and up",pricing.score_by_rate.780_and_up.under_4%.return,0.03130160840045873,0.03130160792035408
-Pricing,Return after losses,"4% to 6%, score No score",pricing.score_by_rate.no_score.4%_to_6%.return,0.0508769484232509,0.050876945326358225
-Pricing,Return after losses,"4% to 6%, score under 500",pricing.score_by_rate.under_500.4%_to_6%.return,0.048852077350033704,0.04885207537127645
-Pricing,Return after losses,"4% to 6%, score 500 to 539",pricing.score_by_rate.500_to_539.4%_to_6%.return,0.04950906702720839,0.04950906635740804
-Pricing,Return after losses,"4% to 6%, score 540 to 579",pricing.score_by_rate.540_to_579.4%_to_6%.return,0.04832437796912338,0.04832437431800063
-Pricing,Return after losses,"4% to 6%, score 580 to 619",pricing.score_by_rate.580_to_619.4%_to_6%.return,0.0479946796972921,0.04799467889158748
-Pricing,Return after losses,"4% to 6%, score 620 to 659",pricing.score_by_rate.620_to_659.4%_to_6%.return,0.04810263424806789,0.04810262895483053
-Pricing,Return after losses,"4% to 6%, score 660 to 699",pricing.score_by_rate.660_to_699.4%_to_6%.return,0.04839270513631286,0.04839270476750723
-Pricing,Return after losses,"4% to 6%, score 700 to 739",pricing.score_by_rate.700_to_739.4%_to_6%.return,0.048157625862612186,0.048157620272761825
-Pricing,Return after losses,"4% to 6%, score 740 to 779",pricing.score_by_rate.740_to_779.4%_to_6%.return,0.04819386568848916,0.04819386477484944
-Pricing,Return after losses,"4% to 6%, score 780 and up",pricing.score_by_rate.780_and_up.4%_to_6%.return,0.04859900428657507,0.04859900300466702
-Pricing,Return after losses,"6% to 8%, score No score",pricing.score_by_rate.no_score.6%_to_8%.return,0.06676879944843048,0.06676879657478096
-Pricing,Return after losses,"6% to 8%, score under 500",pricing.score_by_rate.under_500.6%_to_8%.return,0.06470706494200763,0.06470706083078959
-Pricing,Return after losses,"6% to 8%, score 500 to 539",pricing.score_by_rate.500_to_539.6%_to_8%.return,0.063310189925177,0.0633101881214202
-Pricing,Return after losses,"6% to 8%, score 540 to 579",pricing.score_by_rate.540_to_579.6%_to_8%.return,0.0642257572930171,0.06422575369736094
-Pricing,Return after losses,"6% to 8%, score 580 to 619",pricing.score_by_rate.580_to_619.6%_to_8%.return,0.06463836208224404,0.06463835820874486
-Pricing,Return after losses,"6% to 8%, score 620 to 659",pricing.score_by_rate.620_to_659.6%_to_8%.return,0.06441346634104485,0.06441346263972125
-Pricing,Return after losses,"6% to 8%, score 660 to 699",pricing.score_by_rate.660_to_699.6%_to_8%.return,0.06273285551675949,0.06273285144041374
-Pricing,Return after losses,"6% to 8%, score 700 to 739",pricing.score_by_rate.700_to_739.6%_to_8%.return,0.06296569437046541,0.06296569114841066
-Pricing,Return after losses,"6% to 8%, score 740 to 779",pricing.score_by_rate.740_to_779.6%_to_8%.return,0.06365043144876609,0.06365043017147975
-Pricing,Return after losses,"6% to 8%, score 780 and up",pricing.score_by_rate.780_and_up.6%_to_8%.return,0.06463952568980921,0.06463952295442077
-Pricing,Return after losses,"8% to 10%, score No score",pricing.score_by_rate.no_score.8%_to_10%.return,0.08160976339263427,0.08160976025335653
-Pricing,Return after losses,"8% to 10%, score under 500",pricing.score_by_rate.under_500.8%_to_10%.return,0.07708910616683588,0.07708910094650712
-Pricing,Return after losses,"8% to 10%, score 500 to 539",pricing.score_by_rate.500_to_539.8%_to_10%.return,0.07693233752897105,0.07693233258765275
-Pricing,Return after losses,"8% to 10%, score 540 to 579",pricing.score_by_rate.540_to_579.8%_to_10%.return,0.07889209708721506,0.07889209387322271
-Pricing,Return after losses,"8% to 10%, score 580 to 619",pricing.score_by_rate.580_to_619.8%_to_10%.return,0.07867806177060868,0.07867805721790067
-Pricing,Return after losses,"8% to 10%, score 620 to 659",pricing.score_by_rate.620_to_659.8%_to_10%.return,0.07748326317344247,0.07748326204979161
-Pricing,Return after losses,"8% to 10%, score 660 to 699",pricing.score_by_rate.660_to_699.8%_to_10%.return,0.07673640530725079,0.07673640416605121
-Pricing,Return after losses,"8% to 10%, score 700 to 739",pricing.score_by_rate.700_to_739.8%_to_10%.return,0.0776491487527208,0.07764914582762561
-Pricing,Return after losses,"8% to 10%, score 740 to 779",pricing.score_by_rate.740_to_779.8%_to_10%.return,0.07836854386027055,0.07836854359510248
-Pricing,Return after losses,"8% to 10%, score 780 and up",pricing.score_by_rate.780_and_up.8%_to_10%.return,0.07945040421839755,0.07945039899607842
-Pricing,Return after losses,"10% to 12%, score No score",pricing.score_by_rate.no_score.10%_to_12%.return,0.09697317569562425,0.09697317862087296
-Pricing,Return after losses,"10% to 12%, score under 500",pricing.score_by_rate.under_500.10%_to_12%.return,0.08793711194968429,0.08793711178941788
-Pricing,Return after losses,"10% to 12%, score 500 to 539",pricing.score_by_rate.500_to_539.10%_to_12%.return,0.09218070107519792,0.09218069903251891
-Pricing,Return after losses,"10% to 12%, score 540 to 579",pricing.score_by_rate.540_to_579.10%_to_12%.return,0.09190081407619165,0.09190081219492452
-Pricing,Return after losses,"10% to 12%, score 580 to 619",pricing.score_by_rate.580_to_619.10%_to_12%.return,0.09067620767510916,0.09067620561979783
-Pricing,Return after losses,"10% to 12%, score 620 to 659",pricing.score_by_rate.620_to_659.10%_to_12%.return,0.08788127082940005,0.08788126909275906
-Pricing,Return after losses,"10% to 12%, score 660 to 699",pricing.score_by_rate.660_to_699.10%_to_12%.return,0.08724735574083378,0.08724735128054029
-Pricing,Return after losses,"10% to 12%, score 700 to 739",pricing.score_by_rate.700_to_739.10%_to_12%.return,0.08865649069006455,0.0886564873211535
-Pricing,Return after losses,"10% to 12%, score 740 to 779",pricing.score_by_rate.740_to_779.10%_to_12%.return,0.08855672337390384,0.08855672022292538
-Pricing,Return after losses,"10% to 12%, score 780 and up",pricing.score_by_rate.780_and_up.10%_to_12%.return,0.0856836389430276,0.08568363866291939
-Pricing,Return after losses,"12% to 14%, score No score",pricing.score_by_rate.no_score.12%_to_14%.return,0.11181425258042059,0.11181425753565843
-Pricing,Return after losses,"12% to 14%, score under 500",pricing.score_by_rate.under_500.12%_to_14%.return,0.10272596142933091,0.1027259637379796
-Pricing,Return after losses,"12% to 14%, score 500 to 539",pricing.score_by_rate.500_to_539.12%_to_14%.return,0.10446718299409166,0.10446718523729803
-Pricing,Return after losses,"12% to 14%, score 540 to 579",pricing.score_by_rate.540_to_579.12%_to_14%.return,0.1027858772411383,0.10278587835085062
-Pricing,Return after losses,"12% to 14%, score 580 to 619",pricing.score_by_rate.580_to_619.12%_to_14%.return,0.10033058575203252,0.10033058865678512
-Pricing,Return after losses,"12% to 14%, score 620 to 659",pricing.score_by_rate.620_to_659.12%_to_14%.return,0.09694495377509896,0.09694495765701383
-Pricing,Return after losses,"12% to 14%, score 660 to 699",pricing.score_by_rate.660_to_699.12%_to_14%.return,0.09531772478250068,0.09531773077701544
-Pricing,Return after losses,"12% to 14%, score 700 to 739",pricing.score_by_rate.700_to_739.12%_to_14%.return,0.0982955896737587,0.09829559167698054
-Pricing,Return after losses,"12% to 14%, score 740 to 779",pricing.score_by_rate.740_to_779.12%_to_14%.return,0.098475198263832,0.09847520227894524
-Pricing,Return after losses,"12% to 14%, score 780 and up",pricing.score_by_rate.780_and_up.12%_to_14%.return,0.09283333331582044,0.09283333014467932
-Pricing,Return after losses,"14% to 16%, score No score",pricing.score_by_rate.no_score.14%_to_16%.return,0.12260806052691975,0.12260806501619204
-Pricing,Return after losses,"14% to 16%, score under 500",pricing.score_by_rate.under_500.14%_to_16%.return,0.11253274736501062,0.11253274887095799
-Pricing,Return after losses,"14% to 16%, score 500 to 539",pricing.score_by_rate.500_to_539.14%_to_16%.return,0.11399235557222236,0.11399235901804161
-Pricing,Return after losses,"14% to 16%, score 540 to 579",pricing.score_by_rate.540_to_579.14%_to_16%.return,0.11076153601604163,0.11076153642524922
-Pricing,Return after losses,"14% to 16%, score 580 to 619",pricing.score_by_rate.580_to_619.14%_to_16%.return,0.10761647092136795,0.10761647367298721
-Pricing,Return after losses,"14% to 16%, score 620 to 659",pricing.score_by_rate.620_to_659.14%_to_16%.return,0.10360776355528489,0.10360776863852639
-Pricing,Return after losses,"14% to 16%, score 660 to 699",pricing.score_by_rate.660_to_699.14%_to_16%.return,0.10268993755624482,0.10268993988358943
-Pricing,Return after losses,"14% to 16%, score 700 to 739",pricing.score_by_rate.700_to_739.14%_to_16%.return,0.10363983356917793,0.1036398370458187
-Pricing,Return after losses,"14% to 16%, score 740 to 779",pricing.score_by_rate.740_to_779.14%_to_16%.return,0.10239182187503715,0.10239182529398061
-Pricing,Return after losses,"14% to 16%, score 780 and up",pricing.score_by_rate.780_and_up.14%_to_16%.return,0.09693186258448774,0.09693186471250925
-Pricing,Return after losses,"16% to 18%, score No score",pricing.score_by_rate.no_score.16%_to_18%.return,0.13473422792662723,0.1347342324166405
-Pricing,Return after losses,"16% to 18%, score under 500",pricing.score_by_rate.under_500.16%_to_18%.return,0.1173468624637774,0.11734686283106477
-Pricing,Return after losses,"16% to 18%, score 500 to 539",pricing.score_by_rate.500_to_539.16%_to_18%.return,0.11768369250441829,0.11768369272235812
-Pricing,Return after losses,"16% to 18%, score 540 to 579",pricing.score_by_rate.540_to_579.16%_to_18%.return,0.11378623822937318,0.11378623843798685
-Pricing,Return after losses,"16% to 18%, score 580 to 619",pricing.score_by_rate.580_to_619.16%_to_18%.return,0.11078088905658068,0.11078089032575278
-Pricing,Return after losses,"16% to 18%, score 620 to 659",pricing.score_by_rate.620_to_659.16%_to_18%.return,0.10665404138583202,0.10665404489243091
-Pricing,Return after losses,"16% to 18%, score 660 to 699",pricing.score_by_rate.660_to_699.16%_to_18%.return,0.10755184800140018,0.10755185005226586
-Pricing,Return after losses,"16% to 18%, score 700 to 739",pricing.score_by_rate.700_to_739.16%_to_18%.return,0.10859550683597127,0.10859551206254636
-Pricing,Return after losses,"16% to 18%, score 740 to 779",pricing.score_by_rate.740_to_779.16%_to_18%.return,0.10109710826907298,0.1010971087121737
-Pricing,Return after losses,"18% to 20%, score No score",pricing.score_by_rate.no_score.18%_to_20%.return,0.12247922966303103,0.122479230980856
-Pricing,Return after losses,"18% to 20%, score under 500",pricing.score_by_rate.under_500.18%_to_20%.return,0.11158363346115423,0.11158363792125314
-Pricing,Return after losses,"18% to 20%, score 500 to 539",pricing.score_by_rate.500_to_539.18%_to_20%.return,0.11258123697220591,0.11258123974382706
-Pricing,Return after losses,"18% to 20%, score 540 to 579",pricing.score_by_rate.540_to_579.18%_to_20%.return,0.1095559172411885,0.10955592047204288
-Pricing,Return after losses,"18% to 20%, score 580 to 619",pricing.score_by_rate.580_to_619.18%_to_20%.return,0.10727726849073489,0.10727727103937923
-Pricing,Return after losses,"18% to 20%, score 620 to 659",pricing.score_by_rate.620_to_659.18%_to_20%.return,0.10232841992278106,0.10232842236838291
-Pricing,Return after losses,"18% to 20%, score 660 to 699",pricing.score_by_rate.660_to_699.18%_to_20%.return,0.10349711129096936,0.10349711176295706
-Pricing,Return after losses,"18% to 20%, score 700 to 739",pricing.score_by_rate.700_to_739.18%_to_20%.return,0.09854358411799297,0.09854358977929323
-Pricing,Return after losses,"18% to 20%, score 740 to 779",pricing.score_by_rate.740_to_779.18%_to_20%.return,0.10426954434909401,0.10426954995212334
-Pricing,Return after losses,"20% to 22%, score No score",pricing.score_by_rate.no_score.20%_to_22%.return,0.12936012767857377,0.12936012948710118
-Pricing,Return after losses,"20% to 22%, score under 500",pricing.score_by_rate.under_500.20%_to_22%.return,0.11061453904230956,0.11061454347655886
-Pricing,Return after losses,"20% to 22%, score 500 to 539",pricing.score_by_rate.500_to_539.20%_to_22%.return,0.11288475252820752,0.11288475733833003
-Pricing,Return after losses,"20% to 22%, score 540 to 579",pricing.score_by_rate.540_to_579.20%_to_22%.return,0.10830868177174083,0.10830868336995447
-Pricing,Return after losses,"20% to 22%, score 580 to 619",pricing.score_by_rate.580_to_619.20%_to_22%.return,0.1059009423413564,0.10590094302314057
-Pricing,Return after losses,"20% to 22%, score 620 to 659",pricing.score_by_rate.620_to_659.20%_to_22%.return,0.10137986198057289,0.1013798655012339
-Pricing,Return after losses,"20% to 22%, score 660 to 699",pricing.score_by_rate.660_to_699.20%_to_22%.return,0.09931956966709987,0.09931957289412452
-Pricing,Return after losses,"20% to 22%, score 700 to 739",pricing.score_by_rate.700_to_739.20%_to_22%.return,0.09516001607799951,0.09516002092504827
-Pricing,Return after losses,"20% to 22%, score 740 to 779",pricing.score_by_rate.740_to_779.20%_to_22%.return,0.09148110282094221,0.09148110245007501
-Pricing,Return after losses,"22% to 24%, score No score",pricing.score_by_rate.no_score.22%_to_24%.return,0.13253631063031773,0.13253631353523687
-Pricing,Return after losses,"22% to 24%, score under 500",pricing.score_by_rate.under_500.22%_to_24%.return,0.11228801556007226,0.11228801823641898
-Pricing,Return after losses,"22% to 24%, score 500 to 539",pricing.score_by_rate.500_to_539.22%_to_24%.return,0.11266466896498599,0.11266466985200374
-Pricing,Return after losses,"22% to 24%, score 540 to 579",pricing.score_by_rate.540_to_579.22%_to_24%.return,0.10155881014575129,0.1015588148055313
-Pricing,Return after losses,"22% to 24%, score 580 to 619",pricing.score_by_rate.580_to_619.22%_to_24%.return,0.09806722731021339,0.09806722974851478
-Pricing,Return after losses,"22% to 24%, score 620 to 659",pricing.score_by_rate.620_to_659.22%_to_24%.return,0.09707037787147067,0.09707038181969896
-Pricing,Return after losses,"22% to 24%, score 660 to 699",pricing.score_by_rate.660_to_699.22%_to_24%.return,0.09029386687894198,0.09029386190790678
-Pricing,Return after losses,"22% to 24%, score 700 to 739",pricing.score_by_rate.700_to_739.22%_to_24%.return,0.08267017641680686,0.08267017307059987
-Pricing,Return after losses,"24% to 26%, score No score",pricing.score_by_rate.no_score.24%_to_26%.return,0.11478780020454216,0.11478780658441146
-Pricing,Return after losses,"24% to 26%, score under 500",pricing.score_by_rate.under_500.24%_to_26%.return,0.09538447794027086,0.09538448283796885
-Pricing,Return after losses,"24% to 26%, score 500 to 539",pricing.score_by_rate.500_to_539.24%_to_26%.return,0.0936677045543008,0.09366770114428569
-Pricing,Return after losses,"24% to 26%, score 540 to 579",pricing.score_by_rate.540_to_579.24%_to_26%.return,0.07916983968678856,0.07916983657297916
-Pricing,Return after losses,"24% to 26%, score 580 to 619",pricing.score_by_rate.580_to_619.24%_to_26%.return,0.07628044312170101,0.07628044282340873
-Pricing,Return after losses,"24% to 26%, score 620 to 659",pricing.score_by_rate.620_to_659.24%_to_26%.return,0.0820702350781473,0.0820702305784371
-Pricing,Return after losses,"24% to 26%, score 660 to 699",pricing.score_by_rate.660_to_699.24%_to_26%.return,0.07286759412236013,0.07286759294111089
-Pricing,Return after losses,"24% to 26%, score 700 to 739",pricing.score_by_rate.700_to_739.24%_to_26%.return,0.06093353766474553,0.06093353214997599
-Pricing,Return after losses,"26% to 28%, score No score",pricing.score_by_rate.no_score.26%_to_28%.return,0.10749540380392741,0.10749540686604231
-Pricing,Return after losses,"26% to 28%, score under 500",pricing.score_by_rate.under_500.26%_to_28%.return,0.10108200017664883,0.10108200488278651
-Pricing,Return after losses,"26% to 28%, score 500 to 539",pricing.score_by_rate.500_to_539.26%_to_28%.return,0.08882704198010258,0.08882703954425519
-Pricing,Return after losses,"26% to 28%, score 540 to 579",pricing.score_by_rate.540_to_579.26%_to_28%.return,0.06647581005540902,0.06647580754757065
-Pricing,Return after losses,"26% to 28%, score 580 to 619",pricing.score_by_rate.580_to_619.26%_to_28%.return,0.06616932068182357,0.06616931791244074
-Pricing,Return after losses,"26% to 28%, score 620 to 659",pricing.score_by_rate.620_to_659.26%_to_28%.return,0.06611842448875936,0.06611842171240756
-Pricing,Return after losses,"26% to 28%, score 660 to 699",pricing.score_by_rate.660_to_699.26%_to_28%.return,0.06131059138100396,0.06131058991595406
-Pricing,Return after losses,"28% and up, score No score",pricing.score_by_rate.no_score.28%_and_up.return,0.08721758276925635,0.08721758219035003
-Pricing,Return after losses,"28% and up, score under 500",pricing.score_by_rate.under_500.28%_and_up.return,0.04784795957490652,0.04784795802812347
-Pricing,Return after losses,"28% and up, score 500 to 539",pricing.score_by_rate.500_to_539.28%_and_up.return,0.029851371987664667,0.029851366050198003
-Pricing,Return after losses,"28% and up, score 540 to 579",pricing.score_by_rate.540_to_579.28%_and_up.return,0.013853060926924524,0.013853057807877711
-Pricing,Return after losses,"28% and up, score 580 to 619",pricing.score_by_rate.580_to_619.28%_and_up.return,0.02850699155853324,0.02850698965091425
-Pricing,Return after losses,"28% and up, score 620 to 659",pricing.score_by_rate.620_to_659.28%_and_up.return,0.02870951701315558,0.028709513393527786
-Overview,60+ days late,"Prime, 2017-01",,0.00018949429504238236,0.00018949429504238233
+Pricing,Return after losses,No score,pricing.score.no_score.return,0.11431268083504226,0.11431268618214752
+Pricing,Return after losses,under 500,pricing.score.under_500.return,0.1024485752099717,0.10244857894118109
+Pricing,Return after losses,500 to 539,pricing.score.500_to_539.return,0.10512520869325434,0.1051252119692414
+Pricing,Return after losses,540 to 579,pricing.score.540_to_579.return,0.10119084763476095,0.10119084785008958
+Pricing,Return after losses,580 to 619,pricing.score.580_to_619.return,0.09856444418091136,0.0985644467758684
+Pricing,Return after losses,620 to 659,pricing.score.620_to_659.return,0.0887178411772447,0.08871784037703456
+Pricing,Return after losses,660 to 699,pricing.score.660_to_699.return,0.07417124090502913,0.07417123764631839
+Pricing,Return after losses,700 to 739,pricing.score.700_to_739.return,0.05930785931503908,0.059307856808637816
+Pricing,Return after losses,740 to 779,pricing.score.740_to_779.return,0.05072910848035006,0.05072910829456845
+Pricing,Return after losses,780 and up,pricing.score.780_and_up.return,0.04369037383873291,0.043690370399356304
+Pricing,Return after losses,"under 4%, score No score",pricing.score_by_rate.no_score.under_4%.return,0.033240064779082895,0.033240059323745186
+Pricing,Return after losses,"under 4%, score 500 to 539",pricing.score_by_rate.500_to_539.under_4%.return,0.03469976118437211,0.034699760756924825
+Pricing,Return after losses,"under 4%, score 540 to 579",pricing.score_by_rate.540_to_579.under_4%.return,0.032643031390521646,0.032643029179153515
+Pricing,Return after losses,"under 4%, score 580 to 619",pricing.score_by_rate.580_to_619.under_4%.return,0.030070419980048453,0.030070415789601235
+Pricing,Return after losses,"under 4%, score 620 to 659",pricing.score_by_rate.620_to_659.under_4%.return,0.0301397987302435,0.030139795050489582
+Pricing,Return after losses,"under 4%, score 660 to 699",pricing.score_by_rate.660_to_699.under_4%.return,0.031592548175799054,0.03159254545035495
+Pricing,Return after losses,"under 4%, score 700 to 739",pricing.score_by_rate.700_to_739.under_4%.return,0.03152805160266675,0.03152804816792809
+Pricing,Return after losses,"under 4%, score 740 to 779",pricing.score_by_rate.740_to_779.under_4%.return,0.03150385116815917,0.031503846463229124
+Pricing,Return after losses,"under 4%, score 780 and up",pricing.score_by_rate.780_and_up.under_4%.return,0.03135169541030748,0.03135169218905176
+Pricing,Return after losses,"4% to 6%, score No score",pricing.score_by_rate.no_score.4%_to_6%.return,0.05115123920116364,0.05115123356386242
+Pricing,Return after losses,"4% to 6%, score under 500",pricing.score_by_rate.under_500.4%_to_6%.return,0.049383579492311536,0.04938357588472009
+Pricing,Return after losses,"4% to 6%, score 500 to 539",pricing.score_by_rate.500_to_539.4%_to_6%.return,0.05006158531646718,0.05006157891533736
+Pricing,Return after losses,"4% to 6%, score 540 to 579",pricing.score_by_rate.540_to_579.4%_to_6%.return,0.049181452139788695,0.04918145103472149
+Pricing,Return after losses,"4% to 6%, score 580 to 619",pricing.score_by_rate.580_to_619.4%_to_6%.return,0.04816429174702684,0.04816429108401721
+Pricing,Return after losses,"4% to 6%, score 620 to 659",pricing.score_by_rate.620_to_659.4%_to_6%.return,0.0483295902353779,0.04832958726108583
+Pricing,Return after losses,"4% to 6%, score 660 to 699",pricing.score_by_rate.660_to_699.4%_to_6%.return,0.04876113521856196,0.04876113468422094
+Pricing,Return after losses,"4% to 6%, score 700 to 739",pricing.score_by_rate.700_to_739.4%_to_6%.return,0.04832679641480801,0.04832679337403878
+Pricing,Return after losses,"4% to 6%, score 740 to 779",pricing.score_by_rate.740_to_779.4%_to_6%.return,0.04828183304360001,0.048281831278341514
+Pricing,Return after losses,"4% to 6%, score 780 and up",pricing.score_by_rate.780_and_up.4%_to_6%.return,0.048705985840235305,0.04870598097044354
+Pricing,Return after losses,"6% to 8%, score No score",pricing.score_by_rate.no_score.6%_to_8%.return,0.06707395208530977,0.06707395032946728
+Pricing,Return after losses,"6% to 8%, score under 500",pricing.score_by_rate.under_500.6%_to_8%.return,0.06487451922412459,0.0648745170641174
+Pricing,Return after losses,"6% to 8%, score 500 to 539",pricing.score_by_rate.500_to_539.6%_to_8%.return,0.0635100657095613,0.06351006263696668
+Pricing,Return after losses,"6% to 8%, score 540 to 579",pricing.score_by_rate.540_to_579.6%_to_8%.return,0.06452426925305978,0.0645242679490945
+Pricing,Return after losses,"6% to 8%, score 580 to 619",pricing.score_by_rate.580_to_619.6%_to_8%.return,0.06489360612206597,0.0648936054267919
+Pricing,Return after losses,"6% to 8%, score 620 to 659",pricing.score_by_rate.620_to_659.6%_to_8%.return,0.06470908986286081,0.06470908568389877
+Pricing,Return after losses,"6% to 8%, score 660 to 699",pricing.score_by_rate.660_to_699.6%_to_8%.return,0.06345179523538341,0.06345178956973907
+Pricing,Return after losses,"6% to 8%, score 700 to 739",pricing.score_by_rate.700_to_739.6%_to_8%.return,0.06335572295520443,0.06335572150139335
+Pricing,Return after losses,"6% to 8%, score 740 to 779",pricing.score_by_rate.740_to_779.6%_to_8%.return,0.06403351047068107,0.06403350669939734
+Pricing,Return after losses,"6% to 8%, score 780 and up",pricing.score_by_rate.780_and_up.6%_to_8%.return,0.06499571101470814,0.06499570874071559
+Pricing,Return after losses,"8% to 10%, score No score",pricing.score_by_rate.no_score.8%_to_10%.return,0.08228980146296337,0.08228979850248752
+Pricing,Return after losses,"8% to 10%, score under 500",pricing.score_by_rate.under_500.8%_to_10%.return,0.07732408750021344,0.07732408297989046
+Pricing,Return after losses,"8% to 10%, score 500 to 539",pricing.score_by_rate.500_to_539.8%_to_10%.return,0.07701294004455371,0.07701293980046398
+Pricing,Return after losses,"8% to 10%, score 540 to 579",pricing.score_by_rate.540_to_579.8%_to_10%.return,0.07908303577460228,0.07908303508588777
+Pricing,Return after losses,"8% to 10%, score 580 to 619",pricing.score_by_rate.580_to_619.8%_to_10%.return,0.07895794650531081,0.07895794336389095
+Pricing,Return after losses,"8% to 10%, score 620 to 659",pricing.score_by_rate.620_to_659.8%_to_10%.return,0.07788622834545743,0.07788622463082273
+Pricing,Return after losses,"8% to 10%, score 660 to 699",pricing.score_by_rate.660_to_699.8%_to_10%.return,0.07757348158275038,0.07757347920162072
+Pricing,Return after losses,"8% to 10%, score 700 to 739",pricing.score_by_rate.700_to_739.8%_to_10%.return,0.07843569677128444,0.07843569519952887
+Pricing,Return after losses,"8% to 10%, score 740 to 779",pricing.score_by_rate.740_to_779.8%_to_10%.return,0.07904515236277466,0.07904514926619832
+Pricing,Return after losses,"8% to 10%, score 780 and up",pricing.score_by_rate.780_and_up.8%_to_10%.return,0.07993829041792594,0.07993828472665943
+Pricing,Return after losses,"10% to 12%, score No score",pricing.score_by_rate.no_score.10%_to_12%.return,0.09716895421009546,0.09716895770904355
+Pricing,Return after losses,"10% to 12%, score under 500",pricing.score_by_rate.under_500.10%_to_12%.return,0.08840569978212623,0.08840569693646483
+Pricing,Return after losses,"10% to 12%, score 500 to 539",pricing.score_by_rate.500_to_539.10%_to_12%.return,0.0923770747624766,0.09237707169740261
+Pricing,Return after losses,"10% to 12%, score 540 to 579",pricing.score_by_rate.540_to_579.10%_to_12%.return,0.0921611765565867,0.09216117335560359
+Pricing,Return after losses,"10% to 12%, score 580 to 619",pricing.score_by_rate.580_to_619.10%_to_12%.return,0.09107720487307068,0.09107720219008542
+Pricing,Return after losses,"10% to 12%, score 620 to 659",pricing.score_by_rate.620_to_659.10%_to_12%.return,0.0885072994879382,0.0885072949115644
+Pricing,Return after losses,"10% to 12%, score 660 to 699",pricing.score_by_rate.660_to_699.10%_to_12%.return,0.08842959553673772,0.0884295948770033
+Pricing,Return after losses,"10% to 12%, score 700 to 739",pricing.score_by_rate.700_to_739.10%_to_12%.return,0.09000430109878943,0.09000429568515234
+Pricing,Return after losses,"10% to 12%, score 740 to 779",pricing.score_by_rate.740_to_779.10%_to_12%.return,0.08982021462032355,0.0898202104179413
+Pricing,Return after losses,"10% to 12%, score 780 and up",pricing.score_by_rate.780_and_up.10%_to_12%.return,0.08670002834476587,0.08670002237468122
+Pricing,Return after losses,"12% to 14%, score No score",pricing.score_by_rate.no_score.12%_to_14%.return,0.11214628522261702,0.11214628843142282
+Pricing,Return after losses,"12% to 14%, score under 500",pricing.score_by_rate.under_500.12%_to_14%.return,0.10289104233880074,0.10289104519877412
+Pricing,Return after losses,"12% to 14%, score 500 to 539",pricing.score_by_rate.500_to_539.12%_to_14%.return,0.1047100824140524,0.10471008520549052
+Pricing,Return after losses,"12% to 14%, score 540 to 579",pricing.score_by_rate.540_to_579.12%_to_14%.return,0.10312489547497333,0.10312489848620476
+Pricing,Return after losses,"12% to 14%, score 580 to 619",pricing.score_by_rate.580_to_619.12%_to_14%.return,0.10081914873098333,0.10081915203107528
+Pricing,Return after losses,"12% to 14%, score 620 to 659",pricing.score_by_rate.620_to_659.12%_to_14%.return,0.09776212326901136,0.0977621259270407
+Pricing,Return after losses,"12% to 14%, score 660 to 699",pricing.score_by_rate.660_to_699.12%_to_14%.return,0.09692650301566424,0.09692650779061385
+Pricing,Return after losses,"12% to 14%, score 700 to 739",pricing.score_by_rate.700_to_739.12%_to_14%.return,0.09990035142933583,0.09990035388040397
+Pricing,Return after losses,"12% to 14%, score 740 to 779",pricing.score_by_rate.740_to_779.12%_to_14%.return,0.09965094278974104,0.09965094888033832
+Pricing,Return after losses,"12% to 14%, score 780 and up",pricing.score_by_rate.780_and_up.12%_to_14%.return,0.09374798601468455,0.09374798304568177
+Pricing,Return after losses,"14% to 16%, score No score",pricing.score_by_rate.no_score.14%_to_16%.return,0.12299299569863441,0.12299299666746588
+Pricing,Return after losses,"14% to 16%, score under 500",pricing.score_by_rate.under_500.14%_to_16%.return,0.11265030609998007,0.11265030891141237
+Pricing,Return after losses,"14% to 16%, score 500 to 539",pricing.score_by_rate.500_to_539.14%_to_16%.return,0.11415056832037031,0.11415057087480651
+Pricing,Return after losses,"14% to 16%, score 540 to 579",pricing.score_by_rate.540_to_579.14%_to_16%.return,0.111119250842425,0.11111925421135105
+Pricing,Return after losses,"14% to 16%, score 580 to 619",pricing.score_by_rate.580_to_619.14%_to_16%.return,0.10812404749355174,0.10812404761606054
+Pricing,Return after losses,"14% to 16%, score 620 to 659",pricing.score_by_rate.620_to_659.14%_to_16%.return,0.1044079825479583,0.10440798355645509
+Pricing,Return after losses,"14% to 16%, score 660 to 699",pricing.score_by_rate.660_to_699.14%_to_16%.return,0.10405598850388768,0.10405599406923116
+Pricing,Return after losses,"14% to 16%, score 700 to 739",pricing.score_by_rate.700_to_739.14%_to_16%.return,0.10491891681121569,0.10491892083939902
+Pricing,Return after losses,"14% to 16%, score 740 to 779",pricing.score_by_rate.740_to_779.14%_to_16%.return,0.10302772959153815,0.10302772994813036
+Pricing,Return after losses,"14% to 16%, score 780 and up",pricing.score_by_rate.780_and_up.14%_to_16%.return,0.09724093770591655,0.09724094010803697
+Pricing,Return after losses,"16% to 18%, score No score",pricing.score_by_rate.no_score.16%_to_18%.return,0.13497023767458172,0.1349702389182168
+Pricing,Return after losses,"16% to 18%, score under 500",pricing.score_by_rate.under_500.16%_to_18%.return,0.11746858881675484,0.11746859329955672
+Pricing,Return after losses,"16% to 18%, score 500 to 539",pricing.score_by_rate.500_to_539.16%_to_18%.return,0.11781232163564252,0.11781232168200972
+Pricing,Return after losses,"16% to 18%, score 540 to 579",pricing.score_by_rate.540_to_579.16%_to_18%.return,0.11407143673972013,0.11407144055708152
+Pricing,Return after losses,"16% to 18%, score 580 to 619",pricing.score_by_rate.580_to_619.16%_to_18%.return,0.11121856208715716,0.11121856246251749
+Pricing,Return after losses,"16% to 18%, score 620 to 659",pricing.score_by_rate.620_to_659.16%_to_18%.return,0.10729973789600725,0.10729974269998088
+Pricing,Return after losses,"16% to 18%, score 660 to 699",pricing.score_by_rate.660_to_699.16%_to_18%.return,0.10823881076754058,0.10823881431717908
+Pricing,Return after losses,"16% to 18%, score 700 to 739",pricing.score_by_rate.700_to_739.16%_to_18%.return,0.10906119048253705,0.10906119667967573
+Pricing,Return after losses,"16% to 18%, score 740 to 779",pricing.score_by_rate.740_to_779.16%_to_18%.return,0.10152419949929967,0.1015242052591745
+Pricing,Return after losses,"18% to 20%, score No score",pricing.score_by_rate.no_score.18%_to_20%.return,0.12267058483120674,0.12267058943966802
+Pricing,Return after losses,"18% to 20%, score under 500",pricing.score_by_rate.under_500.18%_to_20%.return,0.11175687966318319,0.11175688419099128
+Pricing,Return after losses,"18% to 20%, score 500 to 539",pricing.score_by_rate.500_to_539.18%_to_20%.return,0.11274535580291084,0.11274535921836559
+Pricing,Return after losses,"18% to 20%, score 540 to 579",pricing.score_by_rate.540_to_579.18%_to_20%.return,0.10972374008859782,0.10972374050345568
+Pricing,Return after losses,"18% to 20%, score 580 to 619",pricing.score_by_rate.580_to_619.18%_to_20%.return,0.10747944930431871,0.10747945531640646
+Pricing,Return after losses,"18% to 20%, score 620 to 659",pricing.score_by_rate.620_to_659.18%_to_20%.return,0.10244874379452315,0.10244874802144022
+Pricing,Return after losses,"18% to 20%, score 660 to 699",pricing.score_by_rate.660_to_699.18%_to_20%.return,0.10366997461492758,0.10366998063047106
+Pricing,Return after losses,"18% to 20%, score 700 to 739",pricing.score_by_rate.700_to_739.18%_to_20%.return,0.09862350509104088,0.09862351113949508
+Pricing,Return after losses,"18% to 20%, score 740 to 779",pricing.score_by_rate.740_to_779.18%_to_20%.return,0.10438206942222453,0.10438207263155874
+Pricing,Return after losses,"20% to 22%, score No score",pricing.score_by_rate.no_score.20%_to_22%.return,0.12951413559205438,0.1295141420996604
+Pricing,Return after losses,"20% to 22%, score under 500",pricing.score_by_rate.under_500.20%_to_22%.return,0.11081109234235596,0.11081109499751118
+Pricing,Return after losses,"20% to 22%, score 500 to 539",pricing.score_by_rate.500_to_539.20%_to_22%.return,0.11301279225901815,0.11301279530484987
+Pricing,Return after losses,"20% to 22%, score 540 to 579",pricing.score_by_rate.540_to_579.20%_to_22%.return,0.10839262580658753,0.10839262922669501
+Pricing,Return after losses,"20% to 22%, score 580 to 619",pricing.score_by_rate.580_to_619.20%_to_22%.return,0.10593197440715459,0.10593197640389107
+Pricing,Return after losses,"20% to 22%, score 620 to 659",pricing.score_by_rate.620_to_659.20%_to_22%.return,0.10132254380800912,0.10132254441131394
+Pricing,Return after losses,"20% to 22%, score 660 to 699",pricing.score_by_rate.660_to_699.20%_to_22%.return,0.09926904814036903,0.09926905115721052
+Pricing,Return after losses,"20% to 22%, score 700 to 739",pricing.score_by_rate.700_to_739.20%_to_22%.return,0.09512214161723812,0.0951221422754287
+Pricing,Return after losses,"20% to 22%, score 740 to 779",pricing.score_by_rate.740_to_779.20%_to_22%.return,0.09143370220185332,0.09143370049327793
+Pricing,Return after losses,"22% to 24%, score No score",pricing.score_by_rate.no_score.22%_to_24%.return,0.13263053423151389,0.13263053593462626
+Pricing,Return after losses,"22% to 24%, score under 500",pricing.score_by_rate.under_500.22%_to_24%.return,0.11246334814391791,0.11246335173306576
+Pricing,Return after losses,"22% to 24%, score 500 to 539",pricing.score_by_rate.500_to_539.22%_to_24%.return,0.11277046194191005,0.11277046305173233
+Pricing,Return after losses,"22% to 24%, score 540 to 579",pricing.score_by_rate.540_to_579.22%_to_24%.return,0.1015790091297196,0.10157901055437257
+Pricing,Return after losses,"22% to 24%, score 580 to 619",pricing.score_by_rate.580_to_619.22%_to_24%.return,0.09802626782298142,0.09802627125022845
+Pricing,Return after losses,"22% to 24%, score 620 to 659",pricing.score_by_rate.620_to_659.22%_to_24%.return,0.09700010191336014,0.0970001058848835
+Pricing,Return after losses,"22% to 24%, score 660 to 699",pricing.score_by_rate.660_to_699.22%_to_24%.return,0.09021075474840853,0.09021075105419829
+Pricing,Return after losses,"22% to 24%, score 700 to 739",pricing.score_by_rate.700_to_739.22%_to_24%.return,0.08258221952363884,0.08258221439860058
+Pricing,Return after losses,"24% to 26%, score No score",pricing.score_by_rate.no_score.24%_to_26%.return,0.1148744838864688,0.11487449019461327
+Pricing,Return after losses,"24% to 26%, score under 500",pricing.score_by_rate.under_500.24%_to_26%.return,0.09554232209544958,0.09554232277698915
+Pricing,Return after losses,"24% to 26%, score 500 to 539",pricing.score_by_rate.500_to_539.24%_to_26%.return,0.09373186724298038,0.09373186118625298
+Pricing,Return after losses,"24% to 26%, score 540 to 579",pricing.score_by_rate.540_to_579.24%_to_26%.return,0.07913656806714757,0.07913656199059105
+Pricing,Return after losses,"24% to 26%, score 580 to 619",pricing.score_by_rate.580_to_619.24%_to_26%.return,0.07619848515861855,0.07619848177002453
+Pricing,Return after losses,"24% to 26%, score 620 to 659",pricing.score_by_rate.620_to_659.24%_to_26%.return,0.08196519579620176,0.081965194633149
+Pricing,Return after losses,"24% to 26%, score 660 to 699",pricing.score_by_rate.660_to_699.24%_to_26%.return,0.07274782632937181,0.07274782481587483
+Pricing,Return after losses,"24% to 26%, score 700 to 739",pricing.score_by_rate.700_to_739.24%_to_26%.return,0.060791469696920744,0.060791466480137224
+Pricing,Return after losses,"26% to 28%, score No score",pricing.score_by_rate.no_score.26%_to_28%.return,0.10760982096884834,0.10760982674518704
+Pricing,Return after losses,"26% to 28%, score under 500",pricing.score_by_rate.under_500.26%_to_28%.return,0.10129151446389165,0.10129151859887209
+Pricing,Return after losses,"26% to 28%, score 500 to 539",pricing.score_by_rate.500_to_539.26%_to_28%.return,0.08889714548296997,0.0888971406762451
+Pricing,Return after losses,"26% to 28%, score 540 to 579",pricing.score_by_rate.540_to_579.26%_to_28%.return,0.06642941034092442,0.06642940985757129
+Pricing,Return after losses,"26% to 28%, score 580 to 619",pricing.score_by_rate.580_to_619.26%_to_28%.return,0.06606717060744209,0.06606716578994387
+Pricing,Return after losses,"26% to 28%, score 620 to 659",pricing.score_by_rate.620_to_659.26%_to_28%.return,0.06599298077694261,0.06599297648041613
+Pricing,Return after losses,"26% to 28%, score 660 to 699",pricing.score_by_rate.660_to_699.26%_to_28%.return,0.0611541043765427,0.0611541012212955
+Pricing,Return after losses,"28% and up, score No score",pricing.score_by_rate.no_score.28%_and_up.return,0.08719191202326813,0.08719190541286981
+Pricing,Return after losses,"28% and up, score under 500",pricing.score_by_rate.under_500.28%_and_up.return,0.04780382955779213,0.047803826532209825
+Pricing,Return after losses,"28% and up, score 500 to 539",pricing.score_by_rate.500_to_539.28%_and_up.return,0.029791346575342183,0.029791344433816924
+Pricing,Return after losses,"28% and up, score 540 to 579",pricing.score_by_rate.540_to_579.28%_and_up.return,0.013818979430953577,0.013818979127877107
+Pricing,Return after losses,"28% and up, score 580 to 619",pricing.score_by_rate.580_to_619.28%_and_up.return,0.028437868872894605,0.028437863346918668
+Pricing,Return after losses,"28% and up, score 620 to 659",pricing.score_by_rate.620_to_659.28%_and_up.return,0.028651595212436144,0.028651588698116903
+Overview,60+ days late,"Prime, 2017-01",,0.0001895108489932335,0.0001895108489932335
 Overview,60+ days late,"Subprime, 2017-01",,0.00039131398566166813,0.00039131398566166813
-Overview,60+ days late,"Prime, 2017-02",,0.0006648458578775633,0.0006648458578775633
+Overview,60+ days late,"Prime, 2017-02",,0.0006648857253303889,0.0006648857253303889
 Overview,60+ days late,"Subprime, 2017-02",,0.0036396509198233333,0.0036396509198233333
-Overview,60+ days late,"Prime, 2017-03",,0.0006573233503939408,0.000657323350393941
+Overview,60+ days late,"Prime, 2017-03",,0.0006573522142884411,0.0006573522142884413
 Overview,60+ days late,"Subprime, 2017-03",,0.0088894636943947,0.0088894636943947
-Overview,60+ days late,"Prime, 2017-04",,0.001342436412384704,0.0013424364123847045
+Overview,60+ days late,"Prime, 2017-04",,0.0013424748040071625,0.0013424748040071627
 Overview,60+ days late,"Subprime, 2017-04",,0.010021670979437828,0.010021670979437828
-Overview,60+ days late,"Prime, 2017-05",,0.001590215936349402,0.0015902159363494022
+Overview,60+ days late,"Prime, 2017-05",,0.0015902843317673688,0.001590284331767369
 Overview,60+ days late,"Subprime, 2017-05",,0.009775526752869789,0.009775526752869789
-Overview,60+ days late,"Prime, 2017-06",,0.0018420459435382446,0.0018420459435382443
+Overview,60+ days late,"Prime, 2017-06",,0.00184211788501827,0.0018421178850182697
 Overview,60+ days late,"Subprime, 2017-06",,0.012531408381087057,0.012531408381087057
-Overview,60+ days late,"Prime, 2017-07",,0.0020248295804968725,0.0020248295804968725
+Overview,60+ days late,"Prime, 2017-07",,0.0020249312600688794,0.0020249312600688794
 Overview,60+ days late,"Subprime, 2017-07",,0.01533793061226103,0.015337930612261028
-Overview,60+ days late,"Prime, 2017-08",,0.002229076224013026,0.002229076224013026
+Overview,60+ days late,"Prime, 2017-08",,0.002229111773417506,0.002229111773417507
 Overview,60+ days late,"Subprime, 2017-08",,0.023995799559464983,0.023995799559464983
-Overview,60+ days late,"Prime, 2017-09",,0.002447669620806867,0.002447669620806867
+Overview,60+ days late,"Prime, 2017-09",,0.0024477104235886824,0.0024477104235886824
 Overview,60+ days late,"Subprime, 2017-09",,0.02698836148580155,0.02698836148580155
-Overview,60+ days late,"Prime, 2017-10",,0.0025061323430317422,0.0025061323430317422
+Overview,60+ days late,"Prime, 2017-10",,0.002506172078558221,0.0025061720785582203
 Overview,60+ days late,"Subprime, 2017-10",,0.023103913985463836,0.023103913985463832
-Overview,60+ days late,"Prime, 2017-11",,0.0023795303307780754,0.002379530330778075
+Overview,60+ days late,"Prime, 2017-11",,0.0023796063888520563,0.002379606388852056
 Overview,60+ days late,"Subprime, 2017-11",,0.029111637616707917,0.029111637616707917
-Overview,60+ days late,"Prime, 2017-12",,0.0028330698214049876,0.0028330698214049867
+Overview,60+ days late,"Prime, 2017-12",,0.00283311484341523,0.0028331148434152294
 Overview,60+ days late,"Subprime, 2017-12",,0.03555177731482337,0.03555177731482337
-Overview,60+ days late,"Prime, 2018-01",,0.002903843253474281,0.002903843253474281
+Overview,60+ days late,"Prime, 2018-01",,0.002903917730894109,0.0029039177308941098
 Overview,60+ days late,"Subprime, 2018-01",,0.03792725466138482,0.03792725466138483
-Overview,60+ days late,"Prime, 2018-02",,0.0025172262036983087,0.0025172262036983087
+Overview,60+ days late,"Prime, 2018-02",,0.0025172692852422364,0.0025172692852422364
 Overview,60+ days late,"Subprime, 2018-02",,0.03286008836452453,0.03286008836452453
-Overview,60+ days late,"Prime, 2018-03",,0.0021128108457342805,0.0021128108457342805
+Overview,60+ days late,"Prime, 2018-03",,0.002112862557603981,0.002112862557603981
 Overview,60+ days late,"Subprime, 2018-03",,0.0289810509066896,0.0289810509066896
-Overview,60+ days late,"Prime, 2018-04",,0.0023494571415545278,0.002349457141554528
+Overview,60+ days late,"Prime, 2018-04",,0.0023495213091355286,0.0023495213091355286
 Overview,60+ days late,"Subprime, 2018-04",,0.02657582083325366,0.026575820833253664
-Overview,60+ days late,"Prime, 2018-05",,0.002388530451496149,0.002388530451496148
+Overview,60+ days late,"Prime, 2018-05",,0.0023886783127135265,0.0023886783127135256
 Overview,60+ days late,"Subprime, 2018-05",,0.026776227673550507,0.0267762276735505
-Overview,60+ days late,"Prime, 2018-06",,0.002461211827293537,0.002461211827293536
+Overview,60+ days late,"Prime, 2018-06",,0.00246127370092514,0.0024612737009251386
 Overview,60+ days late,"Subprime, 2018-06",,0.02897754518510413,0.02897754518510413
-Overview,60+ days late,"Prime, 2018-07",,0.0026178723228587044,0.0026178723228587044
+Overview,60+ days late,"Prime, 2018-07",,0.0026179476066243035,0.0026179476066243035
 Overview,60+ days late,"Subprime, 2018-07",,0.03122309592010693,0.031223095920106938
 Overview,60+ days late,"Near-prime, 2018-08",,0.00047383771237780313,0.00047383771237780313
-Overview,60+ days late,"Prime, 2018-08",,0.0027787660301015317,0.0027787660301015326
+Overview,60+ days late,"Prime, 2018-08",,0.0027788741605674016,0.002778874160567402
 Overview,60+ days late,"Subprime, 2018-08",,0.03670382831137461,0.03670382831137461
 Overview,60+ days late,"Near-prime, 2018-09",,0.007293375509486563,0.007293375509486563
-Overview,60+ days late,"Prime, 2018-09",,0.003034493841645381,0.0030344938416453806
+Overview,60+ days late,"Prime, 2018-09",,0.003034549398084427,0.003034549398084426
 Overview,60+ days late,"Subprime, 2018-09",,0.04025937897166619,0.04025937897166618
 Overview,60+ days late,"Near-prime, 2018-10",,0.025570658840389563,0.025570658840389563
-Overview,60+ days late,"Prime, 2018-10",,0.003027914334656659,0.0030279143346566596
+Overview,60+ days late,"Prime, 2018-10",,0.003027980642447038,0.003027980642447038
 Overview,60+ days late,"Subprime, 2018-10",,0.03926204365657054,0.039262043656570544
 Overview,60+ days late,"Near-prime, 2018-11",,0.03757769174793582,0.03757769174793582
-Overview,60+ days late,"Prime, 2018-11",,0.0032118201094117997,0.0032118201094118
+Overview,60+ days late,"Prime, 2018-11",,0.0032118775273840042,0.003211877527384005
 Overview,60+ days late,"Subprime, 2018-11",,0.04142958134945049,0.0414295813494505
 Overview,60+ days late,"Near-prime, 2018-12",,0.038935669611700204,0.038935669611700204
-Overview,60+ days late,"Prime, 2018-12",,0.003472469020340548,0.0034724690203405484
+Overview,60+ days late,"Prime, 2018-12",,0.003472536087300891,0.0034725360873008914
 Overview,60+ days late,"Subprime, 2018-12",,0.04672318769998529,0.04672318769998529
 Overview,60+ days late,"Near-prime, 2019-01",,0.03789244794303216,0.03789244794303216
-Overview,60+ days late,"Prime, 2019-01",,0.003615527786617317,0.0036155277866173163
+Overview,60+ days late,"Prime, 2019-01",,0.0036156355173338375,0.003615635517333837
 Overview,60+ days late,"Subprime, 2019-01",,0.044799759940160194,0.04479975994016017
 Overview,60+ days late,"Near-prime, 2019-02",,0.035727798216009465,0.035727798216009465
-Overview,60+ days late,"Prime, 2019-02",,0.0031199995149978304,0.00311999951499783
+Overview,60+ days late,"Prime, 2019-02",,0.0031200786648688163,0.0031200786648688155
 Overview,60+ days late,"Subprime, 2019-02",,0.03804256984665674,0.03804256984665674
 Overview,60+ days late,"Near-prime, 2019-03",,0.03043060761033719,0.03043060761033719
-Overview,60+ days late,"Prime, 2019-03",,0.002554090591724467,0.002554090591724467
+Overview,60+ days late,"Prime, 2019-03",,0.0025541688893837944,0.0025541688893837944
 Overview,60+ days late,"Subprime, 2019-03",,0.031877993543226006,0.031877993543226006
 Overview,60+ days late,"Near-prime, 2019-04",,0.032934197826745316,0.032934197826745316
-Overview,60+ days late,"Prime, 2019-04",,0.0027747081194844365,0.002774708119484437
+Overview,60+ days late,"Prime, 2019-04",,0.002774794150583659,0.00277479415058366
 Overview,60+ days late,"Subprime, 2019-04",,0.03515550710977423,0.035155507109774234
 Overview,60+ days late,"Near-prime, 2019-05",,0.03409231582442681,0.03409231582442681
-Overview,60+ days late,"Prime, 2019-05",,0.002734249052787621,0.002734249052787624
+Overview,60+ days late,"Prime, 2019-05",,0.002734321531796554,0.0027343215317965574
 Overview,60+ days late,"Subprime, 2019-05",,0.03500481185886773,0.03500481185886774
 Overview,60+ days late,"Near-prime, 2019-06",,0.038464192237563026,0.038464192237563026
-Overview,60+ days late,"Prime, 2019-06",,0.0031675676709531043,0.003167567670953105
+Overview,60+ days late,"Prime, 2019-06",,0.003167638843659325,0.003167638843659326
 Overview,60+ days late,"Subprime, 2019-06",,0.03950468316152341,0.039504683161523405
 Overview,60+ days late,"Near-prime, 2019-07",,0.042045348531465764,0.042045348531465764
-Overview,60+ days late,"Prime, 2019-07",,0.0033177574931123814,0.0033177574931123827
+Overview,60+ days late,"Prime, 2019-07",,0.00331785445292252,0.003317854452922521
 Overview,60+ days late,"Subprime, 2019-07",,0.04242099722703723,0.04242099722703723
 Overview,60+ days late,"Near-prime, 2019-08",,0.04350477889613146,0.04350477889613146
-Overview,60+ days late,"Prime, 2019-08",,0.003438867740353231,0.0034388677403532305
+Overview,60+ days late,"Prime, 2019-08",,0.003438997733423549,0.003438997733423549
 Overview,60+ days late,"Subprime, 2019-08",,0.04032844355317472,0.04032844355317471
 Overview,60+ days late,"Near-prime, 2019-09",,0.02185585765833403,0.02185585765833403
-Overview,60+ days late,"Prime, 2019-09",,0.003485402154035733,0.003485402154035731
+Overview,60+ days late,"Prime, 2019-09",,0.003485489977817731,0.00348548997781773
 Overview,60+ days late,"Subprime, 2019-09",,0.04084931347625165,0.04084931347625165
 Overview,60+ days late,"Near-prime, 2019-10",,0.024513926547437365,0.024513926547437365
-Overview,60+ days late,"Prime, 2019-10",,0.003472575211686427,0.0034725752116864256
+Overview,60+ days late,"Prime, 2019-10",,0.003472689473602328,0.0034726894736023277
 Overview,60+ days late,"Subprime, 2019-10",,0.04252070623895351,0.04252070623895352
 Overview,60+ days late,"Near-prime, 2019-11",,0.02751438611676556,0.02751438611676556
-Overview,60+ days late,"Prime, 2019-11",,0.003578215642982639,0.0035782156429826403
+Overview,60+ days late,"Prime, 2019-11",,0.003578297231947156,0.0035782972319471566
 Overview,60+ days late,"Subprime, 2019-11",,0.04656206268138175,0.04656206268138173
 Overview,60+ days late,"Near-prime, 2019-12",,0.03128854495552997,0.03128854495552997
-Overview,60+ days late,"Prime, 2019-12",,0.004092533716768186,0.004092533716768188
+Overview,60+ days late,"Prime, 2019-12",,0.004092646243666153,0.004092646243666155
 Overview,60+ days late,"Subprime, 2019-12",,0.05231699585185172,0.05231699585185172
 Overview,60+ days late,"Near-prime, 2020-01",,0.03108545969398572,0.03108545969398572
-Overview,60+ days late,"Prime, 2020-01",,0.004041262622802901,0.0040412626228029
+Overview,60+ days late,"Prime, 2020-01",,0.004041340685967157,0.0040413406859671555
 Overview,60+ days late,"Subprime, 2020-01",,0.048513614308725354,0.04851361430872534
 Overview,60+ days late,"Near-prime, 2020-02",,0.029592719882093367,0.029592719882093367
-Overview,60+ days late,"Prime, 2020-02",,0.003488373887047124,0.003488373887047125
+Overview,60+ days late,"Prime, 2020-02",,0.0034884440324120455,0.0034884440324120464
 Overview,60+ days late,"Subprime, 2020-02",,0.04301136620988869,0.043011366209888685
 Overview,60+ days late,"Near-prime, 2020-03",,0.031155568647851104,0.031155568647851104
-Overview,60+ days late,"Prime, 2020-03",,0.0036255241870117093,0.0036255241870117067
+Overview,60+ days late,"Prime, 2020-03",,0.0036247080926578843,0.0036247080926578817
 Overview,60+ days late,"Subprime, 2020-03",,0.04554069442245458,0.04554069442245458
 Overview,60+ days late,"Near-prime, 2020-04",,0.02656676595040168,0.02656676595040168
-Overview,60+ days late,"Prime, 2020-04",,0.0032880083504266432,0.003288008350426642
+Overview,60+ days late,"Prime, 2020-04",,0.0032881505728602272,0.003288150572860227
 Overview,60+ days late,"Subprime, 2020-04",,0.0387414681612437,0.03874146816124371
 Overview,60+ days late,"Near-prime, 2020-05",,0.02096284092425438,0.02096284092425438
-Overview,60+ days late,"Prime, 2020-05",,0.003044382115384205,0.003044382115384207
+Overview,60+ days late,"Prime, 2020-05",,0.0030444681337529413,0.0030444681337529434
 Overview,60+ days late,"Subprime, 2020-05",,0.0323703974510486,0.0323703974510486
 Overview,60+ days late,"Near-prime, 2020-06",,0.017471299921228447,0.017471299921228447
-Overview,60+ days late,"Prime, 2020-06",,0.002811828207408525,0.002811828207408526
+Overview,60+ days late,"Prime, 2020-06",,0.002811882572874477,0.002811882572874478
 Overview,60+ days late,"Subprime, 2020-06",,0.025439969920386756,0.025439969920386753
 Overview,60+ days late,"Near-prime, 2020-07",,0.01716783807477563,0.01716783807477563
-Overview,60+ days late,"Prime, 2020-07",,0.0027127577469941424,0.0027127577469941416
+Overview,60+ days late,"Prime, 2020-07",,0.002712854080435195,0.0027128540804351947
 Overview,60+ days late,"Subprime, 2020-07",,0.022308854304181253,0.02230885430418126
 Overview,60+ days late,"Near-prime, 2020-08",,0.010580032758416572,0.010580032758416572
-Overview,60+ days late,"Prime, 2020-08",,0.003129560446961244,0.003129560446961245
+Overview,60+ days late,"Prime, 2020-08",,0.003129664979663921,0.0031296649796639215
 Overview,60+ days late,"Subprime, 2020-08",,0.026313659816729514,0.026313659816729514
 Overview,60+ days late,"Near-prime, 2020-09",,0.013404089551470625,0.013404089551470627
-Overview,60+ days late,"Prime, 2020-09",,0.0030695456230800263,0.0030695456230800233
+Overview,60+ days late,"Prime, 2020-09",,0.003069679942418542,0.003069679942418539
 Overview,60+ days late,"Subprime, 2020-09",,0.0254913951984383,0.025491395198438294
 Overview,60+ days late,"Near-prime, 2020-10",,0.014760060457444562,0.01476006045744456
-Overview,60+ days late,"Prime, 2020-10",,0.002991701840626562,0.002991701840626563
+Overview,60+ days late,"Prime, 2020-10",,0.0029918147732304772,0.002991814773230478
 Overview,60+ days late,"Subprime, 2020-10",,0.026819826441069734,0.026819826441069734
 Overview,60+ days late,"Near-prime, 2020-11",,0.017458255648043226,0.017458255648043226
-Overview,60+ days late,"Prime, 2020-11",,0.003447264607784464,0.0034472646077844653
+Overview,60+ days late,"Prime, 2020-11",,0.0034474019761491443,0.0034474019761491456
 Overview,60+ days late,"Subprime, 2020-11",,0.028326514697488432,0.028326514697488436
 Overview,60+ days late,"Near-prime, 2020-12",,0.019995532715662935,0.019995532715662935
-Overview,60+ days late,"Prime, 2020-12",,0.003670406905859602,0.003670406905859601
+Overview,60+ days late,"Prime, 2020-12",,0.0036705811821033615,0.0036705811821033615
 Overview,60+ days late,"Subprime, 2020-12",,0.03204406243351781,0.03204406243351781
 Overview,60+ days late,"Near-prime, 2021-01",,0.01792932242407322,0.017929322424073222
-Overview,60+ days late,"Prime, 2021-01",,0.003327733162842039,0.0033277331628420396
+Overview,60+ days late,"Prime, 2021-01",,0.003327861004640605,0.003327861004640604
 Overview,60+ days late,"Subprime, 2021-01",,0.028106141156324514,0.028106141156324517
 Overview,60+ days late,"Near-prime, 2021-02",,0.018065657511873476,0.018065657511873476
-Overview,60+ days late,"Prime, 2021-02",,0.0031148085221251016,0.0031148085221251
+Overview,60+ days late,"Prime, 2021-02",,0.003114918774170874,0.0031149187741708723
 Overview,60+ days late,"Subprime, 2021-02",,0.025718464453424336,0.02571846445342433
 Overview,60+ days late,"Near-prime, 2021-03",,0.012560030075929358,0.012560030075929358
-Overview,60+ days late,"Prime, 2021-03",,0.002133715482450682,0.002133715482450682
+Overview,60+ days late,"Prime, 2021-03",,0.002133795407439773,0.0021337954074397733
 Overview,60+ days late,"Subprime, 2021-03",,0.01942925321032369,0.019429253210323696
 Overview,60+ days late,"Near-prime, 2021-04",,0.011555506409645323,0.011555506409645325
-Overview,60+ days late,"Prime, 2021-04",,0.002123908059886182,0.002123908059886181
+Overview,60+ days late,"Prime, 2021-04",,0.002123967980614827,0.0021239679806148246
 Overview,60+ days late,"Subprime, 2021-04",,0.018253218884754258,0.018253218884754258
 Overview,60+ days late,"Near-prime, 2021-05",,0.013010325119759152,0.013010325119759152
-Overview,60+ days late,"Prime, 2021-05",,0.002174273717846538,0.002174273717846539
+Overview,60+ days late,"Prime, 2021-05",,0.0021743299183416566,0.0021743299183416575
 Overview,60+ days late,"Subprime, 2021-05",,0.01703026565364256,0.017030265653642556
 Overview,60+ days late,"Near-prime, 2021-06",,0.014332751465215824,0.014332751465215822
-Overview,60+ days late,"Prime, 2021-06",,0.002363511355327903,0.0023635113553279034
+Overview,60+ days late,"Prime, 2021-06",,0.002363584839961568,0.002363584839961569
 Overview,60+ days late,"Subprime, 2021-06",,0.021479186881265325,0.021479186881265332
 Overview,60+ days late,"Near-prime, 2021-07",,0.016183955553600197,0.0161839555536002
-Overview,60+ days late,"Prime, 2021-07",,0.0024743950625806498,0.002474395062580649
+Overview,60+ days late,"Prime, 2021-07",,0.002474453286439665,0.0024744532864396647
 Overview,60+ days late,"Subprime, 2021-07",,0.023131872106534074,0.02313187210653407
 Overview,60+ days late,"Near-prime, 2021-08",,0.008956723001981422,0.008956723001981422
-Overview,60+ days late,"Prime, 2021-08",,0.002817357904084902,0.002817357904084902
+Overview,60+ days late,"Prime, 2021-08",,0.002817440212258007,0.0028174402122580072
 Overview,60+ days late,"Subprime, 2021-08",,0.025486791201648158,0.025486791201648155
 Overview,60+ days late,"Near-prime, 2021-09",,0.011876914987425241,0.011876914987425241
-Overview,60+ days late,"Prime, 2021-09",,0.002802641666073478,0.0028026416660734766
+Overview,60+ days late,"Prime, 2021-09",,0.002802706566084064,0.002802706566084063
 Overview,60+ days late,"Subprime, 2021-09",,0.030404849107654435,0.03040484910765444
 Overview,60+ days late,"Near-prime, 2021-10",,0.014657492395288213,0.014657492395288213
-Overview,60+ days late,"Prime, 2021-10",,0.003343685060620862,0.0033436850606208606
+Overview,60+ days late,"Prime, 2021-10",,0.0033437781569239317,0.0033437781569239304
 Overview,60+ days late,"Subprime, 2021-10",,0.03224867206019726,0.032248672060197256
 Overview,60+ days late,"Near-prime, 2021-11",,0.016664237397171974,0.016664237397171974
-Overview,60+ days late,"Prime, 2021-11",,0.0036179410022356743,0.0036179410022356743
+Overview,60+ days late,"Prime, 2021-11",,0.0036180490809969625,0.003618049080996962
 Overview,60+ days late,"Subprime, 2021-11",,0.03548500065393266,0.03548500065393267
 Overview,60+ days late,"Near-prime, 2021-12",,0.017388630733020796,0.017388630733020796
-Overview,60+ days late,"Prime, 2021-12",,0.0037808404779633353,0.0037808404779633344
+Overview,60+ days late,"Prime, 2021-12",,0.0037809420466596595,0.0037809420466596603
 Overview,60+ days late,"Subprime, 2021-12",,0.03933660656862426,0.039336606568624276
 Overview,60+ days late,"Near-prime, 2022-01",,0.01898597251308935,0.018985972513089346
-Overview,60+ days late,"Prime, 2022-01",,0.003842076238034739,0.0038420762380347393
+Overview,60+ days late,"Prime, 2022-01",,0.003842149907734869,0.003842149907734869
 Overview,60+ days late,"Subprime, 2022-01",,0.04353860434013298,0.04353860434013297
 Overview,60+ days late,"Near-prime, 2022-02",,0.019213030640882003,0.019213030640882003
-Overview,60+ days late,"Prime, 2022-02",,0.003408161836127385,0.003408161836127385
+Overview,60+ days late,"Prime, 2022-02",,0.003408222391794424,0.0034082223917944244
 Overview,60+ days late,"Subprime, 2022-02",,0.038637477337024696,0.03863747733702469
 Overview,60+ days late,"Near-prime, 2022-03",,0.01602783902380936,0.016027839023809356
-Overview,60+ days late,"Prime, 2022-03",,0.002846218080121008,0.0028462180801210085
+Overview,60+ days late,"Prime, 2022-03",,0.0028462773361549697,0.0028462773361549697
 Overview,60+ days late,"Subprime, 2022-03",,0.032892505568100465,0.03289250556810047
 Overview,60+ days late,"Near-prime, 2022-04",,0.01763190945411328,0.01763190945411328
-Overview,60+ days late,"Prime, 2022-04",,0.003091290463645157,0.003091290463645156
+Overview,60+ days late,"Prime, 2022-04",,0.0030913584393759113,0.00309135843937591
 Overview,60+ days late,"Subprime, 2022-04",,0.03488975503531908,0.03488975503531907
 Overview,60+ days late,"Near-prime, 2022-05",,0.01945484354016554,0.019454843540165544
-Overview,60+ days late,"Prime, 2022-05",,0.0034536082753135124,0.003453608275313511
+Overview,60+ days late,"Prime, 2022-05",,0.0034536666439187406,0.0034536666439187406
 Overview,60+ days late,"Subprime, 2022-05",,0.03800593962381952,0.038005939623819505
 Overview,60+ days late,"Near-prime, 2022-06",,0.0226355429878495,0.022635542987849505
-Overview,60+ days late,"Prime, 2022-06",,0.003756813995044624,0.003756813995044623
+Overview,60+ days late,"Prime, 2022-06",,0.0037569056252431308,0.00375690562524313
 Overview,60+ days late,"Subprime, 2022-06",,0.044666722945665455,0.044666722945665455
 Overview,60+ days late,"Near-prime, 2022-07",,0.02650458575599404,0.02650458575599404
-Overview,60+ days late,"Prime, 2022-07",,0.003999264063358297,0.0039992640633582975
+Overview,60+ days late,"Prime, 2022-07",,0.003999360685173118,0.003999360685173119
 Overview,60+ days late,"Subprime, 2022-07",,0.04875268952599183,0.04875268952599185
 Overview,60+ days late,"Near-prime, 2022-08",,0.027129624052138215,0.027129624052138215
-Overview,60+ days late,"Prime, 2022-08",,0.0043369734547514215,0.004336973454751421
+Overview,60+ days late,"Prime, 2022-08",,0.0043370631382214945,0.004337063138221493
 Overview,60+ days late,"Subprime, 2022-08",,0.05018903678941213,0.050189036789412146
 Overview,60+ days late,"Near-prime, 2022-09",,0.025859916869699986,0.02585991686969999
-Overview,60+ days late,"Prime, 2022-09",,0.003995348654111545,0.003995348654111545
+Overview,60+ days late,"Prime, 2022-09",,0.0039954231901100515,0.0039954231901100515
 Overview,60+ days late,"Subprime, 2022-09",,0.05020855707262174,0.050208557072621736
 Overview,60+ days late,"Near-prime, 2022-10",,0.025394871406655476,0.025394871406655476
-Overview,60+ days late,"Prime, 2022-10",,0.004159441483926472,0.004159441483926471
+Overview,60+ days late,"Prime, 2022-10",,0.004159579736416738,0.004159579736416738
 Overview,60+ days late,"Subprime, 2022-10",,0.05221746143359209,0.05221746143359211
 Overview,60+ days late,"Near-prime, 2022-11",,0.02782938748045897,0.02782938748045897
-Overview,60+ days late,"Prime, 2022-11",,0.004482592532605807,0.004482592532605808
+Overview,60+ days late,"Prime, 2022-11",,0.004482680594863383,0.004482680594863383
 Overview,60+ days late,"Subprime, 2022-11",,0.0558991113675466,0.0558991113675466
 Overview,60+ days late,"Near-prime, 2022-12",,0.026888956083656903,0.026888956083656903
-Overview,60+ days late,"Prime, 2022-12",,0.0047165267272144176,0.004716526727214419
+Overview,60+ days late,"Prime, 2022-12",,0.004716658788854369,0.004716658788854371
 Overview,60+ days late,"Subprime, 2022-12",,0.06174896022990924,0.061748960229909236
 Overview,60+ days late,"Near-prime, 2023-01",,0.025601150446820087,0.025601150446820087
-Overview,60+ days late,"Prime, 2023-01",,0.004716481891293623,0.004716481891293625
+Overview,60+ days late,"Prime, 2023-01",,0.004716580371236338,0.004716580371236338
 Overview,60+ days late,"Subprime, 2023-01",,0.060137705479445545,0.06013770547944554
 Overview,60+ days late,"Near-prime, 2023-02",,0.010579951920686847,0.010579951920686847
-Overview,60+ days late,"Prime, 2023-02",,0.004267407950617489,0.004267407950617488
+Overview,60+ days late,"Prime, 2023-02",,0.004267493423837206,0.004267493423837205
 Overview,60+ days late,"Subprime, 2023-02",,0.05243665455085679,0.05243665455085681
 Overview,60+ days late,"Near-prime, 2023-03",,0.010388360655038679,0.010388360655038679
-Overview,60+ days late,"Prime, 2023-03",,0.003583426277849725,0.0035834262778497257
+Overview,60+ days late,"Prime, 2023-03",,0.0035834742948735922,0.0035834742948735922
 Overview,60+ days late,"Subprime, 2023-03",,0.04586312852558338,0.04586312852558338
 Overview,60+ days late,"Near-prime, 2023-04",,0.015279869923087833,0.015279869923087833
-Overview,60+ days late,"Prime, 2023-04",,0.004196962509560715,0.004196962509560715
+Overview,60+ days late,"Prime, 2023-04",,0.004197021704853067,0.004197021704853067
 Overview,60+ days late,"Subprime, 2023-04",,0.051241207838573985,0.051241207838573985
 Overview,60+ days late,"Near-prime, 2023-05",,0.016797491503672827,0.016797491503672827
-Overview,60+ days late,"Prime, 2023-05",,0.004425479918263554,0.004425479918263554
+Overview,60+ days late,"Prime, 2023-05",,0.0044257187668646425,0.0044257187668646425
 Overview,60+ days late,"Subprime, 2023-05",,0.051431970740342586,0.051431970740342565
 Overview,60+ days late,"Near-prime, 2023-06",,0.018865758405939702,0.018865758405939702
-Overview,60+ days late,"Prime, 2023-06",,0.004342536835753113,0.004342536835753109
+Overview,60+ days late,"Prime, 2023-06",,0.004342603148280122,0.0043426031482801195
 Overview,60+ days late,"Subprime, 2023-06",,0.05542248486372696,0.05542248486372695
 Overview,60+ days late,"Near-prime, 2023-07",,0.02211722767547679,0.02211722767547679
-Overview,60+ days late,"Prime, 2023-07",,0.004717822934230749,0.0047178229342307474
+Overview,60+ days late,"Prime, 2023-07",,0.004717910439518131,0.004717910439518128
 Overview,60+ days late,"Subprime, 2023-07",,0.059748689113059875,0.05974868911305987
 Overview,60+ days late,"Near-prime, 2023-08",,0.022213142098944153,0.022213142098944153
-Overview,60+ days late,"Prime, 2023-08",,0.004960195700712669,0.004960195700712671
+Overview,60+ days late,"Prime, 2023-08",,0.004960288569939124,0.004960288569939125
 Overview,60+ days late,"Subprime, 2023-08",,0.057009569785394974,0.057009569785395
 Overview,60+ days late,"Near-prime, 2023-09",,0.023403439207184067,0.023403439207184067
-Overview,60+ days late,"Prime, 2023-09",,0.005098122831082824,0.005098122831082824
+Overview,60+ days late,"Prime, 2023-09",,0.005098223619700629,0.00509822361970063
 Overview,60+ days late,"Subprime, 2023-09",,0.05855153916302867,0.05855153916302864
 Overview,60+ days late,"Near-prime, 2023-10",,0.023580457570353933,0.023580457570353933
-Overview,60+ days late,"Prime, 2023-10",,0.005117969566699985,0.005117969566699985
+Overview,60+ days late,"Prime, 2023-10",,0.005118076331072479,0.005118076331072479
 Overview,60+ days late,"Subprime, 2023-10",,0.058782179988328916,0.05878217998832891
 Overview,60+ days late,"Near-prime, 2023-11",,0.02470665144953936,0.02470665144953936
-Overview,60+ days late,"Prime, 2023-11",,0.005407202515657829,0.00540720251565783
+Overview,60+ days late,"Prime, 2023-11",,0.005407312474893919,0.00540731247489392
 Overview,60+ days late,"Subprime, 2023-11",,0.05986039669227058,0.05986039669227058
 Overview,60+ days late,"Near-prime, 2023-12",,0.02777580975699238,0.02777580975699238
-Overview,60+ days late,"Prime, 2023-12",,0.005969997507717033,0.005969997507717034
+Overview,60+ days late,"Prime, 2023-12",,0.005970125918680536,0.005970125918680537
 Overview,60+ days late,"Subprime, 2023-12",,0.06510760876456355,0.06510760876456355
 Overview,60+ days late,"Near-prime, 2024-01",,0.02578123193452523,0.02578123193452523
-Overview,60+ days late,"Prime, 2024-01",,0.005931155675356787,0.005931155675356786
+Overview,60+ days late,"Prime, 2024-01",,0.0059312459690964965,0.005931245969096497
 Overview,60+ days late,"Subprime, 2024-01",,0.06252885413196163,0.06252885413196162
 Overview,60+ days late,"Near-prime, 2024-02",,0.02144670985739961,0.02144670985739961
-Overview,60+ days late,"Prime, 2024-02",,0.005102554682931766,0.005102554682931767
+Overview,60+ days late,"Prime, 2024-02",,0.005102622675751313,0.005102622675751314
 Overview,60+ days late,"Subprime, 2024-02",,0.055248274815511415,0.05524827481551142
 Overview,60+ days late,"Near-prime, 2024-03",,0.02063757594641829,0.02063757594641829
-Overview,60+ days late,"Prime, 2024-03",,0.004814306021360648,0.004814306021360649
+Overview,60+ days late,"Prime, 2024-03",,0.004814444721797261,0.004814444721797263
 Overview,60+ days late,"Subprime, 2024-03",,0.05247242311076327,0.05247242311076328
 Overview,60+ days late,"Near-prime, 2024-04",,0.023472521511910465,0.023472521511910465
-Overview,60+ days late,"Prime, 2024-04",,0.005075418632115094,0.005075418632115096
+Overview,60+ days late,"Prime, 2024-04",,0.005075488563729875,0.0050754885637298765
 Overview,60+ days late,"Subprime, 2024-04",,0.05191208116751142,0.051912081167511406
 Overview,60+ days late,"Near-prime, 2024-05",,0.023337135085389794,0.023337135085389794
-Overview,60+ days late,"Prime, 2024-05",,0.005219994938738451,0.005219994938738452
-Overview,60+ days late,"Subprime, 2024-05",,0.05329357512191772,0.053293575121917715
+Overview,60+ days late,"Prime, 2024-05",,0.005220071997987949,0.005220071997987951
+Overview,60+ days late,"Subprime, 2024-05",,0.05329357519288312,0.05329357519288312
 Overview,60+ days late,"Near-prime, 2024-06",,0.02869047499461185,0.02869047499461185
-Overview,60+ days late,"Prime, 2024-06",,0.005450395514471801,0.0054503955144718065
+Overview,60+ days late,"Prime, 2024-06",,0.0054504713264409,0.005450471326440904
 Overview,60+ days late,"Subprime, 2024-06",,0.05654439296120104,0.056544392961201055
 Overview,60+ days late,"Near-prime, 2024-07",,0.028884154187011554,0.028884154187011554
-Overview,60+ days late,"Prime, 2024-07",,0.0056486619415686825,0.005648661941568682
+Overview,60+ days late,"Prime, 2024-07",,0.005648753861898443,0.005648753861898443
 Overview,60+ days late,"Subprime, 2024-07",,0.0585250428473878,0.0585250428473878
 Overview,60+ days late,"Near-prime, 2024-08",,0.030576658689920978,0.030576658689920978
-Overview,60+ days late,"Prime, 2024-08",,0.005821679961533791,0.0058216799615337924
+Overview,60+ days late,"Prime, 2024-08",,0.005821772301943119,0.005821772301943122
 Overview,60+ days late,"Subprime, 2024-08",,0.05822340566588353,0.05822340566588354
 Overview,60+ days late,"Near-prime, 2024-09",,0.03169585654901946,0.03169585654901946
-Overview,60+ days late,"Prime, 2024-09",,0.005553172959662001,0.005553172959662001
+Overview,60+ days late,"Prime, 2024-09",,0.005553251850570124,0.005553251850570126
 Overview,60+ days late,"Subprime, 2024-09",,0.059001030169945574,0.05900103016994557
 Overview,60+ days late,"Near-prime, 2024-10",,0.033545716286144375,0.033545716286144375
-Overview,60+ days late,"Prime, 2024-10",,0.005060147926167333,0.00506014792616733
+Overview,60+ days late,"Prime, 2024-10",,0.005060254467335445,0.005060254467335441
 Overview,60+ days late,"Subprime, 2024-10",,0.05708082548834365,0.05708082548834364
 Overview,60+ days late,"Near-prime, 2024-11",,0.033531844786678096,0.033531844786678096
-Overview,60+ days late,"Prime, 2024-11",,0.005262173907324621,0.005262173907324619
+Overview,60+ days late,"Prime, 2024-11",,0.005262116802300938,0.005262116802300937
 Overview,60+ days late,"Subprime, 2024-11",,0.06219933065272766,0.062199330652727695
 Overview,60+ days late,"Near-prime, 2024-12",,0.03361221565014812,0.03361221565014812
-Overview,60+ days late,"Prime, 2024-12",,0.0056997562589083525,0.005699756258908352
+Overview,60+ days late,"Prime, 2024-12",,0.005699476848812351,0.005699476848812351
 Overview,60+ days late,"Subprime, 2024-12",,0.07011909117012091,0.07011909117012095
 Overview,60+ days late,"Near-prime, 2025-01",,0.03200414007687969,0.03200414007687969
-Overview,60+ days late,"Prime, 2025-01",,0.005530238081481326,0.0055302380814813284
+Overview,60+ days late,"Prime, 2025-01",,0.005530310952344985,0.005530310952344988
 Overview,60+ days late,"Subprime, 2025-01",,0.06514450283369,0.06514450283368996
 Overview,60+ days late,"Near-prime, 2025-02",,0.026743557959025534,0.026743557959025534
-Overview,60+ days late,"Prime, 2025-02",,0.004768125658721817,0.004768125658721819
+Overview,60+ days late,"Prime, 2025-02",,0.004767917470879817,0.004767917470879818
 Overview,60+ days late,"Subprime, 2025-02",,0.062470250347924715,0.06247025034792469
 Overview,60+ days late,"Near-prime, 2025-03",,0.02303305911940719,0.02303305911940719
-Overview,60+ days late,"Prime, 2025-03",,0.004349865173153862,0.004349865173153864
+Overview,60+ days late,"Prime, 2025-03",,0.0043499401221268495,0.004349940122126851
 Overview,60+ days late,"Subprime, 2025-03",,0.05636022308589685,0.056360223085896874
 Overview,60+ days late,"Near-prime, 2025-04",,0.016269825603589985,0.016269825603589985
-Overview,60+ days late,"Prime, 2025-04",,0.004801683952661026,0.004801683952661025
+Overview,60+ days late,"Prime, 2025-04",,0.0048017851293668135,0.0048017851293668135
 Overview,60+ days late,"Subprime, 2025-04",,0.06317181889935183,0.06317181889935182
 Overview,60+ days late,"Near-prime, 2025-05",,0.019877386158485635,0.019877386158485635
-Overview,60+ days late,"Prime, 2025-05",,0.004811816860538364,0.004811816860538366
+Overview,60+ days late,"Prime, 2025-05",,0.004811923598534948,0.00481192359853495
 Overview,60+ days late,"Subprime, 2025-05",,0.06127907638923648,0.0612790763892365
 Overview,60+ days late,"Near-prime, 2025-06",,0.02443224614824416,0.02443224614824416
-Overview,60+ days late,"Prime, 2025-06",,0.005388393553516467,0.005388393553516469
+Overview,60+ days late,"Prime, 2025-06",,0.005388516321076055,0.0053885163210760575
 Overview,60+ days late,"Subprime, 2025-06",,0.0695648559941458,0.06956485599414579
 Overview,60+ days late,"Near-prime, 2025-07",,0.018592484348113492,0.018592484348113492
-Overview,60+ days late,"Prime, 2025-07",,0.0054114047955233025,0.0054114047955233
+Overview,60+ days late,"Prime, 2025-07",,0.005411479274032856,0.0054114792740328505
 Overview,60+ days late,"Subprime, 2025-07",,0.06904207314307817,0.06904207314307814
 Overview,60+ days late,"Near-prime, 2025-08",,0.023980906787773575,0.023980906787773575
-Overview,60+ days late,"Prime, 2025-08",,0.005700915055003204,0.005700915055003203
+Overview,60+ days late,"Prime, 2025-08",,0.005701061048980843,0.005701061048980843
 Overview,60+ days late,"Subprime, 2025-08",,0.07116824376197346,0.07116824376197346
 Overview,60+ days late,"Near-prime, 2025-09",,0.015269646581152378,0.015269646581152378
-Overview,60+ days late,"Prime, 2025-09",,0.005504914025481059,0.005504914025481061
+Overview,60+ days late,"Prime, 2025-09",,0.0055050671557308525,0.0055050671557308525
 Overview,60+ days late,"Subprime, 2025-09",,0.07143319564889244,0.07143319564889239
 Overview,60+ days late,"Near-prime, 2025-10",,0.014917126254154823,0.014917126254154825
-Overview,60+ days late,"Prime, 2025-10",,0.005190667763469462,0.005190667763469464
+Overview,60+ days late,"Prime, 2025-10",,0.00519087473991387,0.005190874739913872
 Overview,60+ days late,"Subprime, 2025-10",,0.0699705803725949,0.06997058037259496
 Overview,60+ days late,"Near-prime, 2025-11",,0.0208284481863183,0.0208284481863183
-Overview,60+ days late,"Prime, 2025-11",,0.005585025903810762,0.005585025903810767
+Overview,60+ days late,"Prime, 2025-11",,0.005585170917965106,0.005585170917965111
 Overview,60+ days late,"Subprime, 2025-11",,0.07319543447295532,0.07319543447295532
 Overview,60+ days late,"Near-prime, 2025-12",,0.024985293768538603,0.024985293768538603
-Overview,60+ days late,"Prime, 2025-12",,0.005894795356387011,0.005894795356387015
+Overview,60+ days late,"Prime, 2025-12",,0.005895050269322964,0.005895050269322967
 Overview,60+ days late,"Subprime, 2025-12",,0.08007908639284558,0.08007908639284561
 Overview,60+ days late,"Near-prime, 2026-01",,0.02896624284610217,0.02896624284610217
-Overview,60+ days late,"Prime, 2026-01",,0.005687032936720981,0.005687032936720982
-Overview,60+ days late,"Subprime, 2026-01",,0.07828102247906392,0.07828102247906392
+Overview,60+ days late,"Prime, 2026-01",,0.005686973969457615,0.005686973969457616
+Overview,60+ days late,"Subprime, 2026-01",,0.07828107647407366,0.07828107647407366
 Overview,60+ days late,"Near-prime, 2026-02",,0.02738308481670838,0.02738308481670838
-Overview,60+ days late,"Prime, 2026-02",,0.005066233746441845,0.0050662337464418405
+Overview,60+ days late,"Prime, 2026-02",,0.005066383051124304,0.005066383051124298
 Overview,60+ days late,"Subprime, 2026-02",,0.06962683157564942,0.06962683157564943
 Overview,60+ days late,"Near-prime, 2026-03",,0.027275410064069337,0.027275410064069337
-Overview,60+ days late,"No scores, 2026-03",,0.0,0.0
-Overview,60+ days late,"Prime, 2026-03",,0.004611079589675974,0.004611079589675971
-Overview,60+ days late,"Subprime, 2026-03",,0.06656701934297773,0.06656701934297772
+Overview,60+ days late,"Prime, 2026-03",,0.004563549819215437,0.004563549819215433
+Overview,60+ days late,"Subprime, 2026-03",,0.06656701935734087,0.06656701935734084
 Overview,60+ days late,"Near-prime, 2026-04",,0.0292580423112663,0.0292580423112663
-Overview,60+ days late,"No scores, 2026-04",,0.0002077563726772076,0.0002077563726772076
-Overview,60+ days late,"Prime, 2026-04",,0.004978664840273183,0.0049786648402731825
+Overview,60+ days late,"Prime, 2026-04",,0.004930456571178319,0.004930456571178316
 Overview,60+ days late,"Subprime, 2026-04",,0.0697247297198994,0.06972472971989944
 Overview,60+ days late,"Near-prime, 2026-05",,0.024969912225432024,0.024969912225432028
-Overview,60+ days late,"No scores, 2026-05",,0.0002454614349735707,0.0002454614349735707
-Overview,60+ days late,"Prime, 2026-05",,0.004864097129471621,0.004864097129471618
+Overview,60+ days late,"Prime, 2026-05",,0.004771406156450486,0.004771406156450483
 Overview,60+ days late,"Subprime, 2026-05",,0.07449350674248177,0.07449350674248179
 Overview,60+ days late,"Near-prime, 2026-06",,0.029521816574123012,0.029521816574123012
-Overview,60+ days late,"No scores, 2026-06",,0.000480909347765568,0.000480909347765568
-Overview,60+ days late,"Prime, 2026-06",,0.0052048115721732395,0.005204811572173241
+Overview,60+ days late,"Prime, 2026-06",,0.0051103955765870596,0.005110395576587062
 Overview,60+ days late,"Subprime, 2026-06",,0.07619643798251961,0.07619643798251964
 Overview,60+ days late,"Near-prime, 2026-07",,0.02392428208566912,0.02392428208566912
-Overview,60+ days late,"No scores, 2026-07",,0.001139587042936232,0.001139587042936232
-Overview,60+ days late,"Prime, 2026-07",,0.004960596977748378,0.004960596977748377
+Overview,60+ days late,"Prime, 2026-07",,0.004885521600971329,0.004885521600971326
 Overview,60+ days late,"Subprime, 2026-07",,0.0752995023865586,0.0752995023865586
 Overview,60+ days late,"Near-prime, 2026-08",,0.029194478737759887,0.029194478737759887
-Overview,60+ days late,"No scores, 2026-08",,0.0008630500915964535,0.0008630500915964535
-Overview,60+ days late,"Prime, 2026-08",,0.005014458846229605,0.005014458846229603
+Overview,60+ days late,"Prime, 2026-08",,0.00487805531799939,0.00487805531799939
 Overview,60+ days late,"Subprime, 2026-08",,0.07816625736040894,0.07816625736040898
 Overview,60+ days late,"Near-prime, 2026-09",,0.025715193909148663,0.025715193909148653
-Overview,60+ days late,"No scores, 2026-09",,0.0013109588635904187,0.0013109588635904187
-Overview,60+ days late,"Prime, 2026-09",,0.005094379062012708,0.005094379062012708
+Overview,60+ days late,"Prime, 2026-09",,0.00497242948561236,0.004972429485612359
 Overview,60+ days late,"Subprime, 2026-09",,0.07915792102382581,0.07915792102382585
 Overview,60+ days late,"Near-prime, 2026-10",,0.02836680162898862,0.02836680162898861
-Overview,60+ days late,"No scores, 2026-10",,0.0018866327578811665,0.0018866327578811665
-Overview,60+ days late,"Prime, 2026-10",,0.004879301693257216,0.004879301693257217
+Overview,60+ days late,"Prime, 2026-10",,0.0047864817419129325,0.004786481741912935
 Overview,60+ days late,"Subprime, 2026-10",,0.07634527157293892,0.0763452715729389
 Overview,Net loss by age,"Subprime, sold 2017, month 1",,3.2741027778751376e-05,3.274102777875138e-05
 Overview,Net loss by age,"Subprime, sold 2017, month 2",,0.00020641174103988125,0.00020641174103988127

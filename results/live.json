@@ -20,8 +20,8 @@
  "live.followed": {
   "note": "deals still reporting that have a forecast. A deal whose files give no credit scores has none",
   "source": "update.publish",
-  "text": "243",
-  "value": 243
+  "text": "247",
+  "value": 247
  },
  "live.scored": {
   "note": "stored forecasts that have come due",
