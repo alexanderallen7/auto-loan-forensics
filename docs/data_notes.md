@@ -411,7 +411,7 @@ They also hold facts the numbers alone would not give away:
   deals with 36 months of files, 89% of these loans were charged off, nine in ten of them within three months. The
   forecasts for open deals take such a loan as on time. They ran low at every kind of lender since 2024, and this is not
   why: on prime deals a year ahead they fell short by 36% of the losses still to come at these lenders, and by 44% at the
-  others. AmeriCredit is the only one of them that is subprime, and there it was 38% against 17%.
+  others. AmeriCredit is the only one of them that is subprime, and there it was 35% against 17%.
 - **When a loan counts as late.** A payment is late when less than 90% of it has come in at Honda, Toyota, Mercedes-Benz,
   Exeter and Fifth Third, when more than $49.99 is missing at Ford, $25 at Ally, $10 at Capital One, and when any of
   it is missing at Porsche.
