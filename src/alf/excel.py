@@ -693,17 +693,17 @@ def chart_data(w: Writer, ws, e: Engine) -> None:
                             "Balance, base, $ millions", "Balance, picked, $ millions"], valign="bottom")
     w.heading(ws, "P5:T5", ["Class", "Break-even loss", "Base loss", "Downside loss", "Severe loss"], valign="bottom")
     ws.set_row(4, 42)
-    share, count, link = w.look(num_format=SHARE2), w.look(num_format="0", align="left"), w.look(num_format=SHARE2, font_color=LINK)
+    count, since, link = w.look(num_format="0", align="left"), w.look(num_format="0"), w.look(num_format=SHARE2, font_color=LINK)
     plan = lambda column, months: f"INDEX('Plan vs actual'!${column}${PLAN_ROW + 1}:${column}${PLAN_ROW + T},MIN($B{{r}},{months}))/Balance_at_cutoff"
     lasts = "INDEX(Scenarios!$C$24:$E$24,Scenario_number)"
     for t in range(T):
         r, s = CHART_ROW + t, ROW + t
         put = lambda j, formula, look: w.put(ws, r - 1, j, "=" + formula.replace("{r}", str(r)), look)
         ws.write_number(r - 1, 1, t + 1, count)
-        put(2, "MIN($B{r},Months_reported)-1+First_month_covers", count), put(3, plan("K", "Months_reported"), link)
-        put(4, "IF(Plan_row=0,0,MIN($B{r},Months_in_base)-1+First_month_covers)", count), put(5, f"IF(Plan_row=0,0,{plan('J', 'Months_in_base')})", link)
-        put(6, f"MIN($B{{r}},{lasts})-1+First_month_covers", count), put(7, ("" if t == 0 else f"H{r - 1}+") + f"{e.picked('Net loss', s)}/Balance_at_cutoff", link)
-        put(8, "MIN($B{r},MAX(Scenarios!$C$24:$E$24))-1+First_month_covers", count)
+        put(2, "MIN($B{r},Months_reported)-1+First_month_covers", since), put(3, plan("K", "Months_reported"), link)
+        put(4, "IF(Plan_row=0,0,MIN($B{r},Months_in_base)-1+First_month_covers)", since), put(5, f"IF(Plan_row=0,0,{plan('J', 'Months_in_base')})", link)
+        put(6, f"MIN($B{{r}},{lasts})-1+First_month_covers", since), put(7, ("" if t == 0 else f"H{r - 1}+") + f"{e.picked('Net loss', s)}/Balance_at_cutoff", link)
+        put(8, "MIN($B{r},MAX(Scenarios!$C$24:$E$24))-1+First_month_covers", since)
         for k in range(3):
             put(9 + k, ("" if t == 0 else f"{xl_col_to_name(9 + k)}{r - 1}+") + f"Engine!{e.block[k]['Net loss']}{s}/Balance_at_cutoff", link)
         put(12, f"Engine!{e.block[0]['Closing balance']}{s}/1000000", w.look(num_format="#,##0.0", font_color=LINK)), put(13, f"{e.picked('Closing balance', s)}/1000000", w.look(num_format="#,##0.0", font_color=LINK))

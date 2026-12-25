@@ -5,7 +5,7 @@
     const lines = d.lines.filter((l) => l.age.length > 1), years = d3.extent(lines, (l) => l.year), shade = d3.scaleLinear().domain(years[0] === years[1] ? [years[0] - 1, years[1]] : years).range(["#a9bfe8", "#17418f"]).interpolate(d3.interpolateLab);
     const top = d3.max(lines, (l) => d3.max(l.net));
     A.responsive("#c-lines", () => {
-      const got = A.losses("#c-lines", lines.map((l) => ({ name: null, color: shade(l.year), width: 1.8, points: [[0, 0], ...l.age.map((a, i) => [a, l.net[i]])] })), { label: `Net loss by month for ${lines.length} deals`, top: top * 1.06, right: 60 });
+      const got = A.losses("#c-lines", lines.map((l) => ({ name: null, color: shade(l.year), width: 1.8, points: [[0, 0], ...l.age.map((a, i) => [a, l.net[i]])] })), { label: `Net loss by month for ${lines.length} deal${lines.length === 1 ? "" : "s"}`, top: top * 1.06, right: 60 });
       const { f, x, y, line } = got, points = (l) => [[0, 0], ...l.age.map((a, i) => [a, l.net[i]])];
       const bold = f.g.append("path").attr("fill", "none").attr("stroke", C.red).attr("stroke-width", 3).style("display", "none").attr("pointer-events", "none"), name = f.g.append("text").attr("class", "strong halo").style("display", "none").attr("pointer-events", "none");
       f.g.selectAll("path.hit").data(lines).join("path").attr("class", "hit").attr("d", (l) => line(points(l))).attr("fill", "none").attr("stroke", "transparent").attr("stroke-width", 11).style("cursor", "pointer")
@@ -19,7 +19,7 @@
 
     const rows = A.table({ columns: d.columns, rows: d.rows }).filter((r) => r.published_life != null && r.net_loss_share != null);
     if ($("#c-published") && rows.length) {
-      A.legend("#l-published", [{ name: "Published before the sale", color: C.gold, kind: "dot" }, { name: "Lost so far, deal ended", color: C.red, kind: "dot" }, { name: "Lost so far, still running", color: "#eda293", kind: "dot" }]);
+      A.legend("#l-published", [{ name: "Published before the sale", color: C.gold, kind: "dot" }, { name: "Lost so far, deal ended", color: C.red, kind: "dot", on: rows.some((r) => r.ended) }, { name: "Lost so far, still running", color: "#eda293", kind: "dot", on: rows.some((r) => !r.ended) }].filter((k) => k.on !== false));
       A.responsive("#c-published", () => {
         const step = 26, f = A.frame("#c-published", { height: rows.length * step + 66, margin: { top: 24, right: 18, bottom: 42, left: 100 }, label: "Published loss assumption and net loss so far for each deal" });
         const x = d3.scaleLinear().domain([0, d3.max(rows, (r) => Math.max(r.published_life, r.net_loss_share)) * 1.04]).nice().range([0, f.w]);

@@ -7,7 +7,7 @@
   <h1>{{ lender.name }}</h1>
   {% call in_short() %}
   <p>{{ r(k + 'deals') }} deal{{ '' if lender.deals == 1 else 's' }} with {{ r(k + 'loans') }} loans, sold {% if lender.first == lender.last %}in {{ lender.first }}{% else %}from {{ lender.first }} to {{ lender.last }}{% endif %}, at an average rate of {{ r(k + 'rate') }}{% if has(k + 'score') %} and an average credit score of {{ r(k + 'score') }}{% endif %}.
-  {% if has(priced + '.return') %}</p><p>On loans whose rate was not subsidized, it charged {{ r(priced + '.charged') }} a year and kept {{ r(priced + '.return') }} after losses.{% elif has(k + 'net_loss_share') %}</p><p>Deals old enough to judge have lost {{ r(k + 'net_loss_share') }} of the money lent.{% else %}</p><p>None of its deals is old enough to judge yet, which takes {{ r('rule.judge_months') }} months of reports.{% endif %}</p>
+  {% if has(priced + '.return') %}</p><p>On loans whose rate was not subsidized, it charged {{ r(priced + '.charged') }} a year and kept {{ r(priced + '.return') }} after losses.{% elif has(k + 'net_loss_share') %}</p><p>Deals old enough to judge have lost {{ r(k + 'net_loss_share') }} of the money lent.{% else %}</p><p>{{ 'It is not' if lender.deals == 1 else 'None of its deals is' }} old enough to judge yet, which takes {{ r('rule.judge_months') }} months of reports.{% endif %}</p>
   {% endcall %}
   {% if has(priced + '.return') %}
   {{ boxes(r(priced + '.charged'), r(priced + '.cost'), r(priced + '.return'), r(priced + '.treasury')) }}
@@ -16,8 +16,8 @@
 
   <h2>Losses, deal by deal</h2>
   <figure>
-    <p class="figure-title">Net loss by month since cutoff, one line for each deal</p>
-    <p class="figure-sub" id="s-lines">Darker lines are newer deals. Point at a line for its name, or select it to open the deal.</p>
+    <p class="figure-title">Net loss by month since cutoff{{ '' if lender.deals == 1 else ', one line for each deal' }}</p>
+    <p class="figure-sub">{% if lender.deals == 1 %}Point at the line for its numbers, or select it to open the deal.{% else %}{% if lender.first != lender.last %}Darker lines are newer deals. {% endif %}Point at a line for its name, or select it to open the deal.{% endif %}</p>
     <div class="chart" id="c-lines"></div>
     <p class="source">Source: the deals' monthly reports (Form 10-D) on SEC EDGAR.</p>
   </figure>
