@@ -4,10 +4,10 @@
   "position": {
     "x": 28,
     "y": 84,
-    "z": 6000,
-    "height": 606,
+    "z": 7000,
+    "height": 584,
     "width": 826,
-    "tabOrder": 6000
+    "tabOrder": 7000
   },
   "visual": {
     "visualType": "tableEx",
@@ -95,12 +95,27 @@
                       "Entity": "Report measures"
                     }
                   },
-                  "Property": "Loss against plan"
+                  "Property": "Loss against published"
                 }
               },
-              "queryRef": "Report measures.Loss against plan",
-              "nativeQueryRef": "Loss against plan",
+              "queryRef": "Report measures.Loss against published",
+              "nativeQueryRef": "Loss against published",
               "displayName": "Loss against published"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Report measures"
+                    }
+                  },
+                  "Property": "Deals set against published"
+                }
+              },
+              "queryRef": "Report measures.Deals set against published",
+              "nativeQueryRef": "Deals set against published",
+              "displayName": "Deals behind it"
             },
             {
               "field": {
@@ -175,7 +190,7 @@
               },
               "queryRef": "Report measures.Return over Treasuries",
               "nativeQueryRef": "Return over Treasuries",
-              "displayName": "Over Treasuries"
+              "displayName": "Over Treasuries, points"
             }
           ]
         }
@@ -495,7 +510,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "58D"
+                  "Value": "56D"
                 }
               }
             }
@@ -509,7 +524,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "60D"
+                  "Value": "54D"
                 }
               }
             }
@@ -523,7 +538,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "62D"
+                  "Value": "56D"
                 }
               }
             }
@@ -537,13 +552,13 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "76D"
+                  "Value": "66D"
                 }
               }
             }
           },
           "selector": {
-            "metadata": "Report measures.Loss against plan"
+            "metadata": "Report measures.Loss against published"
           }
         },
         {
@@ -551,7 +566,21 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "62D"
+                  "Value": "50D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Report measures.Deals set against published"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "58D"
                 }
               }
             }
@@ -565,7 +594,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "62D"
+                  "Value": "58D"
                 }
               }
             }
@@ -579,7 +608,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "66D"
+                  "Value": "62D"
                 }
               }
             }
@@ -593,7 +622,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "116D"
+                  "Value": "106D"
                 }
               }
             }
@@ -607,7 +636,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "72D"
+                  "Value": "68D"
                 }
               }
             }
@@ -652,7 +681,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Returns cover loans without a lender subsidy, in deals 36 months old or ended. A published loss is an accounting input, not a promise.'"
+                  "Value": "'Loss against published adds up a lender''s old and new deals, once they have 12 months of reports. A published loss is an accounting input, not a promise. Returns cover loans without a lender subsidy, in deals 36 months old or ended.'"
                 }
               }
             }

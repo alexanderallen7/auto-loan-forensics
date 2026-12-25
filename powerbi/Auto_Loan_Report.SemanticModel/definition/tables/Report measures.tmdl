@@ -53,24 +53,30 @@ table 'Report measures'
 		displayFolder: 2 Losses
 		lineageTag: 696d037f-0439-5ef8-86df-12b27dd79b41
 
-	/// What the lenders' published curves say should have been lost by the last day in view. Only deals whose lender published one.
-	measure 'Planned net loss so far' =
+	/// What the lenders' published curves say should have been lost by the last day in view. Only deals whose lender published one, with at least 12 months of reports.
+	measure 'Published loss so far' =
 			VAR LastDay = MAX ( 'Date'[Day] )
 			RETURN
-			    CALCULATE ( SUM ( 'Deal months'[Planned net loss in month] ), REMOVEFILTERS ( 'Date' ), 'Date'[Day] <= LastDay )
+			    CALCULATE ( SUM ( 'Deal months'[Planned net loss in month] ), REMOVEFILTERS ( 'Date' ), 'Date'[Day] <= LastDay, Deal[Publishes a loss] = "Yes", Deal[Months so far] >= 12 )
 		formatString: $#,0
 		displayFolder: 2 Losses
-		lineageTag: c1375349-1f55-55be-8bcf-d0f0ff334cee
+		lineageTag: ff0af121-dce8-5999-b83f-f62e900f198a
 
-	/// Net loss so far divided by what the lender had published for the same age. 100% means losses are running as published. Only deals whose lender published a number.
-	measure 'Loss against plan' =
+	/// Net loss so far divided by what the lender had published for the same age. 100% means losses are running as published. Only deals whose lender published a number, with at least 12 months of reports.
+	measure 'Loss against published' =
 			DIVIDE (
-			    CALCULATE ( [Net loss so far], Deal[Publishes a loss] = "Yes" ),
-			    [Planned net loss so far]
+			    CALCULATE ( [Net loss so far], Deal[Publishes a loss] = "Yes", Deal[Months so far] >= 12 ),
+			    [Published loss so far]
 			)
 		formatString: 0.0%
 		displayFolder: 2 Losses
-		lineageTag: 3f833164-4e1d-56b5-8fad-12d33fb644bb
+		lineageTag: f3a985b4-8c8c-59b2-807d-63b120b5545d
+
+	/// How many deals are behind the loss against published: the ones with a published number and at least 12 months of reports.
+	measure 'Deals set against published' = CALCULATE ( [Deals], Deal[Publishes a loss] = "Yes", Deal[Months so far] >= 12 )
+		formatString: #,0
+		displayFolder: 2 Losses
+		lineageTag: 4a16b21c-bd09-5d2b-a800-c0be516d8e98
 
 	/// Net loss up to this many months after the cutoff, as a share of the pools sold. It stops at the age the youngest open deal in view has reached, so every point covers the same deals.
 	measure 'Net loss by age' =
@@ -125,8 +131,11 @@ table 'Report measures'
 		displayFolder: 2 Losses
 		lineageTag: d6f90b93-f415-5e3c-b6ad-3387d5d61996
 
-	/// Recoveries divided by charge-offs.
-	measure 'Recovery rate' = DIVIDE ( [Recoveries], [Charge-offs] )
+	/// The share of a charged-off balance that came back. Some lenders book the sale of the car as principal and write off only the rest, so that principal is added to both sides. Blank where the reports give no charge-offs by themselves.
+	measure 'Recovery rate' =
+			VAR SoldFirst = SUM ( 'Deal months'[Sold first] )
+			RETURN
+			    IF ( [Charge-offs] > 0, DIVIDE ( [Recoveries] + SoldFirst, [Charge-offs] + SoldFirst ) )
 		formatString: 0.0%
 		displayFolder: 2 Losses
 		lineageTag: 0e22d8d0-a68e-5dd2-b5c9-818f42d7ba06
@@ -280,14 +289,14 @@ table 'Report measures'
 		displayFolder: 5 Return after losses
 		lineageTag: bacf8aa8-b840-5ea9-94b9-c7c11a602867
 
-	/// The interest rate charged less the return after losses, in points a year.
-	measure 'Lost to charge-offs' =
+	/// The interest rate charged less the return after losses. It is what unpaid balances and missed interest took, in points a year.
+	measure 'Lost to unpaid loans' =
 			VAR Earned = [Return after losses]
 			RETURN
 			    IF ( NOT ISBLANK ( Earned ), [Interest rate charged] - Earned )
 		formatString: 0.0%
 		displayFolder: 5 Return after losses
-		lineageTag: ddd008f5-1347-5bef-b0ba-18c8933033d5
+		lineageTag: 8c3471d8-5def-51d1-a5b6-a562324cc8ba
 
 	/// The 2-year Treasury yield on each deal's cutoff date, weighted by balance.
 	measure 'Treasury yield' =
@@ -300,12 +309,12 @@ table 'Report measures'
 		displayFolder: 5 Return after losses
 		lineageTag: 638bb12d-ebe0-5bb9-b4cd-9b374a82e711
 
-	/// Return after losses less the 2-year Treasury yield.
+	/// Return after losses less the 2-year Treasury yield, in percentage points.
 	measure 'Return over Treasuries' =
 			VAR Earned = [Return after losses]
 			RETURN
-			    IF ( NOT ISBLANK ( Earned ), ROUND ( Earned - [Treasury yield], 3 ) + 0 )
-		formatString: +0.0%;-0.0%;0.0%
+			    IF ( NOT ISBLANK ( Earned ), ROUND ( ( Earned - [Treasury yield] ) * 100, 1 ) + 0 )
+		formatString: +0.0;-0.0;0.0
 		displayFolder: 5 Return after losses
 		lineageTag: ea7edb81-982d-59fc-866a-81ced4222f95
 
@@ -411,7 +420,7 @@ table 'Report measures'
 			IF (
 			    ISBLANK ( [Return after losses] ),
 			    "Too few loans in view for a return. Clear a filter.",
-			    "Borrowers were charged " & FORMAT ( [Interest rate charged], "0.0%" ) & " a year and losses took " & FORMAT ( [Lost to charge-offs] * 100, "0.0" )
+			    "Borrowers were charged " & FORMAT ( [Interest rate charged], "0.0%" ) & " a year. Unpaid balances and missed interest took " & FORMAT ( [Lost to unpaid loans] * 100, "0.0" )
 			        & " points of it. That left " & FORMAT ( [Return after losses], "0.0%" ) & " a year before servicing costs, against "
 			        & FORMAT ( [Treasury yield], "0.0%" ) & " on 2-year Treasury notes."
 			)

@@ -57,12 +57,12 @@
                       "Entity": "Report measures"
                     }
                   },
-                  "Property": "Lost to charge-offs"
+                  "Property": "Lost to unpaid loans"
                 }
               },
-              "queryRef": "Report measures.Lost to charge-offs",
-              "nativeQueryRef": "Lost to charge-offs",
-              "displayName": "Lost to charge-offs"
+              "queryRef": "Report measures.Lost to unpaid loans",
+              "nativeQueryRef": "Lost to unpaid loans",
+              "displayName": "Lost to unpaid loans"
             }
           ]
         },
@@ -140,7 +140,7 @@
             }
           },
           "selector": {
-            "metadata": "Report measures.Lost to charge-offs"
+            "metadata": "Report measures.Lost to unpaid loans"
           }
         },
         {

@@ -153,6 +153,17 @@ table 'Deal months'
 
 		annotation SummarizationSetBy = User
 
+	/// Principal booked in the month a loan was charged off. Ford, BMW and a few others book the sale of the car there and write off only the rest.
+	column 'Sold first'
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		lineageTag: 24406fa7-6755-5f0e-b834-b004b163d62a
+		summarizeBy: none
+		sourceColumn: sold_first
+
+		annotation SummarizationSetBy = User
+
 	column 'Net loss in month'
 		dataType: double
 		isHidden

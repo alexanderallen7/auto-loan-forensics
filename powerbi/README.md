@@ -23,9 +23,11 @@ The `.pbip` holds no data, so it has to be told where the data is.
 
 Four tables of facts sit in the middle: deal by month (`Deal months`), loans grouped by deal, rate and score (`Loan groups`), and cash by month for groups of loans (`Group cash` by rate and score, `Lender cash` by lender). Around them are the tables that describe them: `Deal`, `Lender`, `Kind of pool`, `Year sold`, `Date`, `Rate band` and `Score band`. Every relationship runs one way, from the description to the facts.
 
-All 39 measures are in `Report measures`, in folders by subject, each with a sentence that says what it works out.
+All 40 measures are in `Report measures`, in folders by subject, each with a sentence that says what it works out.
 
-## Two things to know when filtering
+## Things to know when filtering
 
 - A yearly return is left blank when fewer than 1,000 loans are behind a rate or score band, or fewer than 300 behind a lender.
 - A few small groups of loans were put together with others in the same rate and score band so that no group has fewer than 30 loans. They show up under "Several lenders", so a lender's bands can add up to slightly less than its total.
+- Loss against published covers deals whose lender published a loss, once they have 12 months of reports. It adds up dollars over old and new deals, so it is not the middle finished deal that the site quotes.
+- A recovery rate counts the sale of the car, also where the lender books it as principal and writes off only the rest.

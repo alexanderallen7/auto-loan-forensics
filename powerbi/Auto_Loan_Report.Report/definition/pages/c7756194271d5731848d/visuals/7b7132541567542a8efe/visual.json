@@ -4,10 +4,10 @@
   "position": {
     "x": 864,
     "y": 84,
-    "z": 7000,
+    "z": 8000,
     "height": 606,
     "width": 388,
-    "tabOrder": 7000
+    "tabOrder": 8000
   },
   "visual": {
     "visualType": "tableEx",
@@ -66,11 +66,11 @@
                       "Entity": "Report measures"
                     }
                   },
-                  "Property": "Loss against plan"
+                  "Property": "Loss against published"
                 }
               },
-              "queryRef": "Report measures.Loss against plan",
-              "nativeQueryRef": "Loss against plan",
+              "queryRef": "Report measures.Loss against published",
+              "nativeQueryRef": "Loss against published",
               "displayName": "Loss against published"
             }
           ]
@@ -353,7 +353,7 @@
             }
           },
           "selector": {
-            "metadata": "Report measures.Loss against plan"
+            "metadata": "Report measures.Loss against published"
           }
         }
       ]
@@ -392,7 +392,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Newest first'"
+                  "Value": "'Newest first. Loss against published starts at 12 months of reports.'"
                 }
               }
             }
