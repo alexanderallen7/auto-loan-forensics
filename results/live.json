@@ -2,8 +2,8 @@
  "live.checked": {
   "note": "day the SEC's index was last checked for new filings",
   "source": "update.publish",
-  "text": "December 24, 2026",
-  "value": "2026-12-24"
+  "text": "December 25, 2026",
+  "value": "2026-12-25"
  },
  "live.data.deals_open": {
   "note": "deals still reporting",
