@@ -209,8 +209,9 @@ details.more[open] > summary::before { content: "\2212"; }
 .built b { display: block; font-size: 1.55rem; font-weight: 600; line-height: 1.2; color: var(--ink); }
 @media (max-width: 54rem) { .built { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .shots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.4rem 2rem; }
-.shots img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); }
+.shots img { display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; object-fit: cover; object-position: top; border: 1px solid var(--rule); }
 .shots figure { margin: 0; }
+.shots .figure-title { margin-top: 0.7rem; }
 @media (max-width: 54rem) { .shots { grid-template-columns: 1fr; } }
 
 footer { border-top: 1px solid var(--rule); margin-top: 4rem; padding: 1.4rem 0 3rem; font-size: 0.92rem; color: var(--ink-2); }

@@ -4,12 +4,25 @@ from __future__ import annotations
 import csv
 from pathlib import Path
 
+from PIL import Image
+
 from . import build, config, sitedata
 from .results import slug
 from .sitebuild import Page, read_json, render_markdown, split_title
 
 
 FILES = {"excel": config.ROOT / "excel" / "Auto_Loan_Deal_Model.xlsx", "report": config.ROOT / "powerbi" / "Auto_Loan_Report.pdf"}
+PICTURES = {"excel": config.ROOT / "docs" / "figures" / "excel.png", "power_bi": config.ROOT / "docs" / "figures" / "power_bi.png", "databricks": config.ROOT / "docs" / "databricks" / "dashboard_returns.png"}
+
+
+def pictures() -> dict[str, dict]:
+    """The pictures of the workbook, the report and the dashboard that are there, with their sizes, so a page keeps their place while they load."""
+    out = {}
+    for name, path in PICTURES.items():
+        if path.exists():
+            with Image.open(path) as im:
+                out[name] = {"src": f"pictures/{path.name}", "width": im.width, "height": im.height}
+    return out
 
 
 def lender_pages(data: Path) -> list[Page]:
@@ -26,7 +39,7 @@ def pages(data: Path) -> list[Page]:
     title, body = split_title(render_markdown(config.ROOT / "docs" / "primer.md"))
     lenders = read_json(data / "lenders.json")
     left_out = read_json(build.DATA / "left_out.json")
-    return [Page("index.html", "Did the interest rate cover the losses?"),
+    return [Page("index.html", "Did the interest rate cover the losses?", context={"pictures": pictures()}),
             Page("rates.html", "Did the rate cover it?"),
             Page("lenders.html", "Lenders", context={"lenders": lenders}),
             *lender_pages(data),

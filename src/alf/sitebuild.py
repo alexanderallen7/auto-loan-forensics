@@ -32,7 +32,7 @@ SITE = {
     "author": "Alex Allen",
     "repo": "https://github.com/alexanderallen7/auto-loan-forensics",
     "url": "https://alexanderallen7.github.io/auto-loan-forensics/",
-    "preview_alt": "What lenders charged on car loans and what they kept after losses, by interest rate.",
+    "preview_alt": "What lenders charged on car loans, what unpaid loans took away and what was left, beside a 2-year Treasury note.",
 }
 
 
@@ -249,6 +249,9 @@ def build(res: Results | None = None, src: Path | None = None, out: Path | None 
         rendered[page.name] = html
         problems += [f"{page.name}: {p}" for p in check_html(html, res) + style_problems(html)]
     problems += [f"{page.name}: link to {link}, which is not a page" for page in every for link in dead_links(rendered[page.name], rendered)]
+    from .pagedata import FILES, PICTURES
+    shown = {f"pictures/{p.name}": p for p in PICTURES.values() if p.exists()}
+    problems += [f"{page.name}: {p}" for page in every for p in bad_pictures(rendered[page.name], set(shown))]
     if check_data:
         problems += [f"site/data: {p}" for p in sitedata.disagreements(res, data) + [f"a group smaller than {config.MIN_GROUP} loans in {w}" for w in sitedata.small_groups(data)]]
     if problems:
@@ -259,12 +262,12 @@ def build(res: Results | None = None, src: Path | None = None, out: Path | None 
     shutil.copytree(src / "assets", out / "assets")
     if data.exists():
         shutil.copytree(data, out / "data")
-    from .pagedata import FILES
-    for path in (p for p in FILES.values() if p.exists()):
-        (out / "files").mkdir(exist_ok=True)
-        shutil.copy2(path, out / "files" / path.name)
+    for folder, paths in (("files", [p for p in FILES.values() if p.exists()]), ("pictures", list(shown.values()))):
+        for path in paths:
+            (out / folder).mkdir(exist_ok=True)
+            shutil.copy2(path, out / folder / path.name)
     for name, html in rendered.items():
-        (out / name).write_text(html, encoding="utf-8", newline="\n")
+        config.save_text(out / name, html)
     (out / ".nojekyll").write_text("", encoding="utf-8", newline="\n")
     log(f"site: {len(rendered)} pages written to {out}")
     return list(rendered)
@@ -274,6 +277,18 @@ def dead_links(html: str, rendered: dict) -> list[str]:
     """Links to pages of this site that do not exist."""
     links = {re.split(r"[#?]", link)[0] for link in re.findall(r'href="([^":]+\.html[^":]*)"', html)}
     return sorted(link for link in links if link not in rendered)
+
+
+def bad_pictures(html: str, there: set[str]) -> list[str]:
+    """Pictures that are not there, or have no description for someone who can't see them."""
+    out = []
+    for tag in re.findall(r"<img\b[^>]*>", html):
+        src, alt = (re.search(rf'\b{name}="([^"]+)"', tag) for name in ("src", "alt"))
+        if src and src.group(1).startswith("pictures/") and src.group(1) not in there:
+            out.append(f"{src.group(1)} is not there")
+        if not alt:
+            out.append(f"a picture without alt text: {tag[:80]}")
+    return out
 
 
 def read_json(path: Path) -> dict:
