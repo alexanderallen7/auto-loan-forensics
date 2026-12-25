@@ -158,6 +158,12 @@ def past(day, age, shift, deals=40, months=12):
     return pd.DataFrame({"day": day, "deal": [f"deal-{i}" for i in range(deals)], "months": months, "age": age, "net": 0.01, "forecast": 0.05, "actual": 0.05 + misses * (0.04 + A.FLOOR)})
 
 
+def test_how_far_forecasts_fell_short_is_a_share_of_the_losses_still_to_come():
+    """Two deals had lost 2% and 3%. They were forecast to reach 3% and 4%, and reached 4% and 6%: 2 points forecast and 5 that came."""
+    some = pd.DataFrame(dict(net=[0.02, 0.03], forecast=[0.03, 0.04], actual=[0.04, 0.06]))
+    assert A.short_by(some) == pytest.approx(1 - 2 / 5) and A.short_by(some.assign(forecast=some.actual + 0.01)) == pytest.approx(-0.4)
+
+
 def test_a_range_is_as_wide_as_the_worst_past_date():
     """Deals miss together, so the date on which they all ran half as high again sets the top and the other date the bottom."""
     calm, bad = past(JANUARY, 20, 0.0), past(JULY, 20, 0.5)
