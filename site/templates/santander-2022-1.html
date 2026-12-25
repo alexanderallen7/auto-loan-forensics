@@ -16,6 +16,8 @@
   <p>For about a year, losses kept pace with the published curve: {{ r('case.santander.month12') }} by month 12, when it called for {{ r('case.santander.published12') }}. Then they fell behind it. By month 24 the deal had lost {{ r('case.santander.month24') }}, and the curve called for {{ r('case.santander.published24') }}.</p>
   {{ holds(v('case.santander.corrected') < v(k + 'net_loss_share') and v(k + 'net_loss_share') - v('case.santander.corrected') < v(k + 'published_life') - v(k + 'net_loss_share'), 'the corrected number was too low, and closer than the published one') }}
   <p>Santander's earlier deals had been coming in under their published numbers too. Taking that into account, with only the results public on the day of the sale, gave {{ r('case.santander.corrected') }} for the life of the deal. That was too low, but closer than the published number.</p>
+  {{ holds(v('case.santander.late_share') < 0.02, 'the late loans Santander bought back are a small part of the deal') }}
+  <p>One part of this deal doesn't show up as a loss. Santander bought back {{ r('case.santander.late_loans') }} loans that were 60 or more days late and paid {{ r('case.santander.late_paid') }} for them, {{ r('case.santander.late_share') }} of the money lent. The files don't say why.</p>
 </div>
 {% endblock %}
 {% block rates %}

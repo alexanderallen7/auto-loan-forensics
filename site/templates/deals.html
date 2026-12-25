@@ -40,12 +40,17 @@
     </figure>
   </div>
 
+  <section id="d-young" hidden>
+    <h2>Did the rates cover it in this deal?</h2>
+    <div class="prose"><p>It is too early to say. A deal needs {{ r('rule.judge_months') }} months of reports, or to have ended, before I work out what its rates returned.</p></div>
+  </section>
   <section id="d-rates" hidden>
     <h2>Did the rates cover it in this deal?</h2>
+    <p class="note" id="d-judged"></p>
     {{ boxes(id='d-boxes') }}
     <figure>
       <p class="figure-title">Charged and kept, by interest rate</p>
-      <p class="figure-sub">Loans whose rates were not subsidized. One deal is one draw, so read small gaps lightly.</p>
+      <p class="figure-sub">The same loans, split by their rate. One deal is one draw, so read small gaps lightly.</p>
       <div class="chart" id="c-bands"></div>
       <p class="source">Source: SEC EDGAR loan files and reports, U.S. Treasury yields. A group needs {{ r('rule.shown_from') }} loans to be drawn.</p>
     </figure>

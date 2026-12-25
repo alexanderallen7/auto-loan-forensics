@@ -9,7 +9,7 @@
     lender.value = asked === "all" || lenders.some(([slug]) => slug === asked) ? asked : "santander-drive";
     if (lender.selectedIndex < 0) lender.value = lenders[0][0];
     if (Array.from(group.options).some((o) => o.value === wanted)) group.value = wanted;
-    A.legend("#l-open", [{ name: "Lost so far", color: C.red, kind: "dot" }, { name: "My forecast for the end, with its range", color: C.blue, kind: "dot" }, { name: "The lender's published assumption", color: C.gold, kind: "dot" }]);
+    A.legend("#l-open", [{ name: "Lost so far", color: C.red, kind: "dot" }, { name: "My forecast for the end, with its range", color: C.blue, kind: "dot" }, { name: "The lender's published loss, for the loans' whole life", color: C.gold, kind: "dot" }]);
 
     function draw() {
       const some = rows.filter((r) => (lender.value === "all" || r.lender === lender.value) && (group.value === "all" || r.group === group.value)).sort((a, b) => d3.ascending(a.sold, b.sold)), shown = lender.value === "all" ? d3.sort(some, (r) => -r.end).slice(0, 40) : some;
@@ -26,10 +26,10 @@
         g.append("circle").attr("cx", (r) => x(r.end)).attr("r", 5.5).attr("fill", C.blue).attr("stroke", C.paper).attr("stroke-width", 1.5);
         g.append("text").attr("class", "label").attr("x", -10).attr("dy", "0.35em").attr("text-anchor", "end").text((r) => (all ? r.name : r.name.split(" ").pop()));
         g.append("rect").attr("x", -f.m.left).attr("y", -step / 2).attr("width", f.width).attr("height", step).attr("fill", "transparent");
-        A.hover(g, (r) => `<b>${r.name}</b>, month ${r.age}<br>Lost so far: ${fmt.pct(r.net, 2)}, with ${fmt.pct(r.left, 0)} of the pool left<br>In 12 months: ${fmt.pct(r.in_12, 2)}<br>At the end: ${fmt.pct(r.end, 2)} (${fmt.pct(r.low, 2)} to ${fmt.pct(r.high, 2)})${r.published != null ? `<br>Published assumption: ${fmt.pct(r.published, 2)}` : ""}`);
+        A.hover(g, (r) => `<b>${r.name}</b>, month ${r.age}<br>Lost so far: ${fmt.pct(r.net, 2)}, with ${fmt.pct(r.left, 0)} of the pool left<br>In 12 months: ${fmt.pct(r.in_12, 2)}<br>At the end: ${fmt.pct(r.end, 2)} (${fmt.pct(r.low, 2)} to ${fmt.pct(r.high, 2)})${r.published != null ? `<br>Published, whole life: ${fmt.pct(r.published, 2)}` : ""}`);
       });
       A.numbers("#t-open", [{ name: "Deal", text: true, value: (r) => `<a href="deals.html?deal=${r.deal}">${r.name}</a>` }, { name: "Months since cutoff", value: (r) => r.age }, { name: "Pool left", value: (r) => fmt.pct(r.left, 0) }, { name: "Lost so far", value: (r) => fmt.pct(r.net, 2) },
-        { name: "In 12 months", value: (r) => fmt.pct(r.in_12, 2) }, { name: "At the end", value: (r) => fmt.pct(r.end, 2) }, { name: "Range", value: (r) => `${fmt.pct(r.low, 2)} to ${fmt.pct(r.high, 2)}` }, { name: "Published", value: (r) => (r.published == null ? "" : fmt.pct(r.published, 2)) }, { name: "Forecast made", text: true, value: (r) => fmt.date(r.made) }], some);
+        { name: "In 12 months", value: (r) => fmt.pct(r.in_12, 2) }, { name: "At the end", value: (r) => fmt.pct(r.end, 2) }, { name: "Range", value: (r) => `${fmt.pct(r.low, 2)} to ${fmt.pct(r.high, 2)}` }, { name: "Published, whole life", value: (r) => (r.published == null ? "" : fmt.pct(r.published, 2)) }, { name: "Forecast made", text: true, value: (r) => fmt.date(r.made) }], some);
       history.replaceState(null, "", `${location.pathname}?${new URLSearchParams({ lender: lender.value, ...(group.value === "all" ? {} : { group: group.value }) })}`);
     }
     [lender, group].forEach((el) => el.addEventListener("change", draw));

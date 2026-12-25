@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 
 import pytest
+from jinja2 import Environment, FileSystemLoader
 
 from alf import config, pagedata
 from alf.cases import CASES
@@ -28,6 +29,15 @@ def test_a_case_study_quotes_what_its_charts_draw(case):
     drawn = [v for v in returns[:-1] if v is not None]
     assert of("return") == pytest.approx(returns[-1], abs=1e-5) and of("best_return") == pytest.approx(max(drawn), abs=1e-5) and of("top_return") == pytest.approx(drawn[-1], abs=1e-5)
     assert of("last_month") == d["months"]["month"][-1]
+    dollar = lambda x: pytest.approx(x, abs=1)                   # the deal's file keeps whole dollars
+    assert of("late_loans") == d["helped"]["late_loans"] and of("late_paid") == dollar(d["helped"]["late"]) and (case != "exeter" or of("fees") == dollar(d["helped"]["fees"]) and of("fees") > 1e6)
+
+
+def test_the_corrected_number_covers_the_same_stretch_as_the_number_beside_it():
+    """Santander published one loss for the life of the loans and a lower one up to the day it expected to buy back the rest. The page
+    sets the corrected number against the first."""
+    res = load_all()
+    assert res.value("case.santander.corrected") == pytest.approx(res.value("deal.santander-drive-2022-1.published_life") * res.value("case.santander.factor"), rel=1e-9)
 
 
 def test_the_published_curve_on_the_santander_page_is_the_one_drawn():
@@ -87,3 +97,13 @@ def test_a_number_the_scripts_print_reads_as_it_does_in_results():
         seen += 1
         wrong += [f"{key}: {text} in RESULTS.md, {got} on the page"] if got != text else []
     assert seen > 3000 and not wrong, wrong[:8]
+
+
+def test_the_four_boxes_say_so_when_rounding_sets_them_a_tenth_apart():
+    """Charged less lost is what was kept. Rounded one at a time, the three can miss that by a tenth, and a reader who checks the sum should be told why."""
+    made = Environment(loader=FileSystemLoader(str(config.ROOT / "site" / "templates"))).from_string("{% from '_parts.html' import boxes %}{{ boxes('11.3%', '3.5 points', '7.8%', '2.1%', apart=apart) }}")
+    assert "rounded on its own" in made.render(apart=True) and "rounded on its own" not in made.render(apart=False)
+    lender = (config.ROOT / "site" / "templates" / "lender.html").read_text(encoding="utf-8")
+    rule = Environment().from_string("{{ " + lender[lender.index("apart=") + 6:lender.index(") }}", lender.index("apart="))] + " }}")
+    say = lambda charged, cost, kept: rule.render(priced="p", t=lambda key: {"p.charged": charged, "p.cost": cost, "p.return": kept}[key])
+    assert say("11.3%", "3.5 points", "7.8%") == "False" and say("5.5%", "1.1 points", "4.4%") == "False" and say("5.4%", "1.1 points", "4.4%") == "True"

@@ -10,6 +10,8 @@
   {% if excel %}
   <h2>Excel deal model</h2>
   <div class="prose"><p>Pick one of {{ r('excel.deals') }} deals from a list and the whole workbook follows: losses against the curve the lender published, the pool's cash month by month, a base case with two worse ones, and the loss at which each class of bonds stops being paid in full. The yellow cells are yours to change, and the pages around them are formulas you can follow.</p>
+  {{ holds(v('excel.owed.24.subprime.ahead') > 0 and v('excel.cushion.middle') >= 0, 'the simple payment order pays bonds down faster than the trusts do, so break-evens read high') }}
+  <p>The payment order is simpler than a real trust's. Two years in, the model has paid down the bonds of the middle subprime deal by {{ r('excel.owed.24.subprime.ahead') }} points of the pool more than the trust's own report shows, because trusts let some of that cash go to the lender. So the break-even losses read high. For the lowest class of bonds that is {{ r('excel.cushion.middle') }} points in the middle deal and {{ r('excel.cushion.most') }} at most.</p>
   <p>I ran every deal through the same model in Python. {{ r('excel.proved.numbers') }} numbers were compared, and the widest gap was {{ r('excel.proved.worst') }}.</p>
   <p><a href="{{ excel }}" download>Download the workbook</a></p></div>
   {% endif %}

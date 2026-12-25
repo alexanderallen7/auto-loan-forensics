@@ -4,8 +4,9 @@
 {% block main %}
 <div class="shell opening">
   <h1>Open deals</h1>
+  {% set all_of_them = v('live.followed') == v('live.data.deals_open') %}
   {% call in_short() %}
-  <p>{{ r('live.followed') }} of the {{ now('data.deals_open') }} deals still running have a forecast here with the date I made it, and a stored forecast is never changed. On past dates since 2024, the same method missed the next year's losses by {{ r('open.month12.miss') }} of the money lent on average, against {{ r('open.month12.benchmark') }} for the usual shortcut.</p>
+  <p>{% if all_of_them %}Every deal still running, {{ r('live.followed') }} in all, has{% else %}{{ r('live.followed') }} of the {{ now('data.deals_open') }} deals still running have{% endif %} a forecast here with the date I made it, and a stored forecast is never changed. On past dates since 2024, the same method missed the next year's losses by {{ r('open.month12.miss') }} of the money lent on average, against {{ r('open.month12.benchmark') }} for the usual shortcut.</p>
   {% endcall %}
 
   <h2>What each deal is expected to lose</h2>
@@ -15,12 +16,14 @@
   </div>
   <figure>
     <p class="figure-title" id="o-title">Lost so far, and the forecast for the end of the deal</p>
-    <p class="figure-sub">The blue line is a range meant to hold eight deals in ten. On past dates it held that many a year ahead and <a href="#held">fewer after that</a>. Select a deal to see it month by month.</p>
+    <p class="figure-sub">The blue line is a range meant to hold eight deals in ten. On past dates it held that many a year ahead and <a href="#held">fewer after that</a>. The lender's number covers the whole life of the loans, and a deal usually ends before that. Select a deal to see it month by month.</p>
     <ul class="legend" id="l-open"></ul>
     <div class="chart" id="c-open"></div>
     <details class="numbers" id="t-open"></details>
-    <p class="source">Source: SEC EDGAR loan files, monthly reports and prospectuses. The newest forecasts were made {{ open_now.made|in_words }}, and each one uses only filings public on its day. Shares are of the balance at cutoff. A deal whose files give no credit scores has no forecast.</p>
+    <p class="source">Source: SEC EDGAR loan files, monthly reports and prospectuses. The newest forecasts were made {{ open_now.made|in_words }}, and each one uses only filings public on its day. Shares are of the balance at cutoff.{% if not all_of_them %} A deal whose files give no credit scores has no forecast.{% endif %}</p>
   </figure>
+  {{ holds(v('live.published.above_end') > v('live.published.above') > 1, 'some open deals are past their published number, and more are forecast to pass it') }}
+  <div class="prose"><p>{{ r('live.published.deals') }} of these deals publish a loss for the life of the loans. {{ r('live.published.above') }} have already lost more than that, and my forecasts put {{ r('live.published.above_end') }} above it by the time they end.</p></div>
 
   {% if live %}
   <h2>How the stored forecasts are doing</h2>
@@ -64,7 +67,9 @@
   </table></div>
   <p class="source">Points are percentage points of the money lent. A minus sign in the difference means my forecast missed by less.</p>
   {{ holds(v('open.month12.bias') < 0 and v('open.month24.bias') < 0 and v('open.end.bias') < 0, 'the forecasts for open deals ran low') }}
-  <div class="prose"><p>The last column shows which way I missed. My forecasts ran low: losses since 2024 came in above what earlier deals pointed to, by {{ r('open.month12.bias_size') }} over the next year on average.</p></div>
+  {% set short = 'open.month12.' %}
+  {{ holds(v(short + 'prime.short_by') > v(short + 'subprime.short_by') > 0, 'the forecasts ran low everywhere, and by a larger share in prime deals') }}
+  <div class="prose"><p>The last column shows which way I missed. My forecasts ran low: losses since 2024 came in above what earlier deals pointed to, by {{ r('open.month12.bias_size') }} over the next year on average. In prime deals they left out {{ r(short + 'prime.short_by') }} of the losses that came in that year, and in subprime deals {{ r(short + 'subprime.short_by') }}.</p></div>
 
   <h2 id="held">How well the ranges held</h2>
   {{ holds(v('open.held.month12.share') > 0.79 and v('open.held.month24.share') < 0.75 and v('open.held.end.share') < 0.8, 'the ranges held eight times in ten a year out and less often after that') }}

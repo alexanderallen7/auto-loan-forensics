@@ -9,13 +9,13 @@
   <p>This site follows {{ r('data.deals') }} registered car loan deals from {{ r('data.lenders') }} lender programs, all sold since 2017. The lenders range from carmakers' own lenders, where most loans have a subsidized rate, to lenders whose average borrower has a credit score below {{ r('rule.subprime_below') }}.</p>
   {% endcall %}
   <div class="table-wrap"><table id="t-all">
-    <thead><tr><th data-sort="text"><button type="button">Lender</button></th><th class="num" data-sort="number"><button type="button">Deals</button></th><th class="num" data-sort="number"><button type="button">Loans</button></th><th class="num" data-sort="number"><button type="button">Balance at cutoff</button></th><th class="num" data-sort="number"><button type="button">Average rate</button></th><th class="num" data-sort="number"><button type="button">Average credit score</button></th><th class="num" data-sort="number"><button type="button">Used cars</button></th><th class="num" data-sort="number"><button type="button">Subsidized rate</button></th><th class="num" data-sort="number"><button type="button">Net loss so far</button></th></tr></thead>
+    <thead><tr><th data-sort="text"><button type="button">Lender</button></th><th class="num" data-sort="number"><button type="button">Deals</button></th><th class="num" data-sort="number"><button type="button">Net loss so far</button></th><th class="num" data-sort="number"><button type="button">Average rate</button></th><th class="num" data-sort="number"><button type="button">Average credit score</button></th><th class="num" data-sort="number"><button type="button">Loans</button></th><th class="num" data-sort="number"><button type="button">Balance at cutoff</button></th><th class="num" data-sort="number"><button type="button">Used cars</button></th><th class="num" data-sort="number"><button type="button">Subsidized rate</button></th></tr></thead>
     <tbody>
     {% for x in lenders %}
     {% set k = 'lender.' + x.lender + '.' %}
     <tr>
       <td><a class="keep" href="lender-{{ x.lender }}.html">{{ x.name }}</a></td>
-      {% for c in ['deals', 'loans', 'pool', 'rate', 'score', 'used_share', 'subsidized_share', 'net_loss_share'] %}
+      {% for c in ['deals', 'net_loss_share', 'rate', 'score', 'loans', 'pool', 'used_share', 'subsidized_share'] %}
       <td class="num" data-v="{{ x[c] if x[c] is not none else '' }}">{% if has(k + c) %}{{ r(k + c) }}{% elif c == 'net_loss_share' %}<span class="note">too new</span>{% endif %}</td>
       {% endfor %}
     </tr>

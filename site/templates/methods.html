@@ -20,7 +20,9 @@
     <p>Each deal's trust also files a short monthly report. I read {{ r('data.reports') }} of them and compared three totals with what the loan files add up to: the number of loans, the charge-offs and the net loss. A deal counts only if every total its reports give matches within the plan's limits. {{ r('data.deals_reconciled') }} of {{ r('data.deals') }} deals pass. Not every report prints every total: charge-offs could be compared in {{ r('crosscheck.charge_offs.deals') }} deals and net loss in {{ r('crosscheck.net_loss.deals') }}.</p>
     <p>For the middle deal, charge-offs in the two sources differ by {{ r('crosscheck.charge_offs.middle_gap') }}. Over every deal that could be checked, the loan files show {{ r('crosscheck.charge_offs.ours') }} of charge-offs and the reports {{ r('crosscheck.charge_offs.theirs') }}.</p>
     {{ holds(v('crosscheck.missing.worst') < 0.005 and v('crosscheck.interest.gap') < 0.01, 'the money adds up on every deal and the interest is within 1% of the reports') }}
-    <p>Two checks were added after I had seen the results. I wrote part of the code a second time, in the language R, and it disagreed with the first version about how some loans ended. So I followed every loan's money from start to finish, and set the interest in the loan files beside the interest in the reports. That turned up money the first version had missed: what Ford, Ally and Fifth Third paid for loans they bought back, loans that paid off in a month when Honda's file left them out, and interest missing from almost two years of CarMax's files. It is all counted now. The balances with nothing to show for them come to {{ r('crosscheck.missing.share') }} of what was lent, and to {{ r('crosscheck.missing.worst') }} on the deal where they are largest. In the {{ r('crosscheck.interest.deals') }} deals whose reports print a line for interest, the loan files hold {{ r('crosscheck.interest.ours') }} and the reports {{ r('crosscheck.interest.theirs') }}.</p>
+    <p>Three checks were added after I had seen the results. I wrote part of the code a second time, in the language R, and it disagreed with the first version about how some loans ended. So I followed every loan's money from start to finish, and set the interest in the loan files beside the interest in the reports. That turned up money the first version had missed: what Ford, Ally and Fifth Third paid for loans they bought back, loans that paid off in a month when Honda's file left them out, and interest missing from almost two years of CarMax's files. The balances with nothing to show for them now come to {{ r('crosscheck.missing.share') }} of what was lent, and to {{ r('crosscheck.missing.worst') }} on the deal where they are largest. In the {{ r('crosscheck.interest.deals') }} deals whose reports print a line for interest, the loan files hold {{ r('crosscheck.interest.ours') }} and the reports {{ r('crosscheck.interest.theirs') }}.</p>
+    {{ holds((v('crosscheck.principal.gap')) | abs < 0.005, 'principal in the loan files is within half a percent of the reports') }}
+    <p>The third check compares principal, and it came last. It showed that CarMax files part of what borrowers paid as an adjustment, which the first version had left out of every return, and that Carvana's files keep payments that were later cancelled. Both are fixed. In the {{ r('crosscheck.principal.deals') }} deals whose reports print a line for principal, the loan files now hold {{ r('crosscheck.principal.ours') }} and the reports {{ r('crosscheck.principal.theirs') }}. Most of what is left has a reason: some lenders' first files cover more days than their first reports, and some book the sale of a repossessed car as principal.</p>
     <p>As an outside check, I compared the share of loans running late with rates LoanTape publishes from the same SEC files. Over {{ r('crosscheck.months') }} months, the share 60 or more days late differs by {{ r('crosscheck.all.late_60.average_gap') }} on average and the share 30 or more days late by {{ r('crosscheck.all.late_30.average_gap') }}. The widest gap was {{ r('crosscheck.subprime.late_30.widest_year') }}, for subprime loans in 2017, and the plan says to look into any year past half a point.</p>
     {{ holds(v('crosscheck.all.late_60_their_way.average_gap') < v('crosscheck.all.late_60.average_gap') and v('crosscheck.all.late_30_their_way.average_gap') < 0.5 * v('crosscheck.all.late_30.average_gap'), 'counting the sale files closes most of the gap with LoanTape') }}
     <p>The reason seems to be where a deal starts. I count from the first month after the sale, and LoanTape's totals fit a count that also takes in the file each lender puts up at the sale, when almost nobody is late yet. Counted that way, the average gaps shrink to {{ r('crosscheck.all.late_60_their_way.average_gap') }} and {{ r('crosscheck.all.late_30_their_way.average_gap') }}, and the widest to {{ r('crosscheck.subprime.late_30_their_way.widest_year') }}.</p>
@@ -52,12 +54,14 @@
     <dd>The 2-year Treasury yield on each deal's cutoff date, weighted by what was lent.</dd>
     <dt>Charge-off</dt>
     <dd>A loan with <span class="example">$100</span> or more written off, in the first month that happens. Lenders write off a few dollars on many loans that pay off, and those are not defaults.</dd>
+    <dt>Loans bought back late</dt>
+    <dd>Lenders sometimes buy a loan out of a deal when the borrower is 60 or more days behind. They pay the full balance, so I count it as paid. The <a href="rates.html">rates page</a> also shows every return with those loans worth what late loans usually bring.</dd>
     <dt>Net loss</dt>
     <dd>Charge-offs less what came back later. On the deal pages it is the running total the deal's own monthly report prints.</dd>
     <dt>Subprime, near-prime, prime</dt>
     <dd>By the average credit score of the deal's borrowers, weighted by balance: below {{ r('rule.subprime_below') }}, from there to {{ r('rule.prime_from') }}, and above.</dd>
     <dt>95% intervals</dt>
-    <dd>Loans in one deal share a lender and a moment in time, so they are not separate pieces of evidence. I redraw whole deals at random {{ r('rule.draws') }} times and report the middle <span class="example">95%</span> of the answers. For the loss forecasts, lenders and quarters of sale are redrawn too.</dd>
+    <dd>Loans in one deal share a lender and a moment in time, so they are not separate pieces of evidence. I redraw whole deals at random {{ r('rule.draws') }} times and report the middle <span class="example">95%</span> of the answers. That says how far the answer could move with other deals from the same lenders. The <a href="rates.html">rates page</a> also gives the wider intervals that come from redrawing whole lenders, and for the loss forecasts lenders and quarters of sale are redrawn too.</dd>
   </dl></div>
 
   <h2>What had to be fixed in the files</h2>
@@ -78,13 +82,14 @@
 
   <h2>How the models were kept honest</h2>
   <div class="prose">
-    <p>If a model has seen what happened next, its score means nothing. So every input comes from a file that was public by the day the deal was sold, and loans added to a deal later are not scored. Every loss a model learned from had been reported before the deals it was tested on. Anything that looked too good was treated as a bug until I had traced it, and the <a href="model.html">model page</a> shows what I checked when a score came out higher than I expected.</p>
+    <p>If a model has seen what happened next, its score means nothing. So every input comes from a file that was public by the day the deal was sold. To test that, I replaced everything filed after each sale with random numbers and built the inputs again, and they came out the same in all {{ r('trace.nothing_later') }} test deals. Loans added to a deal later are not scored. Every loss a model learned from had been reported before the deals it was tested on. Anything that looked too good was treated as a bug until I had traced it, and the <a href="model.html">model page</a> shows what I checked when a score came out higher than I expected.</p>
     <p>The <a href="{{ repo('docs/model_validation.md') }}">validation report</a> goes through the models the way a bank's reviewers would, with an independent check in R, limits on use and what to watch.</p>
   </div>
 
   <h2>The plan came first</h2>
   <div class="prose">
     <p>I wrote down the questions, definitions, limits and pass marks before writing any analysis code, along with the results I had already seen. The <a href="{{ repo('docs/plan.md') }}">plan</a> has been changed {{ r('plan.changes') }} times since, mostly because a file did not work the way its description says. Each change is listed with its reason. {{ r('plan.changes_trial') }} of them came after a trial run on part of the data{% if v('plan.changes_full') %} and {{ r('plan.changes_full') }} after I had seen the full results, and those say which numbers they touch{% endif %}. The two case studies are different: I picked them after I knew how they turned out.</p>
+    <p>The plan, the first results and most of the changes were written on <span class="example">December 24, 2026</span>. The project's own history shows their order, and nobody outside the project can confirm it.</p>
   </div>
 
   <h2>What changes every week</h2>
@@ -96,10 +101,11 @@
   <h2>What this can't tell you</h2>
   <div class="prose"><ul>
     <li>What a lender earned. The files leave out what lenders pay dealers for the loans, what they pay to borrow, and most fees.</li>
+    <li>What a higher rate does to a borrower. Lenders charge riskier borrowers more, so loans at different rates went to different people. Nothing here shows what one borrower would have done at another rate.</li>
     <li>What caused a loan to go bad. These are patterns, and the files say nothing about lost jobs or car trouble.</li>
     <li>Anything about race, ethnicity or any other protected group. The files don't have it, and I make no claims about it.</li>
     <li>Whether a published loss assumption was wrong when it was made. It is an accounting input that lenders have reasons to set carefully.</li>
-    <li>What happens next. Loans in deals sold in 2020 lost {{ r('pricing.year.2020.loss_share') }} of the money lent, and those in deals sold in 2022 lost {{ r('pricing.year.2022.loss_share') }}. The next few years could differ again.</li>
+    <li>What happens next. Loans without a subsidized rate lost {{ r('pricing.year.2020.loss_share') }} of the money lent in deals sold in 2020, and {{ r('pricing.year.2022.loss_share') }} in deals sold in 2022. The next few years could differ again.</li>
   </ul></div>
 
   <h2>Earlier work</h2>
@@ -110,7 +116,7 @@
       <li><a href="https://cardoai.com/article/auto-abs-losses-are-catching-up-with-what-sponsors-told-you-to-expect/">Cardo AI (October 2026)</a> compared losses about two years in with the curves lenders publish, on <span class="cited">157</span> deals, and got a middle ratio of <span class="cited">0.56</span>. My <a href="forecasts.html">forecasts page</a> starts from the same comparison and tests whether correcting for each lender's record does better.</li>
       <li><a href="https://files.consumerfinance.gov/f/documents/cfpb_subprime-auto_data-point_2021-09.pdf">Clarkberg, Gardner and Low at the Consumer Financial Protection Bureau (2021)</a> found that differences in default alone don't explain why some kinds of subprime auto lender charge more than others.</li>
       <li><a href="https://web.stanford.edu/~leinav/pubs/ECMA2012.pdf">Einav, Jenkins and Levin (2012)</a> modeled how down payments and loan terms at a subprime auto dealer affect who borrows and who defaults.</li>
-      <li><a href="https://arxiv.org/abs/2211.09176">Lautier, Pozdnyakov and Yan (2022)</a> used three deals' SEC loan files to show that a borrower who keeps paying ends up about as safe as a much better credit.</li>
+      <li><a href="https://arxiv.org/abs/2211.09176">Lautier, Pozdnyakov and Yan (2022)</a> used the SEC loan files of four deals sold in <span class="cited">2017</span> to show that a subprime borrower who keeps paying ends up about as safe as one with a much better score.</li>
       <li><a href="https://www.msci.com/research-and-insights/paper/auto-abs-loan-level-data-improved-risk-analysis">Yang, Zhang and Zhang at MSCI (2022)</a> found that loan-level data from these files made default forecasts more accurate.</li>
       <li><a href="https://loantapedata.com/auto-abs-performance/">LoanTape</a> publishes monthly delinquency and loss benchmarks from the same files.</li>
     </ul>
@@ -120,7 +126,7 @@
   <div class="prose"><ul>
     <li><a href="https://www.sec.gov/edgar">SEC EDGAR</a>: loan files (Exhibit 102), monthly reports (Form 10-D) and prospectuses (Form 424B). Public information, read well under the SEC's speed limit with a contact address on every request.</li>
     <li><a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve">U.S. Treasury</a>: daily 2-year yields.</li>
-    <li><a href="https://loantapedata.com">LoanTape</a> delinquency benchmarks, CC BY 4.0, used only for the check above.</li>
+    <li><a href="https://loantapedata.com">LoanTape</a> delinquency benchmarks, <a href="https://github.com/wardera/auto-abs-benchmarks">published under CC BY 4.0</a>, used only for the check above.</li>
     <li>No rating agency's data is used anywhere.</li>
   </ul></div>
   {{ onward([('primer.html', 'Primer'), ('downloads.html', 'Downloads'), ('index.html', 'The findings')]) }}

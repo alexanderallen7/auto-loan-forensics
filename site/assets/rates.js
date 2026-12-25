@@ -58,9 +58,12 @@
   function without(d) {
     const bands = d.rate_bands, big = d.without_top_lender, grid = d.lender_by_rate, whole = bands.map((b) => (d.cuts.rate.find((r) => r.group === b) || {}).return ?? null);
     const best = (returns) => d3.greatest(d3.range(bands.length).filter((j) => returns[j] != null), (j) => returns[j]);
-    const one = (name, returns, color) => ({ name, returns, color, tip: `<b>${name}</b><br>Best band: ${bands[best(returns)]}, ${fmt.pct(returns[best(returns)])}<br>${returns[bands.length - 1] == null ? "Too few loans" : fmt.pct(returns[bands.length - 1])} at ${bands[bands.length - 1]}` });
-    const high = grid.rows.map((name, i) => ({ name, returns: grid.return[i] })).filter((r) => r.returns.some((v, j) => j > d.flat[1] && v != null));
-    const series = [one("All lenders", whole, C.ink), one(`Without ${big.name}`, big.return, C.blue), ...high.map((r) => one(r.name, r.returns, r.name === big.name ? C.red : null))];
+    const last = (returns) => d3.max(d3.range(bands.length).filter((j) => returns[j] != null));
+    const one = (name, returns, color, loans) => ({ name, returns, color, tip: `<b>${name}</b><br>Best band: ${bands[best(returns)]}, ${fmt.pct(returns[best(returns)])}<br>${fmt.pct(returns[last(returns)])} at ${bands[last(returns)]}, on ${fmt.int(loans[last(returns)])} loans` });
+    const high = grid.rows.map((name, i) => ({ name, returns: grid.return[i], loans: grid.loans[i] })).filter((r) => r.returns.some((v, j) => j > d.flat[1] && v != null));
+    const all = bands.map((b) => (d.cuts.rate.find((r) => r.group === b) || {}).loans || 0), its = grid.loans[grid.rows.indexOf(big.name)], others = high.filter((r) => r.name !== big.name).map((r) => r.name);
+    const series = [one("All lenders", whole, C.ink, all), one(`Without ${big.name}`, big.return, C.blue, all.map((n, j) => n - its[j])), ...high.map((r) => one(r.name, r.returns, r.name === big.name ? C.red : null, r.loans))];
+    $("#n-without").textContent = `: ${others.slice(0, -1).join(", ")} and ${others[others.length - 1]}`;
     A.legend("#l-without", [["All lenders", C.ink], [`Without ${big.name}`, C.blue], [`${big.name} alone`, C.red], ["Another lender", C.gray]].map(([name, color]) => ({ name, color, kind: "line" })));
     A.responsive("#c-without", () => byRate("#c-without", series, bands, { label: `Return after losses by interest rate band, with and without ${big.name}` }));
     A.numbers("#t-without", [{ name: "Interest rate", text: true, value: (j) => bands[j] }, ...series.map((s) => ({ name: s.name, value: (j) => fmt.pct(s.returns[j]) }))], d3.range(bands.length));

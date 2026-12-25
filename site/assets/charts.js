@@ -63,7 +63,11 @@
     const a = f.g.append("g").attr("class", "axis").attr("transform", `translate(0,${f.h})`)
       .call(d3.axisBottom(scale).ticks(opts.ticks || Math.max(3, Math.min(8, Math.floor(f.w / 70)))).tickSize(4).tickPadding(4).tickFormat(opts.format || null).tickValues(opts.values || null));
     a.select(".domain").attr("stroke", C.axis);
-    if (opts.title) f.g.append("text").attr("x", f.w).attr("y", f.h + 33).attr("text-anchor", "end").text(opts.title);
+    if (opts.title) {
+      const title = f.g.append("text").attr("x", f.w).attr("y", f.h + 33).attr("text-anchor", "end").text(opts.title);
+      const over = title.node().getComputedTextLength() - f.w - f.m.left;                    // a long title on a narrow screen uses the right margin too
+      if (over > 0) title.attr("x", f.w + Math.min(f.m.right, over));
+    }
   }
   /* Up-and-down gridlines with an axis below that uses the same ticks. */
   function gridBottom(f, x, opts = {}) {
@@ -157,6 +161,8 @@
   function boxes(el, cell) {
     const last = (k) => cell[k][cell[k].length - 1], put = (name, text) => { const spot = $(el).querySelector(`[data-box="${name}"]`); if (spot) spot.textContent = text; };
     put("charged", fmt.pct(last("charged"))), put("cost", fmt.points(last("charged") - last("return"))), put("kept", fmt.pct(last("return"))), put("treasury", fmt.pct(last("treasury")));
+    const tenths = (v) => round(v * 100, 1), note = $(`${el}-round`);
+    if (note) note.hidden = Math.abs(tenths(last("charged")) - tenths(last("charged") - last("return")) - tenths(last("return"))) < 0.05;
   }
 
   /* Every year on a long axis, every half year on a middling one, every month on a short one. */

@@ -53,9 +53,9 @@
     const pts = points(d.months.age, d.months.late_60);
     A.losses(el, [{ name: "Late", color: "#c97b12", width: 2.5, points: pts }], { height: 290, yTitle: "", margin: { top: 12, right: 12, bottom: 46, left: 46 }, label: `Balance 60 or more days late by month for ${d.name}`, tip: (m) => { const p = pts.find((q) => q[0] === m); return p && `<b>Month ${m}</b><br>${fmt.pct(p[1])} of the balance was 60 or more days late`; } });
   }
-  const COLUMNS = (d) => [{ name: "Month", value: (i) => d.months.age[i] }, { name: "Ends", text: true, value: (i) => fmt.month(d.months.month[i]) }, { name: "Charged off", value: (i) => (d.months.charged_off[i] == null ? "" : `$${fmt.int(d.months.charged_off[i])}`) },
-    { name: "Recovered", value: (i) => (d.months.recovered[i] == null ? "" : `$${fmt.int(d.months.recovered[i])}`) }, { name: "Net loss so far", value: (i) => fmt.pct(d.months.net[i], 2) }, { name: "Pool left", value: (i) => fmt.pct(d.months.left[i]) },
-    ...(d.curves && d.curves.a ? [{ name: "Published", value: (i) => (d.curves.a[d.months.age[i]] == null ? "" : fmt.pct(d.curves.a[d.months.age[i]], 2)) }] : []), { name: "Report", text: true, value: (i) => `<a href="${A.EDGAR(d.cik, d.months.accession[i])}">filed ${d.months.filed[i]}</a>` }];
+  const COLUMNS = (d) => [{ name: "Month", value: (i) => d.months.age[i] }, { name: "Ends", text: true, value: (i) => fmt.month(d.months.month[i]) }, { name: "Net loss so far", value: (i) => fmt.pct(d.months.net[i], 2) },
+    ...(d.curves && d.curves.a ? [{ name: "Published", value: (i) => (d.curves.a[d.months.age[i]] == null ? "" : fmt.pct(d.curves.a[d.months.age[i]], 2)) }] : []), { name: "Charged off", value: (i) => (d.months.charged_off[i] == null ? "" : `$${fmt.int(d.months.charged_off[i])}`) },
+    { name: "Recovered", value: (i) => (d.months.recovered[i] == null ? "" : `$${fmt.int(d.months.recovered[i])}`) }, { name: "Pool left", value: (i) => fmt.pct(d.months.left[i]) }, { name: "Report", text: true, value: (i) => `<a href="${A.EDGAR(d.cik, d.months.accession[i])}">filed ${d.months.filed[i]}</a>` }];
   const monthly = (el, d) => A.numbers(el, COLUMNS(d), d3.range(d.months.age.length));
 
   window.ALF_DEAL = { LINES, WENT, actual, forecasts, legend, lossChart, wentChart, lateChart, monthly };

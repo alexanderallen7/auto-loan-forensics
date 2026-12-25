@@ -6,7 +6,7 @@
 <div class="shell opening">
   <h1>Which loans go bad?</h1>
   {% call in_short() %}
-  <p>Given two loans from one deal, one that was charged off within 24 months and one that wasn't, the credit score picks the right one {{ r('model.24.score.auc_words') }} of the time, the lender's rate {{ r('model.24.rate.auc_words') }}, and a model using everything in the file {{ r('model.24.boosted.auc_words') }}. {% if v('model.boosting_better') %}Gradient boosting did a little better than a simple scorecard, by more than chance would explain.{% else %}Gradient boosting was not clearly better than a simple scorecard a bank could defend.{% endif %}</p>
+  <p>Given two loans from one deal, one that was charged off within 24 months and one that wasn't, the credit score picks the right one {{ r('model.24.score.auc_words') }} of the time, the lender's rate {{ r('model.24.rate.auc_words') }}, and a model using everything in the file {{ r('model.24.boosted.auc_words') }}, though in subprime deals, where most of the bad loans are, that model gets only {{ r('model.unsubsidized.24.subprime.boosted.auc_words') }}. {% if v('model.boosting_better') %}Gradient boosting did a little better than a simple scorecard, by more than chance would explain.{% else %}Gradient boosting was not clearly better than a simple scorecard a bank could defend.{% endif %}</p>
   {% endcall %}
 
   <h2>How well each one ranks loans</h2>
@@ -36,6 +36,30 @@
   </table></div>
   <p class="source">Log loss and Brier score measure how far the forecast chances were from what happened. Lower is better for both.</p>
 
+  {% set g = 'model.24.group.' %}
+  {{ holds(v(g + 'subprime.share_of_bad') > 0.7 and v(g + 'subprime.boosted.auc') < v(g + 'prime.boosted.auc') - 0.1 and (v('model.unsubsidized.24.subprime.boosted.auc') - v(g + 'subprime.boosted.auc')) | abs < 0.01, 'most charge-offs are in subprime deals, where every model ranks loans worse') }}
+  <h2>Subprime deals are the hard part</h2>
+  <div class="prose">
+    <p>The averages above count every deal once, and most of the test deals are prime. {{ r(g + 'subprime.share_of_bad') }} of the charged-off loans are in subprime deals, where borrowers look more alike and every model does worse. For a charged-off loan picked at random from the whole test, gradient boosting's AUC is {{ r('model.24.boosted.auc_by_bad') }}, against {{ r('model.24.boosted.auc') }} for the average deal.</p>
+  </div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>AUC within deals, 24 months</th><th class="num">Test deals</th><th class="num">Share of charge-offs</th><th class="num">Credit score</th><th class="num">Lender's rate</th><th class="num">Scorecard</th><th class="num">Gradient boosting</th></tr></thead>
+    <tbody>
+    {% for kind, name in [('prime', 'Prime'), ('near-prime', 'Near-prime'), ('subprime', 'Subprime')] %}
+    <tr><td>{{ name }}</td><td class="num">{{ r(g + kind + '.deals') }}</td><td class="num">{{ r(g + kind + '.share_of_bad') }}</td>{% for c in ['score', 'rate', 'scorecard', 'boosted'] %}<td class="num">{{ r(g + kind + '.' + c + '.auc') }}</td>{% endfor %}</tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  <p class="source">Source: SEC EDGAR loan files, test deals only. An AUC of <span class="example">0.5</span> is a coin flip.</p>
+
+  {% set u = 'model.unsubsidized.24.' %}
+  {{ holds(v(u + 'by_lender_low') > 0 and v(u + 'subprime.rate_vs_score') > v(u + 'prime.rate_vs_score') > 0 > v(u + 'prime.all_loans.rate_vs_score') and v(u + 'lenders_score') > 0, 'without subsidized loans the rate beats the score in prime and subprime deals, and at most lenders') }}
+  <h2>The rate against the credit score</h2>
+  <div class="prose">
+    <p>Over all loans the lender's rate ranks only a little better than the credit score, by {{ r('model.24.rate_vs_score.auc') }}. That average is misleading, because carmakers' lenders subsidize many rates in prime deals to sell cars, and a subsidized rate says little about the borrower. After seeing that result I compared the two again on loans without a subsidized rate, in {{ r(u + 'deals') }} deals. There the rate is ahead by {{ r(u + 'rate_vs_score') }}, with a 95% interval from {{ r(u + 'by_lender_low') }} to {{ r(u + 'by_lender_high') }} when whole lenders are redrawn.</p>
+    <p>The lead is widest in subprime deals, at {{ r(u + 'subprime.rate_vs_score') }}, against {{ r(u + 'prime.rate_vs_score') }} in prime ones. At {{ r(u + 'lenders_score') }} of the {{ r(u + 'lenders') }} lenders compared, the credit score alone still did better: {{ r(u + 'lenders_score_names') }}.</p>
+  </div>
+
   <h2>Were the forecast chances right?</h2>
   {% set y = 'model.24.year.' %}{{ holds(v(y + '2020.boosted.expected') > 1.3 * v(y + '2020.actual') and v(y + '2022.boosted.expected') < 0.8 * v(y + '2022.actual') and (v(y + '2020.boosted.auc') - v(y + '2022.boosted.auc')) | abs < 0.01 and (v('model.24.boosted.expected') / v('model.24.actual') - 1) | abs < 0.1, 'the boosted model was close on average, too high for 2020 and too low for 2022') }}
   <div class="prose">
@@ -52,7 +76,7 @@
 
   <h2>What the ranking is worth in dollars</h2>
   <div class="prose">
-    <p>A lender could have used the model inside each rate band, where every borrower pays about the same. Across all bands, the riskiest fifth lost {{ r('model.fifths.all_rates.fifth5.loss') }} of every $10,000 lent and the safest fifth {{ r('model.fifths.all_rates.fifth1.loss') }}. After losses the riskiest fifth returned {{ r('model.fifths.all_rates.fifth5.return') }} a year and the safest {{ r('model.fifths.all_rates.fifth1.return') }}, a difference of {{ r('model.fifths.all_rates.return_gap') }} with a 95% interval from {{ r('model.fifths.all_rates.return_gap_low') }} to {{ r('model.fifths.all_rates.return_gap_high') }}.</p>
+    <p>A lender could have used the model inside each rate band, where every borrower pays about the same. Across all bands, the riskiest fifth lost {{ r('model.fifths.all_rates.fifth5.loss') }} of every $10,000 lent and the safest fifth {{ r('model.fifths.all_rates.fifth1.loss') }}. After losses the riskiest fifth returned {{ r('model.fifths.all_rates.fifth5.return') }} a year and the safest {{ r('model.fifths.all_rates.fifth1.return') }}, a difference of {{ r('model.fifths.all_rates.return_gap') }}{% if (t('model.fifths.all_rates.fifth5.return') | replace('%', '') | float - t('model.fifths.all_rates.fifth1.return') | replace('%', '') | float - v('model.fifths.all_rates.return_gap') * 100) | abs > 0.06 %} before rounding{% endif %}, with a 95% interval from {{ r('model.fifths.all_rates.return_gap_low') }} to {{ r('model.fifths.all_rates.return_gap_high') }}.</p>
     {{ holds(v('model.fifths.28%_and_up.fifth5.return') < 0 < v('model.fifths.28%_and_up.fifth1.return') and v('model.fifths.under_4%.return_gap') > 0, 'the ranking is worth most at the highest rates and nothing at the lowest') }}
     <p>It is worth the most where rates are highest. At {{ r('pricing.all.top_band') }}, the safest fifth returned {{ r('model.fifths.28%_and_up.fifth1.return') }} a year and the riskiest {{ r('model.fifths.28%_and_up.fifth5.return') }}. At rates under <span class="example">4%</span> it was worth nothing: the riskiest fifth returned {{ r('model.fifths.under_4%.fifth5.return') }} and the safest {{ r('model.fifths.under_4%.fifth1.return') }}.</p>
   </div>
@@ -89,6 +113,7 @@
   {% call details("How the test was set up") %}
   <div class="prose">
     <p>Time at risk starts at the deal's cutoff date, because a loan has often been open for months by then and has already survived them. In each three-month stretch a loan can be charged off, pay off early or carry on, and the model forecasts both kinds of exit, so an early payoff or a called deal isn't read as a good loan.</p>
+    <p>A loan the lender bought back before the two years were up has no answer, so it is left out of the score. There were {{ r('model.24.left_out') }} of those, and {{ r('model.24.left_out_late') }} of them were 60 or more days late when they were bought.</p>
     <p>The scorecard puts each fact into bins with one weight per bin, and the pairs below were fixed before the test. The rule set in advance was that gradient boosting counts as better only if it wins on both AUC and log loss, at both 24 and 36 months, with 95% intervals clear of zero. {% if v('model.boosting_better') %}It passed.{% else %}It did not pass.{% endif %}</p>
     {{ holds(v('stress.every_input.24.boosted_auc_low') > 0 and v('stress.every_input.24.boosted_log_loss_high') < 0 and v('stress.every_input.36.boosted_auc_low') > 0 and v('stress.every_input.36.boosted_log_loss_high') < 0, 'boosting still passes against a scorecard with every input') }}
     <p>The scorecard has {{ r('stress.scorecard_inputs') }} of the {{ r('stress.inputs') }} facts. It leaves out the months left to pay and the type of vehicle. With both added back, its AUC rises by {{ r('stress.every_input.24.gain') }}, and gradient boosting still passes.</p>
@@ -106,7 +131,7 @@
     <tbody>{% for x in model.refits %}<tr><th>{{ x.day }}</th><td class="num">{{ r('model.refit.' + x.day + '.deals') }}</td><td class="num">{{ r('model.refit.' + x.day + '.charge_offs') }}</td></tr>{% endfor %}</tbody>
   </table></div>
   {% endcall %}
-  {{ holds(v('trace.filed_by_the_sale') == v('trace.deals') and (v('trace.everyone.shuffled') - 0.5) | abs < 0.01 and v('trace.everyone.without_moving') > v('trace.everyone.all') - 0.05, 'nothing from after the sale turned up in the trace') }}
+  {{ holds(v('trace.filed_by_the_sale') == v('trace.nothing_later') == v('trace.deals') and (v('trace.everyone.shuffled') - 0.5) | abs < 0.01 and v('trace.everyone.without_moving') > v('trace.everyone.all') - 0.05, 'nothing from after the sale turned up in the trace') }}
   {% call details("Is that too good to be true?") %}
   <div class="prose">
     <p>My plan says to treat an AUC above {{ r('rule.too_good_auc') }} inside a deal as a bug until it has been traced, and gradient boosting averages {{ r('trace.everyone.all') }}. So I looked for anything from after the sale that could have reached it, on {{ r('trace.loans') }} loans from all {{ r('trace.deals') }} test deals.</p>
@@ -120,7 +145,8 @@
     </tbody>
   </table></div>
   <div class="prose">
-    <p>Nothing turned up. For all {{ r('trace.filed_by_the_sale') }} deals, the inputs come from a file that was public by the day of the sale. With the outcomes shuffled, the model does no better than a coin. Hiding what changes from month to month costs it little.</p>
+    <p>The strongest check is to change the future and see if the inputs notice. I replaced every number filed after a deal's sale with a random one and built its inputs again, and in all {{ r('trace.nothing_later') }} deals they came out the same. Hiding what changes from month to month costs the model little. With the outcomes shuffled it does no better than a coin, which shows the scoring is fair and says nothing about the inputs.</p>
+    <p>My first version of this check only compared filing dates. When I went over the finished project again, I found what it had missed: some balances and days late came from files filed after the sale. I fixed that and fit every model again, and the numbers on this page are from after the fix.</p>
     <p>The score is high because of the good pools. It averages {{ r('trace.prime.all') }} in prime pools and {{ r('trace.subprime.all') }} in subprime ones. Credit scores also spread wider in a prime pool, where the middle four fifths of loans cover {{ r('trace.prime.score_spread') }} points against {{ r('trace.subprime.score_spread') }} in a subprime one, so there is more to tell loans apart by.</p>
   </div>
   {% endcall %}

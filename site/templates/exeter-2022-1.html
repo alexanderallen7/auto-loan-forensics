@@ -12,7 +12,8 @@
 <h2>What happened</h2>
 <div class="prose">
   <p>Very little went wrong at first: {{ r('case.exeter.month3') }} was gone after three months, because a loan has to miss several payments before it is charged off. Then losses came quickly: {{ r('case.exeter.month12') }} by month 12, {{ r('case.exeter.month24') }} by month 24 and {{ r('case.exeter.month36') }} by month 36.</p>
-  <p>Of every 100 loans, {{ r('case.exeter.charged_off') }} had been charged off by the last report and {{ r('case.exeter.gone') }} had paid off. When a car was repossessed and sold, the sale and later payments returned {{ r('case.exeter.recovery_rate') }} of each dollar written off.</p>
+  <p>Of every 100 loans, {{ r('case.exeter.charged_off') }} had been charged off by the last report and {{ r('case.exeter.gone') }} had paid off. Of what those borrowers still owed, {{ r('case.exeter.recovery_rate') }} came back, mostly from selling the cars.</p>
+  <p>Exeter also gave up {{ r('case.exeter.fees') }} of its servicing fees on this deal, and an affiliate of Exeter has put {{ r('lender.exeter.gave.cash') }} of cash into its next {{ r('lender.exeter.gave.cash_deals') }} deals. That money goes to the bonds and doesn't change what the loans lost.</p>
 </div>
 {% endblock %}
 {% block rates %}

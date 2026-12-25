@@ -12,14 +12,16 @@
 {% endmacro %}
 
 {# The boxes at the top of a loan contract, turned round to show the lender's side. Each argument is a
-   registered number, or nothing when the page's script fills the boxes in. #}
-{% macro boxes(charged='', cost='', kept='', treasury='', id=None) %}
+   registered number, or nothing when the page's script fills the boxes in. Each number is rounded on its own,
+   so where the first two and the third are a tenth apart (`apart`, or as the script finds) a line says so. #}
+{% macro boxes(charged='', cost='', kept='', treasury='', id=None, apart=False) %}
 <dl class="fed"{% if id %} id="{{ id }}" aria-live="polite"{% endif %}>
   <div class="strong"><dt>Rate charged</dt><dd class="why">The average interest rate on the loans, a year.</dd><dd class="figure" data-box="charged">{{ charged }}</dd></div>
   <div class="strong"><dt>Lost to unpaid loans</dt><dd class="why">What losses and missed interest took out of that rate, a year.</dd><dd class="figure" data-box="cost">{{ cost }}</dd></div>
   <div><dt>Kept after losses</dt><dd class="why">The yearly return on the money lent.</dd><dd class="figure" data-box="kept">{{ kept }}</dd></div>
   <div><dt>The safe choice</dt><dd class="why">What a 2-year U.S. Treasury note paid at the time.</dd><dd class="figure" data-box="treasury">{{ treasury }}</dd></div>
 </dl>
+{% if id or apart %}<p class="fed-note"{% if id %} id="{{ id }}-round" hidden{% endif %}>Each number is rounded on its own, so these are a tenth of a point apart.</p>{% endif %}
 {% endmacro %}
 
 {% macro d3(version) %}

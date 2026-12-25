@@ -52,7 +52,7 @@
   <div class="shell">
     <p>Loan files, monthly reports and prospectuses are public filings from the <a href="https://www.sec.gov/edgar">SEC's EDGAR system</a>. Treasury yields are from the U.S. Treasury. These are loans that lenders chose to sell in registered deals, and many subprime deals are sold privately and never file, so nothing here describes all car loans.</p>
     {% if has('live.checked') %}<p>The study covers filings through {{ r('data.last_filing') }}. Deals still running are set to update every week, and new filings were last looked for on {{ r('live.checked') }}.</p>{% endif %}
-    <p>Every number on this site is listed in <a href="{{ repo('RESULTS.md') }}">RESULTS.md</a> with the code that produced it. Built by {{ site.author }}. The code, the plan and the tests are in the <a href="{{ site.repo }}">GitHub repository</a>. Nothing here is investment or credit advice.</p>
+    <p>Every result quoted in the text here is listed in <a href="{{ repo('RESULTS.md') }}">RESULTS.md</a> with the code that produced it, and the tables behind the charts are on the <a href="downloads.html">downloads page</a>. Built by {{ site.author }}. The code, the plan and the tests are in the <a href="{{ site.repo }}">GitHub repository</a>. Nothing here is investment or credit advice.</p>
   </div>
 </footer>
 <div class="tip" id="tip" role="status" aria-live="polite"></div>

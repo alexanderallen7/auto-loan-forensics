@@ -7,6 +7,7 @@ from pathlib import Path
 from PIL import Image
 
 from . import build, config, sitedata
+from .groups import RATE_NAMES
 from .results import slug
 from .sitebuild import Page, SiteError, read_json, render_markdown, split_title
 
@@ -49,7 +50,7 @@ def pages(data: Path) -> list[Page]:
     lenders = read_json(data / "lenders.json")
     left_out = read_json(build.DATA / "left_out.json")
     return [Page("index.html", "Did the interest rate cover the losses?", context={"pictures": pictures()}),
-            Page("rates.html", "Did the rate cover it?"),
+            Page("rates.html", "Did the rate cover it?", context={"rate_bands": [{"name": name, "slug": slug(name)} for name in RATE_NAMES]}),
             Page("lenders.html", "Lenders", context={"lenders": lenders}),
             *lender_pages(data),
             Page("deals.html", "Deals"),

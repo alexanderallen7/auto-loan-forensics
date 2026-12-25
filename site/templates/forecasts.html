@@ -5,9 +5,10 @@
 {% block main %}
 <div class="shell opening">
   <h1>Did the lender see it coming?</h1>
-  {{ holds(v(pub + 'end.above') < 0.4 * v(pub + 'end.deals') and v(pub + 'end.median') < 1, 'losses mostly came in lower than the published assumption') }}
+  {% set newest = 'foresight.now.years.2025.' %}
+  {{ holds(v(pub + 'end.above') < 0.1 * v(pub + 'end.deals') and v(pub + 'end.median') < 0.6 and v(newest + 'above') > 0.4 * v(newest + 'deals'), 'finished deals lost less than published, and about half of the newest ones are above it') }}
   {% call in_short() %}
-  <p>Mostly the losses came in lower than the lender's published assumption: in {{ r(pub + 'end.above') }} of {{ r(pub + 'end.deals') }} finished deals they ran above it, and the middle deal lost {{ r(pub + 'end.median_words') }} of it. {% if v('foresight.model_adds') %}A model built from the loans beat both simple corrections of that number.{% else %}A model built from the loans was not clearly better than both simple corrections at two years, so by the rule I set in advance it doesn't add anything I can prove.{% endif %}</p>
+  <p>In finished deals, losses mostly came in lower than the lender had published, with {{ r(pub + 'end.above') }} of {{ r(pub + 'end.deals') }} above it, but {{ r(newest + 'above') }} of the {{ r(newest + 'deals') }} deals sold in 2025 are running above theirs. {% if v('foresight.model_adds') %}A model built from the loans beat both simple corrections of that number.{% else %}A model built from the loans was not clearly better than both simple corrections at two years, so by the rule I set in advance it doesn't add anything I can prove.{% endif %}</p>
   {% endcall %}
 
   <h2>Four forecasts, one test</h2>
@@ -45,6 +46,16 @@
     </tbody>
   </table></div>
   <p class="source">Points of the money lent. A minus sign means the model missed by less.</p>
+  {% set e = 'foresight.everyone.36.' %}
+  {{ holds(v(e + 'd_less_c.two_way_low') < 0 < v(e + 'd_less_c.two_way_high') and v(e + 'd.error') < v(e + 'c.error') and v(e + 'worst.name') == 'Exeter' and v(e + 'worst.above') == v(e + 'worst.deals') and v(e + 'worst.d.error') > v(e + 'worst.c.error'), 'on every deal the model is not clearly ahead of the recent deals, and it missed Exeter by the most, always too low') }}
+  <h3>The deals this test leaves out</h3>
+  <div class="prose">
+    {% set q = 'foresight.no_number.36.' %}
+    {{ holds(v(q + 'd.error') > v(q + 'c.error') and v(q + 'd_less_c.two_way_low') < 0 < v(q + 'd_less_c.two_way_high'), 'where no number is published the recent deals missed by less, and not clearly') }}
+    <p>Four forecasts need a published number, and lenders that keep a slice of every bond class don't publish one. The plan scores their deals apart, on the last two forecasts only. At 36 months there are {{ r(q + 'deals') }} of them, and the model missed by {{ r(q + 'd.error') }} against {{ r(q + 'c.error') }} for the recent deals.</p>
+    <p>After seeing that, I also put every deal together. Over all {{ r(e + 'deals') }} the model missed by {{ r(e + 'd.error') }} and the recent deals by {{ r(e + 'c.error') }}. Chance could explain either gap.</p>
+    <p>The model did worst at {{ r(e + 'worst.name') }}, which mostly publishes no number. It was too low on all {{ r(e + 'worst.deals') }} of its deals, by {{ r(e + 'worst.d.error') }} on average, and the recent deals missed by {{ r(e + 'worst.c.error') }}. The <a href="exeter-2022-1.html">Exeter 2022-1 page</a> shows one of them.</p>
+  </div>
 
   <h2>Which way they missed, year by year</h2>
   <figure>
@@ -66,7 +77,9 @@
   {% set by = pub + '24.years.' %}
   {{ holds(v(by + '2020.median') < v(by + '2021.median') < v(by + '2022.median') < v(by + '2023.median') < v(by + '2024.median') < 1 and v(by + '2017.median') > 2 * v(by + '2020.median') and (v(by + '2024.median') - v(by + '2017.median')) | abs < 0.1, 'losses fell away from the published numbers until 2020 and have come back since') }}
   <h2>Losses are back near the published numbers</h2>
-  <div class="prose"><p>After two years, the middle deal sold in 2017 had lost {{ r(by + '2017.median_words') }} of what its lender had published for that age. For deals sold in 2020 it was {{ r(by + '2020.median_words') }}. For 2024's it was {{ r(by + '2024.median_words') }}, and {{ r(by + '2024.above') }} of those {{ r(by + '2024.deals') }} deals were above the published number.</p></div>
+  <div class="prose"><p>After two years, the middle deal sold in 2017 had lost {{ r(by + '2017.median_words') }} of what its lender had published for that age. For deals sold in 2020 it was {{ r(by + '2020.median_words') }}. For 2024's it was {{ r(by + '2024.median_words') }}, and {{ r(by + '2024.above') }} of those {{ r(by + '2024.deals') }} deals were above the published number.</p>
+  {{ holds(0.9 < v(newest + 'median') < 1.1, 'the middle deal sold in 2025 is about at its published number') }}
+  <p>Deals sold in 2025 don't have two years of reports yet. Of the {{ r(newest + 'deals') }} with at least {{ r('foresight.now.least_months') }} months, {{ r(newest + 'above') }} had lost more by their latest report than the lender published for that age, and the middle one was at {{ r(newest + 'median_words') }}.</p></div>
   <figure>
     <p class="figure-title">Loss after 24 months, as a share of the published number for that age</p>
     <p class="figure-sub">The middle deal of each year. At <span class="example">100%</span>, losses matched the published number.</p>
