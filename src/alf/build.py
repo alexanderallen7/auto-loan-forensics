@@ -44,7 +44,7 @@ def _plain(x):
 def keep(name: str, what) -> Path:
     DATA.mkdir(parents=True, exist_ok=True)
     path = DATA / f"{name}.json"
-    path.write_text(json.dumps(_plain(what), separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+    config.save_text(path, json.dumps(_plain(what), separators=(",", ":"), ensure_ascii=False) + "\n")
     return path
 
 
@@ -132,6 +132,29 @@ def foresight(args) -> None:
     res.save(), keep("foresight", out)
     rows.to_parquet(AT_SALE)
     jobs.say(f"foresight: {len(rows)} deal forecasts, the model {'adds' if out['model_adds'] else 'does not add'} something under the plan's rule")
+
+
+def stress(args) -> None:
+    """How far the answers move without one lender, or with a part of the loss forecast off."""
+    from .risk import stress as X
+    res = Results.load()
+    out = X.run(res, table(), pd.read_parquet(AT_SALE), jobs.say)
+    res.save(), keep("stress", out)
+    held = sum(v["same_side"] for v in out["without_one"].values())
+    jobs.say(f"stress: {held} of {len(out['without_one'])} comparisons keep their sign whichever lender is left out")
+
+
+def rcheck(args) -> None:
+    """How every loan ended, one lender's curves and the scorecard, worked out again in R."""
+    from . import rcheck as C
+    if C.rscript():
+        C.compute(table(), jobs.say)
+    else:
+        jobs.say("rcheck: R is not installed, so the stored comparison is used")
+    res = Results.load()
+    C.register(res)
+    res.save()
+    jobs.say(f"rcheck: {res.text('validation.endings.apart')} of {res.text('validation.endings.loans')} loans end differently, largest gap in a weight {res.text('validation.weights.worst_gap_off')}")
 
 
 def ahead(args) -> None:
@@ -227,8 +250,22 @@ def results(args) -> None:
     jobs.say(f"results: wrote {path.name}")
 
 
-STEPS = {"deals": deals, "cubes": cubes, "pricing": pricing, "models": models, "evidence": evidence, "trace": trace, "foresight": foresight, "ahead": ahead, "sitedata": sitedata,
-         "bonds": bonds, "excel": excel, "warehouse": warehouse, "marts": marts, "results": results, "site": site}
+def figures(args) -> None:
+    """The charts in docs/figures, the replay and the preview image."""
+    from . import figures as G
+    from .results import load_all
+    G.build(load_all(), jobs.say)
+
+
+def papers(args) -> None:
+    """README.md and docs/model_validation.md, from their templates."""
+    from . import papers as P
+    from .results import load_all
+    P.build(load_all(), jobs.say)
+
+
+STEPS = {"deals": deals, "cubes": cubes, "pricing": pricing, "models": models, "evidence": evidence, "trace": trace, "foresight": foresight, "stress": stress, "ahead": ahead, "rcheck": rcheck, "sitedata": sitedata,
+         "bonds": bonds, "excel": excel, "warehouse": warehouse, "marts": marts, "results": results, "figures": figures, "papers": papers, "site": site}
 
 
 def everything(args) -> None:

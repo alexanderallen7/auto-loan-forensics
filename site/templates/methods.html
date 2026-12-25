@@ -19,6 +19,8 @@
   <div class="prose">
     <p>Each deal's trust also files a short monthly report. I read {{ r('data.reports') }} of them and compared three totals with what the loan files add up to: the number of loans, the charge-offs and the net loss. A deal counts only if every total its reports give matches within the plan's limits. {{ r('data.deals_reconciled') }} of {{ r('data.deals') }} deals pass. Not every report prints every total: charge-offs could be compared in {{ r('crosscheck.charge_offs.deals') }} deals and net loss in {{ r('crosscheck.net_loss.deals') }}.</p>
     <p>For the middle deal, charge-offs in the two sources differ by {{ r('crosscheck.charge_offs.middle_gap') }}. Over every deal that could be checked, the loan files show {{ r('crosscheck.charge_offs.ours') }} of charge-offs and the reports {{ r('crosscheck.charge_offs.theirs') }}.</p>
+    {{ holds(v('crosscheck.missing.worst') < 0.005 and v('crosscheck.interest.gap') < 0.01, 'the money adds up on every deal and the interest is within 1% of the reports') }}
+    <p>Two checks were added after I had seen the results. I wrote part of the code a second time, in the language R, and it disagreed with the first version about how some loans ended. So I followed every loan's money from start to finish, and set the interest in the loan files beside the interest in the reports. That turned up money the first version had missed: what Ford, Ally and Fifth Third paid for loans they bought back, loans that paid off in a month when Honda's file left them out, and interest missing from almost two years of CarMax's files. It is all counted now. The balances with nothing to show for them come to {{ r('crosscheck.missing.share') }} of what was lent, and to {{ r('crosscheck.missing.worst') }} on the deal where they are largest. In the {{ r('crosscheck.interest.deals') }} deals whose reports print a line for interest, the loan files hold {{ r('crosscheck.interest.ours') }} and the reports {{ r('crosscheck.interest.theirs') }}.</p>
     <p>As an outside check, I compared the share of loans running late with rates LoanTape publishes from the same SEC files. Over {{ r('crosscheck.months') }} months, the share 60 or more days late differs by {{ r('crosscheck.all.late_60.average_gap') }} on average and the share 30 or more days late by {{ r('crosscheck.all.late_30.average_gap') }}. The widest gap was {{ r('crosscheck.subprime.late_30.widest_year') }}, for subprime loans in 2017, and the plan says to look into any year past half a point.</p>
     {{ holds(v('crosscheck.all.late_60_their_way.average_gap') < v('crosscheck.all.late_60.average_gap') and v('crosscheck.all.late_30_their_way.average_gap') < 0.5 * v('crosscheck.all.late_30.average_gap'), 'counting the sale files closes most of the gap with LoanTape') }}
     <p>The reason seems to be where a deal starts. I count from the first month after the sale, and LoanTape's totals fit a count that also takes in the file each lender puts up at the sale, when almost nobody is late yet. Counted that way, the average gaps shrink to {{ r('crosscheck.all.late_60_their_way.average_gap') }} and {{ r('crosscheck.all.late_30_their_way.average_gap') }}, and the widest to {{ r('crosscheck.subprime.late_30_their_way.widest_year') }}.</p>
@@ -68,7 +70,9 @@
       <li>Exeter masks part of each loan number, so two loans can end up with the same one. I told them apart by amount, dates, term, car value and score.</li>
       <li>In some Exeter deals, every loan opens at zero and its balance arrives as an adjustment a month later.</li>
       <li>A credit score of zero means the lender gave none. Those loans are their own group and are never filled in.</li>
+      <li>{{ r('crosscheck.taken_back.names') }} stop counting how late a loan is once the car has been taken back, in their files and in their reports. I count late loans the way they do, so their late shares read low. At {{ r('crosscheck.taken_back.most.name') }}, where it matters most, those loans average {{ r('crosscheck.taken_back.most.uncounted') }} of what is owed, on top of the {{ r('crosscheck.taken_back.most.late_60') }} shown as 60 or more days late.</li>
     </ul>
+    {% if has('data.notes_read') %}<p>Once the rules were written, I read the notes that lenders file beside their loan data, for {{ r('data.notes_read') }} of the deals. They gave the lender's own reason for several of the rules. They also led me to the repossessed cars above, and to credit scores my code had missed in Carvana's newest deals.</p>{% endif %}
     <p>The <a href="{{ repo('docs/data_notes.md') }}">data notes</a> list every rule with the filings that settled it.</p>
   </div>
 
@@ -80,7 +84,7 @@
 
   <h2>The plan came first</h2>
   <div class="prose">
-    <p>I wrote down the questions, definitions, limits and pass marks before computing any result. The <a href="{{ repo('docs/plan.md') }}">plan</a> has been changed {{ r('plan.changes') }} times since, mostly because a file did not work the way its description says. Each change is listed with its reason. {{ r('plan.changes_trial') }} of them came after a trial run on part of the data{% if v('plan.changes_full') %} and {{ r('plan.changes_full') }} after I had seen the full results, and those say which numbers they touch{% endif %}. The two case studies are different: I picked them after I knew how they turned out.</p>
+    <p>I wrote down the questions, definitions, limits and pass marks before writing any analysis code, along with the results I had already seen. The <a href="{{ repo('docs/plan.md') }}">plan</a> has been changed {{ r('plan.changes') }} times since, mostly because a file did not work the way its description says. Each change is listed with its reason. {{ r('plan.changes_trial') }} of them came after a trial run on part of the data{% if v('plan.changes_full') %} and {{ r('plan.changes_full') }} after I had seen the full results, and those say which numbers they touch{% endif %}. The two case studies are different: I picked them after I knew how they turned out.</p>
   </div>
 
   <h2>What changes every week</h2>
@@ -95,7 +99,7 @@
     <li>What caused a loan to go bad. These are patterns, and the files say nothing about lost jobs or car trouble.</li>
     <li>Anything about race, ethnicity or any other protected group. The files don't have it, and I make no claims about it.</li>
     <li>Whether a published loss assumption was wrong when it was made. It is an accounting input that lenders have reasons to set carefully.</li>
-    <li>What happens next. Losses in the deals sold in 2020 and 2021 were held down by stimulus payments and high used-car prices, and the next few years could differ again.</li>
+    <li>What happens next. Loans in deals sold in 2020 lost {{ r('pricing.year.2020.loss_share') }} of the money lent, and those in deals sold in 2022 lost {{ r('pricing.year.2022.loss_share') }}. The next few years could differ again.</li>
   </ul></div>
 
   <h2>Earlier work</h2>

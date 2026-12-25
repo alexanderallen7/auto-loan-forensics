@@ -54,7 +54,7 @@ def tidy(x, digits: int = 5):
 def write(name: str, what, out: Path | None = None) -> Path:
     path = Path(out or OUT) / f"{name}.json"
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(tidy(what), separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+    config.save_text(path, json.dumps(tidy(what), separators=(",", ":"), ensure_ascii=False) + "\n")
     return path
 
 
@@ -108,7 +108,7 @@ def one_deal(row: dict, book: dict[str, foresight.Deal], model: np.ndarray | Non
     last = int(age.iloc[-1])
     out = {k: v for k, v in row.items()}
     out |= {"months": {"age": age.tolist(), "month": t.period.tolist(), "net": (t.cum_net_loss / row["pool"]).tolist(), "left": (t.pool_end / row["pool"]).tolist(), "charged_off": t.charged_off.tolist(),
-                       "recovered": t.recovered.tolist(), "late_60": [v if e else None for v, e in zip(at(late, "late_60"), enough)], "filed": [str(d) for d in t.filed],
+                       "recovered": t.recovered.tolist(), "late_60": [v if e and v == v else None for v, e in zip(at(late, "late_60"), enough)], "filed": [str(d) for d in t.filed],
                        "accession": t.accession.tolist()},
             "hundred": {c: [None if v is None else round(float(v), 4) for v in [stand[c].iloc[0], *at(stand, c)]] for c in stand},      # the cutoff, then each month above
             "published": None, "bands": bands, "ahead": ahead}

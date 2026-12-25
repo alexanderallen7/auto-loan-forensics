@@ -40,12 +40,15 @@ def month_in_words(period: int) -> str:
 
 
 def late_share(deal: str) -> pd.DataFrame:
-    """The balance 60 or more days late at each month end, as a share of the balance still open."""
+    """The balance 60 or more days late at each month end, as a share of the balance still open. A month in which no loan
+    is even a day late, between two months in which some are, is a file that left the column empty: that share is unknown."""
     t = pq.read_table(cubes.OUT / "late" / f"{deal}.parquet", columns=["month", "bucket", "loans", "balance"]).to_pandas()
     t = t[t.bucket >= 0]
     whole = t.groupby("month")[["loans", "balance"]].sum()
     behind = t[t.bucket >= LATE_60].groupby("month").balance.sum()
     whole["late_60"] = behind.reindex(whole.index).fillna(0) / whole.balance
+    some = t[t.bucket >= 1].groupby("month").loans.sum().reindex(whole.index).fillna(0) > 0
+    whole.loc[~some & some.shift(1, fill_value=False) & some.shift(-1, fill_value=False), "late_60"] = np.nan
     return whole
 
 
@@ -97,7 +100,7 @@ def weigh(part: pd.DataFrame, column: str) -> float | None:
 def sizes(res: Results, deals: pd.DataFrame, found: int, lenders: int) -> dict:
     add = lambda key, value, text, note: res.add(f"data.{key}", value, text, "overview.sizes", note)
     rows = sum(pq.read_metadata(R.MONTHS / f"{d}.parquet").num_rows for d in deals.deal)
-    files = pd.concat([pq.read_table(L.FILES / f"{d}.parquet", columns=["deal", "filed", "fetched_bytes", "xml_bytes"]).to_pandas() for d in deals.deal], ignore_index=True)
+    files = pd.concat([pq.read_table(L.FILES / f"{d}.parquet", columns=["deal", "filed", "how", "fetched_bytes", "xml_bytes"]).to_pandas() for d in deals.deal], ignore_index=True)
     reports = sum(pq.read_metadata(D.DEAL_MONTHS / f"{d}.parquet").num_rows for d in deals.deal)
     good = deals[deals.reconciles]
     out = {"deals_found": found, "deals_too_new": found - len(deals), "deals": len(deals), "deals_reconciled": len(good), "deals_left_out": len(deals) - len(good), "deals_judged": int(judged(deals).sum()), "deals_open": int((~deals.ended).sum()),
@@ -113,8 +116,8 @@ def sizes(res: Results, deals: pd.DataFrame, found: int, lenders: int) -> dict:
         add(f"{key}_words", out[key], big(out[key]), notes[key])
     out["pool"] = float(deals.pool.sum())
     add("pool", out["pool"], fmt_big(out["pool"]), "balance of every loan at its deal's cutoff")
-    out["downloaded"] = int(files.fetched_bytes.sum())
-    add("downloaded", out["downloaded"], f"{fmt_int(out['downloaded'] / 1e9)} GB", "downloaded from the SEC, loan files only")
+    out["downloaded"] = packed(files)
+    add("downloaded", out["downloaded"], f"{fmt_int(out['downloaded'] / 1e9)} GB", "packed loan files downloaded from the SEC")
     add("unpacked", int(files.xml_bytes.sum()), f"{fmt_num(files.xml_bytes.sum() / 1e12)} TB", "the same files unpacked")
     out["net_loss"] = float(deals.net_loss.sum())
     add("net_loss", out["net_loss"], fmt_big(out["net_loss"]), "net loss so far on every deal, from the deals' own reports")
@@ -123,6 +126,19 @@ def sizes(res: Results, deals: pd.DataFrame, found: int, lenders: int) -> dict:
         out[key] = str(day)
         add(key, str(day), in_words(day), note)
     return out
+
+
+def packed(files: pd.DataFrame) -> int:
+    """Bytes downloaded as zips. A few dozen files came as plain XML instead, and what those took on the way isn't known."""
+    return int(files.fetched_bytes[files.how == "zip"].sum())
+
+
+def notes_read(res: Results, path=None) -> None:
+    """How many deals' own notes on their loan files (Exhibit 103) were read."""
+    path = path or config.LAKE / "comments.parquet"
+    if path.exists():
+        n = pq.read_table(path, columns=["deal"]).to_pandas().deal.nunique()
+        res.add("data.notes_read", n, fmt_int(n), "overview.notes_read", "deals whose lender's notes on its loan file were read")
 
 
 def lenders(res: Results, deals: pd.DataFrame) -> list[dict]:
@@ -218,7 +234,7 @@ def left_out(res: Results, deals: pd.DataFrame, checks: list[dict]) -> list[dict
 def run(res: Results, deals: pd.DataFrame, found: int | None = None) -> dict:
     for prefix in ("data.", "lender.", "deal.", "rule.", "left_out.", "plan."):
         res.drop_prefix(prefix)
-    rules(res), not_deals(res), changes(res)
+    rules(res), not_deals(res), changes(res), notes_read(res)
     if found is None:
         from . import jobs
         found = len(jobs.by_deal(jobs.ALL_FORMS))

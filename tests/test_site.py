@@ -10,8 +10,9 @@ import pandas as pd
 import pyarrow as pa
 import pyarrow.parquet as pq
 import pytest
+from PIL import Image
 
-from alf import config, crosscheck, cubes, overview, sitebuild, sitedata
+from alf import config, crosscheck, cubes, overview, pagedata, sitebuild, sitedata
 from alf.ingest import deal_months as D, rules as R
 from alf.results import Results
 from alf.sitebuild import Page, SiteError
@@ -88,6 +89,22 @@ def test_a_build_writes_the_pages_or_nothing(small_site, res, tmp_path):
         assert (out / "index.html").read_text(encoding="utf-8") == before
 
 
+def test_a_missing_picture_stops_the_build_and_a_good_one_is_copied(small_site, res, tmp_path, monkeypatch):
+    src, page = small_site
+    shot = tmp_path / "excel.png"
+    Image.new("RGB", (8, 6), "#fff").save(shot)
+    monkeypatch.setattr(pagedata, "PICTURES", {"excel": shot})
+    assert pagedata.pictures() == {"excel": {"src": "pictures/excel.png", "width": 8, "height": 6}}
+    go = lambda: sitebuild.build(res, src, tmp_path / "_site", only=[Page("index.html", "Home")], check_data=False, log=lambda _: None)
+    page('<img src="pictures/excel.png" alt="A deal">')
+    go()
+    assert (tmp_path / "_site" / "pictures" / "excel.png").read_bytes() == shot.read_bytes()
+    for body, why in (('<img src="pictures/gone.png" alt="A deal">', "gone.png"), ('<img src="pictures/excel.png">', "alt")):
+        page(body)
+        with pytest.raises(SiteError, match=why):
+            go()
+
+
 def test_dates_are_written_out():
     assert sitebuild.in_words("2026-12-04") == sitebuild.in_words(dt.date(2026, 12, 4)) == "December 4, 2026"
 
@@ -123,6 +140,15 @@ def test_late_loans_are_a_share_of_the_balance_still_open(late):
     assert got.late_60.tolist() == [0.0, pytest.approx(3 / 20)]
 
 
+def test_a_month_whose_file_leaves_days_late_empty_is_unknown_and_not_zero(tmp_path, monkeypatch):
+    """Carvana 2020-P1's second file gives no loan a value. A month with nobody late, between two with late loans, is that."""
+    monkeypatch.setattr(cubes, "OUT", tmp_path), (tmp_path / "late").mkdir()
+    rows = [(0, 0, 100, 1000), (1, 0, 90, 900), (1, 3, 10, 100), (2, 0, 95, 950), (3, 0, 80, 800), (3, 1, 10, 100), (4, 0, 50, 500)]
+    pd.DataFrame(rows, columns=["month", "bucket", "loans", "balance"]).to_parquet(tmp_path / "late" / "deal-2024-1.parquet")
+    got = overview.late_share("deal-2024-1").late_60
+    assert got.isna().tolist() == [False, False, True, False, False] and got[1] == pytest.approx(0.1) and got[4] == 0.0
+
+
 @pytest.mark.parametrize("reported, want", [(1, (2, "January 2024", 0.0)), (2, (3, "February 2024", 0.25)), (3, (4, "March 2024", 0.5)), (4, (5, "April 2024", 0.5))])
 def test_a_deal_stands_where_its_last_report_left_it(tmp_path, monkeypatch, reported, want):
     """Loan files can come out a month before the report, and a last report can come without a loan file."""
@@ -133,6 +159,20 @@ def test_a_deal_stands_where_its_last_report_left_it(tmp_path, monkeypatch, repo
     pd.DataFrame({"period": [2024 * 12 + m for m in range(reported)]}).to_parquet(tmp_path / "reports" / "deal-2024-1.parquet")
     got = overview.at_last_report({"deal": "deal-2024-1", "first_period": 2024 * 12, "first_months": 2})
     assert (got["age"], got["last"]) == want[:2] and got["late_60"] == pytest.approx(want[2])
+
+
+def test_deals_whose_lenders_notes_were_read_are_counted_once(tmp_path):
+    res = Results(tmp_path / "r.json")
+    overview.notes_read(res, tmp_path / "none.parquet")
+    assert not res.entries                                                                      # the notes are not needed for any result
+    pd.DataFrame({"deal": ["a", "a", "b"], "text": ["1", "2", "3"]}).to_parquet(tmp_path / "notes.parquet")
+    overview.notes_read(res, tmp_path / "notes.parquet")
+    assert res.text("data.notes_read") == "2"
+
+
+def test_the_download_counts_packed_files_only_because_the_rest_have_no_packed_size():
+    files = pd.DataFrame({"how": ["zip", "zip", "xml", "text"], "fetched_bytes": [3, 4, 100, 50]})
+    assert overview.packed(files) == 7
 
 
 def test_changes_to_the_plan_are_counted_from_its_own_table(tmp_path):

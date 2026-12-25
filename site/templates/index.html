@@ -48,7 +48,25 @@
     <li><b>{{ r('data.deals_reconciled') }} of {{ r('data.deals') }}</b>deals match the totals in their own monthly reports</li>
     <li><b>{{ r('data.charged_off') }}</b>loans charged off</li>
   </ul>
-  {% block shots %}{% endblock %}
+  {% block shots %}
+  {% macro shot(key, link, title, alt) %}
+  {% if key in pictures %}
+    <figure>
+      <a href="{{ link }}"><img src="{{ pictures[key].src }}" width="{{ pictures[key].width }}" height="{{ pictures[key].height }}" loading="lazy" alt="{{ alt }}"></a>
+      <p class="figure-title"><a href="{{ link }}">{{ title }}</a></p>
+      <p class="figure-sub">{{ caller() }}</p>
+    </figure>
+  {% endif %}
+  {% endmacro %}
+  {% if pictures %}
+  <h2>The same data in other tools</h2>
+  <div class="shots">
+    {% call shot('excel', 'downloads.html', 'Excel deal model', 'The deal page of the workbook, with Santander Drive 2022-1 and the downside case picked: its losses, its totals and two charts.') %}Pick one of {{ r('excel.deals') }} deals and see its losses against the lender's curve, its cash by month, and how much loss each class of bonds could take.{% endcall %}
+    {% call shot('power_bi', 'downloads.html', 'Power BI report', 'The overview page of the report: totals, late loans by month and losses by year of sale.') %}Four pages: every deal at once, the lenders side by side, one deal against its published loss, and pricing.{% endcall %}
+    {% call shot('databricks', site.repo ~ '/tree/main/docs/databricks', 'Databricks job and dashboard', 'The dashboard on Databricks: rates charged and kept, by interest rate, credit score and year.') %}The same tables, built on Databricks by a weekly job and checked row by row against the ones made on my laptop.{% endcall %}
+  </div>
+  {% endif %}
+  {% endblock %}
   {{ onward([('rates.html', 'Did the rate cover it?'), ('deals.html', 'Look up a deal'), ('primer.html', 'New to this? Read the primer'), ('methods.html', 'How it was done')]) }}
 </div>
 {% endblock %}

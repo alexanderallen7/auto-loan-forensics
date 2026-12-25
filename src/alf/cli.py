@@ -27,6 +27,17 @@ def documents(args) -> None:
     raise SystemExit(1 if jobs.documents(args.step, args.workers, args.deals) else 0)
 
 
+def comments(args) -> None:
+    """What lenders say their own columns mean (Exhibit 103). No result uses it."""
+    import pandas as pd
+
+    from . import build, jobs
+    from .ingest import comments as C
+    from .sec.client import Client
+    deals = build.table()
+    C.run(Client(), pd.read_parquet(jobs.FILINGS_INDEX), dict(zip(deals.deal, pd.to_datetime(deals.sold).dt.date)), jobs.say)
+
+
 def loans(args) -> None:
     from . import jobs
     raise SystemExit(1 if jobs.loans(args.workers, args.deals, args.again) else 0)
@@ -74,7 +85,7 @@ def update(args) -> None:
 def everything(args) -> None:
     """Every step in order. Downloads already done are skipped."""
     from . import build
-    for name in ("index", "outside", "prospectuses", "reports", "forecasts", "loans", "rules", "check"):
+    for name in ("index", "outside", "prospectuses", "reports", "forecasts", "loans", "rules", "check", "deals", "comments"):      # the notes need the day of each sale
         args.step = name
         try:
             STEPS[name](args)
@@ -85,8 +96,8 @@ def everything(args) -> None:
 
 
 STEPS = {"all": everything, "index": index, "outside": outside, "prospectuses": documents, "reports": documents, "forecasts": forecasts,
-         "loans": loans, "rules": tidy, "check": check, "databricks": databricks, "update": update,
-         **dict.fromkeys(("deals", "cubes", "pricing", "models", "evidence", "trace", "foresight", "ahead", "sitedata", "bonds", "excel", "warehouse", "marts", "results", "site"), study)}
+         "loans": loans, "comments": comments, "rules": tidy, "check": check, "databricks": databricks, "update": update,
+         **dict.fromkeys(("deals", "cubes", "pricing", "models", "evidence", "trace", "foresight", "stress", "ahead", "rcheck", "sitedata", "bonds", "excel", "warehouse", "marts", "results", "figures", "papers", "site"), study)}
 
 
 def main(argv: list[str] | None = None) -> None:
