@@ -30,6 +30,9 @@ BINS: dict[str, tuple[tuple, int]] = {
     "job_check": ((2, 3, 4), 0),
     "days_late": ((1, 15, 30), 1),
     "subsidized": ((1,), 0),
+    # The scorecard leaves these two out (plan change 48). risk.stress adds them back to see what they are worth.
+    "months_left": ((25, 37, 49, 61, 67, 73), 0),
+    "vehicle_type": ((2, 3, 4), 0),
 }
 STATE_GROUPS = 5
 

@@ -1,7 +1,9 @@
 """One row per loan: what was public about it at the sale, and what became of it.
 
-Ages are in months from the deal's cutoff date. A loan the lender took back, or that left the file with
-no explanation, was last seen open at the age before it left.
+Ages are in months from the deal's cutoff date. A loan the lender took back was last seen open the month
+before, unless it was taken out in the deal's last month: lenders code every loan that way when a deal is
+called, so those count as open to the end, as they do in the returns. A loan that left the file with no
+explanation was open in its last record.
 """
 from __future__ import annotations
 
@@ -33,7 +35,7 @@ select loan, rate / 1e6 rate, case when {score_ok} then score end score, amount 
        case when vehicle_value > 0 then amount * 1.0 / vehicle_value end ltv, case when vehicle_value > 0 then vehicle_value / 100.0 end vehicle_value,
        nullif({used}, -1) used, case when model_year between 1980 and 2040 then made_month // 12 - model_year end vehicle_age, co_borrower,
        income_check, job_check, upper(state) state, coalesce(launch_days_late, days_late_0) days_late, coalesce(months_left_0, term - ({cutoff_month} - made_month)) months_left,
-       nullif({subsidized}, -1) subsidized, vehicle_type, opening_balance / 100.0 opening, ending, end_month, total_chargeoff / 100.0 lost,
+       nullif({subsidized}, -1) subsidized, vehicle_type, opening_balance / 100.0 opening, ending, end_month, last_month, total_chargeoff / 100.0 lost,
        hash(made_month, amount, term, rate, score, vehicle_value, model_year) id
 from read_parquet('{path}') where opening_balance > 0 {listed} {some} order by loan"""
 
@@ -61,12 +63,20 @@ def join(parts: list[Loans]) -> Loans:
     return Loans(**{k: np.concatenate([getattr(p, k) for p in parts]) for k in Loans.__dataclass_fields__})
 
 
+def outcome(ending: np.ndarray, end_month: np.ndarray, last_month: np.ndarray, months: int, first_months: int) -> tuple[np.ndarray, np.ndarray]:
+    """What became of each loan, and the age it happened at or was last seen open. `months` is how many the deal has filed."""
+    event = np.where(ending == R.CHARGED_OFF, CHARGED_OFF, np.where(ending == R.PAID_OFF, PAID_OFF, NONE)).astype(np.int8)
+    until = np.where((ending == R.REMOVED) & (end_month < months), end_month - 1, np.where(ending == R.UNEXPLAINED, last_month, end_month))
+    return event, np.where(until > 0, until - 1 + first_months, 0).astype(np.int16)
+
+
 def load(deal: str, at: int, first_months: int, cutoff: dt.date, sample: int | None = None, threads: int = 2) -> Loans:
     """A deal's loans with a balance at cutoff, or the same number from every deal, drawn with a fixed seed."""
     some = "" if sample is None else f"qualify row_number() over (order by hash(loan * 7919 + {config.SEED})) <= {sample}"
+    notes = R.notes_of(deal)
     query = QUERY.format(path=str(R.LOANS / f"{deal}.parquet").replace("\\", "/"), score_ok=groups.SCORE_OK, used=groups.SQL["used"], subsidized=groups.SQL["subsidized"],
                          cutoff_month=cutoff.year * 12 + cutoff.month - 1, some=some,
-                         listed="and in_launch_file" if R.notes_of(deal)["known_at_sale"] else "")          # a loan first seen after the sale was not known at it
+                         listed="and in_launch_file" if notes["known_at_sale"] else "")          # a loan first seen after the sale was not known at it
     con = duckdb.connect(config={"threads": threads, "memory_limit": "1GB"})
     t = con.sql(query).df()
     x = np.full((len(t), len(FEATURES)), np.nan, np.float32)
@@ -77,11 +87,8 @@ def load(deal: str, at: int, first_months: int, cutoff: dt.date, sample: int | N
             x[:, AT[name]] = LENDERS.index(deal.rsplit("-20", 1)[0])
         else:
             x[:, AT[name]] = pd.to_numeric(t[name]).to_numpy(np.float32, na_value=np.nan)
-    ending, month = t.ending.to_numpy(), t.end_month.to_numpy(int)
-    age = month - 1 + first_months
-    event = np.where(ending == R.CHARGED_OFF, CHARGED_OFF, np.where(ending == R.PAID_OFF, PAID_OFF, NONE)).astype(np.int8)
-    left = np.isin(ending, (R.REMOVED, R.UNEXPLAINED))
-    return Loans(deal=np.full(len(t), at, np.int16), loan=t.loan.to_numpy(np.int32), x=x, event=event, age=np.maximum(np.where(left, age - 1, age), 0).astype(np.int16),
+    event, age = outcome(t.ending.to_numpy(), t.end_month.to_numpy(int), t.last_month.to_numpy(int), notes["months"], first_months)
+    return Loans(deal=np.full(len(t), at, np.int16), loan=t.loan.to_numpy(np.int32), x=x, event=event, age=age,
                  opening=t.opening.to_numpy(np.float32), lost=t.lost.to_numpy(np.float32), id=t.id.to_numpy(np.uint64))
 
 

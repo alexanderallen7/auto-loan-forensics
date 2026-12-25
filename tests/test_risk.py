@@ -32,6 +32,14 @@ def test_bins_keep_missing_apart():
     assert all(bins[:, j].max() < S.bins_of(n) for j, n in enumerate(["score", "state", "lender"]))
 
 
+def test_every_input_has_bins_even_the_two_the_scorecard_leaves_out():
+    assert set(S.BINS) == set(F.FEATURES) - {"state", "lender"} and set(F.FEATURES) - set(S.FULL) == {"months_left", "vehicle_type"}
+    x = np.full((6, len(F.FEATURES)), np.nan, np.float32)
+    x[:, F.AT["vehicle_type"]], x[:, F.AT["months_left"]] = [1, 2, 3, 4, np.nan, 1], [12, 25, 48, 73, 80, np.nan]
+    bins = S.cut(x, ["vehicle_type", "months_left"])
+    assert bins[:, 0].tolist() == [0, 1, 2, 3, 4, 0] and bins[:, 1].tolist() == [0, 1, 2, 6, 6, 7]
+
+
 def test_bins_that_run_the_wrong_way_are_merged():
     values, weight = np.array([1.0, 2.0, 1.5, 3.0, 2.9]), np.array([1, 1, 3, 1, 1])
     assert S.pooled(values, weight, 1).tolist() == [0, 1, 1, 2, 2]
@@ -98,6 +106,18 @@ def test_only_reports_filed_before_the_day_are_known():
 def test_a_loan_sold_twice_is_marked_the_second_time():
     seen = F.seen_before(np.array([7, 8, 7, 9, 7, 8], np.uint64), np.array([2, 1, 0, 1, 1, 1]))
     assert seen.tolist() == [True, False, False, False, True, False]                # twice in one deal is not twice sold
+
+
+@pytest.mark.parametrize("how, end_month, last_month, event, age, why", [
+    ("OPEN", 12, 12, F.NONE, 13, "still there"), ("CHARGED_OFF", 5, 9, F.CHARGED_OFF, 6, "dated by its loss"), ("PAID_OFF", 5, 5, F.PAID_OFF, 6, "dated by its payoff"),
+    ("REMOVED", 5, 5, F.NONE, 5, "bought back in month 5, so last seen open in month 4"), ("REMOVED", 1, 1, F.NONE, 0, "gone before the first report"),
+    ("REMOVED", 12, 12, F.NONE, 13, "taken out as the deal was called: open to the end, as in the returns"),
+    ("UNEXPLAINED", 5, 5, F.NONE, 6, "its last record shows it open"), ("UNEXPLAINED", 1, 0, F.NONE, 0, "never in a monthly file")])
+def test_how_long_a_loan_was_followed(how, end_month, last_month, event, age, why):
+    """A deal of 12 months whose first covers two, so month 1 ends at age 2."""
+    from alf.ingest import rules as R
+    got = F.outcome(np.array([getattr(R, how)]), np.array([end_month]), np.array([last_month]), 12, 2)
+    assert (int(got[0][0]), int(got[1][0])) == (event, age), why
 
 
 def test_a_loan_that_left_the_count_is_not_a_good_loan():
