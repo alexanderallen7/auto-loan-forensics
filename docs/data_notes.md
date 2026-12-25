@@ -48,9 +48,16 @@ accession number.
 - **Exeter's launch files run short.** In six more deals the launch file lists 3% to 20% fewer loans than the
   first month: 26,036 against 31,635 in 2022-6, 25,419 against 31,736 in 2026-2, and smaller gaps in 2024-4,
   2024-5, 2025-1 and 2026-4. The first month is the pool, and only the loans listed by the sale are scored.
-- **What was public by the sale.** For 470 of the 501 deals, a file public by the sale date lists over 99.9% of the
+- **What was public by the sale.** For 474 of the 501 deals, a file public by the sale date lists over 99.9% of the
   final pool. For four it lists none of it: Ally 2017-1, Ford 2017-A, California Republic 2017-1 and
-  Exeter 2025-3. Those four are left out of the models' tests.
+  Exeter 2025-3. Those four are left out of the models' tests. Where two files were public and one lists more of the pool,
+  that one is read (AmeriCredit 2024-1, World Omni 2018-C, 2019-A and 2022-B). The first version read the smaller one
+  and left out 15% to 21% of those pools.
+- **Only that file.** What a model knows about a loan is what this one file says. A blank in it stays a blank: the first
+  version filled some days late and a few balances from the next file, which came out after the sale.
+- **Six deals sold a month or more after their cutoff.** The one file public by the sale is the first month's, so how late a
+  loan was is a month newer than its balance: AmeriCredit 2022-1, GM Financial 2020-2, Hyundai 2017-A, 2019-B and 2021-A,
+  and World Omni 2026-C.
 - **A month without its loan file.** Hyundai 2026-B filed one on December 17, 2026 and corrected it the
   same day. The corrected filing is the one read.
 - **Which files are months of the deal.** The cutoff date decides, and not the filing date. Ford 2020-A
@@ -70,8 +77,8 @@ accession number.
   2024-1, 37 numbers each stand for two loans in the first three months. Month 4 brings 36 new numbers
   and month 5 another 265, for loans that were there before. They are told apart and matched by the
   same facts. An early version of the loader lost them and the charge-off check failed by 0.58%.
-- A loan can appear in a second deal after its first one is called. The models drop the second copy
-  from the training data. Loans are recognized by the same facts.
+- A loan can appear in a second deal after its first one is called. The second copy is left out
+  when the models are tested. Loans are recognized by the same facts.
 
 ## 4. One meaning for each money column
 
@@ -83,9 +90,11 @@ accession number.
 | Most others | Sale proceeds are in both columns, and a repossession's cost is a negative amount | Only the cost comes off recoveries, unless the recovery column already has it | Monthly reports |
 | Carvana, to December 2021 | Each car sale is in the recovery column twice | One is taken off | Carvana 2020-P1 then matches its reported gross recoveries to the dollar in 12 of 13 months. December 2021: 172,324 - 108,530 = 63,794. From January 2022 the raw column matches |
 | CarMax | A written-off amount is shown again in a later month | Counted once | CarMax 2022-1: 82.5 million written off, 25.7 million of it shown again |
+| CarMax, to September 2021 | Part of what a loan paid, mostly at payoff, sits in the adjustment column | Added to principal, $121.8 million in 20 deals | CarMax's reports count it. Over its 40 deals the files showed $128.9 million less principal than the reports without it, and $7.2 million less with it |
+| Carvana | When a written-off loan is sold, its whole balance is shown as principal and taken away again in the adjustment column | Both dropped, $13.9 million | The reports count neither. The 23 deals' charge-offs then come to $795.5 million against $795.1 million reported, where they had been $13 million short |
 | Santander, Drive | Money on a returned loan is booked as a recovery and again as payments | Counted once | A recovery of $12,119.48 booked again as $11,840.18 of principal and $279.30 of interest |
 | World Omni, World Omni Select, Hyundai, Mercedes-Benz, Capital One | Reversed payments are in the adjustment column | Taken off principal | Balances then add up |
-| Volkswagen | Adjustments at payoff are losses | Counted as losses | 23,651,584 + 1,100,698 = 24,752,282 against 24,709,041 reported |
+| Volkswagen | Adjustments at payoff are losses | Counted as losses, and the loan as paid off. Volkswagen 2021-1 has 6,202 of them, and 35 loans charged off, as its report says | 23,651,584 + 1,100,698 = 24,752,282 against 24,709,041 reported |
 | California Republic | A recovery is shown again as principal | Counted once | Balances then add up |
 | BMW | The adjustment column repeats the part of the principal that was paid early | Dropped | BMW 2018-A's report for February 2018: 30,672,998 of scheduled principal and 13,271,381 paid early, against 44,019,000 in the file's principal column alone |
 | BMW | 386 loans of 2018-A go from a full balance to none with code 99 and no payment | Bought back at the balance | With the loans marked as bought back they come to 8.71 million. The reports show 8.89 million of purchase payments, interest included |
@@ -110,6 +119,11 @@ them as usual from the second. Drive 2020-1 files the whole balance of 198 loans
 adjustments in one month, and the loans carry on. A mark or adjustment that no balance followed is
 dropped.
 
+**Principal that was taken back at other lenders.** Santander Drive's and Drive's files also show principal on written-off
+loans with an adjustment that takes it away, $4.5 and $2.2 million. Their reports count it as collected, so it stays.
+Nissan's files show $5.1 million more principal than its reports. That is its positive adjustments to the dollar, and
+they stay in.
+
 **Buybacks.** Drive's 2017 and 2018 deals bought back $40 to $99 million of loans each, and Santander
 Drive's $27 to $59 million. A loan bought back counts as paid at its balance, which is the price the
 deals' documents set. Ally's marked loans come to $87.2 million and its reports show $79.8 million. The
@@ -121,6 +135,11 @@ its reports, and two others' to $1.7 million and $0.9 million less.
 **Loans that drop out.** Lenders stop listing a loan once it is done, so a loan missing from a later file was
 paid off in the first month it is missing. If it was 60 or more days late when last seen, nobody can say what
 became of it, and it is "unexplained."
+
+**Money no return counts.** The files have a column for late fees and other charges, $1.19 billion over all deals against $87.1
+billion of interest. The returns leave it out, because lenders fill it in differently. BMW's holds a standing amount: one loan in 2018-A
+shows $293.24 every month while paying nothing. Without BMW it would add 0.14 points to the overall return, and 0.28 at
+most to one lender's (World Omni Select).
 
 ## 5. Units
 
@@ -150,6 +169,23 @@ became of it, and it is "unexplained."
   a few. The reports give no reason for the purchases. On deals sold before 2020 they come to 0.7% to 1.7% of the pool, and to under 0.1% since.
   The check on net loss uses the sum of the monthly figures. Returns leave the money out, because it
   came from the lender and not from the loan, and are shown with it as well.
+- **Santander Drive and Drive, late loans bought back at full price.** Those two programs and a few others also bought loans
+  that borrowers had stopped paying, before they were charged off. Over the deals the returns are taken from, 62,464 loans
+  were 60 or more days late the month before the lender bought them back, and it paid $1.35 billion for them. Santander Drive and
+  Drive paid 98% of that, in all 49 of their deals here, nearly all of it in the fourth to the sixth month. In May 2019 Drive 2019-1
+  shows $18,178,625 of these purchases, 936 loans, 97% of the money for late ones, against $5.3 million charged off. Its report says no loan was
+  the subject of a demand to repurchase, and neither it nor the loan file says why they were bought. BMW, Exeter, Ally, Ford
+  and five others did it on a far smaller scale. The money did reach the trust, so the main returns count it as paid. It came from
+  the lender and not from the borrower, so every return is also given with those loans worth what late loans usually bring.
+- **Exeter's own money in five deals.** Exeter's affiliate EFCAR, LLC paid $120.5 million in cash into Exeter 2022-2 to 2022-6 in
+  March 2023, August and October 2025, and September and October 2026, and Exeter gave up $14.2 million of servicing fees on 2022-1 to
+  2022-4. The reports print each payment. It went to the bonds. It isn't part of any loan's return or of a deal's losses.
+- **Principal.** 481 deals' reports have a line for the principal borrowers paid, $460.6 billion in all, and their loan
+  files hold $461.4 billion. Only Ally has no such line. Most of the $774 million between them has a reason. AmeriCredit's,
+  GM Financial's, Hyundai's and World Omni's first reports start at a cutoff in the middle of a month and the files cover all of
+  it, which is $374 million. At Ford, BMW and Fifth Third what a repossessed car sold for comes off the balance as principal ($406
+  million). Carvana's and Exeter's files start with less than the stated pool. This check is new. Without it, nothing
+  had shown that CarMax's payments in the adjustment column were missing.
 - **Exeter** prints recoveries after costs and the loan file shows them before, so its net loss in the
   loan file runs 1.4% to 2.3% lower. **Carvana** prints the costs on their own line.
 - **Ally** prints two balances. "Principal balance" is a discounted one in 2022-2, 2022-3 and 2023-1, and
@@ -174,7 +210,11 @@ became of it, and it is "unexplained."
   of $121.7 and $17.5 million). Hyundai's, GM Financial's, AmeriCredit's and World Omni's first reports start
   at a cutoff in the middle of a month, and the files cover all of it. Ally's reports for a deal's last month
   include the price of the whole pool. World Omni's from April 2020 to March 2021 count money put back from
-  the month before. CarMax's files run 0.8% to 1.6% under its reports in every year, and no reason was found.
+  the month before. CarMax's files run 0.8% to 1.6% under its reports in every year. The gap rises and falls with
+  the files' column for late fees and other charges: over its 40 deals the two have a correlation of 0.98, and the $93 million
+  missing is 77% of that column. The likely reason is that its reports count late fees as finance charges.
+- **Months below zero.** Carvana takes what it gets for loans it sells off its charge-offs, so a month can come out below zero:
+  -$178,892 on 2021-P3 in February 2026.
 - **Misprints.** Drive 2018-1 gives another deal's loan count for a year. Carvana 2022-P2 gives the
   wrong count from its second month on. BMW 2018-A has a mistyped balance.
 - **Reports that could not be used.** Six of 19,076. Ford 2017-C and Honda 2023-2 each filed another deal's
@@ -192,9 +232,16 @@ Exeter Select, Fifth Third, USAA, California Republic and most Exeter deals, and
 give no number.
 
 - **AmeriCredit** has published 11% for every deal.
-- **CarMax** gives a share of the total for each year, counted from the closing date and not the cutoff.
-- **Nissan** gives losses only up to the point where it expects to call the deal.
-- **World Omni** gives a rate and the share of losses in each of four years.
+- **CarMax** gives a share for each year, counted from the closing date and not the cutoff. In 38 CarMax and two CarMax Select deals
+  those are shares of the defaults, and the same paragraph gives how much of a default is recovered and that it comes three months later. The net loss
+  by month t is then (F(t) - r x F(t - 3)) / (1 - r) of the total, where F is the share defaulted by then and r the
+  recovery rate. Losses run ahead of recoveries, so this curve is higher in the first years than the defaults' own and ends
+  a little below its top. CarMax 2022-1's reaches 2.28% and ends at the 2.20% it published. The first version read the shares as net
+  losses.
+- **Nissan** gives losses only up to the point where it expects to call the deal. Its timing is of defaults too, and it gives no recovery
+  rate, so it is used as it stands.
+- **World Omni** gives a rate and the share of losses in each of four years. AmeriCredit, GM Financial and Volkswagen
+  time their losses as well.
 - **Santander Drive, Drive, Ford, Bridgecrest, Mercedes-Benz** and early **Exeter** deals print a curve
   by month.
 
@@ -211,6 +258,10 @@ here, as shares of each lender's loans over all of its deals.
 | Credit score | Ford 15.5%, Drive 15.2%, Santander Drive 12.8%, CarMax Select 7.6%, Bridgecrest 5.7%, Exeter 4.2%, under 2.2% for the rest |
 | Payment against income, left empty or zero | Ford 17.6%, Volkswagen 8.0%, Ally 5.9%, USAA 4.6%, under 2% for the rest |
 | Value of the car | World Omni 0.2%, nobody else |
+
+Three fields are filled in and still say little. Carvana's files say "no co-borrower" on practically every loan it sold through 2022, and
+"yes" on 18% to 27% of them from 2024 on. Nissan 2017-A says "yes" on every loan. Nissan's files from 2018 on show nobody late at the
+sale. The models see these fields as filed.
 
 **Subsidized rates.** A carmaker's finance arm often lowers the rate to sell a car, so that rate says little
 about risk. The share of loans without a subsidy is 7% at BMW, 8% at Nissan, 11% at Ford, 14% at
@@ -300,7 +351,11 @@ It showed three mistakes in the first version, worth about $440 million on a poo
 | Paid off in a month whose file no longer lists them. Honda's 4,020 owed $27.3 million of it | 50,963 | $32.2 million |
 | CarMax and CarMax Select, principal paid and no interest shown | 211,096 | $169.2 million |
 
-With those put right, $31.5 million of $690.6 billion is unaccounted for, or 0.005%. The worst deal is Porsche 2026-1
+The sum has a blind spot. It asks whether a balance is explained, and an adjustment explains one without saying if money
+came in. CarMax's $121.8 million of payments in the adjustment column passed it, and stayed out of the returns until the files' principal was
+set against the reports' (section 6).
+
+With those three put right, $31.5 million of $690.6 billion is unaccounted for, or 0.005%. The worst deal is Porsche 2026-1
 at 0.23%, and four Ally deals from 2022 and 2023 follow at 0.13% to 0.14%. `alf check` now adds it up for every deal and
 looks into any with more than 0.5% missing.
 
@@ -345,6 +400,7 @@ They also hold facts the numbers alone would not give away:
   it is missing at Porsche.
 - **Months below zero.** When more interest was taken back than paid in a month, most lenders show zero, so the interest
   in their files runs a little high.
+- **Half points.** CarMax averages two borrowers' scores and files halves. They are rounded up, so 601.5 is stored as 602.
 - **Two borrowers, one score.** The score is the higher of the two at Bridgecrest, Fifth Third, Toyota and World Omni, their average
   at CarMax, the first borrower's at Exeter, Drive, Santander Drive and Nissan, and whatever its own method picks at Capital One.
   Carvana's notes changed from the average to the higher one in 2022. Exeter has used either of two kinds of score since
