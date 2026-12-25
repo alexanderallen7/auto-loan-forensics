@@ -1,0 +1,87 @@
+name: Weekly update
+
+# Once a week: look for new filings from the deals that are still running, move
+# their numbers on, make new forecasts, score the old ones that came due, commit
+# what changed and publish the site. It needs the repository, the SEC's website
+# and one secret, SEC_CONTACT, because the SEC asks automated readers to name a
+# contact.
+#
+# If the SEC doesn't answer GitHub's machines, the same update runs from a
+# laptop: python -m alf update --push
+
+on:
+  schedule:
+    # Saturday morning. Lenders file on weekdays, most of them around the 15th.
+    - cron: "23 9 * * 6"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: weekly-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    # About 3 GB of filings in a month, read a few at a time and never stored.
+    timeout-minutes: 120
+    outputs:
+      fine: ${{ steps.update.outputs.fine }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            pyproject.toml
+            constraints.txt
+      - name: Install
+        run: pip install -e . -c constraints.txt
+      - name: Name the committer
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      # Builds the site before it commits. If one number on a page isn't in the
+      # results, nothing is committed and nothing is published.
+      - name: Read new filings, rebuild the site, commit and push
+        id: update
+        env:
+          SEC_CONTACT: ${{ secrets.SEC_CONTACT }}
+        run: python -m alf update --push
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  # A push made by a workflow starts no other workflow, so this one publishes
+  # the site itself. In the repository settings, Pages must have its source set
+  # to "GitHub Actions".
+  deploy:
+    needs: update
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+  # GitHub sends an email when a job fails. This one fails when more than a few
+  # filings could not be used, after everything that could be used is online.
+  look:
+    name: Too many filings left out
+    needs: [update, deploy]
+    if: needs.update.outputs.fine == 'false'
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "More than a few filings could not be read this week. The update's log lists them with the reasons, and so does live/filings.csv."
+          exit 1

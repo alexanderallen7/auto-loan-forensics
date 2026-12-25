@@ -58,6 +58,19 @@ def databricks(args) -> None:
     D.run(args.profile)
 
 
+def update(args) -> None:
+    """What open deals have filed since: their numbers, new forecasts, the score of the old ones, and the site. Not part
+    of "all", because it needs none of the loan history."""
+    from . import repo, sitebuild
+    from . import update as U
+    try:
+        U.command(push=args.push, again=args.again)
+    except (U.NoAnswer, repo.NotNow) as err:
+        raise SystemExit(f"update: {err}") from err
+    except sitebuild.SiteError as err:
+        raise SystemExit(f"{err}\nNothing was committed. To put the files back: git restore {' '.join(repo.OURS)}") from err
+
+
 def everything(args) -> None:
     """Every step in order. Downloads already done are skipped."""
     from . import build
@@ -72,7 +85,7 @@ def everything(args) -> None:
 
 
 STEPS = {"all": everything, "index": index, "outside": outside, "prospectuses": documents, "reports": documents, "forecasts": forecasts,
-         "loans": loans, "rules": tidy, "check": check, "databricks": databricks,
+         "loans": loans, "rules": tidy, "check": check, "databricks": databricks, "update": update,
          **dict.fromkeys(("deals", "cubes", "pricing", "models", "evidence", "trace", "foresight", "ahead", "sitedata", "bonds", "excel", "warehouse", "marts", "results", "site"), study)}
 
 
@@ -81,7 +94,8 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("step", choices=list(STEPS))
     p.add_argument("--deals", type=lambda s: s.split(","), help="only these deals, separated by commas")
     p.add_argument("--workers", type=int, default=3)
-    p.add_argument("--again", action="store_true", help="load a deal again even if it is already stored")
+    p.add_argument("--again", action="store_true", help="load a deal again even if it is already stored. With update: read the filings that were left out once more")
+    p.add_argument("--push", action="store_true", help="with update: commit what it wrote and push it, once the site has passed its checks")
     p.add_argument("--profile", help="which sign-in of the databricks command line tool to use")
     args = p.parse_args(argv)
     STEPS[args.step](args)

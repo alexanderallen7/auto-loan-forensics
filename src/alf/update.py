@@ -8,10 +8,14 @@ runner and a laptop do the same thing.
 live/filings.csv says what became of each filing. One that did not come down is tried again the next time. One
 that came down and can't be right (a balance that grew, a loss that jumped, a layout the parser doesn't know)
 is left out with the reason, and python -m alf update --again reads it once more after the reason is fixed.
+
+With --push it also commits its files and pushes them, once the site has been built and every number on it has
+been checked.
 """
 from __future__ import annotations
 
 import datetime as dt
+import os
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -20,7 +24,7 @@ import numpy as np
 import pyarrow as pa
 
 from . import ahead as A
-from . import config, cubes, groups, live, overview, sitedata
+from . import config, cubes, groups, live, overview, repo, sitedata
 from .deals import QUIET_DAYS, month_end
 from .ingest import absee, documents
 from .ingest import deal_months as D
@@ -36,7 +40,7 @@ SILENT = 3                                       # this many filings and none of
 READ, OLDER, LATER, OUT = "read", "an older month", "not read yet: ", "left out: "
 LAPTOP = "The same update runs from a laptop: python -m alf update --push"
 WORKERS = 3
-# What an open deal's month has never done in the {18,922} months on file, with room to spare.
+# What no deal has done in the 18,422 one-month steps on file, with room to spare.
 GREW, FELL = 1.002, 0.6                          # this month's balance over last month's
 LOSS_STEP = (-0.005, 0.03)                       # a month's net loss, as a share of the pool at cutoff
 APART = 0.005                                    # between the loan file's balance and the report's, as a share of the pool at cutoff
@@ -108,7 +112,7 @@ def listed(client: Client, store: live.Store, today: dt.date, again: bool = Fals
 # ----------------------------------------------------------------------------------- one filing
 def add_up(files: list[L.File]) -> Balances:
     """A month's loan file as balances by credit score band and lateness. Lender rules are not needed for that: the
-    balances match the study's to within 0.3% at every lender (docs/data_notes.md)."""
+    balances sit within about 0.3% of the study's at every lender (docs/data_notes.md)."""
     f = max(L._joined(files), key=lambda f: f.period)
     c = f.batch.columns
     end = np.maximum(L._cents(c["end_balance"]).astype(np.int64), 0)
@@ -263,17 +267,17 @@ def trim(store: live.Store) -> None:
 
 # ------------------------------------------------------------------------------------- the site
 def standing(store: live.Store, deal: dict) -> dict:
-    """Where a deal stands at its last report."""
+    """Where a deal stands at its last report. If that month's loan file is not in yet, the late loans are the month before's."""
     mine = [r for r in store.months if r["deal"] == deal["deal"]]
     last, pool, period = mine[-1], float(deal["pool_usd"]), live.period_of(mine[-1]["month"])
     net = next((float(r["net_loss_to_date_usd"]) for r in reversed(mine) if r["net_loss_to_date_usd"]), None)
     return {"age": period - live.period_of(deal["first_month"]) + int(deal["first_age"]), "last": _name(period), "ended": deal["ended"] == "True", "net_loss": net, "net_loss_share": None if net is None else net / pool,
-            "pool_left": float(last["balance_left_usd"]) / pool if last["balance_left_usd"] else None, "late_60": late_share(store, deal["deal"], last["month"])}
+            "pool_left": float(last["balance_left_usd"]) / pool if last["balance_left_usd"] else None, "late_60": next((late_share(f) for f in reversed(store.files) if f["deal"] == deal["deal"] and f["month"] <= last["month"]), None)}
 
 
-def late_share(store: live.Store, deal: str, month: str) -> float | None:
-    f = next((r for r in store.files if (r["deal"], r["month"]) == (deal, month)), None)
-    return float(f["late_60_usd"]) / float(f["balance_usd"]) if f and f["late_60_usd"] and float(f["balance_usd"]) > 0 else None
+def late_share(f: dict) -> float | None:
+    """The balance 60 or more days late in a month's loan file, as a share of the balance still open."""
+    return float(f["late_60_usd"]) / float(f["balance_usd"]) if f["late_60_usd"] and float(f["balance_usd"] or 0) > 0 else None
 
 
 def _months(one: dict, store: live.Store, deal: dict) -> dict:
@@ -289,8 +293,8 @@ def _months(one: dict, store: live.Store, deal: dict) -> dict:
                        "late_60": by_month.get(p, {}).get("late_60"), "filed": r["filed"], "accession": r["sec_accession"]}
     for f in store.files:
         p = live.period_of(f["month"])
-        if f["deal"] == deal["deal"] and f["filed"] > store.table.made and p in by_month:
-            by_month[p]["late_60"] = late_share(store, deal["deal"], f["month"])
+        if f["deal"] == deal["deal"] and p in by_month and (by_month[p]["late_60"] is None or f["filed"] > store.table.made):
+            by_month[p]["late_60"] = late_share(f)
     return {k: [by_month[p][k] for p in sorted(by_month)] for k in one["months"]}
 
 
@@ -366,7 +370,7 @@ def run(client: Client, today: dt.date, folder: Path | None = None, data: Path |
     store = live.read(folder, data / "csv" / "deal_months.csv")
     todo, new_deals = listed(client, store, today, again)
     out, touched = Outcome(new_deals=new_deals), set()
-    say(f"update: {len(todo)} filings to read, from {len({r['deal'] for r in todo})} deals")
+    say(f"update: {some(len(todo), 'filing')} to read, from {some(len({r['deal'] for r in todo}), 'deal')}")
     store.filings = [r for r in store.filings if r["sec_accession"] not in {t["accession"] for t in todo}]
     with ThreadPoolExecutor(WORKERS) as pool:
         for i, (row, got) in enumerate(zip(todo, pool.map(lambda r: fetch(client, r), todo)), 1):
@@ -396,7 +400,33 @@ def run(client: Client, today: dt.date, folder: Path | None = None, data: Path |
     out.forecasts = len(made)
     publish(store, h, data, registry, move_site(store, data, touched | {r["deal"] for r in made}), today, new_deals)
     store.save()
-    say(f"update: {out.read} filings read, {out.forecasts} new forecasts, {len(out.trouble)} filings left out, {len(out.waiting)} to try again")
+    say(f"update: {some(out.read, 'filing')} read, {some(out.forecasts, 'new forecast')}, {len(out.trouble)} left out, {len(out.waiting)} to try again")
     for line in (*out.trouble, *out.waiting):
         say(f"  {line}")
+    return out
+
+
+def some(n: int, thing: str) -> str:
+    return f"{fmt_int(n)} {thing}{'' if n == 1 else 's'}"
+
+
+def today() -> dt.date:
+    return dt.date.today()
+
+
+def command(push: bool = False, again: bool = False, say=print) -> Outcome:
+    """What `python -m alf update` does: read, rebuild and check the site, and with `push` commit and send it."""
+    from . import results, sitebuild
+    if push:
+        repo.ready(config.ROOT)
+    day = today()
+    out = run(Client(), day, again=again, say=say)
+    results.load_all().write_markdown()
+    sitebuild.build(log=say)
+    if push:
+        sent = repo.push(config.ROOT, f"Weekly update, {overview.in_words(day)}: {some(out.read, 'filing')}, {some(out.forecasts, 'new forecast')}")
+        say("update: pushed" if sent else "update: nothing new to push")
+    if os.environ.get("GITHUB_OUTPUT"):                       # the weekly job's last step reads this
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+            f.write(f"fine={str(out.fine).lower()}\n")
     return out

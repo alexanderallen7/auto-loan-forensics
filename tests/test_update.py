@@ -218,6 +218,22 @@ def test_the_sites_files_move_on_with_the_deal(place):
         assert next(r for r in csv.DictReader(f) if r["deal"] == OPEN[0])["months"] == "12"
 
 
+def test_a_file_from_the_day_of_the_study_counts_as_new(place):
+    table = json.loads((place.folder / "table.json").read_text(encoding="utf-8"))
+    (place.folder / "table.json").write_text(json.dumps(table | {"made": "2027-01-15"}), encoding="utf-8")
+    december(place)
+    place.run()
+    assert place.json(f"deals/{OPEN[0]}")["months"]["late_60"][-1] == pytest.approx(0.1)
+
+
+def test_a_report_without_its_loan_file_keeps_the_last_known_share_of_late_loans(place):
+    place.sec.file(OPEN[0], "10-D", dt.date(2027, 1, 15), report(DECEMBER))
+    place.run()
+    one, table = place.json(f"deals/{OPEN[0]}"), place.json("deals")
+    row = next(dict(zip(table["columns"], r)) for r in table["rows"] if r[0] == OPEN[0])
+    assert row["age"] == 12 and row["late_60"] == one["late_60"] == pytest.approx(0.1) and one["months"]["late_60"][-1] is None
+
+
 def test_the_numbers_that_moved_are_registered_and_agree_with_the_charts(place):
     december(place)
     place.run()
