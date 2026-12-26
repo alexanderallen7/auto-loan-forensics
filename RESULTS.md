@@ -1486,7 +1486,7 @@ The weekly update.
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `live.checked` | December 25, 2026 | 2026-12-25 | `update.publish` | day the SEC's index was last checked for new filings |
+| `live.checked` | December 26, 2026 | 2026-12-26 | `update.publish` | day the SEC's index was last checked for new filings |
 | `live.data.deals_open` | 247 | 247 | `update.publish` | deals still reporting |
 | `live.filings` | 0 | 0 | `update.publish` | filings read since the study was last run in full |
 | `live.followed` | 247 | 247 | `update.publish` | deals still reporting that have a forecast. A deal whose files give no credit scores has none |
