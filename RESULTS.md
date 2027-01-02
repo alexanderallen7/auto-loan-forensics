@@ -17,7 +17,7 @@ Every other key is a study number and changes only when the study is rerun.
 - [excel](#excel): the Excel model. 161 numbers.
 - [foresight](#foresight): forecasts of a deal's losses made on the day it was sold. 718 numbers.
 - [lender](#lender): every lender program. 391 numbers.
-- [live](#live): the weekly update. 8 numbers.
+- [live](#live): the weekly update. 365 numbers.
 - [model](#model): models of which loans would be charged off. 2,080 numbers.
 - [open](#open): forecasts for deals that are still running. 75 numbers.
 - [plan](#plan): changes to the analysis plan. 4 numbers.
@@ -1486,14 +1486,106 @@ The weekly update.
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `live.checked` | December 26, 2026 | 2026-12-26 | `update.publish` | day the SEC's index was last checked for new filings |
-| `live.data.deals_open` | 247 | 247 | `update.publish` | deals still reporting |
-| `live.filings` | 0 | 0 | `update.publish` | filings read since the study was last run in full |
-| `live.followed` | 247 | 247 | `update.publish` | deals still reporting that have a forecast. A deal whose files give no credit scores has none |
+| `live.checked` | January 2, 2027 | 2027-01-02 | `update.publish` | day the SEC's index was last checked for new filings |
+| `live.data.deals_open` | 246 | 246 | `update.publish` | deals still reporting |
+| `live.filings` | 118 | 118 | `update.publish` | filings read since the study was last run in full |
+| `live.followed` | 246 | 246 | `update.publish` | deals still reporting that have a forecast. A deal whose files give no credit scores has none |
+| `live.month3.benchmark` | 0.00 points | 6.41026e-06 | `update.publish` | the development factor's average miss |
+| `live.month3.miss` | 0.00 points | 3.55897e-05 | `update.publish` | their average miss |
+| `live.month3.scored` | 1 | 1 | `update.publish` | stored forecasts scored 3 months later |
+| `live.month6.benchmark` | 0.00 points | 3.41026e-06 | `update.publish` | the development factor's average miss |
+| `live.month6.miss` | 0.01 points | 0.00012859 | `update.publish` | their average miss |
+| `live.month6.scored` | 1 | 1 | `update.publish` | stored forecasts scored 6 months later |
+| `live.month12.benchmark` | 0.00 points | 4.10262e-07 | `update.publish` | the development factor's average miss |
+| `live.month12.miss` | 0.02 points | 0.00017159 | `update.publish` | their average miss |
+| `live.month12.scored` | 1 | 1 | `update.publish` | stored forecasts scored 12 months later |
+| `live.month24.benchmark` | 0.00 points | 2.14103e-05 | `update.publish` | the development factor's average miss |
+| `live.month24.miss` | 0.02 points | 0.00018359 | `update.publish` | their average miss |
+| `live.month24.scored` | 1 | 1 | `update.publish` | stored forecasts scored 24 months later |
 | `live.published.above` | 16 | 16 | `update.publish` | how many of them have already lost more than that |
 | `live.published.above_end` | 28 | 28 | `update.publish` | how many are forecast to by the end |
-| `live.published.deals` | 152 | 152 | `update.publish` | deals still reporting that have a forecast and a loss their lender published for their whole life |
-| `live.scored` | 0 | 0 | `update.publish` | stored forecasts that have come due |
+| `live.published.deals` | 151 | 151 | `update.publish` | deals still reporting that have a forecast and a loss their lender published for their whole life |
+| `live.scored` | 4 | 4 | `update.publish` | stored forecasts that have come due |
+
+### live.deal
+
+- `.late_60`: balance 60 or more days late at the last report, share of the balance still open, from `update.publish`
+- `.months`: months from the cutoff to the last report, from `update.publish`
+- `.net_loss`: net loss so far, from the deal's own report, from `update.publish`
+- `.net_loss_share`: net loss so far, share of the balance at cutoff, from `update.publish`
+- `.pool_left`: balance left at the last report, share of the start, from `update.publish`
+
+| `live.deal.` | `.late_60` | `.months` | `.net_loss` | `.net_loss_share` | `.pool_left` |
+|---|---|---|---|---|---|
+| americredit-2022-2 | 6.9% | 55 | $118.9 million | 8.28% | 10.8% |
+| americredit-2023-1 | 5.5% | 46 | $115.1 million | 8.45% | 18.7% |
+| americredit-2023-2 | 5.4% | 40 | $127.4 million | 8.01% | 25.7% |
+| americredit-2024-1 | 5.4% | 32 | $125.1 million | 7.46% | 34.7% |
+| exeter-2022-1 | 15.7% | 58 | $215.5 million | 24.72% | 8.9% |
+| exeter-2022-2 | 15.9% | 56 | $324.1 million | 27.71% | 10.2% |
+| exeter-2022-3 | 15.6% | 54 | $313.2 million | 29.17% | 12.1% |
+| exeter-2022-4 | 15.6% | 52 | $176.2 million | 28.20% | 12.8% |
+| exeter-2022-5 | 15.1% | 50 | $175.3 million | 27.27% | 14.6% |
+| exeter-2022-6 | 13.0% | 49 | $190.3 million | 27.51% | 16.6% |
+| exeter-2023-1 | 12.4% | 46 | $147.6 million | 24.18% | 18.9% |
+| exeter-2023-2 | 12.9% | 43 | $161.8 million | 23.77% | 23.2% |
+| exeter-2023-3 | 12.1% | 42 | $148.5 million | 23.36% | 24.0% |
+| exeter-2023-4 | 11.6% | 40 | $148.5 million | 21.98% | 26.2% |
+| exeter-2023-5 | 11.2% | 37 | $168.1 million | 21.31% | 29.0% |
+| exeter-2024-1 | 11.2% | 35 | $140.2 million | 19.96% | 33.1% |
+| exeter-2024-2 | 11.0% | 33 | $153.0 million | 17.80% | 34.3% |
+| exeter-2024-3 | 11.8% | 31 | $143.2 million | 16.46% | 38.6% |
+| exeter-2024-4 | 9.8% | 29 | $128.9 million | 13.93% | 43.2% |
+| exeter-2024-5 | 9.5% | 27 | $116.7 million | 11.95% | 44.4% |
+| exeter-2025-1 | 8.5% | 23 | $141.8 million | 9.79% | 51.1% |
+| exeter-2025-2 | 9.2% | 21 | $106.1 million | 10.10% | 53.9% |
+| exeter-2025-3 | 9.2% | 19 | $95.6 million | 8.70% | 60.5% |
+| exeter-2025-4 | 8.0% | 16 | $91.0 million | 7.01% | 65.0% |
+| exeter-2025-5 | 7.5% | 13 | $73.4 million | 5.77% | 70.5% |
+| exeter-2026-1 | 7.3% | 11 | $54.0 million | 4.81% | 75.9% |
+| exeter-2026-2 | 6.8% | 9 | $30.6 million | 4.04% | 82.1% |
+| exeter-2026-3 | 5.0% | 6 | $29.7 million | 2.20% | 87.5% |
+| exeter-2026-4 | 4.6% | 4 | $6.1 million | 0.55% | 94.1% |
+| exeter-select-2025-1 | 5.4% | 20 | $20.3 million | 6.03% | 52.5% |
+| exeter-select-2025-2 | 5.0% | 17 | $18.7 million | 4.94% | 59.5% |
+| exeter-select-2025-3 | 4.1% | 14 | $14.1 million | 3.83% | 67.2% |
+| exeter-select-2026-1 | 3.6% | 7 | $8.3 million | 2.24% | 82.8% |
+| exeter-select-2026-2 | 2.4% | 3 | $1.0 million | 0.21% | 94.5% |
+| gm-financial-2023-1 | 1.0% | 48 | $10.9 million | 0.63% | 0.0% |
+| gm-financial-2023-2 | 1.1% | 45 | $10.1 million | 0.59% | 11.5% |
+| gm-financial-2023-3 | 0.8% | 42 | $10.8 million | 0.64% | 14.1% |
+| gm-financial-2023-4 | 0.7% | 39 | $10.4 million | 0.64% | 16.6% |
+| gm-financial-2024-1 | 0.8% | 36 | $11.4 million | 0.69% | 19.2% |
+| gm-financial-2024-2 | 0.5% | 33 | $10.1 million | 0.61% | 21.6% |
+| gm-financial-2024-3 | 0.6% | 30 | $9.4 million | 0.66% | 25.1% |
+| gm-financial-2024-4 | 0.6% | 27 | $8.2 million | 0.61% | 30.5% |
+| gm-financial-2025-1 | 0.7% | 24 | $9.2 million | 0.56% | 35.1% |
+| gm-financial-2025-2 | 0.4% | 21 | $5.3 million | 0.53% | 40.2% |
+| gm-financial-2025-3 | 0.5% | 18 | $4.4 million | 0.45% | 49.1% |
+| gm-financial-2025-4 | 0.4% | 15 | $3.4 million | 0.36% | 60.0% |
+| gm-financial-2026-1 | 0.3% | 12 | $3.9 million | 0.30% | 67.4% |
+| gm-financial-2026-2 | 0.3% | 9 | $3.0 million | 0.22% | 74.9% |
+| gm-financial-2026-3 | 0.2% | 6 | $818,081 | 0.08% | 81.5% |
+| gm-financial-2026-4 | 0.1% | 3 | $195,017 | 0.02% | 91.1% |
+| world-omni-2022-d | 1.4% | 50 | $9.1 million | 0.79% | 10.0% |
+| world-omni-2023-a | 1.2% | 47 | $8.0 million | 0.72% | 11.3% |
+| world-omni-2023-b | 1.2% | 45 | $8.1 million | 0.70% | 12.4% |
+| world-omni-2023-c | 1.4% | 41 | $9.5 million | 0.81% | 14.9% |
+| world-omni-2023-d | 1.1% | 38 | $9.4 million | 0.84% | 18.3% |
+| world-omni-2024-a | 1.1% | 35 | $11.8 million | 0.88% | 21.7% |
+| world-omni-2024-b | 1.0% | 32 | $11.3 million | 0.84% | 24.9% |
+| world-omni-2024-c | 1.1% | 29 | $12.0 million | 0.92% | 29.0% |
+| world-omni-2025-a | 0.9% | 23 | $12.1 million | 0.93% | 37.8% |
+| world-omni-2025-b | 1.0% | 20 | $11.2 million | 0.87% | 43.9% |
+| world-omni-2025-c | 0.9% | 17 | $10.5 million | 0.81% | 51.0% |
+| world-omni-2025-d | 0.7% | 14 | $6.8 million | 0.70% | 56.1% |
+| world-omni-2026-a | 0.7% | 11 | $5.5 million | 0.42% | 66.2% |
+| world-omni-2026-b | 0.6% | 8 | $5.0 million | 0.35% | 75.0% |
+| world-omni-2026-c | 0.6% | 5 | $1.4 million | 0.13% | 85.4% |
+| world-omni-select-2023-a | 4.3% | 46 | $28.3 million | 3.04% | 12.4% |
+| world-omni-select-2024-a | 3.9% | 29 | $26.0 million | 3.26% | 28.1% |
+| world-omni-select-2025-a | 3.4% | 15 | $24.4 million | 2.92% | 54.1% |
+| world-omni-select-2026-a | 2.3% | 5 | $4.1 million | 0.59% | 86.3% |
 
 
 ## model
